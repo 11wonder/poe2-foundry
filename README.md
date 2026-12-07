@@ -1,0 +1,173 @@
+<p align="center">
+  <img src="assets/poe2-foundry-readme-banner.jpg" alt="PoE2 Foundry (P2F) Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-C29B61?style=flat-square&logo=python&logoColor=ECEEF2&labelColor=16181C" alt="Python 3.9+" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/Architecture-Domain%20Agent%20Harness-C29B61?style=flat-square&labelColor=16181C" alt="Domain Agent Harness" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/Data-poe2db.tw%20CN-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw CN" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/License-MIT-78B886?style=flat-square&labelColor=16181C" alt="MIT License" height="22" />
+</p>
+
+<p align="center">
+  <strong>P2F（PoE2 Foundry）</strong> 是一个面向《流放之路 2》的 <strong>本地优先（Local-First）领域 Agent Harness 与全量离线图鉴工作台</strong>。<br/>
+  零第三方依赖，纯 Python 标准库驱动；将全量装备词缀、暗金、技能等级表、天赋树图算法与多专家 AI 协作融为一体。
+</p>
+
+---
+
+## 界面预览
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/demo-multi-expert-unique.jpg" alt="多专家深度构筑与技能暗金联动" width="100%" /><br/>
+      <sub><b>多专家并发构筑 + 图鉴实时联动</b>：4 位领域专家并发查库汇总，回复自动提取暗金/技能标签并锚定右侧详情卡</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/demo-passive-bfs.jpg" alt="交互式天赋树与 BFS 算点" width="100%" /><br/>
+      <sub><b>交互式天赋星图 + BFS 精确算点</b>：5,040 节点实时缩放拖拽，AI 算点结果直接高亮最短路径</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/demo-skill-detail.png" alt="技能 1-40 级数值与推荐辅助" width="100%" /><br/>
+      <sub><b>全量技能库 & 1–40 级数值表</b>：覆盖 958 颗技能/辅助宝石，内置推荐辅助（T1–T5）与 Supported By 反向关联</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/screenshots/demo-settings-center.png" alt="Harness 参数设置中心" width="100%" /><br/>
+      <sub><b>Harness 参数设置中心</b>：14 项返回上限、最大步数、温度与首步强制查库均可在 UI 内实时热调</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 核心特性
+
+- **为什么不做普通 RAG，而是做 Agent Harness？**
+  - PoE2 构筑涉及严格的**全库召回**（不能漏掉《献祭之心》《盾墙》等关键机制件）、**精确数值排序**（40 级技能倍率排行）、**图论最短路**（BFS 天赋算点）与**权重概率计算**。
+  - P2F 将全量结构化 JSONL 驻留内存，把模型不擅长的检索、排序、算点与概率全部接管为**确定性 Python 工具**，并通过 `require_tool_first`（首步强制查库）从根源压制幻觉。
+- **双模式 AI 协作引擎（模型无关）**
+  - **经典单 Agent**：单轮快速精确查库、机制答疑、算点与词缀权重计算。
+  - **多专家深度构筑**：4 位专家（`机制专家` / `技能与连线专家` / `装备与做装专家` / `天赋树专家`）并发查库，最后由主控汇总为完整 BD 方案；支持配置任意 OpenAI-Compatible 模型（DeepSeek / 通义千问 / 硅基流动 / OpenAI），也可选填独立 Fast Model 加速子专家查库。
+- **三栏联动工作台（Obsidian Foundry 暗黑铸铁视觉）**
+  - **左栏**：多会话持久化管理（支持自定义重命名、切换与删除）+ Harness 设置中心。
+  - **中栏**：AI 对话、实时耗时计时器、可折叠工具调用轨迹、一键中断请求、简洁/详细模式切换。
+  - **右栏**：7 大图鉴模块（暗金 / 词缀 / 技能 / 天赋树 / 升华 / 涂油 / 自定义底层逻辑），AI 回复中提及的暗金、技能与天赋路线自动高亮并一键联动跳转。
+- **可热更新的领域逻辑与参数**
+  - 在「逻辑」标签页直接编辑 `output/custom_logic.md`（机制优先级、避坑规则），保存后下一轮对话立即注入 System Prompt。
+  - 在「设置中心」直接调节 14 项运行时参数（持久化至 `output/runtime_settings.json`），无需重启服务。
+
+---
+
+## 系统架构
+
+```mermaid
+flowchart LR
+    U[三栏工作台 Web UI] --> M{协作模式}
+    M -->|经典单 Agent| S[单 Agent 工具循环]
+    M -->|多专家深度构筑| E[4 专家并发查库]
+    E --> SYN[主控汇总器]
+
+    S --> T[确定性 Python 工具层]
+    E --> T
+
+    subgraph T[确定性工具与护栏]
+      direction TB
+      T1[search_mechanism 全库机制联查]
+      T2[search_uniques / mods / skills / anoints]
+      T3[rank_skills_by_level 1-40级排行]
+      T4[shortest_passive_path BFS 最短路]
+      T5[calc_mod_probability 权重概率]
+    end
+
+    T --> DB[(本地全量离线库 JSONL/JSON)]
+    S --> LINK[自动提取暗金/技能/天赋锚点]
+    SYN --> LINK
+    LINK --> U
+```
+
+---
+
+## 内置离线知识库总览
+
+所有数据均抓取自 `poe2db.tw/cn/` 并结构化存储于 `output/` 目录：
+
+| 数据模块 | 记录规模 | 核心内容 |
+| :--- | :--- | :--- |
+| **装备词缀库** | `18,137` 条（46 个装备分类） | 前缀/后缀/腐化/渎灵/增幅器、物等、权重、标签、可出部位 |
+| **暗金装备库** | `447` 件（含 `447` 张高清图） | 游戏内完整悬浮卡、Cultivated 变异词缀池、自定义标签系统 |
+| **技能与辅助库** | `958` 颗（含 `958` 枚图标） | 主动/辅助/精魂/装备自带技能、`1–40` 级数值表、推荐辅助、Supported By |
+| **天赋星图** | `5,040` 节点 / `6,069` 条边 | 真实 `(x, y)` 坐标、6 职业起点、HTML5 Canvas 交互与 BFS 算点 |
+| **升华职业库** | `23` 个升华 / `409` 个节点 | 升华立绘、按起点 BFS 深度排列的完整前置依赖链 |
+| **液化情感与涂油** | `27` 种情感 / `874` 条配方 | 完整 3 瓶组合配方，标注 `17` 个涂油专属核心天赋 |
+| **官方机制词典** | `760` 条机制词条 | 装备/技能卡片内悬停即查官方机制定义 |
+
+---
+
+## 快速启动
+
+### 1. 环境要求
+- **Python 3.9+**（零第三方依赖，不需要 `pip install` 任何包）
+
+### 2. 克隆并一键启动
+```bash
+git clone https://github.com/11wonder/poe2-foundry.git
+cd poe2-foundry
+
+# 方式 A（推荐）：直接双击启动脚本，自动弹出浏览器访问 http://127.0.0.1:8765
+#   - macOS：双击 start.command
+#   - Windows：双击 start.bat
+
+# 方式 B：命令行启动（加 --no-browser 可禁止自动弹窗）
+python3 web_ui.py
+```
+
+> 可选：复制 `.env.example` 为 `.env` 填入 API Key；也可以启动后直接在页面左下角 **设置中心** 配置 `Base URL`、`Model` 与 `API Key`（仅保存于本地浏览器）。
+
+> **提示**：如果你使用带深度思考的推理模型（如 `deepseek-v4-pro` / `deepseek-reasoner`），P2F 已默认解除小 `max_tokens` 截断限制，并通过提示词控制简洁/详细输出，避免推理链占满额度导致空回复。
+
+---
+
+## 数据抓取与版本更新
+
+当《流放之路 2》发布新赛季或数值补丁时，可按需重新运行对应的零依赖爬虫脚本刷新本地离线库：
+
+```bash
+python3 scrape_poe2db_mods.py          # 刷新 46 类装备词缀（18,137+）
+python3 scrape_poe2db_uniques.py       # 刷新暗金列表与图片
+python3 scrape_poe2db_details.py       # 刷新暗金游戏内完整详情卡
+python3 scrape_poe2db_gems.py          # 刷新全量技能/辅助宝石与图标
+python3 scrape_poe2db_gem_details.py   # 刷新 1-40 级数值表与推荐辅助
+python3 scrape_poe2db_keywords.py      # 刷新官方机制词典
+python3 scrape_poe2db_tree.py          # 刷新天赋树节点、坐标与边图
+python3 scrape_poe2db_ascendancies.py  # 刷新 23 个升华职业与节点依赖
+python3 scrape_poe2db_emotions.py      # 刷新液化情感与涂油配方
+```
+
+---
+
+## 目录结构
+
+```text
+poe2-foundry/
+├── web_ui.py                 # 本地 HTTP 服务、静态资源与 API 路由
+├── web_ui.html               # 三栏工作台前端（Obsidian Foundry 视觉体系）
+├── agent_demo.py             # 本地知识库加载、确定性工具集与单 Agent 循环
+├── multi_agent.py            # 4 专家并发协作引擎与主控汇总器
+├── DESIGN.md                 # Obsidian Foundry 前端设计系统规范
+├── CHANGELOG.md              # 版本更新日志
+├── scrape_poe2db_*.py        # 面向 poe2db.tw/cn 的离线数据抓取脚本集
+├── assets/                   # 品牌横幅、P2F 浮雕图标与界面截图
+└── output/                   # 结构化本地离线数据库、自定义逻辑与运行时参数
+```
+
+---
+
+## 更新日志与开源协议
+
+- 完整版本变更记录请参阅 [CHANGELOG.md](CHANGELOG.md)。
+- 代码部分采用 [MIT License](LICENSE) 开源。
+- **数据声明**：所有《流放之路 2》游戏文本、数值与美术资源版权归 **Grinding Gear Games** 所有，离线中文数据整理自 **[poe2db.tw](https://poe2db.tw/cn/)**，本项目仅用于个人学习与构筑研究，请勿用于商业用途。

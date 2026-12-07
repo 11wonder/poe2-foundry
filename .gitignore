@@ -1,0 +1,27 @@
+# Environment & Secrets (NEVER commit real API keys)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Local scraper HTML cache
+cache/
+
+# Local IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local user-tuned runtime overrides (optional: uncomment to keep local only)
+# output/runtime_settings.json

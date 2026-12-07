@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>P2F · PoE2 Foundry — 装备图鉴 & AI Agent</title>
+<link rel="icon" type="image/jpeg" href="/assets/p2f-icon-embossed.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ==========================================================================
+     PoE2 Foundry Workbench — Obsidian Foundry Design System (DESIGN.md)
+     Palette: Calibrated Zinc-950 neutrals + Singular Muted Forge Bronze (#C29B61)
+     Density: 6/10 Balanced | Motion: Spring Physics (transform/opacity only)
+     ========================================================================== */
+  :root {
+    --bg: #111214;
+    --bg-deep: #0D0E10;
+    --panel: #16181C;
+    --panel-2: #1D2026;
+    --panel-hover: #232730;
+    --border: #272B33;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --text: #ECEEF2;
+    --muted: #8B92A0;
+    --dim: #5C6370;
+
+    /* Singular Primary Accent (Saturation ~44%, < 80% cap) */
+    --gold: #C29B61;
+    --gold-strong: #D4AE74;
+    --gold-dim: rgba(194, 155, 97, 0.12);
+    --gold-border: rgba(194, 155, 97, 0.36);
+    --gold-ring: rgba(194, 155, 97, 0.22);
+
+    /* Subordinate PoE2 Domain Tints (Encyclopedia Cards Only) */
+    --unique: #9E5E31;
+    --unique-text: #C97E46;
+    --mod-blue: #8EA2D8;
+    --gem-teal: #5AB3AC;
+    --danger: #C95D63;
+    --ok: #78B886;
+
+    /* Typography */
+    --font-sans: "Outfit", "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Geometry & Motion */
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --shadow-elev: 0 12px 36px rgba(7, 8, 10, 0.58), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100dvh; min-height: 100dvh; margin: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  /* Custom Refined Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139, 146, 160, 0.22); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(194, 155, 97, 0.45); }
+
+  /* Inline SVG Icons (1.5px stroke, zero emojis) */
+  .ic { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
+  .ic-sm { width: 13px; height: 13px; }
+  .mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Asymmetric 3-Column Foundry Workbench */
+  .shell {
+    display: grid;
+    grid-template-columns: 232px minmax(380px, 1fr) 48%;
+    height: 100dvh; width: 100vw;
+    transition: grid-template-columns 0.28s var(--ease-spring);
+  }
+  .shell.sidebar-collapsed { grid-template-columns: 0px minmax(380px, 1fr) 50%; }
+  .pane { display: flex; flex-direction: column; height: 100dvh; min-width: 0; min-height: 0; }
+  .pane-conv { background: var(--bg-deep); border-right: 1px solid var(--border); overflow: hidden; }
+  .pane-chat { background: var(--bg); border-right: 1px solid var(--border); }
+  .pane-atlas { background: var(--bg-deep); }
+
+  /* Far-Left Conversation Rail */
+  .conv-header {
+    height: 52px; padding: 0 14px; background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .brand-mini { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; font-size: 14px; }
+  .brand-badge {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid var(--gold-border);
+    object-fit: cover; display: block; flex-shrink: 0;
+  }
+  .conv-new-wrap { padding: 12px 12px 8px; flex-shrink: 0; }
+  .conv-list { flex: 1; overflow-y: auto; padding: 4px 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .conv-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: var(--radius); border: 1px solid transparent; cursor: pointer;
+    color: var(--muted); font-size: 13px;
+    transition: background 0.16s var(--ease-snap), border-color 0.16s var(--ease-snap), color 0.16s var(--ease-snap), transform 0.16s var(--ease-snap);
+  }
+  .conv-item:hover { background: var(--panel); color: var(--text); }
+  .conv-item.active {
+    background: var(--gold-dim); border-color: var(--gold-border);
+    color: var(--text); font-weight: 500;
+  }
+  .conv-item.active::before {
+    content: ""; width: 4px; height: 14px; border-radius: 99px; background: var(--gold); flex-shrink: 0;
+  }
+  .conv-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv-item-actions { display: flex; align-items: center; gap: 2px; opacity: 0; transition: opacity 0.14s var(--ease-snap); flex-shrink: 0; }
+  .conv-item:hover .conv-item-actions, .conv-item.active .conv-item-actions { opacity: 1; }
+  .conv-icon-btn {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px;
+    transition: background 0.14s, color 0.14s;
+  }
+  .conv-icon-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.07); }
+  .conv-icon-btn.del:hover { color: var(--danger); background: rgba(201, 93, 99, 0.14); }
+  .conv-footer {
+    padding: 12px; border-top: 1px solid var(--border); background: var(--bg-deep);
+    display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+  }
+  #model-badge {
+    font-family: var(--font-mono); font-size: 11px; color: var(--dim);
+    text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  /* Top Pane Bars */
+  .pane-bar {
+    height: 52px; padding: 0 16px; background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+
+  /* Segmented Atlas Navigation */
+  .nav-tabs {
+    display: flex; gap: 2px; background: var(--bg-deep); padding: 3px;
+    border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .nav-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 5px 11px; border-radius: 6px; cursor: pointer;
+    font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    transition: background 0.18s var(--ease-spring), color 0.18s var(--ease-spring);
+  }
+  .nav-tab.active { background: var(--panel-2); color: var(--gold-strong); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+  .nav-tab:hover:not(.active) { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+
+  /* Tactile Buttons (Zero Neon Glow, Spring Active Feedback) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: var(--radius); cursor: pointer;
+    font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    transition: background 0.16s var(--ease-snap), border-color 0.16s var(--ease-snap), color 0.16s var(--ease-snap), transform 0.12s var(--ease-snap);
+  }
+  .btn:hover { border-color: var(--gold-border); color: var(--gold-strong); background: var(--panel-hover); }
+  .btn:active { transform: translateY(1px) scale(0.985); }
+  .btn-icon { padding: 6px; width: 32px; height: 32px; }
+  .btn-primary {
+    background: var(--gold); border-color: var(--gold); color: #111214; font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--gold-strong); border-color: var(--gold-strong); color: #111214; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-gold-outline { border-color: var(--gold-border); color: var(--gold-strong); background: var(--gold-dim); }
+  .btn-gold-outline:hover { background: rgba(194, 155, 97, 0.2); border-color: var(--gold); color: #F5E6CC; }
+  .btn-danger { background: rgba(201, 93, 99, 0.14); border-color: rgba(201, 93, 99, 0.5); color: #E8969B; font-weight: 600; }
+  .btn-danger:hover { background: var(--danger); color: #111214; border-color: var(--danger); }
+
+  /* Form Controls (Label Above, Crisp Focus Ring) */
+  input, select, textarea {
+    width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text);
+    border-radius: var(--radius); padding: 7px 10px; font-size: 13px; outline: none;
+    font-family: var(--font-sans);
+    transition: border-color 0.16s var(--ease-snap), box-shadow 0.16s var(--ease-snap), background 0.16s;
+  }
+  input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  input::placeholder, textarea::placeholder { color: var(--dim); }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-ring);
+    background: var(--bg);
+  }
+  label { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin: 0 0 5px; letter-spacing: 0.01em; }
+
+  /* Atlas Sub-Views */
+  .left-view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+  .left-view.active { display: flex; animation: fadeSlideUp 0.22s var(--ease-spring); }
+  .search-wrap { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+  .filters {
+    display: grid; gap: 8px; align-items: end;
+    background: var(--panel); padding: 12px; border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+  .results-wrap {
+    flex: 1; overflow-y: auto; background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+  }
+
+  /* Skeletal Shimmer Loader */
+  .skeleton {
+    background: linear-gradient(90deg, var(--panel-2) 25%, #262A33 50%, var(--panel-2) 75%);
+    background-size: 200% 100%;
+    animation: foundryShimmer 1.4s infinite linear;
+    border-radius: 6px;
+  }
+  @keyframes foundryShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  /* Unique / Skill / Ascendancy Grid (2-col responsive, crisp hairline cards) */
+  .unique-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 10px; padding: 12px; }
+  .u-list-card {
+    display: flex; gap: 12px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 11px 12px; cursor: pointer;
+    transition: border-color 0.18s var(--ease-spring), background 0.18s var(--ease-spring), transform 0.18s var(--ease-spring);
+  }
+  .u-list-card:hover { border-color: var(--gold-border); background: var(--panel-2); transform: translateY(-1px); }
+  .u-list-img {
+    width: 52px; height: 52px; flex-shrink: 0; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg-deep); object-fit: contain; padding: 4px;
+  }
+  .u-list-name { font-size: 13.5px; font-weight: 600; color: var(--unique-text); letter-spacing: -0.01em; }
+  .u-list-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 5px; }
+  .u-list-preview { font-size: 11.5px; color: var(--mod-blue); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* PoE2 In-Game Style Unique Detail View (Authentic Item Card, Calibrated Dark) */
+  .detail-wrap { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .detail-topbar { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .poe-card {
+    width: 100%; max-width: 560px;
+    background: #101114;
+    border: 1px solid #6E4728;
+    box-shadow: var(--shadow-elev);
+    border-radius: var(--radius);
+    overflow: hidden; text-align: center;
+    animation: fadeSlideUp 0.22s var(--ease-spring);
+  }
+  .poe-header {
+    background: linear-gradient(180deg, #331D0F 0%, #21130A 100%);
+    border-bottom: 1px solid #7C4E2B;
+    padding: 11px 16px;
+  }
+  .poe-name { font-size: 18px; font-weight: 700; color: #DF8E4F; letter-spacing: 0.01em; }
+  .poe-base { font-size: 14px; color: #C57A42; margin-top: 2px; }
+  .poe-body { padding: 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .poe-art { max-height: 116px; max-width: 136px; object-fit: contain; margin: 4px 0 6px; }
+  .poe-sep { width: 86%; height: 1px; background: linear-gradient(90deg, transparent, rgba(158, 94, 49, 0.55), transparent); margin: 5px 0; }
+  .poe-prop { font-size: 13px; color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .poe-req { font-size: 13px; color: #C4C9D4; }
+  .poe-mod { font-size: 13.5px; color: var(--mod-blue); line-height: 1.58; }
+  .poe-imp { font-size: 13.5px; color: #A8B8E8; line-height: 1.58; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .poe-skill-icon { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); vertical-align: middle; }
+  .poe-cult-box { width: 100%; margin-top: 4px; padding: 9px 12px; background: var(--gold-dim); border: 1px dashed var(--gold-border); border-radius: var(--radius-sm); }
+  .poe-cult-title { font-size: 12px; color: var(--gold-strong); font-weight: 600; margin-bottom: 4px; }
+  .poe-cult-mod { font-size: 13px; color: #DFC394; line-height: 1.55; }
+  .poe-flavour { font-size: 12.5px; color: #BA7542; font-style: italic; line-height: 1.6; padding: 2px 10px; }
+  .poe-eng { font-family: var(--font-mono); font-size: 11px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .poe-corrupted { font-size: 13px; color: var(--danger); font-weight: 600; }
+
+  /* Hoverable Keywords & Clickable Skills */
+  .kw-hover { border-bottom: 1px dotted rgba(142, 162, 216, 0.75); cursor: help; transition: color 0.12s, border-color 0.12s; }
+  .kw-hover:hover { color: var(--text); border-bottom-color: var(--gold); }
+  .skill-hover { color: var(--gem-teal); border-bottom: 1px solid rgba(90, 179, 172, 0.7); cursor: pointer; font-weight: 600; padding: 0 2px; border-radius: 3px; transition: background 0.12s, color 0.12s; }
+  .skill-hover:hover { color: var(--text); background: rgba(90, 179, 172, 0.18); }
+
+  /* Skill Detail Page */
+  .skill-card-main { width: 100%; max-width: 680px; background: #101316; border: 1px solid rgba(90, 179, 172, 0.42); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-elev); }
+  .skill-card-hdr { background: linear-gradient(180deg, #162B2E 0%, #111D20 100%); border-bottom: 1px solid rgba(90, 179, 172, 0.35); padding: 13px 16px; display: flex; align-items: center; gap: 14px; }
+  .skill-card-hdr img { width: 52px; height: 52px; border-radius: var(--radius-sm); border: 1px solid rgba(90, 179, 172, 0.45); background: var(--bg-deep); }
+  .skill-card-body { padding: 14px 16px; font-size: 13px; line-height: 1.62; display: flex; flex-direction: column; gap: 8px; }
+  .skill-section { width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .skill-sec-hdr { padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-weight: 600; color: var(--gold-strong); font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .level-table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+  .level-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .level-table th, .level-table td { border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); padding: 6px 10px; text-align: center; }
+  .level-table th { position: sticky; top: 0; background: var(--panel-2); color: var(--gem-teal); z-index: 1; font-family: var(--font-sans); font-weight: 600; }
+  .level-table tr:hover td { background: rgba(194, 155, 97, 0.06); }
+  .sup-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); gap: 8px; padding: 12px; max-height: 380px; overflow-y: auto; }
+  .sup-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; transition: border-color 0.14s, background 0.14s; }
+  .sup-item:hover { border-color: rgba(90, 179, 172, 0.65); background: var(--panel-2); }
+  .sup-item img { width: 28px; height: 28px; border-radius: 4px; flex-shrink: 0; }
+  .rec-tier-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; }
+  .rec-tier-badge { min-width: 44px; padding: 2px 7px; text-align: center; border-radius: 5px; background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold-strong); font-family: var(--font-mono); font-weight: 600; font-size: 11.5px; }
+  .rec-gem-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; margin: 2px 4px 2px 0; background: var(--bg); border: 1px solid rgba(90, 179, 172, 0.35); color: var(--gem-teal); border-radius: 99px; cursor: pointer; font-size: 12px; transition: background 0.14s, color 0.14s; }
+  .rec-gem-chip:hover { background: rgba(90, 179, 172, 0.2); color: var(--text); border-color: var(--gem-teal); }
+
+  /* Tag Editor Box */
+  .detail-tags-card { width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 13px 16px; }
+  .unique-tags-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .utag { display: inline-flex; align-items: center; gap: 5px; background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold-strong); border-radius: 99px; padding: 2px 10px; font-size: 12px; }
+  .utag button { border: none; background: transparent; color: var(--gold-strong); cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
+  .utag-input { width: 148px !important; padding: 4px 10px !important; font-size: 12px !important; border-radius: 99px !important; }
+
+  /* Floating Hover Tooltip */
+  #hover-tooltip {
+    position: fixed; z-index: 9999; display: none; pointer-events: none;
+    max-width: 400px; min-width: 240px;
+    background: rgba(17, 18, 20, 0.97);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-elev);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .tt-skill-hdr { background: linear-gradient(180deg, #162B2E 0%, #111D20 100%); border-bottom: 1px solid rgba(90, 179, 172, 0.35); padding: 9px 12px; display: flex; align-items: center; gap: 10px; }
+  .tt-skill-hdr img { width: 34px; height: 34px; border-radius: 5px; border: 1px solid rgba(90, 179, 172, 0.45); }
+  .tt-skill-name { font-size: 14.5px; font-weight: 600; color: var(--gem-teal); }
+  .tt-skill-type { font-size: 12px; color: var(--muted); }
+  .tt-skill-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.58; }
+  .tt-kw-hdr { background: var(--panel-2); border-bottom: 1px solid var(--border); padding: 8px 12px; font-size: 13.5px; font-weight: 600; color: var(--gold-strong); }
+  .tt-kw-body { padding: 10px 12px; font-size: 12.5px; color: var(--text); line-height: 1.62; white-space: pre-wrap; }
+
+  /* High-Density Hairline Tables (Mods / Anoints) */
+  .results-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .results-table th, .results-table td { border-bottom: 1px solid var(--border-subtle); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .results-table th { position: sticky; top: 0; background: var(--panel-2); color: var(--gold-strong); font-weight: 600; font-size: 12px; z-index: 1; border-bottom: 1px solid var(--border); }
+  .results-table tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+  .results-table td:nth-child(4), .results-table td:nth-child(6) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .tag-pill { display: inline-block; background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; font-size: 11px; margin: 1px 3px 1px 0; color: var(--muted); }
+
+  /* Logic Editor */
+  .logic-editor { flex: 1; min-height: 260px; resize: none; font-family: var(--font-mono); font-size: 13px; line-height: 1.68; padding: 14px 16px; background: var(--panel); border-radius: var(--radius-lg); }
+
+  /* Passive Tree Canvas */
+  .tree-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 16px; gap: 10px; }
+  .tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 9px 11px; }
+  .tree-toolbar select { width: 130px; padding: 6px 9px; font-size: 12.5px; }
+  .tree-toolbar input { flex: 1; min-width: 140px; padding: 6px 10px; font-size: 12.5px; }
+  .tree-status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-height: 26px; }
+  .tree-pts-badge { background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold-strong); border-radius: 99px; padding: 2px 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; }
+  .tree-target-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(201, 93, 99, 0.14); border: 1px solid rgba(201, 93, 99, 0.45); color: #E8969B; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; }
+  .tree-target-chip button { border: none; background: transparent; color: #E8969B; cursor: pointer; padding: 0; font-size: 13px; }
+  .tree-canvas-box { position: relative; flex: 1; min-height: 0; background: radial-gradient(circle at center, #15181F 0%, #0D0E10 100%); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  #tree-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #tree-canvas:active { cursor: grabbing; }
+  .tree-legend { position: absolute; left: 12px; bottom: 12px; background: rgba(17, 18, 20, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 11px; font-size: 11px; color: var(--muted); pointer-events: none; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* Center Pane: AI Agent Workbench */
+  .chat-scroll { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Composed Asymmetric Welcome Empty State */
+  .welcome {
+    margin: 28px auto; width: 100%; max-width: 560px; text-align: left;
+    padding: 22px 24px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); animation: fadeSlideUp 0.28s var(--ease-spring);
+  }
+  .welcome-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+  }
+  .welcome-kicker::before { content: ""; width: 16px; height: 1px; background: var(--gold); }
+  .welcome h2 { color: var(--text); margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .welcome p { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin: 0 0 18px; max-width: 54ch; }
+  .examples { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+  .example-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 11px 13px; cursor: pointer; font-size: 12.5px; line-height: 1.5; color: var(--text);
+    transition: border-color 0.18s var(--ease-spring), background 0.18s var(--ease-spring), transform 0.18s var(--ease-spring);
+  }
+  .example-card:hover { border-color: var(--gold-border); background: var(--panel-2); transform: translateY(-1px); }
+
+  /* Messages (No Generic Blue Bubbles, Clean Editorial Typography) */
+  .msg { display: flex; flex-direction: column; gap: 6px; animation: fadeSlideUp 0.2s var(--ease-spring); }
+  .msg.user { align-items: flex-end; }
+  .msg.assistant { align-items: flex-start; }
+  .bubble { padding: 12px 16px; border-radius: var(--radius-lg); line-height: 1.65; max-width: 96%; word-break: break-word; font-size: 13.5px; }
+  .msg.user .bubble {
+    background: var(--panel-2); border: 1px solid var(--gold-border);
+    color: var(--text); max-width: 82%; border-bottom-right-radius: 4px;
+  }
+  .msg.assistant .bubble { background: var(--panel); border: 1px solid var(--border); width: 100%; }
+  .msg.error .bubble { background: rgba(201, 93, 99, 0.1); border: 1px solid rgba(201, 93, 99, 0.45); color: #E8969B; }
+
+  .tools-box { width: 100%; background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 11px; font-size: 12px; color: var(--muted); }
+  .tools-box summary { cursor: pointer; color: var(--gold); user-select: none; font-weight: 500; }
+  .tool-item { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; color: var(--muted); }
+  .expert-card { margin-top: 7px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .expert-card summary { cursor: pointer; color: var(--gem-teal); font-weight: 600; font-size: 12px; }
+  .expert-report { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text); white-space: pre-wrap; max-height: 220px; overflow-y: auto; line-height: 1.55; }
+  .mode-sel { width: auto !important; padding: 5px 10px !important; font-size: 12px !important; font-weight: 500; background: var(--panel-2) !important; color: var(--text) !important; border-color: var(--border) !important; cursor: pointer; }
+
+  /* Live Timer & Compact Progress Card */
+  .progress-card { width: 100%; background: var(--panel); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 12px 15px; display: flex; flex-direction: column; gap: 8px; }
+  .progress-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .progress-title { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: var(--gold-strong); }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: poePulse 1.3s infinite ease-in-out; flex-shrink: 0; }
+  @keyframes poePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.72); } }
+  .progress-timer { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--gold-strong); background: var(--bg-deep); border: 1px solid var(--border); padding: 2px 9px; border-radius: 99px; flex-shrink: 0; }
+  .progress-steps { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+  .progress-step { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress-step.latest { color: var(--text); font-weight: 500; }
+
+  /* Linked Unique & Skill Pills in AI Replies */
+  .linked-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; background: rgba(158, 94, 49, 0.1); border: 1px solid rgba(201, 126, 70, 0.35); border-radius: var(--radius); width: 100%; font-size: 12px; }
+  .linked-bar-label { color: var(--muted); font-size: 11px; font-weight: 500; margin-right: 2px; }
+  .linked-chip { background: var(--bg-deep); border: 1px solid rgba(201, 126, 70, 0.45); color: var(--unique-text); border-radius: 99px; padding: 2px 10px; cursor: pointer; font-size: 12px; font-weight: 500; transition: background 0.14s, color 0.14s, border-color 0.14s; }
+  .linked-chip:hover, .linked-chip.active { background: var(--unique); border-color: var(--unique-text); color: var(--text); }
+  .unique-ref { color: var(--unique-text); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(201, 126, 70, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
+  .unique-ref:hover { color: var(--text); background: rgba(158, 94, 49, 0.28); }
+  .linked-bar-skill { background: rgba(90, 179, 172, 0.08); border-color: rgba(90, 179, 172, 0.32); }
+  .linked-chip-skill { background: var(--bg-deep); border-color: rgba(90, 179, 172, 0.42); color: var(--gem-teal); }
+  .linked-chip-skill:hover, .linked-chip-skill.active { background: rgba(90, 179, 172, 0.25); border-color: var(--gem-teal); color: var(--text); }
+  .skill-ref { color: var(--gem-teal); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(90, 179, 172, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
+  .skill-ref:hover { color: var(--text); background: rgba(90, 179, 172, 0.22); }
+
+  /* Markdown Prose Inside Assistant Replies */
+  .md h1, .md h2, .md h3 { color: var(--gold-strong); margin: 12px 0 6px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .md h1 { font-size: 16px; }
+  .md p { margin: 6px 0; max-width: 65ch; }
+  .md ul, .md ol { margin: 6px 0; padding-left: 19px; }
+  .md li { margin: 3px 0; }
+  .md code { background: var(--bg-deep); border: 1px solid var(--border-subtle); padding: 1px 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--gold-strong); }
+  .md table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+  .md th, .md td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .md th { background: var(--panel-2); color: var(--gold-strong); font-weight: 600; }
+  .md img { max-height: 60px; max-width: 96px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-deep); padding: 3px; margin: 5px 0; display: block; object-fit: contain; }
+
+  /* Chat Composer */
+  .composer { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--panel); display: flex; gap: 9px; align-items: flex-end; }
+  .composer textarea { resize: none; min-height: 42px; max-height: 132px; padding: 9px 12px; line-height: 1.5; }
+  .composer .btn-primary { height: 42px; padding: 0 18px; }
+
+  /* Harness-style Settings Center Modal */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(11, 12, 14, 0.72); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 700px; max-width: 94vw; max-height: 86dvh;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-elev);
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalIn 0.22s var(--ease-spring);
+  }
+  .modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--bg-deep); }
+  .modal-hdr h3 { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .settings-body { display: grid; grid-template-columns: 164px 1fr; flex: 1; min-height: 400px; overflow: hidden; }
+  .settings-nav { background: var(--bg-deep); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .settings-nav-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    text-align: left; padding: 8px 11px; border-radius: var(--radius); cursor: pointer;
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .settings-nav-btn:hover { background: var(--panel); color: var(--text); }
+  .settings-nav-btn.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-strong); font-weight: 600; }
+  .settings-pane { display: none; padding: 18px 20px; overflow-y: auto; }
+  .settings-pane.active { display: block; animation: fadeSlideUp 0.18s var(--ease-spring); }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .set-group-title { font-size: 12px; color: var(--gold-strong); font-weight: 600; margin: 16px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: 0.01em; }
+  .set-group-title:first-child { margin-top: 0; }
+  .modal-ftr { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-top: 1px solid var(--border); background: var(--bg-deep); gap: 10px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .badge-ok { color: var(--ok); font-weight: 500; }
+
+  /* Responsive Collapse (< 960px single column, 44px touch targets) */
+  .mobile-switch { display: none; }
+  @media (max-width: 960px) {
+    .shell, .shell.sidebar-collapsed { grid-template-columns: 1fr; }
+    .pane { display: none; }
+    .pane.mobile-active { display: flex; }
+    .mobile-switch { display: inline-flex; }
+    .examples { grid-template-columns: 1fr; }
+    .settings-body { grid-template-columns: 1fr; }
+    .settings-nav { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .btn { min-height: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell" id="app-shell">
+  <!-- ================= FAR-LEFT PANE: 对话历史与重命名 ================= -->
+  <aside class="pane pane-conv" id="pane-conv">
+    <header class="conv-header">
+      <div class="brand-mini">
+        <img class="brand-badge" src="/assets/p2f-icon-embossed.jpg" alt="P2F" />
+        <span>PoE2 Foundry</span>
+      </div>
+      <button class="btn btn-icon" onclick="toggleConvSidebar()" title="收起对话栏">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+      </button>
+    </header>
+    <div class="conv-new-wrap">
+      <button class="btn btn-gold-outline" style="width:100%;padding:8px 12px;font-weight:600" onclick="createNewConversation()">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        新建对话
+      </button>
+    </div>
+    <div class="conv-list" id="conv-list"></div>
+    <div class="conv-footer">
+      <button class="btn" style="width:100%" onclick="openSettings(true)">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        设置中心
+      </button>
+      <div id="model-badge"></div>
+    </div>
+  </aside>
+
+  <!-- ================= CENTER PANE: AI AGENT 对话 ================= -->
+  <section class="pane pane-chat mobile-active" id="pane-chat">
+    <header class="pane-bar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <button class="btn btn-icon" onclick="toggleConvSidebar()" title="展开/收起左侧对话栏">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <span id="active-conv-title" style="font-weight:600;color:var(--text);letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="点击重命名当前对话" onclick="renameConversation(activeConvId)">新对话</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <select id="agent-mode" class="mode-sel" title="切换协作模式" onchange="localStorage.setItem('poe2_agent_mode', this.value)">
+          <option value="single">经典单 Agent</option>
+          <option value="multi">多专家深度构筑</option>
+        </select>
+        <button class="btn btn-gold-outline" id="concise-btn" onclick="toggleConcise()" title="切换简洁/详细回答风格">简洁</button>
+        <button class="btn" onclick="clearCurrentChat()" title="清空当前对话内容">清空</button>
+        <button class="btn btn-gold-outline mobile-switch" onclick="switchMobilePane('atlas')">图鉴</button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chat-scroll">
+      <div class="welcome" id="welcome">
+        <div class="welcome-kicker">PoE2 Foundry Workbench</div>
+        <h2>装备图鉴与构筑推演工作台</h2>
+        <p>左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的暗金、技能宝石与天赋路线将自动联动右侧图鉴与交互式星图。</p>
+        <div class="examples">
+          <div class="example-card" onclick="askExample(this.innerText)">哪些装备能通过堆叠生命值获得输出？</div>
+          <div class="example-card" onclick="askExample(this.innerText)">什么技能40级时候的伤害倍率最高？</div>
+          <div class="example-card" onclick="askExample(this.innerText)">从魔巫起点同时点出异能魔力和心灵升华需要多少天赋点？</div>
+          <div class="example-card" onclick="askExample(this.innerText)">我想用大法师 + 献祭之心做一套电球 BD，帮我拆解机制、连线、装备和天赋路线</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="chat-input" rows="1" placeholder="输入构筑问题，Enter 发送，Shift+Enter 换行…"></textarea>
+      <button class="btn btn-primary" id="send-btn" onclick="sendChat()">发送</button>
+      <button class="btn btn-danger" id="stop-btn" style="display:none;height:42px;padding:0 16px" onclick="stopChat()">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg>
+        停止
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= FAR-RIGHT PANE: PoE2 图鉴 & 天赋树 ================= -->
+  <section class="pane pane-atlas" id="pane-atlas">
+    <header class="pane-bar">
+      <button class="btn btn-gold-outline mobile-switch" onclick="switchMobilePane('chat')">← 对话</button>
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tab-uniques" onclick="switchLeftTab('uniques')">暗金</button>
+        <button class="nav-tab" id="tab-mods" onclick="switchLeftTab('mods')">词缀</button>
+        <button class="nav-tab" id="tab-skills" onclick="switchLeftTab('skills')">技能</button>
+        <button class="nav-tab" id="tab-tree" onclick="switchLeftTab('tree')">天赋树</button>
+        <button class="nav-tab" id="tab-asc" onclick="switchLeftTab('asc')">升华</button>
+        <button class="nav-tab" id="tab-anoint" onclick="switchLeftTab('anoint')">涂油</button>
+        <button class="nav-tab" id="tab-logic" onclick="switchLeftTab('logic')">逻辑</button>
+      </div>
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">PoE2 图鉴</span>
+    </header>
+
+    <!-- 1. 暗金图鉴（列表 + 游戏内详情页） -->
+    <div class="left-view active" id="view-uniques">
+      <!-- 列表模式 -->
+      <div class="search-wrap" id="uniques-list-mode">
+        <div class="filters" style="grid-template-columns: 1.6fr 1fr 1fr 1fr auto">
+          <div>
+            <label>关键词（装备名/底子/词缀）</label>
+            <input id="u-kw" placeholder="如：献祭之心 或 每 生命上限" />
+          </div>
+          <div>
+            <label>大类</label>
+            <select id="u-tab"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>子分类</label>
+            <select id="u-cls"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>自定义标签</label>
+            <select id="u-tag"><option value="">全部</option></select>
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="runUniqueSearch()">搜索</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)">
+          <span id="u-meta">加载中…</span>
+          <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer">
+            <input id="u-cult" type="checkbox" style="width:auto" onchange="runUniqueSearch()" /> 仅 Cultivated
+          </label>
+        </div>
+        <div class="results-wrap">
+          <div class="unique-grid" id="u-grid">
+            <div class="u-list-card" style="pointer-events:none"><div class="skeleton" style="width:52px;height:52px;flex-shrink:0"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="skeleton" style="height:14px;width:58%"></div><div class="skeleton" style="height:11px;width:40%"></div><div class="skeleton" style="height:11px;width:92%"></div></div></div>
+            <div class="u-list-card" style="pointer-events:none"><div class="skeleton" style="width:52px;height:52px;flex-shrink:0"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="skeleton" style="height:14px;width:64%"></div><div class="skeleton" style="height:11px;width:36%"></div><div class="skeleton" style="height:11px;width:88%"></div></div></div>
+            <div class="u-list-card" style="pointer-events:none"><div class="skeleton" style="width:52px;height:52px;flex-shrink:0"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="skeleton" style="height:14px;width:52%"></div><div class="skeleton" style="height:11px;width:44%"></div><div class="skeleton" style="height:11px;width:90%"></div></div></div>
+            <div class="u-list-card" style="pointer-events:none"><div class="skeleton" style="width:52px;height:52px;flex-shrink:0"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px"><div class="skeleton" style="height:14px;width:60%"></div><div class="skeleton" style="height:11px;width:38%"></div><div class="skeleton" style="height:11px;width:85%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 单件暗金详情模式（PoE2 游戏内卡片 + 悬浮窗 + 打标签） -->
+      <div class="detail-wrap" id="uniques-detail-mode" style="display:none">
+        <div class="detail-topbar">
+          <button class="btn" onclick="showUniqueList()">← 返回暗金列表</button>
+          <span style="font-size:12px;color:var(--muted)">鼠标悬停在带下划线的技能/机制词上可查看详情</span>
+        </div>
+        <div id="unique-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- 2. 普通/稀有词缀查库 -->
+    <div class="left-view" id="view-mods">
+      <div class="search-wrap">
+        <div class="filters" style="grid-template-columns: 1.6fr 1fr 1fr 0.8fr 0.7fr auto">
+          <div>
+            <label>关键词（空格分隔）</label>
+            <input id="s-kw" placeholder="如：暴击率 提高" />
+          </div>
+          <div>
+            <label>部位</label>
+            <select id="s-cat"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>来源</label>
+            <select id="s-src"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>前后缀</label>
+            <select id="s-type">
+              <option value="">全部</option>
+              <option value="前缀">前缀</option>
+              <option value="后缀">后缀</option>
+              <option value="被腐化">被腐化</option>
+              <option value="增幅器">增幅器</option>
+              <option value="绑定词缀">绑定词缀</option>
+            </select>
+          </div>
+          <div>
+            <label>数值 ≥</label>
+            <input id="s-min" type="number" step="any" placeholder="30" />
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="runModSearch()">查询</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="s-meta">输入关键词筛选 18,137 条词缀。</div>
+        <div class="results-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th style="width:90px">来源</th>
+                <th style="width:55px">类型</th>
+                <th style="width:90px">词缀名</th>
+                <th style="width:45px">物等</th>
+                <th>词条效果</th>
+                <th style="width:50px">权重</th>
+                <th style="width:170px">可出装备</th>
+              </tr>
+            </thead>
+            <tbody id="s-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 独立技能库（列表 + 完整详情页） -->
+    <div class="left-view" id="view-skills">
+      <div class="search-wrap" id="skills-list-mode">
+        <div class="filters" style="grid-template-columns: 1.6fr 1fr 0.9fr auto">
+          <div>
+            <label>技能/辅助宝石关键词（空格分隔）</label>
+            <input id="sk-kw" placeholder="如：电球、混沌箭、暴击、投射物 连锁…" />
+          </div>
+          <div>
+            <label>宝石大类</label>
+            <select id="sk-cat" onchange="runSkillSearch()">
+              <option value="">全部</option>
+              <option value="技能宝石">技能宝石</option>
+              <option value="辅助宝石">辅助宝石</option>
+              <option value="精神/增益宝石">精神/增益宝石</option>
+            </select>
+          </div>
+          <div>
+            <label>颜色属性</label>
+            <select id="sk-col" onchange="runSkillSearch()">
+              <option value="">全部</option>
+              <option value="力量">力量(红)</option>
+              <option value="敏捷">敏捷(绿)</option>
+              <option value="智慧">智慧(蓝)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="runSkillSearch()">查询</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="sk-meta">点击任意技能/宝石卡片进入详情页（含 1—40 级数值表与 Supported By）。</div>
+        <div class="results-wrap">
+          <div class="unique-grid" id="sk-grid"></div>
+        </div>
+      </div>
+
+      <!-- 技能完整详情页 -->
+      <div class="detail-wrap" id="skills-detail-mode" style="display:none">
+        <div class="detail-topbar" style="max-width:680px">
+          <button class="btn" onclick="showSkillList()">← 返回技能列表</button>
+          <span style="font-size:12px;color:var(--muted)">包含完整等级数值表、推荐辅助与 Supported By</span>
+        </div>
+        <div id="skill-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- 4. 交互式天赋树 + BFS 算点 -->
+    <div class="left-view" id="view-tree">
+      <div class="tree-wrap">
+        <div class="tree-toolbar">
+          <select id="tree-start-sel" onchange="onTreeStartChange()" title="选择职业起点">
+            <option value="魔巫">魔巫 / 女巫</option>
+            <option value="战士">战士 / 野蛮人</option>
+            <option value="游侠">游侠 / 女猎手</option>
+            <option value="佣兵">佣兵 / 决斗者</option>
+            <option value="行者">行者 / 暗影</option>
+            <option value="德鲁伊">德鲁伊 / 圣堂</option>
+          </select>
+          <input id="tree-search-input" placeholder="搜天赋名/效果（如 火之化身、异能魔力、暴击）回车聚焦…" onkeydown="if(event.key==='Enter')searchTreeNodes(true)" oninput="searchTreeNodes(false)" />
+          <button class="btn" onclick="resetTreeView()">重置视角</button>
+          <button class="btn" onclick="clearTreePath()">清空路线</button>
+        </div>
+        <div class="tree-status-bar" id="tree-status-bar">
+          <span>点击画布上任意天赋节点可添加/移除 BFS 目标，滚轮缩放、拖拽平移。</span>
+        </div>
+        <div class="tree-canvas-box" id="tree-canvas-box">
+          <canvas id="tree-canvas"></canvas>
+          <div class="tree-legend">
+            <span><strong style="color:#f5c368">●</strong> 职业起点/BFS路径</span>
+            <span><strong style="color:#ff7b6b">◆</strong> 目标节点</span>
+            <span><strong style="color:#e5a94c">◈</strong> 基石</span>
+            <span><strong style="color:#b88442">●</strong> 核心</span>
+            <span><strong style="color:#54e1d6">◇</strong> 珠宝槽/搜索命中</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 升华职业图鉴 -->
+    <div class="left-view" id="view-asc">
+      <div class="search-wrap" id="asc-list-mode">
+        <div class="filters" style="grid-template-columns: 1fr auto">
+          <div>
+            <label>搜索升华职业 / 基础职业 / 升华天赋词条</label>
+            <input id="asc-kw" placeholder="如：风暴编织者、泰坦、大法师、暴击、精魂…" oninput="renderAscList()" />
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="renderAscList()">筛选</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="asc-meta">共 23 个升华职业（点击卡片查看完整升华节点与前置依赖链）。</div>
+        <div class="results-wrap">
+          <div class="unique-grid" id="asc-grid"></div>
+        </div>
+      </div>
+
+      <div class="detail-wrap" id="asc-detail-mode" style="display:none">
+        <div class="detail-topbar" style="max-width:680px">
+          <button class="btn" onclick="showAscList()">← 返回升华列表</button>
+          <span style="font-size:12px;color:var(--muted)">按升华起点 BFS 深度与前置依赖排列</span>
+        </div>
+        <div id="asc-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- 6. 液化情感与涂油配方 -->
+    <div class="left-view" id="view-anoint">
+      <div class="search-wrap">
+        <div class="filters" style="grid-template-columns: 1.5fr 1.2fr auto auto">
+          <div>
+            <label>搜索核心天赋名 / 词条效果</label>
+            <input id="an-kw" placeholder="如：暴击伤害、魔力上限、移动速度…" oninput="renderAnoints()" />
+          </div>
+          <div>
+            <label>按液化情感材料筛选（空格分隔）</label>
+            <input id="an-emo" placeholder="如：愤怒 内疚 或 孤立" oninput="renderAnoints()" />
+          </div>
+          <label style="display:flex;align-items:center;gap:5px;margin:0;height:33px;cursor:pointer;white-space:nowrap">
+            <input id="an-only" type="checkbox" style="width:auto" onchange="renderAnoints()" /> 仅涂油专属(17)
+          </label>
+          <button class="btn" style="height:33px" onclick="toggleEmotionItems()">27种情感</button>
+        </div>
+        <div id="an-emotions-box" style="display:none;max-height:220px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+        <div style="font-size:12px;color:var(--muted)" id="an-meta">正在加载液化情感涂油配方…</div>
+        <div class="results-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th style="width:120px">核心天赋</th>
+                <th style="width:210px">3 瓶液化情感配方</th>
+                <th>天赋效果</th>
+              </tr>
+            </thead>
+            <tbody id="an-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. 底层知识逻辑 -->
+    <div class="left-view" id="view-logic">
+      <div class="search-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted)">注入 AI System Prompt，保存后下一轮对话生效（<code>output/custom_logic.md</code>）</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span id="logic-status" style="font-size:12px;color:var(--muted)"></span>
+            <button class="btn btn-primary" onclick="saveCustomLogic()">保存 (⌘S)</button>
+          </div>
+        </div>
+        <textarea id="logic-editor" class="logic-editor"></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Harness 风格设置中心弹窗 -->
+<div class="modal-bg" id="settings-modal" onclick="if(event.target===this)openSettings(false)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        设置中心
+      </h3>
+      <button class="btn btn-icon" onclick="openSettings(false)" title="关闭">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <nav class="settings-nav">
+        <button class="settings-nav-btn active" id="snav-api" onclick="switchSettingsPane('api')">模型与 API</button>
+        <button class="settings-nav-btn" id="snav-limits" onclick="switchSettingsPane('limits')">检索与返回上限</button>
+        <button class="settings-nav-btn" id="snav-stats" onclick="switchSettingsPane('stats')">本地数据概览</button>
+      </nav>
+
+      <!-- Pane 1: 模型与 API -->
+      <div class="settings-pane active" id="spane-api">
+        <div class="set-group-title">服务商快捷预设</div>
+        <div class="presets">
+          <button class="btn" onclick="applyPreset('deepseek')">DeepSeek</button>
+          <button class="btn" onclick="applyPreset('qwen')">通义千问</button>
+          <button class="btn" onclick="applyPreset('silicon')">硅基流动</button>
+          <button class="btn" onclick="applyPreset('openai')">OpenAI</button>
+        </div>
+        <label>Base URL</label>
+        <input id="cfg-base-url" type="text" placeholder="https://api.deepseek.com/v1" style="margin-bottom:8px" />
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <label style="margin:0">主模型 Model（下拉选择或下方自定义）</label>
+          <button class="btn" style="padding:2px 8px;font-size:11px" id="fetch-models-btn" onclick="fetchRemoteModels()">↻ 拉取接口可用模型</button>
+        </div>
+        <select id="cfg-model-select" style="margin-bottom:6px" onchange="onModelSelectChange()"></select>
+        <input id="cfg-model" type="text" placeholder="deepseek-v4-pro（也可手动输入任意模型名）" style="margin-bottom:8px" />
+        <div id="models-status" style="font-size:11px;color:var(--muted);margin:-4px 0 8px"></div>
+        <label>快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）</label>
+        <input id="cfg-fast-model" type="text" placeholder="留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）" style="margin-bottom:8px" />
+        <label>API Key（仅保存在本地浏览器）</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="cfg-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-..." style="flex:1;font-family:var(--font-mono)" />
+          <button class="btn btn-icon" style="flex-shrink:0" onclick="toggleKeyVis()" title="显示/隐藏 API Key">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div id="env-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+      </div>
+
+      <!-- Pane 2: 检索与返回上限 / Agent 控制 -->
+      <div class="settings-pane" id="spane-limits">
+        <div class="set-group-title">Agent 运行参数（保存到本地 output/runtime_settings.json）</div>
+        <div class="set-grid">
+          <div>
+            <label>采样温度 Temperature（0 最稳定）</label>
+            <input id="rs-temperature" type="number" step="0.1" min="0" max="2" />
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--text);font-size:12.5px">
+              <input id="rs-require_tool_first" type="checkbox" style="width:auto" /> 首步强制查库（防幻觉）
+            </label>
+          </div>
+          <div>
+            <label>单 Agent 最大轮次 (single_max_steps)</label>
+            <input id="rs-single_max_steps" type="number" min="1" max="20" />
+          </div>
+          <div>
+            <label>多专家单人最大轮次 (expert_max_steps)</label>
+            <input id="rs-expert_max_steps" type="number" min="1" max="15" />
+          </div>
+        </div>
+
+        <div class="set-group-title">各数据库工具返回条数上限（调大防漏检，调小省 token）</div>
+        <div class="set-grid">
+          <div>
+            <label>暗金检索上限 (search_uniques)</label>
+            <input id="rs-limit_uniques" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>词缀检索上限 (search_mods)</label>
+            <input id="rs-limit_mods" type="number" min="10" max="250" />
+          </div>
+          <div>
+            <label>技能检索上限 (search_skills)</label>
+            <input id="rs-limit_skills" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>技能等级排行前 N 名 (rank_skills)</label>
+            <input id="rs-limit_rank_top_n" type="number" min="5" max="100" />
+          </div>
+          <div>
+            <label>天赋树搜索上限 (search_passives)</label>
+            <input id="rs-limit_passives" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>涂油配方上限 (search_anoints)</label>
+            <input id="rs-limit_anoints" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>机制词典上限 (search_keywords)</label>
+            <input id="rs-limit_keywords" type="number" min="3" max="100" />
+          </div>
+        </div>
+
+        <div class="set-group-title">确定性机制检索上限 (search_mechanism)</div>
+        <div class="set-grid">
+          <div>
+            <label>机制检索 · 暗金上限</label>
+            <input id="rs-limit_mech_uniques" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>机制检索 · 词缀上限</label>
+            <input id="rs-limit_mech_mods" type="number" min="5" max="200" />
+          </div>
+          <div>
+            <label>机制检索 · 技能上限</label>
+            <input id="rs-limit_mech_skills" type="number" min="5" max="200" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 3: 本地数据概览 -->
+      <div class="settings-pane" id="spane-stats">
+        <div class="set-group-title">已加载本地数据库</div>
+        <div id="stat-card" style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted);line-height:1.9"></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7">
+          所有检索参数保存在 <code>output/runtime_settings.json</code>，修改后点击底部「保存参数」立即对下一轮对话生效，无需重启服务。
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-ftr">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn" onclick="resetRuntimeSettings()">恢复默认参数</button>
+        <span id="rs-status" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-primary" onclick="saveRuntimeSettingsUI()">保存参数并关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<datalist id="custom-tag-list"></datalist>
+<div id="hover-tooltip"></div>
+
+<script>
+const PRESETS = {
+  deepseek: {
+    url: "https://api.deepseek.com/v1",
+    model: "deepseek-v4-pro",
+    models: ["deepseek-v4-pro", "deepseek-flash", "deepseek-chat", "deepseek-reasoner"],
+  },
+  qwen: {
+    url: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    model: "qwen-plus",
+    models: ["qwen-plus", "qwen-max", "qwen-turbo", "qwen3-235b-a22b", "qwq-32b"],
+  },
+  silicon: {
+    url: "https://api.siliconflow.cn/v1",
+    model: "deepseek-ai/DeepSeek-V3",
+    models: [
+      "deepseek-ai/DeepSeek-V3",
+      "deepseek-ai/DeepSeek-R1",
+      "Qwen/Qwen2.5-72B-Instruct",
+      "Qwen/Qwen2.5-32B-Instruct",
+    ],
+  },
+  openai: {
+    url: "https://api.openai.com/v1",
+    model: "gpt-4o-mini",
+    models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1", "o3-mini"],
+  },
+};
+let CURRENT_MODEL_LIST = [...PRESETS.deepseek.models];
+
+const CONV_STORAGE_KEY = "poe2_conversations_v1";
+let conversations = [];    // [{id, title, messages: [{role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath}]}]
+let activeConvId = "";
+let chatHistory = [];
+let isBusy = false;
+let currentAbortController = null;
+let currentRequestId = "";
+
+const WELCOME_HTML = document.getElementById("welcome").outerHTML;
+let UNIQUE_INDEX = [];     // [{name, slug, item_class}] sorted by name length desc
+let UNIQUE_NAME_TO_SLUG = {};
+let SKILL_INDEX = [];      // [{name, slug, category}] sorted by name length desc
+const SKILL_STOPWORDS = new Set([
+  "闪电", "冻结", "感电", "击退", "献祭", "奉献", "完美", "招架", "触电",
+  "瘫痪", "脆弱", "腐蚀", "衰弱", "分叉", "穿刺", "齐射", "过载", "忠诚",
+  "冰川", "动量", "扩展", "康复", "机动", "残破", "绝望", "无常", "运势",
+]);
+let HOVER_SKILLS = {};     // slug -> skill obj
+let HOVER_KEYWORDS = {};   // alias -> {name, description}
+let CURRENT_DETAIL_ITEM = null;
+
+const elUrl = document.getElementById("cfg-base-url");
+const elModel = document.getElementById("cfg-model");
+const elFastModel = document.getElementById("cfg-fast-model");
+const elKey = document.getElementById("cfg-api-key");
+let CONCISE_MODE = localStorage.getItem("poe2_concise") !== "false";
+const elInput = document.getElementById("chat-input");
+const elScroll = document.getElementById("chat-scroll");
+const elTooltip = document.getElementById("hover-tooltip");
+
+function escHtml(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function escAttr(s) {
+  return escHtml(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function renderModelSelect(models, currentVal) {
+  const sel = document.getElementById("cfg-model-select");
+  if (!sel) return;
+  const list = [...new Set([...(models || []), ...(currentVal ? [currentVal] : [])])].filter(Boolean);
+  CURRENT_MODEL_LIST = list;
+  sel.innerHTML = list.map(m => `<option value="${escAttr(m)}">${escHtml(m)}</option>`).join("") +
+    `<option value="__custom__">自定义输入…</option>`;
+  sel.value = list.includes(currentVal) ? currentVal : "__custom__";
+}
+
+function onModelSelectChange() {
+  const sel = document.getElementById("cfg-model-select");
+  if (sel.value === "__custom__") {
+    elModel.focus();
+    elModel.select();
+    return;
+  }
+  elModel.value = sel.value;
+  saveCfg();
+}
+
+function detectPresetModels(url) {
+  const u = (url || "").toLowerCase();
+  for (const p of Object.values(PRESETS)) {
+    if (u.includes(new URL(p.url).hostname)) return p.models;
+  }
+  return PRESETS.deepseek.models;
+}
+
+async function fetchRemoteModels() {
+  const st = document.getElementById("models-status");
+  const btn = document.getElementById("fetch-models-btn");
+  btn.disabled = true;
+  st.textContent = "正在从接口拉取可用模型列表…";
+  try {
+    const res = await fetch("/api/models", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base_url: elUrl.value.trim(), api_key: elKey.value.trim() }),
+    }).then(r => r.json());
+    if (res.error) {
+      st.innerHTML = `<span style="color:var(--danger)">${escHtml(res.error)}</span>`;
+    } else if (res.models && res.models.length) {
+      renderModelSelect(res.models, elModel.value.trim() || res.models[0]);
+      st.innerHTML = `<span class="badge-ok">✓ 已拉取 ${res.models.length} 个可用模型</span>`;
+    } else {
+      st.textContent = "接口未返回模型列表，可手动输入模型名。";
+    }
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--danger)">拉取失败：${escHtml(e.message)}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function updateConciseBtn() {
+  const b = document.getElementById("concise-btn");
+  if (!b) return;
+  b.textContent = CONCISE_MODE ? "简洁" : "详细";
+  b.classList.toggle("btn-gold-outline", CONCISE_MODE);
+}
+function toggleConcise() {
+  CONCISE_MODE = !CONCISE_MODE;
+  localStorage.setItem("poe2_concise", String(CONCISE_MODE));
+  updateConciseBtn();
+}
+
+function saveCfg() {
+  localStorage.setItem("poe2_base_url", elUrl.value);
+  localStorage.setItem("poe2_model", elModel.value);
+  localStorage.setItem("poe2_fast_model", elFastModel.value);
+  localStorage.setItem("poe2_api_key", elKey.value);
+  document.getElementById("model-badge").textContent = elModel.value || "";
+  const sel = document.getElementById("cfg-model-select");
+  if (sel) {
+    sel.value = CURRENT_MODEL_LIST.includes(elModel.value) ? elModel.value : "__custom__";
+  }
+}
+[elUrl, elModel, elFastModel, elKey].forEach(el => el.addEventListener("input", saveCfg));
+
+function applyPreset(name) {
+  elUrl.value = PRESETS[name].url;
+  elModel.value = PRESETS[name].model;
+  renderModelSelect(PRESETS[name].models, PRESETS[name].model);
+  document.getElementById("models-status").textContent = "";
+  saveCfg();
+}
+const RS_KEYS = [
+  "temperature", "require_tool_first", "single_max_steps", "expert_max_steps",
+  "limit_uniques", "limit_mods", "limit_skills", "limit_rank_top_n",
+  "limit_passives", "limit_anoints", "limit_keywords",
+  "limit_mech_uniques", "limit_mech_mods", "limit_mech_skills",
+];
+
+function switchSettingsPane(pane) {
+  ["api", "limits", "stats"].forEach(p => {
+    document.getElementById("snav-" + p).classList.toggle("active", p === pane);
+    document.getElementById("spane-" + p).classList.toggle("active", p === pane);
+  });
+}
+
+async function loadRuntimeSettingsUI() {
+  try {
+    const res = await fetch("/api/settings").then(r => r.json());
+    const s = res.settings || {};
+    RS_KEYS.forEach(k => {
+      const el = document.getElementById("rs-" + k);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = !!s[k];
+      else el.value = s[k] ?? "";
+    });
+  } catch (_) {}
+}
+
+async function saveRuntimeSettingsUI() {
+  saveCfg();
+  const payload = {};
+  RS_KEYS.forEach(k => {
+    const el = document.getElementById("rs-" + k);
+    if (!el) return;
+    payload[k] = el.type === "checkbox" ? el.checked : Number(el.value);
+  });
+  const st = document.getElementById("rs-status");
+  st.textContent = "保存中…";
+  try {
+    const res = await fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings: payload }),
+    }).then(r => r.json());
+    if (res.ok) {
+      st.innerHTML = '<span class="badge-ok">✓ 已保存并生效</span>';
+      setTimeout(() => openSettings(false), 350);
+    } else {
+      st.innerHTML = `<span style="color:var(--danger)">${escHtml(res.error || "保存失败")}</span>`;
+    }
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--danger)">${escHtml(e.message)}</span>`;
+  }
+}
+
+async function resetRuntimeSettings() {
+  const res = await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reset: true }),
+  }).then(r => r.json());
+  if (res.ok) {
+    await loadRuntimeSettingsUI();
+    document.getElementById("rs-status").innerHTML = '<span class="badge-ok">✓ 已恢复默认参数</span>';
+  }
+}
+
+function openSettings(open) {
+  document.getElementById("settings-modal").classList.toggle("open", open);
+  if (open) {
+    document.getElementById("rs-status").textContent = "";
+    loadRuntimeSettingsUI();
+  }
+}
+function toggleKeyVis() {
+  elKey.type = elKey.type === "password" ? "text" : "password";
+}
+function toggleConvSidebar() {
+  if (window.innerWidth <= 960) {
+    const isConv = document.getElementById("pane-conv").classList.contains("mobile-active");
+    switchMobilePane(isConv ? "chat" : "conv");
+    return;
+  }
+  const shell = document.getElementById("app-shell");
+  shell.classList.toggle("sidebar-collapsed");
+  setTimeout(() => { if (TREE.loaded) { resizeTreeCanvas(); renderTree(); } }, 200);
+}
+function switchMobilePane(side) {
+  const map = { left: "atlas", right: "chat", conv: "conv", chat: "chat", atlas: "atlas" };
+  const target = map[side] || "chat";
+  ["conv", "chat", "atlas"].forEach(p => {
+    const el = document.getElementById("pane-" + p);
+    if (el) el.classList.toggle("mobile-active", p === target);
+  });
+}
+function switchLeftTab(tab) {
+  ["uniques", "mods", "skills", "tree", "asc", "anoint", "logic"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("active", tab === t);
+    document.getElementById("view-" + t).classList.toggle("active", tab === t);
+  });
+  if (tab === "skills" && !document.getElementById("sk-grid").children.length) runSkillSearch();
+  if (tab === "tree") ensureTreeLoaded();
+  if (tab === "asc") ensureAscLoaded();
+  if (tab === "anoint") ensureAnointsLoaded();
+  if (tab === "logic") loadCustomLogic();
+}
+
+async function init() {
+  const [cfg, hoverData] = await Promise.all([
+    fetch("/api/config").then(r => r.json()),
+    fetch("/api/hover_data").then(r => r.json()),
+  ]);
+
+  HOVER_SKILLS = hoverData.skills || {};
+  HOVER_KEYWORDS = hoverData.keywords || {};
+
+  // 暗金名称索引（按名称长度降序，避免短名称截断长名称）
+  UNIQUE_INDEX = (cfg.unique_index || [])
+    .filter(x => x.name && x.name.length >= 2)
+    .sort((a, b) => b.name.length - a.name.length);
+  UNIQUE_NAME_TO_SLUG = {};
+  UNIQUE_INDEX.forEach(x => { UNIQUE_NAME_TO_SLUG[x.name] = x.slug; });
+
+  SKILL_INDEX = (cfg.skill_index || [])
+    .filter(x => x.name && x.name.length >= 2)
+    .sort((a, b) => b.name.length - a.name.length);
+
+  elUrl.value = localStorage.getItem("poe2_base_url") || cfg.default_base_url;
+  elModel.value = localStorage.getItem("poe2_model") || cfg.default_model;
+  elFastModel.value = localStorage.getItem("poe2_fast_model") || "";
+  elKey.value = localStorage.getItem("poe2_api_key") || "";
+  renderModelSelect(detectPresetModels(elUrl.value), elModel.value);
+  const savedMode = localStorage.getItem("poe2_agent_mode");
+  document.getElementById("agent-mode").value = (savedMode === "multi" || savedMode === "single") ? savedMode : "single";
+  updateConciseBtn();
+  document.getElementById("model-badge").textContent = elModel.value;
+
+  if (cfg.has_env_key) {
+    document.getElementById("env-hint").innerHTML = '<span class="badge-ok">✓ 已检测到后端 .env 中的 API_KEY</span>（此处留空将自动使用）';
+  }
+  const st = cfg.stats;
+  document.getElementById("stat-card").innerHTML =
+    `装备词缀：<strong style="color:var(--gold)">${st.total_records.toLocaleString()}</strong> 条（${st.category_count} 分类）<br/>` +
+    `传奇暗金：<strong style="color:var(--gold)">${st.unique_count}</strong> 件（含详情卡片与图标）<br/>` +
+    `独立技能库：<strong style="color:var(--gold)">${st.skill_count}</strong> 条 ｜ 机制词典：<strong style="color:var(--gold)">${st.keyword_count}</strong> 条<br/>` +
+    `天赋树节点：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 个（含无向图 BFS 算点）`;
+
+  const fillSel = (id, arr) => {
+    const sel = document.getElementById(id);
+    (arr || []).forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); });
+  };
+  fillSel("s-cat", st.categories);
+  fillSel("s-src", st.sources);
+  fillSel("u-tab", st.unique_tabs);
+  fillSel("u-cls", st.unique_classes);
+  refreshCustomTagOptions(st.unique_custom_tags || []);
+
+  // 默认加载暗金列表 & 恢复多对话会话
+  runUniqueSearch();
+  loadConversations();
+}
+
+/* ==================== 多对话管理（localStorage 持久化） ==================== */
+function saveConversations() {
+  try {
+    // 最多保留最近 30 个对话，防止超出浏览器存储配额
+    const trimmed = conversations.slice(0, 30);
+    localStorage.setItem(CONV_STORAGE_KEY, JSON.stringify({ activeConvId, conversations: trimmed }));
+  } catch (e) {}
+}
+
+function getActiveConv() {
+  return conversations.find(c => c.id === activeConvId);
+}
+
+function loadConversations() {
+  try {
+    const raw = localStorage.getItem(CONV_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.conversations) && parsed.conversations.length) {
+        conversations = parsed.conversations;
+        activeConvId = parsed.activeConvId && conversations.some(c => c.id === parsed.activeConvId)
+          ? parsed.activeConvId
+          : conversations[0].id;
+        renderConvBar();
+        renderActiveConvMessages();
+        return;
+      }
+    }
+  } catch (e) {}
+  createNewConversation();
+}
+
+function createNewConversation() {
+  if (isBusy) stopChat();
+  const id = "conv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  conversations.unshift({ id, title: "新对话", messages: [] });
+  activeConvId = id;
+  saveConversations();
+  renderConvBar();
+  renderActiveConvMessages();
+  elInput.focus();
+}
+
+function switchConversation(id) {
+  if (id === activeConvId) return;
+  if (isBusy) stopChat();
+  activeConvId = id;
+  saveConversations();
+  renderConvBar();
+  renderActiveConvMessages();
+}
+
+function deleteConversation(id, evt) {
+  if (evt) evt.stopPropagation();
+  if (isBusy && id === activeConvId) stopChat();
+  conversations = conversations.filter(c => c.id !== id);
+  if (!conversations.length) {
+    createNewConversation();
+    return;
+  }
+  if (activeConvId === id) {
+    activeConvId = conversations[0].id;
+  }
+  saveConversations();
+  renderConvBar();
+  renderActiveConvMessages();
+}
+
+function clearCurrentChat() {
+  if (isBusy) stopChat();
+  const conv = getActiveConv();
+  if (!conv) return;
+  conv.messages = [];
+  conv.title = "新对话";
+  saveConversations();
+  renderConvBar();
+  renderActiveConvMessages();
+}
+
+function renameConversation(id, evt) {
+  if (evt) evt.stopPropagation();
+  const conv = conversations.find(c => c.id === id);
+  if (!conv) return;
+  const next = window.prompt("给这个对话起个名字：", conv.title || "新对话");
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (!trimmed) return;
+  conv.title = trimmed;
+  conv.customTitle = true;
+  saveConversations();
+  renderConvBar();
+}
+
+function renderConvBar() {
+  const list = document.getElementById("conv-list");
+  const hdrTitle = document.getElementById("active-conv-title");
+  const active = getActiveConv();
+  if (hdrTitle) hdrTitle.textContent = active ? active.title : "新对话";
+  if (!list) return;
+  list.innerHTML = conversations.map(c => `
+    <div class="conv-item ${c.id === activeConvId ? "active" : ""}" onclick="switchConversation('${escAttr(c.id)}')" ondblclick="renameConversation('${escAttr(c.id)}', event)" title="${escAttr(c.title)}（双击可重命名）">
+      <span class="conv-item-title">${escHtml(c.title)}</span>
+      <span class="conv-item-actions">
+        <button class="conv-icon-btn" title="重命名" onclick="renameConversation('${escAttr(c.id)}', event)">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button class="conv-icon-btn del" title="删除此对话" onclick="deleteConversation('${escAttr(c.id)}', event)">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </span>
+    </div>
+  `).join("");
+}
+
+function renderActiveConvMessages() {
+  const conv = getActiveConv();
+  elScroll.innerHTML = "";
+  chatHistory = [];
+  if (!conv || !conv.messages.length) {
+    elScroll.innerHTML = WELCOME_HTML;
+    return;
+  }
+  for (const m of conv.messages) {
+    if (m.role === "user" || m.role === "assistant") {
+      chatHistory.push({ role: m.role, content: m.content });
+    }
+    appendMessage(m.role, m.content, m.toolTrace, m.toolSkills, m.routeInfo, m.expertTrace, m.passivePath, false, m.elapsedSec);
+  }
+  elScroll.scrollTop = elScroll.scrollHeight;
+}
+
+function refreshCustomTagOptions(allTags) {
+  const sel = document.getElementById("u-tag");
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">全部</option>';
+  const dl = document.getElementById("custom-tag-list");
+  dl.innerHTML = "";
+  allTags.forEach(t => {
+    const o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o);
+    const d = document.createElement("option"); d.value = t; dl.appendChild(d);
+  });
+  if (allTags.includes(cur)) sel.value = cur;
+}
+
+/* ==================== 悬浮 Tooltip（技能 & 机制关键词） ==================== */
+function renderSkillTooltip(sk) {
+  return `
+    <div class="tt-skill-hdr">
+      ${sk.icon_web_path ? `<img src="${escAttr(sk.icon_web_path)}" />` : ""}
+      <div>
+        <div class="tt-skill-name">${escHtml(sk.name)}</div>
+        <div class="tt-skill-type">${escHtml(sk.type_line || sk.english_name)}</div>
+      </div>
+    </div>
+    <div class="tt-skill-body">
+      ${sk.tags ? `<div style="color:#9da8be;margin-bottom:4px">${escHtml(sk.tags)}</div>` : ""}
+      ${(sk.properties || []).map(p => `<div style="color:#d7dce8">${escHtml(p)}</div>`).join("")}
+      ${sk.requirements ? `<div style="color:#a4aebf;margin-top:3px">${escHtml(sk.requirements)}</div>` : ""}
+      ${sk.description ? `<div style="color:#8fc7a2;font-style:italic;margin:7px 0;padding-top:6px;border-top:1px solid #263142">${escHtml(sk.description)}</div>` : ""}
+      ${(sk.explicit_mods || []).length ? `<div style="color:#8b9dff;padding-top:5px;border-top:1px solid #263142">${sk.explicit_mods.map(m => escHtml(m)).join("<br/>")}</div>` : ""}
+      ${(sk.quality_mods || []).length ? `<div style="color:#d9a45b;margin-top:6px;padding-top:5px;border-top:1px solid #263142"><strong>品质额外效果：</strong><br/>${sk.quality_mods.map(m => escHtml(m)).join("<br/>")}</div>` : ""}
+    </div>`;
+}
+
+function showTooltip(html, evt) {
+  elTooltip.innerHTML = html;
+  elTooltip.style.display = "block";
+  moveTooltip(evt);
+}
+function moveTooltip(evt) {
+  if (elTooltip.style.display === "none") return;
+  const pad = 14;
+  const w = elTooltip.offsetWidth || 340;
+  const h = elTooltip.offsetHeight || 180;
+  let x = evt.clientX + pad;
+  let y = evt.clientY + pad;
+  if (x + w > window.innerWidth - 8) x = Math.max(8, evt.clientX - w - pad);
+  if (y + h > window.innerHeight - 8) y = Math.max(8, window.innerHeight - h - 8);
+  elTooltip.style.left = x + "px";
+  elTooltip.style.top = y + "px";
+}
+function hideTooltip() { elTooltip.style.display = "none"; }
+
+document.addEventListener("mousemove", e => {
+  // 技能改为点击进入详情页，仅机制关键词保留轻量悬浮解释
+  const kwEl = e.target.closest("[data-kw]");
+  if (kwEl) {
+    const kw = HOVER_KEYWORDS[kwEl.dataset.kw];
+    if (kw) {
+      showTooltip(`<div class="tt-kw-hdr">${escHtml(kw.name)}</div><div class="tt-kw-body">${escHtml(kw.description)}</div>`, e);
+      return;
+    }
+  }
+  hideTooltip();
+});
+
+/* ==================== 左侧：暗金列表 & 游戏内风格详情 ==================== */
+function highlightModLine(text, keywordsUsed, grantedSkills) {
+  let out = escHtml(text);
+  // 1. 高亮自带技能名（点击直接进入技能详情页）
+  (grantedSkills || []).forEach(sk => {
+    if (!sk.name || !sk.slug) return;
+    const escName = escHtml(sk.name);
+    out = out.split(escName).join(
+      `${sk.icon_web_path ? `<img class="poe-skill-icon" src="${escAttr(sk.icon_web_path)}" /> ` : ""}<span class="skill-hover" onclick="openSkillDetail('${escAttr(sk.slug)}')" title="点击进入「${escAttr(sk.name)}」完整详情页">${escName}</span>`
+    );
+  });
+  // 2. 高亮机制关键词（单次正则替换，避免短词二次替换进 data-kw 属性破坏 HTML）
+  const kws = (keywordsUsed || [])
+    .filter(k => k && HOVER_KEYWORDS[k])
+    .sort((a, b) => b.length - a.length);
+  if (kws.length) {
+    const kwRe = new RegExp(kws.map(k => escHtml(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+    const parts = out.split(/(<[^>]+>)/g);
+    for (let i = 0; i < parts.length; i += 2) {
+      parts[i] = parts[i].replace(kwRe, m => `<span class="kw-hover" data-kw="${escAttr(m)}">${m}</span>`);
+    }
+    out = parts.join("");
+  }
+  return out;
+}
+
+function showUniqueList() {
+  document.getElementById("uniques-detail-mode").style.display = "none";
+  document.getElementById("uniques-list-mode").style.display = "flex";
+}
+
+async function openUniqueDetail(slug) {
+  switchLeftTab("uniques");
+  switchMobilePane("left");
+  const u = await fetch("/api/unique/" + encodeURIComponent(slug)).then(r => r.json());
+  if (u.error) return;
+  CURRENT_DETAIL_ITEM = u;
+  document.getElementById("uniques-list-mode").style.display = "none";
+  document.getElementById("uniques-detail-mode").style.display = "flex";
+
+  const props = (u.detailed_properties && u.detailed_properties.length) ? u.detailed_properties : (u.properties || []);
+  const container = document.getElementById("unique-detail-container");
+  container.innerHTML = `
+    <div class="poe-card">
+      <div class="poe-header">
+        <div class="poe-name">${escHtml(u.name)}</div>
+        ${u.base_type ? `<div class="poe-base">${escHtml(u.base_type)}</div>` : ""}
+      </div>
+      <div class="poe-body">
+        ${u.image_web_path ? `<img class="poe-art" src="${escAttr(u.image_web_path)}" alt="${escAttr(u.name)}" />` : ""}
+        ${props.length ? props.map(p => `<div class="poe-prop">${escHtml(p)}</div>`).join("") : `<div class="poe-prop">${escHtml(u.item_class)}</div>`}
+        ${u.requirements ? `<div class="poe-sep"></div><div class="poe-req">${escHtml(u.requirements)}</div>` : ""}
+        ${(u.implicit_mods || []).length ? `<div class="poe-sep"></div>` + u.implicit_mods.map(m => `<div class="poe-imp">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("") : ""}
+        ${(u.explicit_mods || []).length ? `<div class="poe-sep"></div>` + u.explicit_mods.map(m => `<div class="poe-mod">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("") : ""}
+        ${u.corrupted ? `<div class="poe-corrupted">已腐化</div>` : ""}
+        ${(u.cultivated_mods || []).length ? `<div class="poe-cult-box"><div class="poe-cult-title">Cultivated 变异词缀池</div>${u.cultivated_mods.map(m => `<div class="poe-cult-mod">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("")}</div>` : ""}
+        ${u.flavour_text ? `<div class="poe-sep"></div><div class="poe-flavour">${escHtml(u.flavour_text).replace(/\n/g, "<br/>")}</div>` : ""}
+        ${u.english_name ? `<div class="poe-eng">${escHtml(u.english_name)}</div>` : ""}
+      </div>
+    </div>
+
+    <div class="detail-tags-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:12px;color:var(--gold)">手动自定义标签（同步给 AI 检索）</strong>
+        <a href="${escAttr(u.url)}" target="_blank" style="font-size:12px;color:#70c8ff;text-decoration:none">编年史原页 ↗</a>
+      </div>
+      <div class="unique-tags-row" id="detail-tags-row">${renderDetailTagRow(u.slug, u.custom_tags || [])}</div>
+    </div>
+  `;
+  document.getElementById("uniques-detail-mode").scrollTop = 0;
+}
+
+function renderDetailTagRow(slug, tags) {
+  const s = escAttr(slug);
+  const pills = tags.map(t =>
+    `<span class="utag">${escHtml(t)}<button onclick="removeDetailTag('${s}', ${escAttr(JSON.stringify(t))})">×</button></span>`
+  ).join("");
+  return pills +
+    `<input class="utag-input" list="custom-tag-list" placeholder="+ 输入标签回车" onkeydown="if(event.key==='Enter'){addDetailTag('${s}', this)}" />` +
+    `<button class="btn" style="padding:3px 9px;border-radius:99px" onclick="addDetailTag('${s}', this.previousElementSibling)">+ 添加</button>`;
+}
+
+async function saveDetailTags(slug, newTags) {
+  const res = await fetch("/api/unique_tags", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug, tags: newTags }),
+  }).then(r => r.json());
+  if (res.error) return;
+  if (CURRENT_DETAIL_ITEM && CURRENT_DETAIL_ITEM.slug === slug) {
+    CURRENT_DETAIL_ITEM.custom_tags = res.tags;
+  }
+  const row = document.getElementById("detail-tags-row");
+  if (row) row.innerHTML = renderDetailTagRow(slug, res.tags);
+  refreshCustomTagOptions(res.all_tags || []);
+}
+function addDetailTag(slug, inputEl) {
+  const raw = (inputEl.value || "").trim();
+  if (!raw) return;
+  const cur = (CURRENT_DETAIL_ITEM && CURRENT_DETAIL_ITEM.custom_tags) || [];
+  const merged = [...cur];
+  raw.split(/[\s,，、]+/).map(s => s.trim()).filter(Boolean).forEach(t => { if (!merged.includes(t)) merged.push(t); });
+  inputEl.value = "";
+  saveDetailTags(slug, merged);
+}
+function removeDetailTag(slug, tag) {
+  const cur = (CURRENT_DETAIL_ITEM && CURRENT_DETAIL_ITEM.custom_tags) || [];
+  saveDetailTags(slug, cur.filter(t => t !== tag));
+}
+
+async function runUniqueSearch() {
+  showUniqueList();
+  const payload = {
+    keywords: document.getElementById("u-kw").value,
+    tab: document.getElementById("u-tab").value,
+    item_class: document.getElementById("u-cls").value,
+    custom_tag: document.getElementById("u-tag").value,
+    only_cultivated: document.getElementById("u-cult").checked,
+  };
+  const data = await fetch("/api/search_uniques", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).then(r => r.json());
+
+  document.getElementById("u-meta").textContent =
+    `共 ${data.matched_count} 件暗金` + (data.truncated ? "（显示前 60 件，点击卡片看详情）" : "（点击卡片看游戏内详情与悬停技能）");
+
+  document.getElementById("u-grid").innerHTML = data.items.map(u => `
+    <div class="u-list-card" onclick="openUniqueDetail('${escAttr(u.slug)}')">
+      ${u.image_web_path ? `<img class="u-list-img" src="${escAttr(u.image_web_path)}" loading="lazy" />` : ""}
+      <div style="min-width:0;flex:1">
+        <div class="u-list-name">${escHtml(u.name)}</div>
+        <div class="u-list-sub">${escHtml(u.base_type || u.item_class)} · ${escHtml(u.item_class)}</div>
+        <div class="u-list-preview">${(u.explicit_mods || []).slice(0, 3).map(m => escHtml(m)).join("<br/>")}</div>
+        ${(u.custom_tags || []).length ? `<div style="margin-top:4px">${u.custom_tags.map(t => `<span class="tag-pill" style="color:var(--gold);border-color:var(--gold)">${escHtml(t)}</span>`).join("")}</div>` : ""}
+      </div>
+    </div>`).join("");
+}
+document.getElementById("u-kw").addEventListener("keydown", e => { if (e.key === "Enter") runUniqueSearch(); });
+
+/* ==================== 左侧：词缀查库 & 技能库 & 知识逻辑 ==================== */
+async function runModSearch() {
+  const payload = {
+    keywords: document.getElementById("s-kw").value,
+    category: document.getElementById("s-cat").value,
+    source: document.getElementById("s-src").value,
+    affix_type: document.getElementById("s-type").value,
+    min_number: document.getElementById("s-min").value,
+  };
+  const data = await fetch("/api/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).then(r => r.json());
+  document.getElementById("s-meta").textContent = `命中 ${data.matched_raw_rows} 条，聚合后 ${data.grouped_count} 条`;
+  document.getElementById("s-tbody").innerHTML = data.items.map(it => `
+    <tr>
+      <td>${escHtml(it.source)}</td>
+      <td>${escHtml(it.affix_type)}</td>
+      <td>${escHtml(it.name)}</td>
+      <td>${escHtml(it.level)}</td>
+      <td>${escHtml(it.text)}</td>
+      <td>${escHtml(it.weight)}</td>
+      <td>${it.categories.map(c => `<span class="tag-pill">${escHtml(c)}</span>`).join("")}</td>
+    </tr>`).join("");
+}
+document.getElementById("s-kw").addEventListener("keydown", e => { if (e.key === "Enter") runModSearch(); });
+
+function showSkillList() {
+  document.getElementById("skills-detail-mode").style.display = "none";
+  document.getElementById("skills-list-mode").style.display = "flex";
+}
+
+let CURRENT_SUP_ITEMS = [];
+function filterSupGrid(query) {
+  const q = (query || "").trim().toLowerCase();
+  const list = q
+    ? CURRENT_SUP_ITEMS.filter(x => (x.name || "").toLowerCase().includes(q) || (x.description || "").toLowerCase().includes(q))
+    : CURRENT_SUP_ITEMS;
+  const grid = document.getElementById("sup-grid-body");
+  if (!grid) return;
+  grid.innerHTML = list.map(x => `
+    <div class="sup-item" onclick="openSkillDetail('${escAttr(x.slug)}')">
+      ${x.icon_web_path ? `<img src="${escAttr(x.icon_web_path)}" loading="lazy" />` : ""}
+      <div style="min-width:0">
+        <div style="color:#7be3db;font-weight:600">${escHtml(x.name)}</div>
+        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(x.gem_color || x.category || "")}</div>
+      </div>
+    </div>`).join("");
+}
+
+async function openSkillDetail(slug) {
+  hideTooltip();
+  switchLeftTab("skills");
+  switchMobilePane("left");
+  const sk = await fetch("/api/skill/" + encodeURIComponent(slug)).then(r => r.json());
+  if (sk.error) return;
+  document.getElementById("skills-list-mode").style.display = "none";
+  document.getElementById("skills-detail-mode").style.display = "flex";
+
+  const lv = sk.level_effect || { headers: [], rows: [] };
+  const rec = sk.recommended_supports || [];
+  const supBy = sk.supported_by_items || [];
+  const supGems = sk.supported_gems_items || [];
+  CURRENT_SUP_ITEMS = supBy.length ? supBy : supGems;
+  const supTitle = supBy.length ? `Supported By 可连辅助宝石（${supBy.length}）` : (supGems.length ? `Supported Gem 可辅助技能（${supGems.length}）` : "");
+
+  const box = document.getElementById("skill-detail-container");
+  box.innerHTML = `
+    <div class="skill-card-main">
+      <div class="skill-card-hdr">
+        ${sk.icon_web_path ? `<img src="${escAttr(sk.icon_web_path)}" />` : ""}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:18px;font-weight:700;color:#54e1d6">${escHtml(sk.name)} <span style="font-size:12px;color:#8cb8bc;font-weight:400">${escHtml(sk.english_name || "")}</span></div>
+          <div style="font-size:12px;color:#9eb5b8;margin-top:2px">${escHtml(sk.category || "")} · ${escHtml(sk.gem_color || "")} ${sk.type_line ? "· " + escHtml(sk.type_line) : ""}</div>
+        </div>
+        <a href="${escAttr(sk.url)}" target="_blank" style="font-size:12px;color:#70c8ff;text-decoration:none;white-space:nowrap">编年史 ↗</a>
+      </div>
+      <div class="skill-card-body">
+        ${sk.tags ? `<div style="color:#a9b4c9"><strong>标签：</strong>${escHtml(sk.tags)}</div>` : ""}
+        ${sk.active_types ? `<div style="color:#8f9bb3;font-size:12px"><strong>Active Type：</strong>${escHtml(sk.active_types)}</div>` : ""}
+        ${(sk.properties || []).length ? `<div style="color:#dce2ef">${sk.properties.map(p => escHtml(p)).join(" ｜ ")}</div>` : ""}
+        ${sk.requirements ? `<div style="color:#b8c0d4">${escHtml(sk.requirements)}</div>` : ""}
+        ${(sk.from_sources || []).length ? `<div style="color:#c9b48a;font-size:12px"><strong>来源：</strong>${sk.from_sources.map(f => escHtml(f)).join("；")}</div>` : ""}
+        ${sk.description ? `<div style="color:#96d4a8;font-style:italic;padding-top:6px;border-top:1px solid #22303c">${escHtml(sk.description).replace(/\n/g, "<br/>")}</div>` : ""}
+        ${(sk.explicit_mods || []).length ? `<div style="color:#8b9dff;padding-top:6px;border-top:1px solid #22303c">${sk.explicit_mods.map(m => "• " + escHtml(m)).join("<br/>")}</div>` : ""}
+        ${(sk.quality_mods || []).length ? `<div style="color:var(--gold);padding-top:6px;border-top:1px solid #22303c"><strong>品质额外效果：</strong>${sk.quality_mods.map(m => escHtml(m)).join(" / ")}</div>` : ""}
+      </div>
+    </div>
+
+    ${rec.length ? `
+      <div class="skill-section">
+        <div class="skill-sec-hdr">Recommended Support Gems 推荐辅助宝石</div>
+        <div>
+          ${rec.map(r => `
+            <div class="rec-tier-row">
+              <span class="rec-tier-badge">T${escHtml(r.tier)}</span>
+              <div style="flex:1">${r.gems.map(g => `<span class="rec-gem-chip" onclick="openSkillDetail('${escAttr(g.slug)}')">${escHtml(g.name)}</span>`).join("")}</div>
+            </div>`).join("")}
+        </div>
+      </div>` : ""}
+
+    ${lv.rows && lv.rows.length ? `
+      <div class="skill-section">
+        <div class="skill-sec-hdr">Level Effect 等级数值表（共 ${lv.rows.length} 级）</div>
+        <div class="level-table-wrap">
+          <table class="level-table">
+            <thead><tr>${lv.headers.map(h => `<th>${escHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>${lv.rows.map(row => `<tr>${row.map(c => `<td>${escHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>` : ""}
+
+    ${CURRENT_SUP_ITEMS.length ? `
+      <div class="skill-section">
+        <div class="skill-sec-hdr">
+          <span>${escHtml(supTitle)}</span>
+          <input style="width:190px;padding:4px 8px;font-size:12px" placeholder="筛选宝石名称…" oninput="filterSupGrid(this.value)" />
+        </div>
+        <div class="sup-grid" id="sup-grid-body"></div>
+      </div>` : ""}
+  `;
+  if (CURRENT_SUP_ITEMS.length) filterSupGrid("");
+  document.getElementById("skills-detail-mode").scrollTop = 0;
+}
+
+async function runSkillSearch() {
+  showSkillList();
+  const data = await fetch("/api/search_skills", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      keywords: document.getElementById("sk-kw").value,
+      category: document.getElementById("sk-cat").value,
+      gem_color: document.getElementById("sk-col").value,
+    }),
+  }).then(r => r.json());
+  document.getElementById("sk-meta").textContent = `共命中 ${data.matched_count} 个宝石/技能` + (data.truncated ? "（显示前 80 个，点击卡片进入完整详情页）" : "（点击卡片进入完整详情页）");
+  document.getElementById("sk-grid").innerHTML = data.items.map(sk => `
+    <div class="u-list-card" onclick="openSkillDetail('${escAttr(sk.slug)}')">
+      ${sk.icon_web_path ? `<img class="u-list-img" src="${escAttr(sk.icon_web_path)}" loading="lazy" />` : ""}
+      <div style="min-width:0;flex:1">
+        <div class="u-list-name" style="color:#54e1d6">${escHtml(sk.name)} <span style="font-size:11px;color:var(--muted);font-weight:400">${escHtml(sk.type_line || sk.category)}</span></div>
+        <div class="u-list-sub">${escHtml(sk.gem_color || "")} ${sk.tags ? "· " + escHtml(sk.tags) : ""}</div>
+        <div class="u-list-preview">${(sk.explicit_mods || []).slice(0, 3).map(m => escHtml(m)).join("<br/>")}</div>
+      </div>
+    </div>`).join("");
+}
+document.getElementById("sk-kw").addEventListener("keydown", e => { if (e.key === "Enter") runSkillSearch(); });
+
+async function loadCustomLogic() {
+  const res = await fetch("/api/custom_logic").then(r => r.json());
+  const ed = document.getElementById("logic-editor");
+  ed.value = res.content || "";
+  document.getElementById("logic-status").textContent = `已加载（${ed.value.length} 字）`;
+}
+async function saveCustomLogic() {
+  const ed = document.getElementById("logic-editor");
+  const st = document.getElementById("logic-status");
+  st.textContent = "保存中…";
+  const res = await fetch("/api/custom_logic", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: ed.value }),
+  }).then(r => r.json());
+  st.innerHTML = res.ok ? `<span class="badge-ok">✓ 已保存生效（${res.length} 字）</span>` : "保存失败";
+}
+document.getElementById("logic-editor").addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveCustomLogic(); }
+});
+
+/* ==================== 右侧：AI 对话 + 自动识别暗金链接 & 左侧联动 ==================== */
+function findMentionedUniques(rawText) {
+  // 优先识别「重点推荐」的暗金（出现在标题、加粗、图片语法中），其次才是正文顺带提及的暗金
+  const featured = [];
+  const normal = [];
+  const seen = new Set();
+
+  const isFeatured = (text, name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // 命中图片 ![名称]、加粗 **...名称...** 或 Markdown 标题行 # ...名称
+    const re = new RegExp(`(!\\[${escaped}\\]|\\*\\*[^\\n*]{0,20}${escaped}[^\\n*]{0,20}\\*\\*|^#{1,4}\\s+[^\\n]*${escaped})`, "m");
+    return re.test(text);
+  };
+
+  const hits = [];
+  for (const item of UNIQUE_INDEX) {
+    const idx = rawText.indexOf(item.name);
+    if (idx !== -1) {
+      hits.push({
+        idx,
+        name: item.name,
+        slug: item.slug,
+        item_class: item.item_class || "",
+        featured: isFeatured(rawText, item.name),
+      });
+    }
+  }
+  // 重点推荐优先，同级别按首次出现位置排序
+  hits.sort((a, b) => (b.featured - a.featured) || (a.idx - b.idx) || (b.name.length - a.name.length));
+  const nameCounts = {};
+  hits.forEach(h => { nameCounts[h.name] = (nameCounts[h.name] || 0) + 1; });
+  for (const h of hits) {
+    if (!seen.has(h.slug)) {
+      seen.add(h.slug);
+      const label = nameCounts[h.name] > 1 && h.item_class ? `${h.name}(${h.item_class})` : h.name;
+      (h.featured ? featured : normal).push({ name: h.name, label, slug: h.slug });
+    }
+  }
+  return [...featured, ...normal];
+}
+
+function findMentionedSkills(rawText, toolSkills) {
+  const fromToolSlugs = new Set((toolSkills || []).map(x => x.slug));
+  const pool = [...(toolSkills || [])];
+  SKILL_INDEX.forEach(s => {
+    if (!fromToolSlugs.has(s.slug) && !SKILL_STOPWORDS.has(s.name)) {
+      pool.push(s);
+    }
+  });
+
+  const hits = [];
+  const seen = new Set();
+  for (const item of pool) {
+    if (seen.has(item.slug)) continue;
+    const idx = rawText.indexOf(item.name);
+    if (idx !== -1) {
+      seen.add(item.slug);
+      hits.push({
+        idx,
+        name: item.name,
+        slug: item.slug,
+        category: item.category || "",
+        fromTool: fromToolSlugs.has(item.slug),
+      });
+    }
+  }
+  // 本轮工具返回的技能优先，其次按在回复中首次出现顺序
+  hits.sort((a, b) => (b.fromTool - a.fromTool) || (a.idx - b.idx) || (b.name.length - a.name.length));
+  // 同名去重（如重名技能只留第一条）
+  const out = [];
+  const seenName = new Set();
+  for (const h of hits) {
+    if (!seenName.has(h.name)) {
+      seenName.add(h.name);
+      out.push(h);
+    }
+  }
+  return out;
+}
+
+function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills) {
+  const all = [
+    ...(mentionedUniques || []).map(u => ({ type: "unique", name: u.name, slug: u.slug })),
+    ...(mentionedSkills || []).map(s => ({ type: "skill", name: s.name, slug: s.slug })),
+  ];
+  if (!all.length) return htmlStr;
+  // 按名称长度降序，且同一位置避免重复套标签
+  all.sort((a, b) => b.name.length - a.name.length);
+  const parts = htmlStr.split(/(<[^>]+>)/g);
+  for (let i = 0; i < parts.length; i += 2) {
+    let seg = parts[i];
+    for (const ent of all) {
+      const en = escHtml(ent.name);
+      if (!seg.includes(en)) continue;
+      const replacement = ent.type === "unique"
+        ? `<a class="unique-ref" href="javascript:void(0)" onclick="openUniqueDetail('${escAttr(ent.slug)}')" title="点击在左侧查看暗金「${escAttr(ent.name)}」">${en}</a>`
+        : `<a class="skill-ref" href="javascript:void(0)" onclick="openSkillDetail('${escAttr(ent.slug)}')" title="点击在左侧查看技能「${escAttr(ent.name)}」详情与等级表">${en}</a>`;
+      // 用占位符防止后续短词替换进已生成的标签里
+      const subParts = seg.split(/(<[^>]+>)/g);
+      for (let j = 0; j < subParts.length; j += 2) {
+        if (subParts[j].includes(en)) subParts[j] = subParts[j].split(en).join(replacement);
+      }
+      seg = subParts.join("");
+    }
+    parts[i] = seg;
+  }
+  return parts.join("");
+}
+
+function renderMarkdown(md, mentionedUniques, mentionedSkills) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  let html = "", inList = false, inTable = false;
+
+  const fmtInline = s => escHtml(s)
+    .replace(/!\[([^\]]*)\]\((\/unique-images\/[^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy" />')
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+  const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+  const closeTable = () => { if (inTable) { html += "</tbody></table>"; inTable = false; } };
+
+  for (const line of lines) {
+    if (/^\s*\|.*\|\s*$/.test(line)) {
+      closeList();
+      const cells = line.trim().slice(1, -1).split("|").map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      if (!inTable) {
+        inTable = true;
+        html += "<table><thead><tr>" + cells.map(c => `<th>${fmtInline(c)}</th>`).join("") + "</tr></thead><tbody>";
+      } else {
+        html += "<tr>" + cells.map(c => `<td>${fmtInline(c)}</td>`).join("") + "</tr>";
+      }
+      continue;
+    } else {
+      closeTable();
+    }
+    if (/^###\s+/.test(line)) { closeList(); html += `<h3>${fmtInline(line.replace(/^###\s+/, ""))}</h3>`; }
+    else if (/^##\s+/.test(line)) { closeList(); html += `<h2>${fmtInline(line.replace(/^##\s+/, ""))}</h2>`; }
+    else if (/^#\s+/.test(line)) { closeList(); html += `<h1>${fmtInline(line.replace(/^#\s+/, ""))}</h1>`; }
+    else if (/^\s*[-*]\s+/.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${fmtInline(line.replace(/^\s*[-*]\s+/, ""))}</li>`;
+    } else if (line.trim() === "") {
+      closeList();
+    } else {
+      closeList();
+      html += `<p>${fmtInline(line)}</p>`;
+    }
+  }
+  closeList(); closeTable();
+  return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || []);
+}
+
+function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null) {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + role;
+
+  let mentioned = [];
+  let mentionedSkills = [];
+  if (role === "assistant" && content) {
+    mentioned = findMentionedUniques(content);
+    mentionedSkills = findMentionedSkills(content, toolSkills);
+  }
+
+  const timeTag = elapsedSec != null ? ` · 耗时 ${elapsedSec}s` : "";
+
+  // 多专家协作轨迹（如有）
+  if (expertTrace && expertTrace.length) {
+    const details = document.createElement("details");
+    details.className = "tools-box";
+    const rMode = (routeInfo && routeInfo.mode === "multi_expert")
+      ? `多专家并发协作：${(routeInfo.experts || []).join(" + ")} → 主控汇总`
+      : `智能路由 → ${(routeInfo && routeInfo.experts ? routeInfo.experts[0] : expertTrace[0].label)}`;
+    const totalCalls = (toolTrace || []).length;
+    details.innerHTML =
+      `<summary>${escHtml(rMode)}（${totalCalls} 次查库${timeTag}，点击展开）</summary>` +
+      (routeInfo && routeInfo.reason ? `<div style="margin-top:4px;color:var(--muted)">路由依据：${escHtml(routeInfo.reason)}</div>` : "") +
+      expertTrace.map(ex => `
+        <details class="expert-card">
+          <summary>${escHtml(ex.label)}（${ex.tool_count} 次查库）</summary>
+          ${ex.task ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">子任务：${escHtml(ex.task)}</div>` : ""}
+          ${(ex.tools || []).map(t => `<div class="tool-item">▸ ${escHtml(t.name)}(${escHtml(JSON.stringify(t.args))}) → ${escHtml(JSON.stringify(t.summary))}</div>`).join("")}
+          ${expertTrace.length > 1 && ex.summary ? `<div class="expert-report">${escHtml(ex.summary)}</div>` : ""}
+        </details>
+      `).join("");
+    wrap.appendChild(details);
+  } else if (toolTrace && toolTrace.length) {
+    const details = document.createElement("details");
+    details.className = "tools-box";
+    details.innerHTML = `<summary>已调用 ${toolTrace.length} 次本地数据库工具${timeTag}（点击展开）</summary>` +
+      toolTrace.map(t => `<div class="tool-item">▸ ${escHtml(t.name)}(${escHtml(JSON.stringify(t.args))})\n  摘要：${escHtml(JSON.stringify(t.summary))}</div>`).join("");
+    wrap.appendChild(details);
+  }
+
+  const routedSkillOnly = expertTrace && expertTrace.length === 1 && expertTrace[0].expert === "skill";
+  const usedSkillTool = routedSkillOnly || (toolTrace || []).some(t => /rank_skills_by_level|search_skills|get_skill_detail/.test(t.name));
+  const jumpToSkillFirst = mentionedSkills.length > 0 && (mentioned.length === 0 || routedSkillOnly || (usedSkillTool && !(expertTrace && expertTrace.length === 1 && expertTrace[0].expert === "gear")));
+
+  if (mentioned.length) {
+    const bar = document.createElement("div");
+    bar.className = "linked-bar";
+    bar.innerHTML = `<span class="linked-bar-label">联动暗金：</span>` +
+      mentioned.map((u, idx) =>
+        `<button class="linked-chip ${(!jumpToSkillFirst && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'unique', '${escAttr(u.slug)}')">${escHtml(u.label || u.name)}</button>`
+      ).join("");
+    wrap.appendChild(bar);
+  }
+
+  if (mentionedSkills.length) {
+    const sbar = document.createElement("div");
+    sbar.className = "linked-bar linked-bar-skill";
+    sbar.innerHTML = `<span class="linked-bar-label">联动技能：</span>` +
+      mentionedSkills.slice(0, 15).map((s, idx) =>
+        `<button class="linked-chip linked-chip-skill ${(jumpToSkillFirst && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'skill', '${escAttr(s.slug)}')">${escHtml(s.name)}</button>`
+      ).join("");
+    wrap.appendChild(sbar);
+  }
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (role === "assistant" ? " md" : "");
+  bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills) : escHtml(content).replace(/\n/g, "<br/>");
+  wrap.appendChild(bubble);
+
+  elScroll.appendChild(wrap);
+  elScroll.scrollTop = elScroll.scrollHeight;
+
+  // 自动联动左侧：仅在实时收到新回复时自动跳转（切换历史对话时不强切左侧）
+  if (autoJump && role === "assistant") {
+    if (passivePath && passivePath.legs && passivePath.legs.length) {
+      showPassivePathOnTree(passivePath);
+      if (window.innerWidth <= 900) switchMobilePane("right");
+    } else if (jumpToSkillFirst) {
+      openSkillDetail(mentionedSkills[0].slug);
+      if (window.innerWidth <= 900) switchMobilePane("right");
+    } else if (mentioned.length) {
+      openUniqueDetail(mentioned[0].slug);
+      if (window.innerWidth <= 900) switchMobilePane("right");
+    }
+  }
+  return wrap;
+}
+
+function selectLinkedChip(btn, type, slug) {
+  btn.closest(".msg").querySelectorAll(".linked-chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (type === "skill") openSkillDetail(slug);
+  else openUniqueDetail(slug);
+}
+
+function askExample(text) { elInput.value = text; sendChat(); }
+
+function setBusyUI(busy) {
+  isBusy = busy;
+  document.getElementById("send-btn").style.display = busy ? "none" : "inline-block";
+  document.getElementById("stop-btn").style.display = busy ? "inline-block" : "none";
+}
+
+function stopChat() {
+  if (!isBusy) return;
+  const reqId = currentRequestId;
+  if (reqId) {
+    fetch("/api/chat_cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request_id: reqId }),
+    }).catch(() => {});
+  }
+  if (currentAbortController) {
+    currentAbortController.abort();
+    currentAbortController = null;
+  }
+}
+
+async function sendChat() {
+  const text = elInput.value.trim();
+  if (!text || isBusy) return;
+  setBusyUI(true);
+  elInput.value = "";
+
+  currentAbortController = new AbortController();
+  currentRequestId = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+
+  const conv = getActiveConv();
+  if (conv && !conv.messages.length && !conv.customTitle) {
+    conv.title = text.slice(0, 14) + (text.length > 14 ? "…" : "");
+    renderConvBar();
+  }
+  if (conv) {
+    conv.messages.push({ role: "user", content: text });
+    saveConversations();
+  }
+
+  appendMessage("user", text);
+  chatHistory.push({ role: "user", content: text });
+
+  // 实时计时器 + 简化进度卡片
+  const loadingEl = document.createElement("div");
+  loadingEl.className = "msg assistant";
+  loadingEl.innerHTML = `
+    <div class="progress-card">
+      <div class="progress-hdr">
+        <div class="progress-title"><span class="pulse-dot"></span><span id="prog-latest">正在思考并检索本地数据库…</span></div>
+        <span class="progress-timer" id="prog-timer">0.0s</span>
+      </div>
+      <div class="progress-steps" id="prog-steps">
+        <div class="progress-step latest">▸ 准备发起请求…</div>
+      </div>
+    </div>`;
+  elScroll.appendChild(loadingEl);
+  elScroll.scrollTop = elScroll.scrollHeight;
+
+  const startMs = Date.now();
+  const reqIdForPoll = currentRequestId;
+  const timerHandle = setInterval(() => {
+    const elT = document.getElementById("prog-timer");
+    if (elT) elT.textContent = ((Date.now() - startMs) / 1000).toFixed(1) + "s";
+  }, 100);
+  const pollHandle = setInterval(async () => {
+    try {
+      const p = await fetch("/api/chat_progress/" + encodeURIComponent(reqIdForPoll)).then(r => r.json());
+      const steps = p.steps || [];
+      if (!steps.length) return;
+      const elLatest = document.getElementById("prog-latest");
+      const elList = document.getElementById("prog-steps");
+      if (elLatest) elLatest.textContent = steps[steps.length - 1];
+      if (elList) {
+        const recent = steps.slice(-4);
+        elList.innerHTML = recent.map((s, idx) =>
+          `<div class="progress-step ${idx === recent.length - 1 ? "latest" : ""}">${idx === recent.length - 1 ? "▸ " : "✓ "}${escHtml(s)}</div>`
+        ).join("");
+      }
+      elScroll.scrollTop = elScroll.scrollHeight;
+    } catch (_) {}
+  }, 450);
+
+  const stopTimers = () => { clearInterval(timerHandle); clearInterval(pollHandle); };
+
+  try {
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: currentAbortController.signal,
+      body: JSON.stringify({
+        messages: chatHistory,
+        base_url: elUrl.value.trim(),
+        api_key: elKey.value.trim(),
+        model: elModel.value.trim(),
+        fast_model: elFastModel.value.trim(),
+        concise: CONCISE_MODE,
+        request_id: currentRequestId,
+        mode: document.getElementById("agent-mode").value,
+      }),
+    });
+    const data = await resp.json();
+    stopTimers();
+    loadingEl.remove();
+    if (data.cancelled) {
+      appendMessage("error", "已手动停止本次回答。", null, null, null, null, null, false);
+      chatHistory.pop();
+      if (conv) { conv.messages.pop(); saveConversations(); }
+    } else if (!resp.ok || data.error) {
+      appendMessage("error", "请求失败：" + (data.error || resp.statusText), null, null, null, null, null, false);
+      chatHistory.pop();
+      if (conv) { conv.messages.pop(); saveConversations(); }
+    } else {
+      const elapsedSec = data.elapsed_sec ?? Number(((Date.now() - startMs) / 1000).toFixed(1));
+      chatHistory.push({ role: "assistant", content: data.reply });
+      if (conv) {
+        conv.messages.push({
+          role: "assistant",
+          content: data.reply,
+          toolTrace: data.tool_trace,
+          toolSkills: data.tool_skills,
+          routeInfo: data.route_info,
+          expertTrace: data.expert_trace,
+          passivePath: data.passive_path,
+          elapsedSec,
+        });
+        saveConversations();
+      }
+      appendMessage("assistant", data.reply, data.tool_trace, data.tool_skills, data.route_info, data.expert_trace, data.passive_path, true, elapsedSec);
+    }
+  } catch (err) {
+    stopTimers();
+    loadingEl.remove();
+    if (err.name === "AbortError") {
+      appendMessage("error", "已手动停止本次回答。", null, null, null, null, null, false);
+    } else {
+      appendMessage("error", "网络错误：" + err.message, null, null, null, null, null, false);
+    }
+    chatHistory.pop();
+    if (conv) { conv.messages.pop(); saveConversations(); }
+  } finally {
+    stopTimers();
+    currentAbortController = null;
+    currentRequestId = "";
+    setBusyUI(false);
+    elInput.focus();
+  }
+}
+
+elInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+/* ==================== 左侧：交互式天赋树 Canvas + BFS 最短路径 ==================== */
+const TREE = {
+  loaded: false,
+  loading: false,
+  nodes: {},
+  nodeList: [],
+  edges: [],
+  classStarts: {},
+  // viewport transform: screen = world * scale + offset
+  scale: 0.04,
+  ox: 0,
+  oy: 0,
+  dragging: false,
+  dragMoved: false,
+  lastX: 0,
+  lastY: 0,
+  hoverId: null,
+  startKey: "魔巫",
+  targetIds: [],
+  pathNodeSet: new Set(),
+  pathEdgeSet: new Set(),
+  searchHitSet: new Set(),
+  totalPoints: 0,
+};
+
+async function ensureTreeLoaded() {
+  if (TREE.loaded) {
+    resizeTreeCanvas();
+    renderTree();
+    return;
+  }
+  if (TREE.loading) return;
+  TREE.loading = true;
+  document.getElementById("tree-status-bar").innerHTML = "<span>正在加载 5,000+ 天赋节点与无向图结构…</span>";
+  const data = await fetch("/api/passive_graph").then(r => r.json());
+  TREE.nodes = data.nodes || {};
+  TREE.nodeList = Object.values(TREE.nodes);
+  TREE.edges = data.edges || [];
+  TREE.classStarts = data.class_starts || {};
+  TREE.loaded = true;
+  TREE.loading = false;
+  initTreeEvents();
+  resizeTreeCanvas();
+  resetTreeView();
+  updateTreeStatusBar();
+}
+
+function resizeTreeCanvas() {
+  const box = document.getElementById("tree-canvas-box");
+  const cv = document.getElementById("tree-canvas");
+  if (!box || !cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = box.clientWidth || 600;
+  const h = box.clientHeight || 500;
+  cv.width = Math.floor(w * dpr);
+  cv.height = Math.floor(h * dpr);
+  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function resetTreeView() {
+  const box = document.getElementById("tree-canvas-box");
+  if (!box || !TREE.nodeList.length) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of TREE.nodeList) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  }
+  const w = box.clientWidth || 600;
+  const h = box.clientHeight || 500;
+  const sx = (w - 40) / Math.max(1, maxX - minX);
+  const sy = (h - 40) / Math.max(1, maxY - minY);
+  TREE.scale = Math.min(sx, sy);
+  TREE.ox = w / 2 - ((minX + maxX) / 2) * TREE.scale;
+  TREE.oy = h / 2 - ((minY + maxY) / 2) * TREE.scale;
+  renderTree();
+}
+
+function focusWorldNodes(ids) {
+  const pts = ids.map(id => TREE.nodes[id]).filter(Boolean);
+  if (!pts.length) return;
+  const box = document.getElementById("tree-canvas-box");
+  const w = box.clientWidth || 600;
+  const h = box.clientHeight || 500;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of pts) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  }
+  const spanX = Math.max(1400, maxX - minX + 1000);
+  const spanY = Math.max(1400, maxY - minY + 1000);
+  TREE.scale = Math.min(0.22, Math.max(0.03, Math.min(w / spanX, h / spanY)));
+  TREE.ox = w / 2 - ((minX + maxX) / 2) * TREE.scale;
+  TREE.oy = h / 2 - ((minY + maxY) / 2) * TREE.scale;
+  renderTree();
+}
+
+function worldToScreen(x, y) {
+  return [x * TREE.scale + TREE.ox, y * TREE.scale + TREE.oy];
+}
+function screenToWorld(sx, sy) {
+  return [(sx - TREE.ox) / TREE.scale, (sy - TREE.oy) / TREE.scale];
+}
+
+function findNodeAtScreen(sx, sy) {
+  const [wx, wy] = screenToWorld(sx, sy);
+  const hitR = Math.max(110, 11 / TREE.scale);
+  let best = null, bestD2 = hitR * hitR;
+  for (const n of TREE.nodeList) {
+    const dx = n.x - wx, dy = n.y - wy;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < bestD2) { bestD2 = d2; best = n; }
+  }
+  return best;
+}
+
+function renderTree() {
+  const cv = document.getElementById("tree-canvas");
+  if (!cv || !TREE.loaded) return;
+  const ctx = cv.getContext("2d");
+  const box = document.getElementById("tree-canvas-box");
+  const w = box.clientWidth || 600;
+  const h = box.clientHeight || 500;
+  ctx.clearRect(0, 0, w, h);
+
+  const startId = TREE.classStarts[TREE.startKey] || "";
+  const targetSet = new Set(TREE.targetIds);
+
+  // 1. 画底图普通边
+  ctx.lineWidth = Math.max(0.6, Math.min(1.6, TREE.scale * 18));
+  ctx.strokeStyle = "#252e44";
+  ctx.beginPath();
+  for (const [u, v] of TREE.edges) {
+    const nu = TREE.nodes[u], nv = TREE.nodes[v];
+    if (!nu || !nv) continue;
+    const [x1, y1] = worldToScreen(nu.x, nu.y);
+    const [x2, y2] = worldToScreen(nv.x, nv.y);
+    if ((x1 < -50 && x2 < -50) || (x1 > w + 50 && x2 > w + 50) || (y1 < -50 && y2 < -50) || (y1 > h + 50 && y2 > h + 50)) continue;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+  }
+  ctx.stroke();
+
+  // 2. 画 BFS 高亮金色边
+  if (TREE.pathEdgeSet.size) {
+    ctx.save();
+    ctx.lineWidth = Math.max(2.6, Math.min(5.5, TREE.scale * 55));
+    ctx.strokeStyle = "#f7c466";
+    ctx.shadowColor = "rgba(247, 196, 102, 0.85)";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    for (const key of TREE.pathEdgeSet) {
+      const [u, v] = key.split("|");
+      const nu = TREE.nodes[u], nv = TREE.nodes[v];
+      if (!nu || !nv) continue;
+      const [x1, y1] = worldToScreen(nu.x, nu.y);
+      const [x2, y2] = worldToScreen(nv.x, nv.y);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3. 画节点
+  for (const n of TREE.nodeList) {
+    const [sx, sy] = worldToScreen(n.x, n.y);
+    if (sx < -25 || sx > w + 25 || sy < -25 || sy > h + 25) continue;
+
+    const isStart = n.id === startId;
+    const isTarget = targetSet.has(n.id);
+    const onPath = TREE.pathNodeSet.has(n.id);
+    const isHit = TREE.searchHitSet.has(n.id);
+    const isHover = n.id === TREE.hoverId;
+
+    let baseR = 32;
+    let fill = "#37435e";
+    if (n.t === "职业起点") { baseR = 115; fill = "#d9a45b"; }
+    else if (n.t === "基石天赋") { baseR = 92; fill = "#e5a94c"; }
+    else if (n.t === "核心天赋") { baseR = 60; fill = "#9f7039"; }
+    else if (n.t === "珠宝插槽") { baseR = 64; fill = "#359ea8"; }
+
+    if (onPath) fill = "#ffd278";
+    if (isTarget) fill = "#ff6b5b";
+    if (isHit && !isTarget) fill = "#54e1d6";
+
+    const r = Math.max(n.t === "小天赋" ? 1.8 : 3.2, Math.min(18, baseR * TREE.scale));
+
+    ctx.beginPath();
+    if (n.t === "基石天赋" || n.t === "珠宝插槽") {
+      ctx.moveTo(sx, sy - r * 1.25);
+      ctx.lineTo(sx + r * 1.25, sy);
+      ctx.lineTo(sx, sy + r * 1.25);
+      ctx.lineTo(sx - r * 1.25, sy);
+      ctx.closePath();
+    } else {
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    if (isStart || isTarget || isHit || isHover || n.t === "基石天赋") {
+      ctx.lineWidth = isTarget || isHover ? 2.2 : 1.3;
+      ctx.strokeStyle = isHover ? "#ffffff" : (isTarget ? "#ffd6cf" : (isHit ? "#9ef6ee" : "#ffe099"));
+      ctx.stroke();
+    }
+
+    // 重要节点文字标签（缩放足够大或处于起点/目标/搜索命中时显示）
+    if (isStart || isTarget || isHit || (n.t === "基石天赋" && TREE.scale > 0.032) || (n.t === "核心天赋" && TREE.scale > 0.095)) {
+      ctx.font = (isTarget || isStart ? "bold 12px " : "11px ") + "sans-serif";
+      ctx.fillStyle = isTarget ? "#ffb4a8" : (isHit ? "#7be3db" : "#f5dca3");
+      ctx.textAlign = "center";
+      ctx.fillText(n.n, sx, sy - r - 5);
+    }
+  }
+}
+
+let treeEventsBound = false;
+function initTreeEvents() {
+  if (treeEventsBound) return;
+  treeEventsBound = true;
+  const cv = document.getElementById("tree-canvas");
+  window.addEventListener("resize", () => { if (TREE.loaded) { resizeTreeCanvas(); renderTree(); } });
+
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.16 : 0.86;
+    const newScale = Math.min(0.45, Math.max(0.018, TREE.scale * factor));
+    TREE.ox = mx - ((mx - TREE.ox) / TREE.scale) * newScale;
+    TREE.oy = my - ((my - TREE.oy) / TREE.scale) * newScale;
+    TREE.scale = newScale;
+    renderTree();
+  }, { passive: false });
+
+  cv.addEventListener("mousedown", e => {
+    TREE.dragging = true;
+    TREE.dragMoved = false;
+    TREE.lastX = e.clientX;
+    TREE.lastY = e.clientY;
+  });
+
+  window.addEventListener("mousemove", e => {
+    if (!TREE.dragging) return;
+    const dx = e.clientX - TREE.lastX;
+    const dy = e.clientY - TREE.lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) TREE.dragMoved = true;
+    TREE.ox += dx;
+    TREE.oy += dy;
+    TREE.lastX = e.clientX;
+    TREE.lastY = e.clientY;
+    renderTree();
+  });
+
+  window.addEventListener("mouseup", () => { TREE.dragging = false; });
+
+  cv.addEventListener("mousemove", e => {
+    if (TREE.dragging) { hideTooltip(); return; }
+    const rect = cv.getBoundingClientRect();
+    const hit = findNodeAtScreen(e.clientX - rect.left, e.clientY - rect.top);
+    const newId = hit ? hit.id : null;
+    if (newId !== TREE.hoverId) {
+      TREE.hoverId = newId;
+      renderTree();
+    }
+    if (hit) {
+      const statsHtml = (hit.s && hit.s.length) ? hit.s.map(s => "• " + escHtml(s)).join("<br/>") : "<span style='color:var(--muted)'>（无词条）</span>";
+      const anointHtml = hit.a ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #354160;font-size:11.5px;color:#7be3db"><strong>涂油配方：</strong>${escHtml(hit.a)}</div>` : "";
+      showTooltip(
+        `<div class="tt-kw-hdr">${escHtml(hit.n || hit.id)} <span style="font-size:11px;font-weight:400;color:#8cb8bc">(${escHtml(hit.t)})</span></div>` +
+        `<div class="tt-kw-body" style="white-space:normal">${statsHtml}${anointHtml}<div style="margin-top:6px;font-size:11px;color:var(--gold)">点击设为/取消 BFS 目标</div></div>`,
+        e
+      );
+    } else {
+      hideTooltip();
+    }
+  });
+
+  cv.addEventListener("mouseleave", () => { TREE.hoverId = null; hideTooltip(); renderTree(); });
+
+  cv.addEventListener("click", e => {
+    if (TREE.dragMoved) return;
+    const rect = cv.getBoundingClientRect();
+    const hit = findNodeAtScreen(e.clientX - rect.left, e.clientY - rect.top);
+    if (!hit) return;
+    toggleTreeTarget(hit.id);
+  });
+}
+
+function onTreeStartChange() {
+  TREE.startKey = document.getElementById("tree-start-sel").value;
+  if (TREE.targetIds.length) recomputeTreeBFS();
+  else { updateTreeStatusBar(); renderTree(); }
+}
+
+function toggleTreeTarget(nid) {
+  const idx = TREE.targetIds.indexOf(nid);
+  if (idx >= 0) TREE.targetIds.splice(idx, 1);
+  else TREE.targetIds.push(nid);
+  if (TREE.targetIds.length) recomputeTreeBFS();
+  else clearTreePath();
+}
+
+function clearTreePath() {
+  TREE.targetIds = [];
+  TREE.pathNodeSet = new Set();
+  TREE.pathEdgeSet = new Set();
+  TREE.totalPoints = 0;
+  updateTreeStatusBar();
+  renderTree();
+}
+
+function applyBFSResult(res) {
+  TREE.pathNodeSet = new Set();
+  TREE.pathEdgeSet = new Set();
+  TREE.totalPoints = res.total_points_required || 0;
+  for (const leg of (res.legs || [])) {
+    const p = leg.path || [];
+    for (let i = 0; i < p.length; i++) {
+      TREE.pathNodeSet.add(p[i].id);
+      if (i > 0) {
+        const a = p[i - 1].id, b = p[i].id;
+        TREE.pathEdgeSet.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+      }
+    }
+  }
+  updateTreeStatusBar();
+  renderTree();
+}
+
+async function recomputeTreeBFS() {
+  const res = await fetch("/api/passive_path", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ start: TREE.startKey, targets: TREE.targetIds }),
+  }).then(r => r.json());
+  if (res.error) {
+    document.getElementById("tree-status-bar").innerHTML = `<span style="color:var(--danger)">${escHtml(res.error)}</span>`;
+    return;
+  }
+  applyBFSResult(res);
+}
+
+async function showPassivePathOnTree(res) {
+  switchLeftTab("tree");
+  await ensureTreeLoaded();
+  // 同步起点与目标
+  if (res.start && TREE.classStarts[res.start]) {
+    TREE.startKey = res.start;
+    const sel = document.getElementById("tree-start-sel");
+    if ([...sel.options].some(o => o.value === res.start)) sel.value = res.start;
+  }
+  TREE.targetIds = (res.legs || []).map(l => l.to_id).filter(Boolean);
+  applyBFSResult(res);
+  focusWorldNodes([...TREE.pathNodeSet]);
+}
+
+function updateTreeStatusBar() {
+  const bar = document.getElementById("tree-status-bar");
+  if (!TREE.targetIds.length) {
+    bar.innerHTML = `<span>当前起点：<strong style="color:var(--gold)">${escHtml(TREE.startKey)}</strong> ｜ 点击画布任意天赋节点即可实时 BFS 算点，滚轮缩放、拖拽平移。</span>`;
+    return;
+  }
+  const chips = TREE.targetIds.map(id => {
+    const n = TREE.nodes[id];
+    const label = n ? (n.n || id) : id;
+    return `<span class="tree-target-chip">${escHtml(label)}<button onclick="toggleTreeTarget('${escAttr(id)}')">×</button></span>`;
+  }).join("");
+  bar.innerHTML = `<span class="tree-pts-badge">BFS 最短共需 ${TREE.totalPoints} 点</span> <span>起点：${escHtml(TREE.startKey)} →</span> ${chips}`;
+}
+
+function searchTreeNodes(focus) {
+  const q = (document.getElementById("tree-search-input").value || "").trim().toLowerCase();
+  TREE.searchHitSet = new Set();
+  if (q) {
+    const kws = q.split(/\s+/).filter(Boolean);
+    for (const n of TREE.nodeList) {
+      const blob = `${n.n} ${n.t} ${(n.s || []).join(" ")}`.toLowerCase();
+      if (kws.every(k => blob.includes(k))) TREE.searchHitSet.add(n.id);
+    }
+  }
+  renderTree();
+  if (focus && TREE.searchHitSet.size) {
+    focusWorldNodes([...TREE.searchHitSet].slice(0, 8));
+  }
+}
+
+/* ==================== 左侧：升华职业图鉴 ==================== */
+let ASC_LIST = [];
+async function ensureAscLoaded() {
+  if (ASC_LIST.length) { renderAscList(); return; }
+  const data = await fetch("/api/ascendancies").then(r => r.json());
+  ASC_LIST = data.items || [];
+  renderAscList();
+}
+function showAscList() {
+  document.getElementById("asc-detail-mode").style.display = "none";
+  document.getElementById("asc-list-mode").style.display = "flex";
+}
+function renderAscList() {
+  showAscList();
+  const q = (document.getElementById("asc-kw").value || "").trim().toLowerCase();
+  const filtered = q
+    ? ASC_LIST.filter(a => {
+        const blob = `${a.name} ${a.english_name} ${a.base_class} ${(a.nodes || []).map(n => n.name + " " + (n.stats || []).join(" ")).join(" ")}`.toLowerCase();
+        return blob.includes(q);
+      })
+    : ASC_LIST;
+  document.getElementById("asc-meta").textContent = `共匹配 ${filtered.length} / ${ASC_LIST.length} 个升华职业（点击卡片查看完整升华节点与前置链）`;
+  document.getElementById("asc-grid").innerHTML = filtered.map(a => {
+    const notables = (a.nodes || []).filter(n => n.is_notable).slice(0, 4).map(n => n.name);
+    return `
+      <div class="u-list-card" onclick="openAscDetail('${escAttr(a.slug)}')">
+        ${a.icon_web_path ? `<img class="u-list-img" src="${escAttr(a.icon_web_path)}" loading="lazy" />` : ""}
+        <div style="min-width:0;flex:1">
+          <div class="u-list-name" style="color:var(--gold)">${escHtml(a.name)}</div>
+          <div class="u-list-sub">${escHtml(a.base_class)} · ${escHtml(a.english_name)} · ${a.node_count} 节点</div>
+          <div class="u-list-preview">${notables.map(x => "• " + escHtml(x)).join("<br/>")}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+function openAscDetail(slug) {
+  const a = ASC_LIST.find(x => x.slug === slug);
+  if (!a) return;
+  document.getElementById("asc-list-mode").style.display = "none";
+  document.getElementById("asc-detail-mode").style.display = "flex";
+  const box = document.getElementById("asc-detail-container");
+  box.innerHTML = `
+    <div class="skill-card-main" style="border-color:#7c5a2b">
+      <div class="skill-card-hdr" style="background:linear-gradient(180deg,#332512 0%,#1a1309 100%);border-bottom-color:#7c5a2b">
+        ${a.icon_web_path ? `<img src="${escAttr(a.icon_web_path)}" style="border-color:var(--gold)" />` : ""}
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:700;color:var(--gold)">${escHtml(a.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">${escHtml(a.english_name)}</span></div>
+          <div style="font-size:12px;color:#c9b48a;margin-top:2px">基础职业：${escHtml(a.base_class)} ｜ 共 ${a.node_count} 个升华节点</div>
+        </div>
+        <a href="${escAttr(a.url)}" target="_blank" style="font-size:12px;color:#70c8ff;text-decoration:none">编年史 ↗</a>
+      </div>
+      <div class="skill-card-body">
+        ${(a.nodes || []).map(n => `
+          <div style="padding:8px 10px;background:${n.is_notable ? "rgba(217,164,91,0.08)" : "var(--bg)"};border:1px solid ${n.is_notable ? "#6b502a" : "var(--border)"};border-radius:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="color:${n.is_notable ? "var(--gold)" : "#b5bdd1"}">${n.is_notable ? "★ " : "· "}${escHtml(n.name)}</strong>
+              <span style="font-size:11px;color:var(--muted)">深度 ${n.depth}${n.prereqs && n.prereqs.length ? " ｜ 前置：" + escHtml(n.prereqs.join(" → ")) : " ｜ 直连起点"}</span>
+            </div>
+            <div style="margin-top:4px;color:var(--mod-blue);font-size:12.5px">${(n.stats || []).map(s => escHtml(s).replace(/\n/g, "<br/>")).join("<br/>")}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  document.getElementById("asc-detail-mode").scrollTop = 0;
+}
+
+/* ==================== 右侧：液化情感与涂油配方 ==================== */
+let ANOINT_DATA = { loaded: false, emotions: [], anoints: [] };
+async function ensureAnointsLoaded() {
+  if (ANOINT_DATA.loaded) { renderAnoints(); return; }
+  const data = await fetch("/api/anoints").then(r => r.json());
+  ANOINT_DATA = { loaded: true, emotions: data.emotions || [], anoints: data.anoints || [] };
+  document.getElementById("an-emotions-box").innerHTML =
+    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px">` +
+    ANOINT_DATA.emotions.map(e => `
+      <div style="display:flex;gap:8px;padding:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:11.5px">
+        ${e.icon_web_path ? `<img src="${escAttr(e.icon_web_path)}" style="width:28px;height:28px;object-fit:contain;flex-shrink:0" />` : ""}
+        <div style="min-width:0"><strong style="color:var(--gold)">${escHtml(e.name)}</strong><div style="color:var(--muted);margin-top:2px">${(e.effects || []).slice(0, 2).map(x => escHtml(x)).join("<br/>")}</div></div>
+      </div>`).join("") + `</div>`;
+  renderAnoints();
+}
+function toggleEmotionItems() {
+  const box = document.getElementById("an-emotions-box");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+function renderAnoints() {
+  if (!ANOINT_DATA.loaded) return;
+  const kw = (document.getElementById("an-kw").value || "").trim().toLowerCase();
+  const emoStr = (document.getElementById("an-emo").value || "").trim().toLowerCase();
+  const only = document.getElementById("an-only").checked;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const emos = emoStr ? emoStr.split(/\s+/).filter(Boolean) : [];
+
+  const list = ANOINT_DATA.anoints.filter(a => {
+    if (only && !a.anoint_only) return false;
+    if (kws.length) {
+      const blob = `${a.name} ${a.english_name} ${(a.stats || []).join(" ")}`.toLowerCase();
+      if (!kws.every(k => blob.includes(k))) return false;
+    }
+    if (emos.length) {
+      const full = (a.emotions_full || []).map(x => x.toLowerCase());
+      const used = full.map(() => false);
+      for (const want of emos) {
+        const idx = full.findIndex((f, i) => !used[i] && f.includes(want));
+        if (idx < 0) return false;
+        used[idx] = true;
+      }
+    }
+    return true;
+  });
+
+  document.getElementById("an-meta").textContent =
+    `共命中 ${list.length} / ${ANOINT_DATA.anoints.length} 条涂油配方` + (list.length > 100 ? "（显示前 100 条，请输入关键词缩小范围）" : "");
+
+  document.getElementById("an-tbody").innerHTML = list.slice(0, 100).map(a => `
+    <tr>
+      <td><strong style="color:${a.anoint_only ? "#ff9e7d" : "var(--gold)"}">${escHtml(a.name)}</strong>${a.anoint_only ? '<div style="font-size:10px;color:#ff9e7d">★ 仅涂油专属</div>' : ""}</td>
+      <td style="color:#7be3db">${(a.emotions_full || []).map(e => `<span class="tag-pill" style="color:#7be3db;border-color:#2b555c">${escHtml(e)}</span>`).join("")}</td>
+      <td style="color:var(--mod-blue)">${(a.stats || []).map(s => escHtml(s)).join("<br/>")}</td>
+    </tr>`).join("");
+}
+
+init();
+</script>
+</body>
+</html>
