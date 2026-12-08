@@ -35,6 +35,7 @@ from agent_demo import (
     save_runtime_settings,
 )
 from multi_agent import run_multi_agent
+from updater import apply_update, check_for_update, get_local_version
 
 ROOT = Path(__file__).resolve().parent
 HTML_PATH = ROOT / "web_ui.html"
@@ -42,12 +43,30 @@ UNIQUE_IMG_DIR = ROOT / "output" / "uniques" / "images"
 SKILL_ICON_DIR = ROOT / "output" / "skills" / "icons"
 ASC_IMG_DIR = ROOT / "output" / "ascendancies" / "images"
 EMO_IMG_DIR = ROOT / "output" / "liquid_emotions" / "images"
+BASE_IMG_DIR = ROOT / "output" / "bases" / "images"
+CRAFTING_IMG_DIR = ROOT / "output" / "crafting" / "images"
 
 load_dotenv(ENV_PATH)
 DB = ModDatabase(DATA_PATH, UNIQUES_PATH)
 CANCELLED_REQUESTS: set[str] = set()
 PROGRESS_LOCK = threading.Lock()
 REQUEST_PROGRESS: dict[str, list[str]] = {}
+UPDATE_LOCK = threading.Lock()
+UPDATE_STATE: dict = {"running": False, "status": "", "error": "", "done": False, "result": None}
+
+
+def _schedule_self_restart(delay: float = 1.2):
+    """更新完成后延迟热重启服务，保持当前端口不变且不重复弹新浏览器标签。"""
+    def _do_restart():
+        time.sleep(delay)
+        args = [sys.executable, "-u", str(ROOT / "web_ui.py"), "--no-browser"]
+        if os.name == "nt":
+            import subprocess
+            subprocess.Popen(args, cwd=str(ROOT))
+            os._exit(0)
+        else:
+            os.execv(sys.executable, args)
+    threading.Thread(target=_do_restart, daemon=True).start()
 
 
 def push_progress(request_id: str, text: str):
@@ -245,6 +264,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/config":
             env_key = os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             self._send_json({
+                "version": get_local_version(),
                 "default_base_url": os.environ.get("BASE_URL") or os.environ.get("OPENAI_BASE_URL", "https://api.deepseek.com/v1"),
                 "default_model": os.environ.get("MODEL", "deepseek-chat"),
                 "has_env_key": bool(env_key),
@@ -261,6 +281,11 @@ class Handler(BaseHTTPRequestHandler):
                     "keyword_count": len(DB.keywords),
                     "passive_count": len(DB.passive_valid_list),
                     "anoint_count": len(DB.anoints),
+                    "base_count": len(DB.bases),
+                    "base_groups": DB.base_groups,
+                    "base_categories": DB.base_categories,
+                    "vaal_enchant_count": len(DB.vaal_enchants),
+                    "crafting_count": len(DB.crafting),
                 },
                 "unique_index": [
                     {"name": u.get("name", ""), "slug": u.get("slug", ""), "item_class": u.get("item_class", "")}
@@ -271,6 +296,11 @@ class Handler(BaseHTTPRequestHandler):
                     {"name": s.get("name", ""), "slug": s.get("slug", ""), "category": s.get("category", "")}
                     for s in DB.skills
                     if s.get("name") and s.get("slug")
+                ],
+                "base_index": [
+                    {"name": b.get("name", ""), "slug": b.get("slug", ""), "category": b.get("category", "")}
+                    for b in DB.bases
+                    if b.get("name") and len(b.get("name", "")) >= 3
                 ],
             })
         elif self.path.split("?", 1)[0] == "/api/hover_data":
@@ -310,11 +340,41 @@ class Handler(BaseHTTPRequestHandler):
                 "settings": load_runtime_settings(),
                 "defaults": DEFAULT_RUNTIME_SETTINGS,
             })
+        elif self.path == "/api/update_check":
+            self._send_json(check_for_update())
+        elif self.path == "/api/update_status":
+            with UPDATE_LOCK:
+                self._send_json(dict(UPDATE_STATE))
         elif self.path.startswith("/api/chat_progress/"):
             req_id = urllib.parse.unquote(self.path[len("/api/chat_progress/"):]).strip("/")
             with PROGRESS_LOCK:
                 steps = list(REQUEST_PROGRESS.get(req_id, []))
             self._send_json({"steps": steps})
+        elif self.path == "/api/crafting":
+            items = []
+            for c in DB.crafting:
+                obj = dict(c)
+                img_f = c.get("image_file") or ""
+                if img_f and (CRAFTING_IMG_DIR / Path(img_f).name).exists():
+                    obj["icon_web_path"] = f"/crafting-images/{Path(img_f).name}"
+                else:
+                    obj["icon_web_path"] = c.get("image_url") or ""
+                items.append(obj)
+            self._send_json({"total": len(items), "categories": DB.crafting_categories, "items": items})
+        elif self.path.startswith("/crafting-images/"):
+            fname = Path(urllib.parse.unquote(self.path[len("/crafting-images/"):])).name
+            img_path = CRAFTING_IMG_DIR / fname
+            if not img_path.exists() or not img_path.is_file():
+                self.send_error(404)
+                return
+            data = img_path.read_bytes()
+            ctype, _ = mimetypes.guess_type(str(img_path))
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "image/webp")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         elif self.path == "/api/anoints":
             emos = []
             for e in DB.emotions:
@@ -429,6 +489,20 @@ class Handler(BaseHTTPRequestHandler):
             ctype, _ = mimetypes.guess_type(str(img_path))
             self.send_response(200)
             self.send_header("Content-Type", ctype or "application/octet-stream")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        elif self.path.startswith("/base-images/"):
+            fname = Path(urllib.parse.unquote(self.path[len("/base-images/"):])).name
+            img_path = BASE_IMG_DIR / fname
+            if not img_path.exists() or not img_path.is_file():
+                self.send_error(404)
+                return
+            data = img_path.read_bytes()
+            ctype, _ = mimetypes.guess_type(str(img_path))
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "image/webp")
             self.send_header("Cache-Control", "public, max-age=86400")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
@@ -603,6 +677,73 @@ class Handler(BaseHTTPRequestHandler):
                 ))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
+
+        elif self.path == "/api/search_bases":
+            try:
+                kw_str = (body.get("keywords") or "").strip()
+                keywords = [k for k in kw_str.split() if k] if kw_str else None
+                res = DB.search_bases(
+                    keywords=keywords,
+                    group=(body.get("group") or "").strip() or None,
+                    category=(body.get("category") or "").strip() or None,
+                    has_implicit=bool(body.get("has_implicit")),
+                    sort_by=(body.get("sort_by") or "req_level").strip(),
+                    limit=120,
+                )
+                for it in res.get("items", []):
+                    img_f = it.get("image_file") or ""
+                    if img_f and (BASE_IMG_DIR / Path(img_f).name).exists():
+                        it["image_web_path"] = f"/base-images/{Path(img_f).name}"
+                    else:
+                        it["image_web_path"] = it.get("image_url") or ""
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif self.path == "/api/search_vaal_enchants":
+            try:
+                kw_str = (body.get("keywords") or "").strip()
+                keywords = [k for k in kw_str.split() if k] if kw_str else None
+                res = DB.search_vaal_enchants(
+                    category=(body.get("category") or "").strip() or None,
+                    group=(body.get("group") or "").strip() or None,
+                    keywords=keywords,
+                    limit=120,
+                )
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif self.path == "/api/update_apply":
+            with UPDATE_LOCK:
+                if UPDATE_STATE["running"]:
+                    self._send_json({"ok": False, "error": "正在更新中，请稍候…"}, 409)
+                    return
+                UPDATE_STATE.update({"running": True, "status": "准备下载更新包…", "error": "", "done": False, "result": None})
+
+            dl_url = (body.get("download_url") or "").strip() or None
+            preserve = body.get("preserve_user_files", True) is not False
+
+            def _worker():
+                def _on_status(msg: str):
+                    with UPDATE_LOCK:
+                        UPDATE_STATE["status"] = msg
+                try:
+                    res = apply_update(download_url=dl_url, preserve_user_files=preserve, on_status=_on_status)
+                    with UPDATE_LOCK:
+                        UPDATE_STATE.update({
+                            "running": False,
+                            "done": True,
+                            "result": res,
+                            "status": f"已更新至 v{res['new_version']}（更新 {res['updated_files']} 个文件），正在重启服务…",
+                        })
+                    _schedule_self_restart(1.4)
+                except Exception as e:
+                    with UPDATE_LOCK:
+                        UPDATE_STATE.update({"running": False, "done": False, "error": str(e), "status": ""})
+
+            threading.Thread(target=_worker, daemon=True).start()
+            self._send_json({"ok": True, "started": True})
 
         elif self.path == "/api/unique_tags":
             try:

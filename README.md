@@ -52,13 +52,17 @@
 - **双模式 AI 协作引擎（模型无关）**
   - **经典单 Agent**：单轮快速精确查库、机制答疑、算点与词缀权重计算。
   - **多专家深度构筑**：4 位专家（`机制专家` / `技能与连线专家` / `装备与做装专家` / `天赋树专家`）并发查库，最后由主控汇总为完整 BD 方案；支持配置任意 OpenAI-Compatible 模型（DeepSeek / 通义千问 / 硅基流动 / OpenAI），也可选填独立 Fast Model 加速子专家查库。
+- **内置自动检测更新 & 一键原地热更新（无需 Git，下载压缩包也能持续升级）**
+  - 每次打开网页后台自动对比 GitHub 最新 Release；发现新版时左下角自动弹出 **`发现新版 vX.Y.Z · 一键更新`** 提示。
+  - 点击 **「一键更新并重启」** 后，纯 Python 自动下载最新整合包（直连失败自动切换国内加速镜像兜底），安全覆盖代码与最新赛季离线图鉴后自动热重启并刷新网页。
+  - **严格保护个人数据**：默认绝不覆盖用户的 `.env`、`output/runtime_settings.json`、`output/uniques/unique_tags.json` 与 `output/custom_logic.md`（官方新版逻辑另存为 `custom_logic.latest.md` 供对照）。
 - **三栏联动工作台（Obsidian Foundry 暗黑铸铁视觉）**
-  - **左栏**：多会话持久化管理（支持自定义重命名、切换与删除）+ Harness 设置中心。
+  - **左栏**：多会话持久化管理（支持自定义重命名、切换与删除）+ Harness 三标签页设置中心（含 15 项返回上限/步数热调与在线更新面板）。
   - **中栏**：AI 对话、实时耗时计时器、可折叠工具调用轨迹、一键中断请求、简洁/详细模式切换。
-  - **右栏**：7 大图鉴模块（暗金 / 词缀 / 技能 / 天赋树 / 升华 / 涂油 / 自定义底层逻辑），AI 回复中提及的暗金、技能与天赋路线自动高亮并一键联动跳转。
+  - **右栏**：9 大图鉴模块采用 **4 格可滑动精简导航槽**（暗金 / 词缀 / 底材 / 工艺 / 技能 / 天赋树 / 升华 / 涂油 / 逻辑）；AI 回复中提及的**暗金、技能、底材与天赋路线**自动高亮为可点击超链接并一键联动跳转。
 - **可热更新的领域逻辑与参数**
   - 在「逻辑」标签页直接编辑 `output/custom_logic.md`（机制优先级、避坑规则），保存后下一轮对话立即注入 System Prompt。
-  - 在「设置中心」直接调节 14 项运行时参数（持久化至 `output/runtime_settings.json`），无需重启服务。
+  - 在「设置中心」直接调节 15 项运行时参数（持久化至 `output/runtime_settings.json`），无需重启服务。
 
 ---
 
@@ -77,14 +81,14 @@ flowchart LR
     subgraph T[确定性工具与护栏]
       direction TB
       T1[search_mechanism 全库机制联查]
-      T2[search_uniques / mods / skills / anoints]
+      T2[search_uniques / mods / bases / vaal / crafting]
       T3[rank_skills_by_level 1-40级排行]
       T4[shortest_passive_path BFS 最短路]
       T5[calc_mod_probability 权重概率]
     end
 
     T --> DB[(本地全量离线库 JSONL/JSON)]
-    S --> LINK[自动提取暗金/技能/天赋锚点]
+    S --> LINK[自动提取暗金/技能/底材/天赋锚点]
     SYN --> LINK
     LINK --> U
 ```
@@ -98,6 +102,9 @@ flowchart LR
 | 数据模块 | 记录规模 | 核心内容 |
 | :--- | :--- | :--- |
 | **装备词缀库** | `18,137` 条（46 个装备分类） | 前缀/后缀/腐化/渎灵/增幅器、物等、权重、标签、可出部位 |
+| **全量装备底材库** | `1,764` 件（33 部位 / `584` 图标） | 基础物理 DPS、护甲/闪避/护盾/符文结界/精魂/暴击/攻速/格挡排序与固有词缀 |
+| **瓦尔宝珠腐化附魔** | `337` 条（31 个装备与珠宝部位） | 同部位普通/魔法/稀有/暗金通用瓦尔腐化池，底材页一键折叠速查 |
+| **常规工艺物品库** | `55` 件（含 `55` 枚本地图标） | 提升稀有度通货、强化/移除词缀通货、亵渎骨头与 `27` 种核心做装预兆 |
 | **暗金装备库** | `447` 件（含 `447` 张高清图） | 游戏内完整悬浮卡、Cultivated 变异词缀池、自定义标签系统 |
 | **技能与辅助库** | `958` 颗（含 `958` 枚图标） | 主动/辅助/精魂/装备自带技能、`1–40` 级数值表、推荐辅助、Supported By |
 | **天赋星图** | `5,040` 节点 / `6,069` 条边 | 真实 `(x, y)` 坐标、6 职业起点、HTML5 Canvas 交互与 BFS 算点 |
@@ -175,6 +182,9 @@ git merge upstream/main
 
 ```bash
 python3 scrape_poe2db_mods.py          # 刷新 46 类装备词缀（18,137+）
+python3 scrape_poe2db_bases.py         # 刷新 33 类装备底材（1,764+）
+python3 scrape_poe2db_vaal_enchants.py # 刷新 31 部位瓦尔宝珠腐化附魔（337）
+python3 scrape_poe2db_crafting.py      # 刷新 55 件常规工艺与做装预兆
 python3 scrape_poe2db_uniques.py       # 刷新暗金列表与图片
 python3 scrape_poe2db_details.py       # 刷新暗金游戏内完整详情卡
 python3 scrape_poe2db_gems.py          # 刷新全量技能/辅助宝石与图标
@@ -195,6 +205,8 @@ poe2-foundry/
 ├── web_ui.html               # 三栏工作台前端（Obsidian Foundry 视觉体系）
 ├── agent_demo.py             # 本地知识库加载、确定性工具集与单 Agent 循环
 ├── multi_agent.py            # 4 专家并发协作引擎与主控汇总器
+├── updater.py                # 零依赖 GitHub Releases 自动检测与一键热更新模块
+├── VERSION                   # 本地当前版本号标识（供自动检测更新对比）
 ├── DESIGN.md                 # Obsidian Foundry 前端设计系统规范
 ├── CHANGELOG.md              # 版本更新日志
 ├── scrape_poe2db_*.py        # 面向 poe2db.tw/cn 的离线数据抓取脚本集
