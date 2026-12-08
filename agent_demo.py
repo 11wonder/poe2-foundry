@@ -33,6 +33,9 @@ PASSIVE_GRAPH_PATH = ROOT / "output" / "passive_tree" / "poe2_passive_graph.json
 ASCENDANCIES_PATH = ROOT / "output" / "ascendancies" / "poe2_ascendancies.jsonl"
 EMOTIONS_PATH = ROOT / "output" / "liquid_emotions" / "poe2_emotions.jsonl"
 ANOINTS_PATH = ROOT / "output" / "liquid_emotions" / "poe2_anoints.jsonl"
+BASES_PATH = ROOT / "output" / "bases" / "poe2_bases.jsonl"
+VAAL_ENCHANTS_PATH = ROOT / "output" / "bases" / "poe2_vaal_enchants.jsonl"
+CRAFTING_PATH = ROOT / "output" / "crafting" / "poe2_crafting.jsonl"
 CUSTOM_LOGIC_PATH = ROOT / "output" / "custom_logic.md"
 SETTINGS_PATH = ROOT / "output" / "runtime_settings.json"
 DOC_PATH = ROOT / "output" / "md" / "00_词缀数据说明.md"
@@ -44,6 +47,7 @@ DEFAULT_RUNTIME_SETTINGS = {
     "expert_max_steps": 5,
     "limit_mods": 80,
     "limit_uniques": 40,
+    "limit_bases": 35,
     "limit_skills": 30,
     "limit_passives": 30,
     "limit_anoints": 30,
@@ -194,6 +198,15 @@ class ModDatabase:
         self.emotions = self._load_jsonl(EMOTIONS_PATH)
         self.anoints = self._load_jsonl(ANOINTS_PATH)
         self.anoints_by_name = {a["name"]: a for a in self.anoints if a.get("name")}
+        self.bases = self._load_jsonl(BASES_PATH)
+        for b in self.bases:
+            b["_metrics"] = self._parse_base_metrics(b)
+        self.base_groups = list(dict.fromkeys(b["group"] for b in self.bases if b.get("group")))
+        self.base_categories = list(dict.fromkeys(b["category"] for b in self.bases if b.get("category")))
+        self.vaal_enchants = self._load_jsonl(VAAL_ENCHANTS_PATH)
+        self.vaal_categories = list(dict.fromkeys(v["category"] for v in self.vaal_enchants if v.get("category")))
+        self.crafting = self._load_jsonl(CRAFTING_PATH)
+        self.crafting_categories = list(dict.fromkeys(c["category"] for c in self.crafting if c.get("category")))
 
     @staticmethod
     def _load_jsonl(path: Path) -> list[dict]:
@@ -256,6 +269,183 @@ class ModDatabase:
             "total_passives": len(self.passive_valid_list),
             "total_ascendancies": len(self.ascendancies),
             "total_anoints": len(self.anoints),
+            "total_bases": len(self.bases),
+            "base_groups": self.base_groups,
+            "base_categories": self.base_categories,
+            "total_vaal_enchants": len(self.vaal_enchants),
+            "vaal_categories": self.vaal_categories,
+            "total_crafting": len(self.crafting),
+            "crafting_categories": self.crafting_categories,
+        }
+
+    @staticmethod
+    def _parse_base_metrics(b: dict) -> dict[str, float]:
+        stats = b.get("stats") or {}
+        def _num(val: str) -> float:
+            nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(val))]
+            if not nums:
+                return 0.0
+            return sum(nums) / len(nums) if "-" in str(val) or "—" in str(val) else nums[0]
+
+        phys = _num(stats.get("物理伤害", ""))
+        aps = _num(stats.get("每秒攻击次数", ""))
+        crit = _num(stats.get("暴击率", ""))
+        armour = _num(stats.get("护甲", ""))
+        evasion = _num(stats.get("闪避值", ""))
+        es = _num(stats.get("能量护盾", ""))
+        ward = _num(stats.get("符文结界", ""))
+        block = _num(stats.get("格挡几率", ""))
+        spirit = _num(stats.get("精魂", ""))
+        phys_dps = round(phys * aps, 1) if phys and aps else 0.0
+        return {
+            "phys_dps": phys_dps,
+            "aps": aps,
+            "crit": crit,
+            "armour": armour,
+            "evasion": evasion,
+            "es": es,
+            "ward": ward,
+            "block": block,
+            "spirit": spirit,
+        }
+
+    def search_bases(
+        self,
+        keywords: list[str] | None = None,
+        group: str | None = None,
+        category: str | None = None,
+        min_req_level: int | None = None,
+        max_req_level: int | None = None,
+        has_implicit: bool = False,
+        sort_by: str = "req_level",
+        limit: int = 35,
+    ) -> dict:
+        """检索 1,764 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
+        kws = [k.lower() for k in (keywords or []) if k]
+        g_filter = (group or "").strip()
+        c_filter = (category or "").strip()
+        matched = []
+        for b in self.bases:
+            if g_filter and b.get("group") != g_filter:
+                continue
+            if c_filter and b.get("category") != c_filter and c_filter.lower() not in (b.get("category_slug") or "").lower():
+                continue
+            lv = b.get("req_level")
+            if min_req_level is not None and (lv is None or lv < min_req_level):
+                continue
+            if max_req_level is not None and (lv is not None and lv > max_req_level):
+                continue
+            if has_implicit and not (b.get("implicits") or b.get("granted_skills")):
+                continue
+            if kws:
+                hay = " ".join([
+                    b.get("name", ""),
+                    b.get("name_en", ""),
+                    b.get("group", ""),
+                    b.get("category", ""),
+                    b.get("requirements", ""),
+                    " ".join(b.get("properties") or []),
+                    " ".join(b.get("implicits") or []),
+                    " ".join(b.get("explicits") or []),
+                    " ".join(b.get("descriptions") or []),
+                    " ".join(b.get("granted_skills") or []),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(b)
+
+        sb = (sort_by or "req_level").strip().lower()
+        if sb in ("phys_dps", "armour", "evasion", "es", "ward", "crit", "aps", "block", "spirit"):
+            matched.sort(key=lambda x: ((x.get("_metrics") or {}).get(sb, 0.0), x.get("req_level") or 0), reverse=True)
+        elif sb == "req_level_asc":
+            matched.sort(key=lambda x: (x.get("req_level") if x.get("req_level") is not None else 999, x.get("name", "")))
+        else:
+            matched.sort(key=lambda x: (x.get("req_level") or 0, (x.get("_metrics") or {}).get("phys_dps", 0.0)), reverse=True)
+
+        total = len(matched)
+        out_items = []
+        for b in matched[:limit]:
+            row = {k: v for k, v in b.items() if k != "_metrics"}
+            row["phys_dps"] = (b.get("_metrics") or {}).get("phys_dps", 0.0)
+            out_items.append(row)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": out_items,
+        }
+
+    def search_vaal_enchants(
+        self,
+        category: str | None = None,
+        group: str | None = None,
+        keywords: list[str] | None = None,
+        limit: int = 60,
+    ) -> dict:
+        """检索全量 337 条瓦尔宝珠被腐化附魔（31 个装备与珠宝部位，普通/魔法/稀有/暗金通用）。"""
+        kws = [k.lower() for k in (keywords or []) if k]
+        c_filter = (category or "").strip()
+        g_filter = (group or "").strip()
+        matched = []
+        for v in self.vaal_enchants:
+            if g_filter and v.get("group") != g_filter:
+                continue
+            if c_filter:
+                c_low = c_filter.lower()
+                if (
+                    c_low != (v.get("category") or "").lower()
+                    and c_low not in (v.get("category") or "").lower()
+                    and c_low not in (v.get("category_slug") or "").lower()
+                ):
+                    continue
+            if kws:
+                hay = " ".join([
+                    v.get("group", ""),
+                    v.get("category", ""),
+                    v.get("text", ""),
+                    " ".join(v.get("tags") or []),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(v)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "note": "同部位底子无论普通/魔法/稀有/暗金品质，瓦尔宝珠腐化出附魔时均从对应部位池抽取。",
+            "items": matched[:limit],
+        }
+
+    def search_crafting(
+        self,
+        keywords: list[str] | None = None,
+        category: str | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 常规工艺物品（蜕变/点金/富豪/增幅/崇高/剥离/混沌/亵渎骨头及 27 种做装预兆）。"""
+        kws = [k.lower() for k in (keywords or []) if k]
+        c_filter = (category or "").strip()
+        matched = []
+        for c in self.crafting:
+            if c_filter and c.get("category") != c_filter:
+                continue
+            if kws:
+                hay = " ".join([
+                    c.get("name", ""),
+                    c.get("name_en", ""),
+                    c.get("category", ""),
+                    c.get("restriction", ""),
+                    c.get("summary_effect", ""),
+                    " ".join(c.get("explicit_mods") or []),
+                    c.get("description", ""),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(c)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
         }
 
     def search_anoints(
@@ -1464,6 +1654,77 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "search_bases",
+            "description": "检索 PoE2 全量 1,764 件装备底材（含武器/护甲/副手/饰品/腰带/药剂/咒符/珠宝），可查最高基础物理 DPS、最高基础护甲/闪避/能量护盾/符文结界/精魂/暴击率/攻速/格挡，以及带特定基底固有词缀或自带技能的底材。问「什么底子 X 最高/最多」时务必传入对应的 sort_by（如 ward 查符文结界、armour 查护甲、es 查能量护盾）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表（全部匹配），如 ['投射物']、['能量护盾']、['混沌箭']、['裂隙戒指']",
+                    },
+                    "group": {"type": "string", "description": "大类筛选：单手武器/双手武器/副手/护甲/饰品/腰带/药剂/珠宝"},
+                    "category": {"type": "string", "description": "具体部位分类，如 '弓类'、'法杖'、'盾牌'、'护甲'、'头盔'、'戒指'、'咒符'"},
+                    "min_req_level": {"type": "integer", "description": "最低需求等级"},
+                    "max_req_level": {"type": "integer", "description": "最高需求等级"},
+                    "has_implicit": {"type": "boolean", "description": "为 true 时仅返回带有基底固有词缀或自带技能的底材"},
+                    "sort_by": {
+                        "type": "string",
+                        "enum": ["req_level", "req_level_asc", "phys_dps", "armour", "evasion", "es", "ward", "crit", "aps", "block", "spirit"],
+                        "description": "排序方式：req_level(等级降序)/phys_dps(基础物理DPS)/armour(护甲)/evasion(闪避)/es(能量护盾)/ward(符文结界)/crit(暴击率)/aps(攻速)/block(格挡)/spirit(精魂)",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_vaal_enchants",
+            "description": "查询 PoE2 全部 31 个装备/珠宝部位的「瓦尔宝珠被腐化附魔」词条池（共 337 条）。同一部位底子无论普通、魔法、稀有还是暗金品质，用瓦尔宝珠腐化出额外附魔时均共用此池。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string", "description": "部位名称，如 '弓类'、'法杖'、'长杖'、'盾牌'、'护甲'、'头盔'、'手套'、'鞋子'、'项链'、'戒指'、'腰带'、'红玉珠宝'"},
+                    "group": {"type": "string", "description": "大类筛选：单手武器/双手武器/副手/护甲/饰品/腰带/珠宝"},
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词筛选，如 ['额外箭矢']、['技能等级']、['暴击']",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 60"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_crafting",
+            "description": "查询 PoE2 常规做装工艺物品（共 55 件：提升稀有度通货、强化/移除词缀通货、亵渎骨头以及 27 种做装预兆如左旋/右旋/同质化/消减/强效剥离预兆等），用于设计精准做装步骤。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表，如 ['崇高']、['预兆']、['剥离']、['亵渎']、['同质化']",
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": ["提升稀有度", "强化或移除词缀", "工艺预兆", "亵渎"],
+                        "description": "工艺分类筛选",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_keywords",
             "description": "查询 PoE2 官方游戏机制关键词词典（如 死亡凋零、曝露、在场、被包围、致盲、能量护盾等的具体机制定义）。",
             "parameters": {
@@ -1540,7 +1801,7 @@ def build_system_prompt(concise: bool = True) -> str:
         "回答原则：\n"
         "1. **严格紧扣用户提问范围**：用户只问「技能」时，只查只答技能/精神增益/辅助宝石（调用 `search_mechanism` 时传 `scope='skills'`），不要主动列出装备和暗金；用户只问「装备」时，只查只答装备与暗金（传 `scope='equipment'`），不要主动扯无关技能。\n"
         "2. 当用户问「堆叠某属性换取输出/防御」「A 转化/缩放成 B」类机制问题时，必须优先调用 `search_mechanism` 一次性拿全确定性清单，不得遗漏重点命中项。\n"
-        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
+        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
         "4. **禁止在回复中输出任何 Markdown 图片语法（`![...](...)`）**——右侧图鉴面板会自动联动展示高清装备/技能卡片和图标，正文只需写准确的中文装备名/技能名即可（前端会自动把名称渲染成可点击跳转链接）。\n"
         f"{style_rule}"
         f"{logic_block}\n"
@@ -1558,6 +1819,45 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
     elif name == "search_mods":
         args.setdefault("limit", rs["limit_mods"])
         res = db.search_mods(**args)
+    elif name == "search_bases":
+        args.setdefault("limit", rs["limit_bases"])
+        res = db.search_bases(**args)
+        compact_bases = []
+        for it in res.get("items", []):
+            row = {
+                "name": it["name"],
+                "name_en": it["name_en"],
+                "category": it["category"],
+                "req_level": it.get("req_level"),
+                "requirements": it.get("requirements", ""),
+                "properties": it.get("properties", []),
+                "implicits": it.get("implicits", []),
+            }
+            if it.get("phys_dps"):
+                row["phys_dps"] = it["phys_dps"]
+            if it.get("granted_skills"):
+                row["granted_skills"] = it["granted_skills"]
+            compact_bases.append(row)
+        res = {
+            "matched_count": res["matched_count"],
+            "truncated": res["truncated"],
+            "items": compact_bases,
+        }
+    elif name == "search_vaal_enchants":
+        res = db.search_vaal_enchants(**args)
+    elif name == "search_crafting":
+        res = db.search_crafting(**args)
+        compact_c = []
+        for it in res.get("items", []):
+            compact_c.append({
+                "name": it["name"],
+                "category": it["category"],
+                "restriction": it.get("restriction", ""),
+                "summary_effect": it.get("summary_effect", ""),
+                "explicit_mods": it.get("explicit_mods", []),
+                "description": it.get("description", ""),
+            })
+        res = {"matched_count": res["matched_count"], "truncated": res["truncated"], "items": compact_c}
     elif name == "calc_mod_probability":
         res = db.calc_mod_probability(**args)
     elif name == "search_uniques":
