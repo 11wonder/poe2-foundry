@@ -196,6 +196,8 @@
   /* Atlas Sub-Views */
   .left-view { display: none; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
   .left-view.active { display: flex; animation: fadeSlideUp 0.22s var(--ease-spring); }
+  /* 天赋树「全屏」：直接铺满整个窗口，不再受 48% 右栏宽度限制 */
+  #view-tree.tree-zoomed { position: fixed; inset: 0; z-index: 950; background: var(--bg-deep); }
   .search-wrap { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
   .filters {
     display: grid; gap: 8px; align-items: end;
@@ -331,19 +333,72 @@
   /* Logic Editor */
   .logic-editor { flex: 1; min-height: 260px; resize: none; font-family: var(--font-mono); font-size: 13px; line-height: 1.68; padding: 14px 16px; background: var(--panel); border-radius: var(--radius-lg); }
 
-  /* Passive Tree Canvas */
-  .tree-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 16px; gap: 10px; }
-  .tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 9px 11px; }
-  .tree-toolbar select { width: 130px; padding: 6px 9px; font-size: 12.5px; }
+  /* Passive Tree Planner */
+  .tree-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 16px; gap: 8px; }
+  .tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 8px 10px; }
+  .tree-toolbar select { width: 132px; padding: 6px 9px; font-size: 12.5px; }
   .tree-toolbar input { flex: 1; min-width: 140px; padding: 6px 10px; font-size: 12.5px; }
-  .tree-status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-height: 26px; }
-  .tree-pts-badge { background: var(--gold-dim); border: 1px solid var(--gold-border); color: var(--gold-strong); border-radius: 99px; padding: 2px 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; }
-  .tree-target-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(201, 93, 99, 0.14); border: 1px solid rgba(201, 93, 99, 0.45); color: #E8969B; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; }
-  .tree-target-chip button { border: none; background: transparent; color: #E8969B; cursor: pointer; padding: 0; font-size: 13px; }
-  .tree-canvas-box { position: relative; flex: 1; min-height: 0; background: radial-gradient(circle at center, #15181F 0%, #0D0E10 100%); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-  #tree-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  .tree-toolbar .btn { padding: 6px 10px; font-size: 12px; }
+  .tree-zoom-btn { min-width: 30px; padding: 6px 0 !important; font-family: var(--font-mono); }
+  .tree-status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); min-height: 22px; }
+  .tree-status-bar .tree-ai-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(194, 155, 97, 0.1); border: 1px solid var(--gold-border); border-radius: 99px; padding: 2px 6px 2px 10px; color: var(--gold-strong); }
+  .tree-status-bar .tree-ai-chip button { border: 1px solid var(--gold-border); background: var(--gold-dim); color: var(--gold-strong); border-radius: 99px; padding: 1px 8px; font-size: 11px; cursor: pointer; }
+  .tree-status-bar .tree-ai-chip button:hover { background: rgba(194, 155, 97, 0.22); }
+  .tree-canvas-box { position: relative; flex: 1; min-height: 0; background: radial-gradient(circle at 50% 45%, #161A21 0%, #0B0C0E 70%); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  #tree-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
   #tree-canvas:active { cursor: grabbing; }
-  .tree-legend { position: absolute; left: 12px; bottom: 12px; background: rgba(17, 18, 20, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 11px; font-size: 11px; color: var(--muted); pointer-events: none; display: flex; gap: 12px; flex-wrap: wrap; }
+  .tree-hud { position: absolute; left: 10px; top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
+  .tree-pts { background: rgba(17, 18, 20, 0.86); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 99px; padding: 3px 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--muted); }
+  .tree-pts strong { color: var(--gold-strong); font-weight: 600; }
+  .tree-pts.is-asc strong { color: #c3a0ec; }
+  .tree-pts.is-anoint strong { color: #7be3db; }
+  .tree-hud-btn { pointer-events: auto; background: rgba(17, 18, 20, 0.9); border: 1px solid var(--border); color: var(--muted); border-radius: 99px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; }
+  .tree-hud-btn:hover { color: var(--text); border-color: var(--gold-border); }
+  .tree-side { position: absolute; right: 10px; top: 10px; bottom: 10px; width: 316px; display: flex; flex-direction: column; background: rgba(17, 18, 20, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-elev); overflow: hidden; transition: transform 0.22s var(--ease-spring), opacity 0.18s var(--ease-snap); z-index: 3; }
+  .tree-side.collapsed { transform: translateX(calc(100% + 18px)); opacity: 0; pointer-events: none; }
+  .tree-side-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--panel); flex-shrink: 0; }
+  .tree-side-hdr strong { font-size: 12.5px; letter-spacing: 0.01em; }
+  .tree-side-hdr button { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
+  .tree-side-hdr button:hover { color: var(--text); }
+  .tree-side-body { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .tree-sec-title { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 6px; }
+  .tree-sec-title em { font-style: normal; color: var(--muted); letter-spacing: 0; text-transform: none; font-size: 11px; }
+  .tree-node-name { font-size: 14px; font-weight: 600; color: var(--gold-strong); line-height: 1.35; }
+  .tree-node-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tree-node-stats { margin-top: 7px; font-size: 12.5px; line-height: 1.62; color: var(--mod-blue); }
+  .tree-node-flavour { margin-top: 7px; font-size: 11.5px; line-height: 1.6; color: var(--dim); font-style: italic; border-left: 2px solid var(--border); padding-left: 8px; }
+  .tree-node-anoint { margin-top: 7px; font-size: 11.5px; color: var(--gem-teal); }
+  .tree-node-hint { margin-top: 9px; font-size: 11.5px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 7px; }
+  .tree-node-hint.is-warn { color: #E8A15C; }
+  .tree-stat-line { display: flex; align-items: baseline; gap: 8px; font-size: 12px; line-height: 1.5; color: #b9c2d4; padding: 2px 0; }
+  .tree-stat-line span { flex: 1; min-width: 0; }
+  .tree-stat-line em { font-style: normal; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--dim); flex-shrink: 0; }
+  .tree-anoint-btn { margin-top: 7px; border: 1px solid var(--gold-border); background: var(--gold-dim); color: var(--gold-strong); border-radius: 6px; padding: 4px 10px; font-size: 11.5px; cursor: pointer; }
+  .tree-anoint-btn:hover { background: rgba(194, 155, 97, 0.2); }
+  .tree-anoint-btn.is-on { border-color: #2b6a70; background: rgba(90, 211, 224, 0.14); color: #7be3db; }
+  .tree-kind-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tree-kind { font-size: 11px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
+  .tree-kind b { color: var(--gold-strong); font-weight: 600; }
+  .tree-hit-row { display: flex; align-items: baseline; gap: 7px; padding: 4px 6px; border-radius: 5px; cursor: pointer; font-size: 12px; color: var(--text); }
+  .tree-hit-row:hover { background: var(--panel-2); }
+  .tree-hit-row span { font-size: 10.5px; color: var(--dim); flex-shrink: 0; }
+  .tree-hit-row.is-alloc { color: var(--gold-strong); }
+  .tree-empty { font-size: 12px; color: var(--dim); line-height: 1.6; }
+  .tree-side-foot { border-top: 1px solid var(--border); padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--panel); flex-shrink: 0; }
+  .tree-side-foot .btn { padding: 5px 8px; font-size: 11.5px; justify-content: center; }
+  .tree-tip { position: absolute; z-index: 5; display: none; pointer-events: none; max-width: 340px; min-width: 210px; background: rgba(13, 14, 16, 0.97); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-elev); overflow: hidden; }
+  .tree-tip-hdr { padding: 7px 11px; border-bottom: 1px solid var(--border); background: var(--panel-2); font-size: 13px; font-weight: 600; color: var(--gold-strong); }
+  .tree-tip-hdr span { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .tree-tip-body { padding: 8px 11px; font-size: 12px; line-height: 1.58; color: var(--mod-blue); }
+  .tree-tip-body .tree-tip-hint { color: var(--muted); font-size: 11px; margin-top: 6px; }
+  .tree-toast { position: absolute; left: 50%; top: 12px; transform: translate(-50%, -8px); background: rgba(13, 14, 16, 0.95); border: 1px solid var(--gold-border); color: var(--gold-strong); border-radius: 99px; padding: 6px 16px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.18s var(--ease-snap), transform 0.22s var(--ease-spring); z-index: 6; max-width: 82%; text-align: center; }
+  .tree-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .tree-toast.is-warn { border-color: rgba(201, 93, 99, 0.55); color: #E8969B; }
+  .tree-legend { position: absolute; left: 12px; bottom: 12px; background: rgba(17, 18, 20, 0.86); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 10px; font-size: 10.5px; color: var(--muted); pointer-events: none; display: flex; gap: 10px; flex-wrap: wrap; z-index: 2; }
+  .tree-legend span { display: inline-flex; align-items: center; gap: 3px; }
+  @media (max-width: 1100px) {
+    .tree-side { width: 272px; }
+  }
 
   /* Center Pane: AI Agent Workbench */
   .chat-scroll { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -459,8 +514,18 @@
   .set-group-title { font-size: 12px; color: var(--gold-strong); font-weight: 600; margin: 16px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: 0.01em; }
   .set-group-title:first-child { margin-top: 0; }
   .modal-ftr { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-top: 1px solid var(--border); background: var(--bg-deep); gap: 10px; }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
   .badge-ok { color: var(--ok); font-weight: 500; }
+  .provider-chip { padding: 5px 11px; font-size: 12px; }
+  .provider-chip.chip-active { border-color: var(--gold-border); background: var(--gold-dim); color: var(--gold-strong); font-weight: 600; }
+  .provider-chip .chip-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-left: 5px; vertical-align: middle; }
+  .provider-chip.has-key .chip-dot { display: inline-block; }
+  .chip-wrap { display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: var(--radius); padding-right: 2px; }
+  .chip-wrap:hover { border-color: var(--border-subtle); }
+  .chip-wrap .chip-mini { padding: 4px 5px; width: 22px; height: 22px; opacity: 0.55; }
+  .chip-wrap .chip-mini:hover { opacity: 1; }
+  .chip-mini .ic { width: 11px; height: 11px; }
+  .provider-editor { display: none; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--bg-deep); }
 
   /* Responsive Collapse (< 960px single column, 44px touch targets) */
   .mobile-switch { display: none; }
@@ -530,7 +595,7 @@
       <div class="welcome" id="welcome">
         <div class="welcome-kicker">PoE2 Foundry Workbench</div>
         <h2>装备图鉴与构筑推演工作台</h2>
-        <p>左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的暗金、技能宝石与天赋路线将自动联动右侧图鉴与交互式星图。</p>
+        <p>左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的暗金、技能宝石与天赋路线将自动联动右侧图鉴与交互式天赋规划器。</p>
         <div class="examples">
           <div class="example-card" onclick="askExample(this.innerText)">哪些装备能通过堆叠生命值获得输出？</div>
           <div class="example-card" onclick="askExample(this.innerText)">什么技能40级时候的伤害倍率最高？</div>
@@ -712,33 +777,33 @@
       </div>
     </div>
 
-    <!-- 4. 交互式天赋树 + BFS 算点 -->
+    <!-- 4. 交互式天赋规划器（加点 / 点数 / 搜索 / 详情 / 构筑导出） -->
     <div class="left-view" id="view-tree">
       <div class="tree-wrap">
         <div class="tree-toolbar">
-          <select id="tree-start-sel" onchange="onTreeStartChange()" title="选择职业起点">
-            <option value="魔巫">魔巫 / 女巫</option>
-            <option value="战士">战士 / 野蛮人</option>
-            <option value="游侠">游侠 / 女猎手</option>
-            <option value="佣兵">佣兵 / 决斗者</option>
-            <option value="行者">行者 / 暗影</option>
-            <option value="德鲁伊">德鲁伊 / 圣堂</option>
-          </select>
-          <input id="tree-search-input" placeholder="搜天赋名/效果（如 火之化身、异能魔力、暴击）回车聚焦…" onkeydown="if(event.key==='Enter')searchTreeNodes(true)" oninput="searchTreeNodes(false)" />
-          <button class="btn" onclick="resetTreeView()">重置视角</button>
-          <button class="btn" onclick="clearTreePath()">清空路线</button>
+          <select id="tree-class-sel" onchange="onTreeClassChange()" title="选择基础职业（决定天赋起点）"></select>
+          <select id="tree-asc-sel" onchange="onTreeAscChange()" title="选择升华职业（8 点升华天赋）"></select>
+          <input id="tree-search-input" placeholder="搜天赋名 / 词条（如 火之化身、异能魔力、暴击）" oninput="onTreeSearchInput()" onkeydown="onTreeSearchKey(event)" />
+          <button class="btn tree-zoom-btn" onclick="zoomTree(0.8)" title="缩小">−</button>
+          <button class="btn tree-zoom-btn" onclick="zoomTree(1.25)" title="放大">+</button>
+          <button class="btn" onclick="resetTreeView()" title="缩放到整棵树">重置视角</button>
+          <button class="btn" onclick="focusTreeClass()" title="聚焦当前职业起点">回到起点</button>
+          <button class="btn" id="tree-fs-btn" onclick="toggleTreeFullscreen()" title="把天赋树铺满整个窗口">全屏</button>
         </div>
-        <div class="tree-status-bar" id="tree-status-bar">
-          <span>点击画布上任意天赋节点可添加/移除 BFS 目标，滚轮缩放、拖拽平移。</span>
-        </div>
+        <div class="tree-status-bar" id="tree-status-bar"></div>
         <div class="tree-canvas-box" id="tree-canvas-box">
           <canvas id="tree-canvas"></canvas>
+          <div class="tree-hud" id="tree-hud"></div>
+          <aside class="tree-side" id="tree-side"></aside>
+          <div class="tree-tip" id="tree-tip"></div>
+          <div class="tree-toast" id="tree-toast"></div>
           <div class="tree-legend">
-            <span><strong style="color:#f5c368">●</strong> 职业起点/BFS路径</span>
-            <span><strong style="color:#ff7b6b">◆</strong> 目标节点</span>
-            <span><strong style="color:#e5a94c">◈</strong> 基石</span>
-            <span><strong style="color:#b88442">●</strong> 核心</span>
-            <span><strong style="color:#54e1d6">◇</strong> 珠宝槽/搜索命中</span>
+            <span><strong style="color:#f2c579">●</strong> 已加点</span>
+            <span><strong style="color:#fb923c">━</strong> 路径预览</span>
+            <span><strong style="color:#5ad3e0">○</strong> 搜索命中</span>
+            <span><strong style="color:#7be3db">◇</strong> 涂油专属</span>
+            <span><strong style="color:#8f9bb3">●</strong> 可加点</span>
+            <span class="tree-legend-hint">滚轮缩放 · 拖拽平移 · 点击加点/退点</span>
           </div>
         </div>
       </div>
@@ -841,13 +906,44 @@
 
       <!-- Pane 1: 模型与 API -->
       <div class="settings-pane active" id="spane-api">
-        <div class="set-group-title">服务商快捷预设</div>
-        <div class="presets">
-          <button class="btn" onclick="applyPreset('deepseek')">DeepSeek</button>
-          <button class="btn" onclick="applyPreset('qwen')">通义千问</button>
-          <button class="btn" onclick="applyPreset('silicon')">硅基流动</button>
-          <button class="btn" onclick="applyPreset('openai')">OpenAI</button>
+        <div class="set-group-title">服务商（每个服务商各自独立保存 API Key，切换不会串用）</div>
+        <div class="presets" id="provider-chips"></div>
+
+        <div class="provider-editor" id="provider-editor">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+            <strong id="pe-title" style="font-size:12.5px;color:var(--gold-strong);font-weight:600">添加自定义服务商</strong>
+            <button class="btn btn-icon" onclick="closeProviderEditor()" title="取消" style="width:26px;height:26px;padding:4px">
+              <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="set-grid">
+            <div>
+              <label>名称（显示在服务商按钮上）</label>
+              <input id="pe-label" type="text" placeholder="例如 我的中转站 / Ollama 本地" />
+            </div>
+            <div>
+              <label>Base URL</label>
+              <input id="pe-url" type="text" placeholder="https://api.example.com/v1" />
+            </div>
+            <div>
+              <label>默认模型（选填，留空取列表首个）</label>
+              <input id="pe-model" type="text" placeholder="例如 gpt-4o-mini / qwen-plus" />
+            </div>
+            <div>
+              <label>API Key（选填，只绑定这个服务商）</label>
+              <input id="pe-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-..." style="font-family:var(--font-mono)" />
+            </div>
+          </div>
+          <label style="margin-top:10px">模型列表（选填，逗号分隔；留空则切换时自动探测或沿用当前列表）</label>
+          <input id="pe-models" type="text" placeholder="gpt-4o-mini, gpt-4o, o3-mini" />
+          <div style="display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveProviderEditor()">保存并使用</button>
+            <button class="btn" id="pe-test-btn" onclick="testProviderEditor()">测试连接 / 拉模型</button>
+            <button class="btn" onclick="closeProviderEditor()">取消</button>
+            <span id="pe-status" style="font-size:11px;color:var(--muted)"></span>
+          </div>
         </div>
+
         <label>Base URL</label>
         <input id="cfg-base-url" type="text" placeholder="https://api.deepseek.com/v1" style="margin-bottom:8px" />
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -859,13 +955,14 @@
         <div id="models-status" style="font-size:11px;color:var(--muted);margin:-4px 0 8px"></div>
         <label>快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）</label>
         <input id="cfg-fast-model" type="text" placeholder="留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）" style="margin-bottom:8px" />
-        <label>API Key（仅保存在本地浏览器）</label>
+        <label id="cfg-key-label">API Key（仅保存在本地浏览器）</label>
         <div style="display:flex;gap:6px;align-items:center">
           <input id="cfg-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-..." style="flex:1;font-family:var(--font-mono)" />
           <button class="btn btn-icon" style="flex-shrink:0" onclick="toggleKeyVis()" title="显示/隐藏 API Key">
             <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
+        <div id="key-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
         <div id="env-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
       </div>
 
@@ -967,18 +1064,21 @@
 <div id="hover-tooltip"></div>
 
 <script>
-const PRESETS = {
+const BUILTIN_PRESETS = {
   deepseek: {
+    label: "DeepSeek",
     url: "https://api.deepseek.com/v1",
     model: "deepseek-v4-pro",
     models: ["deepseek-v4-pro", "deepseek-flash", "deepseek-chat", "deepseek-reasoner"],
   },
   qwen: {
+    label: "通义千问",
     url: "https://dashscope.aliyuncs.com/compatible-mode/v1",
     model: "qwen-plus",
     models: ["qwen-plus", "qwen-max", "qwen-turbo", "qwen3-235b-a22b", "qwq-32b"],
   },
   silicon: {
+    label: "硅基流动",
     url: "https://api.siliconflow.cn/v1",
     model: "deepseek-ai/DeepSeek-V3",
     models: [
@@ -989,12 +1089,27 @@ const PRESETS = {
     ],
   },
   openai: {
+    label: "OpenAI",
     url: "https://api.openai.com/v1",
     model: "gpt-4o-mini",
     models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1", "o3-mini"],
   },
 };
-let CURRENT_MODEL_LIST = [...PRESETS.deepseek.models];
+
+/* ---- 服务商与 API Key 存储模型 ----
+ * 每个服务商（内置或自定义）各占一个 Key 槽位：localStorage["poe2_provider_keys"] = {providerId: apiKey}
+ * 自定义服务商定义存在 localStorage["poe2_custom_providers"]，当前选中项存在 localStorage["poe2_active_provider"]。
+ * 只填了 Base URL、不属于任何服务商的手动配置，用 MANUAL_PROVIDER_ID 这个独立槽位。
+ */
+const MANUAL_PROVIDER_ID = "__manual__";
+const LS_PROVIDER_KEYS = "poe2_provider_keys";
+const LS_CUSTOM_PROVIDERS = "poe2_custom_providers";
+const LS_ACTIVE_PROVIDER = "poe2_active_provider";
+
+let CUSTOM_PROVIDERS = [];
+let ACTIVE_PROVIDER = MANUAL_PROVIDER_ID;
+let PE_EDITING_ID = "";     // 自定义服务商编辑器正在编辑的 id，空=新增
+let CURRENT_MODEL_LIST = [...BUILTIN_PRESETS.deepseek.models];
 
 const CONV_STORAGE_KEY = "poe2_conversations_v1";
 let conversations = [];    // [{id, title, messages: [{role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath}]}]
@@ -1053,12 +1168,304 @@ function onModelSelectChange() {
   saveCfg();
 }
 
-function detectPresetModels(url) {
-  const u = (url || "").toLowerCase();
-  for (const p of Object.values(PRESETS)) {
-    if (u.includes(new URL(p.url).hostname)) return p.models;
+/* ==================== 服务商 / API Key 归属 ==================== */
+function normalizeUrl(u) {
+  return String(u || "").trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function loadCustomProviders() {
+  try {
+    const raw = localStorage.getItem(LS_CUSTOM_PROVIDERS);
+    const arr = raw ? JSON.parse(raw) : [];
+    CUSTOM_PROVIDERS = Array.isArray(arr)
+      ? arr
+          .filter(p => p && typeof p.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(p.id))
+          .map(p => ({
+            id: p.id,
+            label: String(p.label || p.id),
+            url: String(p.url || ""),
+            model: String(p.model || ""),
+            models: Array.isArray(p.models) ? p.models.map(String).filter(Boolean) : [],
+          }))
+      : [];
+  } catch (_) {
+    CUSTOM_PROVIDERS = [];
   }
-  return PRESETS.deepseek.models;
+  return CUSTOM_PROVIDERS;
+}
+
+function persistCustomProviders() {
+  try {
+    localStorage.setItem(LS_CUSTOM_PROVIDERS, JSON.stringify(CUSTOM_PROVIDERS));
+  } catch (_) {}
+}
+
+function providerList() {
+  const out = Object.entries(BUILTIN_PRESETS).map(([id, p]) => ({
+    id, label: p.label, url: p.url, model: p.model, models: p.models || [], custom: false,
+  }));
+  loadCustomProviders().forEach(p => out.push({ ...p, custom: true }));
+  return out;
+}
+
+function getProvider(id) {
+  if (!id) return null;
+  return providerList().find(p => p.id === id) || null;
+}
+
+function providerByUrl(url) {
+  const u = normalizeUrl(url);
+  if (!u) return null;
+  return providerList().find(p => p.url && normalizeUrl(p.url) === u) || null;
+}
+
+function loadProviderKeys() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_PROVIDER_KEYS) || "{}");
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveProviderKeys(map) {
+  try {
+    localStorage.setItem(LS_PROVIDER_KEYS, JSON.stringify(map));
+  } catch (_) {}
+}
+
+function keyFor(id) {
+  const map = loadProviderKeys();
+  return typeof map[id] === "string" ? map[id] : "";
+}
+
+function setKeyFor(id, key) {
+  const map = loadProviderKeys();
+  const val = String(key || "").trim();
+  if (val) map[id] = val;
+  else delete map[id];
+  saveProviderKeys(map);
+}
+
+/* 把输入框里当前的 Key 写回「它所属的服务商」槽位 */
+function storeActiveKey() {
+  setKeyFor(ACTIVE_PROVIDER, elKey.value);
+}
+
+function activeProviderInfo() {
+  return getProvider(ACTIVE_PROVIDER) || {
+    id: MANUAL_PROVIDER_ID, label: "手动配置", url: "", model: "", models: [], custom: true,
+  };
+}
+
+function renderProviderChips() {
+  const box = document.getElementById("provider-chips");
+  if (!box) return;
+  const keys = loadProviderKeys();
+  const html = providerList().map(p => {
+    const active = p.id === ACTIVE_PROVIDER;
+    const hasKey = !!(keys[p.id] || "").trim();
+    const cls = "btn provider-chip" + (active ? " chip-active" : "") + (hasKey ? " has-key" : "");
+    const tip = `${p.label} · ${p.url || "未设置 Base URL"} · ${hasKey ? "已保存 Key" : "未保存 Key"}`;
+    const main = `<button class="${cls}" onclick="applyProvider('${p.id}')" title="${escAttr(tip)}">` +
+      `${escHtml(p.label)}<span class="chip-dot"></span></button>`;
+    if (!p.custom) return main;
+    const pen = `<svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
+    const cross = `<svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    return `<span class="chip-wrap">${main}` +
+      `<button class="btn btn-icon chip-mini" onclick="editProvider('${p.id}')" title="编辑该服务商">${pen}</button>` +
+      `<button class="btn btn-icon chip-mini" onclick="deleteProvider('${p.id}')" title="删除该服务商">${cross}</button></span>`;
+  }).join("");
+  const manualHasKey = !!(keys[MANUAL_PROVIDER_ID] || "").trim();
+  const manualCls = "btn provider-chip" +
+    (ACTIVE_PROVIDER === MANUAL_PROVIDER_ID ? " chip-active" : "") +
+    (manualHasKey ? " has-key" : "");
+  const manualChip = `<button class="${manualCls}" onclick="applyProvider('${MANUAL_PROVIDER_ID}')" ` +
+    `title="直接使用手填的 Base URL，Key 单独记一份，不与其他服务商串用">手动 URL<span class="chip-dot"></span></button>`;
+  box.innerHTML = html + manualChip +
+    `<button class="btn btn-gold-outline" onclick="openProviderEditor()">＋ 自定义服务商</button>`;
+  updateProviderLabels();
+}
+
+function updateProviderLabels() {
+  const p = activeProviderInfo();
+  const lb = document.getElementById("cfg-key-label");
+  if (lb) lb.textContent = `API Key（当前服务商：${p.label}，仅保存在本地浏览器）`;
+  if (elKey) elKey.placeholder = `sk-...（${p.label} 专用）`;
+  const hint = document.getElementById("key-hint");
+  if (hint) {
+    if (keyFor(p.id).trim()) {
+      hint.innerHTML = `<span class="badge-ok">✓ 已为「${escHtml(p.label)}」单独保存 Key</span>` +
+        `，切换服务商时自动换成对应服务商的 Key。`;
+    } else {
+      hint.innerHTML = `「${escHtml(p.label)}」还没有单独的 Key —— 切换过来不会沿用其他服务商的 Key，` +
+        `填好后会只记在这个服务商名下。`;
+    }
+  }
+}
+
+/* 切换服务商：先存下当前 Key，再载入目标服务商的 URL / 模型 / Key */
+function applyProvider(id) {
+  if (id !== MANUAL_PROVIDER_ID && !getProvider(id)) return;
+  storeActiveKey();
+  ACTIVE_PROVIDER = id;
+  try { localStorage.setItem(LS_ACTIVE_PROVIDER, id); } catch (_) {}
+  const p = activeProviderInfo();
+  if (id !== MANUAL_PROVIDER_ID) {
+    const models = (p.models && p.models.length) ? p.models : detectPresetModels(p.url);
+    elUrl.value = p.url || "";
+    // 自定义服务商没填默认模型时，退到模型列表第一个，避免把空模型名发出去
+    if (p.model) elModel.value = p.model;
+    else if (models.length) elModel.value = models[0];
+    renderModelSelect(models, elModel.value);
+    document.getElementById("models-status").textContent = "";
+  }
+  elKey.value = keyFor(id);
+  saveCfg();
+}
+
+/* 手动改 Base URL：若正好等于某个服务商的地址，就切到那个服务商（连同它的 Key） */
+function onBaseUrlInput() {
+  const match = providerByUrl(elUrl.value);
+  if (match && match.id !== ACTIVE_PROVIDER) {
+    storeActiveKey();
+    ACTIVE_PROVIDER = match.id;
+    try { localStorage.setItem(LS_ACTIVE_PROVIDER, ACTIVE_PROVIDER); } catch (_) {}
+    elKey.value = keyFor(ACTIVE_PROVIDER);
+  }
+  saveCfg();
+}
+
+/* ==================== 自定义服务商编辑器 ==================== */
+function openProviderEditor(id) {
+  PE_EDITING_ID = id || "";
+  const p = id ? getProvider(id) : null;
+  document.getElementById("pe-title").textContent = p ? `编辑服务商：${p.label}` : "添加自定义服务商";
+  document.getElementById("pe-label").value = p ? p.label : "";
+  document.getElementById("pe-url").value = p ? p.url : "";
+  document.getElementById("pe-model").value = p ? (p.model || "") : "";
+  document.getElementById("pe-models").value = p ? (p.models || []).join(", ") : "";
+  document.getElementById("pe-key").value = p ? keyFor(p.id) : "";
+  document.getElementById("pe-status").textContent = "";
+  document.getElementById("pe-test-btn").disabled = false;
+  document.getElementById("provider-editor").style.display = "block";
+  document.getElementById("pe-label").focus();
+}
+
+function closeProviderEditor() {
+  PE_EDITING_ID = "";
+  document.getElementById("provider-editor").style.display = "none";
+}
+
+function genProviderId() {
+  return "custom_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+}
+
+function parseModelList(raw) {
+  return String(raw || "").split(/[,，\n;；]/).map(s => s.trim()).filter(Boolean);
+}
+
+async function testProviderEditor() {
+  const st = document.getElementById("pe-status");
+  const btn = document.getElementById("pe-test-btn");
+  const url = document.getElementById("pe-url").value.trim();
+  const key = document.getElementById("pe-key").value.trim();
+  const modelsInput = document.getElementById("pe-models");
+  if (!url) { st.innerHTML = '<span style="color:var(--danger)">请先填写 Base URL</span>'; return; }
+  btn.disabled = true;
+  st.textContent = "正在连接接口…";
+  try {
+    const res = await fetch("/api/models", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base_url: url, api_key: key }),
+    }).then(r => r.json());
+    if (res.error) {
+      st.innerHTML = `<span style="color:var(--danger)">${escHtml(res.error)}</span>`;
+    } else if (res.models && res.models.length) {
+      if (!parseModelList(modelsInput.value).length) modelsInput.value = res.models.slice(0, 12).join(", ");
+      st.innerHTML = `<span class="badge-ok">✓ 连接成功，接口返回 ${res.models.length} 个模型</span>` +
+        `（已填入前 12 个，可自行增删）`;
+    } else {
+      st.textContent = "连接成功，但接口未返回模型列表（可手动填模型名）。";
+    }
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--danger)">连接失败：${escHtml(e.message)}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function saveProviderEditor() {
+  const st = document.getElementById("pe-status");
+  const label = document.getElementById("pe-label").value.trim();
+  const url = document.getElementById("pe-url").value.trim();
+  const model = document.getElementById("pe-model").value.trim();
+  const models = parseModelList(document.getElementById("pe-models").value);
+  const key = document.getElementById("pe-key").value.trim();
+  if (!label) { st.innerHTML = '<span style="color:var(--danger)">请填写服务商名称</span>'; return; }
+  if (!url) { st.innerHTML = '<span style="color:var(--danger)">请填写 Base URL</span>'; return; }
+  if (!/^https?:\/\//i.test(url)) {
+    st.innerHTML = '<span style="color:var(--danger)">Base URL 需要以 http:// 或 https:// 开头</span>';
+    return;
+  }
+  const editingId = PE_EDITING_ID;
+  const dup = providerList().find(p => p.label === label && p.id !== editingId);
+  if (dup) {
+    st.innerHTML = `<span style="color:var(--danger)">已有同名服务商「${escHtml(dup.label)}」，换个名字吧</span>`;
+    return;
+  }
+  loadCustomProviders();
+  let id = editingId;
+  if (editingId) {
+    const idx = CUSTOM_PROVIDERS.findIndex(p => p.id === editingId);
+    if (idx < 0) { st.innerHTML = '<span style="color:var(--danger)">这个服务商已经被删除了，请重新添加</span>'; return; }
+    CUSTOM_PROVIDERS[idx] = { ...CUSTOM_PROVIDERS[idx], label, url, model, models };
+  } else {
+    id = genProviderId();
+    CUSTOM_PROVIDERS.push({ id, label, url, model, models });
+  }
+  persistCustomProviders();
+  if (key) setKeyFor(id, key);   // 留空 = 保留原有 Key
+  closeProviderEditor();
+  applyProvider(id);
+}
+
+function editProvider(id) {
+  if (!getProvider(id)) return;
+  openProviderEditor(id);
+}
+
+function deleteProvider(id) {
+  const p = getProvider(id);
+  if (!p) return;
+  if (!confirm(`删除服务商「${p.label}」？它保存的 API Key 也会一并删除。`)) return;
+  const wasActive = ACTIVE_PROVIDER === id;
+  // 先清空输入框，避免切换服务商时把「待删除的 Key」又写回这个槽位
+  if (wasActive) elKey.value = "";
+  CUSTOM_PROVIDERS = loadCustomProviders().filter(x => x.id !== id);
+  persistCustomProviders();
+  setKeyFor(id, "");
+  if (wasActive) {
+    const next = providerList()[0];
+    applyProvider(next ? next.id : MANUAL_PROVIDER_ID);
+  } else {
+    saveCfg();
+  }
+}
+
+function detectPresetModels(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return CURRENT_MODEL_LIST.length ? CURRENT_MODEL_LIST : BUILTIN_PRESETS.deepseek.models;
+  let host = "";
+  try { host = new URL(raw).hostname.toLowerCase(); } catch (_) { host = raw.toLowerCase(); }
+  for (const p of providerList()) {
+    if (!p.url) continue;
+    let ph = "";
+    try { ph = new URL(p.url).hostname.toLowerCase(); } catch (_) { continue; }
+    if (ph && host.includes(ph)) return p.models && p.models.length ? p.models : CURRENT_MODEL_LIST;
+  }
+  return CURRENT_MODEL_LIST.length ? CURRENT_MODEL_LIST : BUILTIN_PRESETS.deepseek.models;
 }
 
 async function fetchRemoteModels() {
@@ -1103,22 +1510,20 @@ function saveCfg() {
   localStorage.setItem("poe2_base_url", elUrl.value);
   localStorage.setItem("poe2_model", elModel.value);
   localStorage.setItem("poe2_fast_model", elFastModel.value);
-  localStorage.setItem("poe2_api_key", elKey.value);
+  try { localStorage.setItem(LS_ACTIVE_PROVIDER, ACTIVE_PROVIDER); } catch (_) {}
+  storeActiveKey();
   document.getElementById("model-badge").textContent = elModel.value || "";
   const sel = document.getElementById("cfg-model-select");
   if (sel) {
     sel.value = CURRENT_MODEL_LIST.includes(elModel.value) ? elModel.value : "__custom__";
   }
+  renderProviderChips();
 }
-[elUrl, elModel, elFastModel, elKey].forEach(el => el.addEventListener("input", saveCfg));
+elUrl.addEventListener("input", onBaseUrlInput);
+[elModel, elFastModel, elKey].forEach(el => el.addEventListener("input", saveCfg));
 
-function applyPreset(name) {
-  elUrl.value = PRESETS[name].url;
-  elModel.value = PRESETS[name].model;
-  renderModelSelect(PRESETS[name].models, PRESETS[name].model);
-  document.getElementById("models-status").textContent = "";
-  saveCfg();
-}
+// 先渲染一次服务商按钮：即使 /api/config 拉取失败，设置面板里也不会空无一物
+renderProviderChips();
 const RS_KEYS = [
   "temperature", "require_tool_first", "single_max_steps", "expert_max_steps",
   "limit_uniques", "limit_mods", "limit_skills", "limit_rank_top_n",
@@ -1218,6 +1623,15 @@ function switchLeftTab(tab) {
     document.getElementById("tab-" + t).classList.toggle("active", tab === t);
     document.getElementById("view-" + t).classList.toggle("active", tab === t);
   });
+  // 离开天赋树时自动退出全屏，免得下次回来时页面还盖着整个窗口
+  if (tab !== "tree") {
+    const treeView = document.getElementById("view-tree");
+    if (treeView && treeView.classList.contains("tree-zoomed")) {
+      treeView.classList.remove("tree-zoomed");
+      const fsBtn = document.getElementById("tree-fs-btn");
+      if (fsBtn) fsBtn.textContent = "全屏";
+    }
+  }
   if (tab === "skills" && !document.getElementById("sk-grid").children.length) runSkillSearch();
   if (tab === "tree") ensureTreeLoaded();
   if (tab === "asc") ensureAscLoaded();
@@ -1248,8 +1662,22 @@ async function init() {
   elUrl.value = localStorage.getItem("poe2_base_url") || cfg.default_base_url;
   elModel.value = localStorage.getItem("poe2_model") || cfg.default_model;
   elFastModel.value = localStorage.getItem("poe2_fast_model") || "";
-  elKey.value = localStorage.getItem("poe2_api_key") || "";
+
+  // 服务商与「各自独立」的 API Key：URL 命中哪个服务商就用它的槽位，否则落到手动槽位
+  loadCustomProviders();
+  const urlProvider = providerByUrl(elUrl.value);
+  const savedProviderId = localStorage.getItem(LS_ACTIVE_PROVIDER) || "";
+  ACTIVE_PROVIDER = urlProvider
+    ? urlProvider.id
+    : (getProvider(savedProviderId) ? savedProviderId : MANUAL_PROVIDER_ID);
+  // 旧版只存了一个 Key，迁移到当前服务商名下后再删掉旧键，避免继续串用
+  let legacyKey = "";
+  try { legacyKey = localStorage.getItem("poe2_api_key") || ""; } catch (_) {}
+  if (legacyKey && !keyFor(ACTIVE_PROVIDER).trim()) setKeyFor(ACTIVE_PROVIDER, legacyKey);
+  try { localStorage.removeItem("poe2_api_key"); } catch (_) {}
+  elKey.value = keyFor(ACTIVE_PROVIDER);
   renderModelSelect(detectPresetModels(elUrl.value), elModel.value);
+  renderProviderChips();
   const savedMode = localStorage.getItem("poe2_agent_mode");
   document.getElementById("agent-mode").value = (savedMode === "multi" || savedMode === "single") ? savedMode : "single";
   updateConciseBtn();
@@ -1263,7 +1691,7 @@ async function init() {
     `装备词缀：<strong style="color:var(--gold)">${st.total_records.toLocaleString()}</strong> 条（${st.category_count} 分类）<br/>` +
     `传奇暗金：<strong style="color:var(--gold)">${st.unique_count}</strong> 件（含详情卡片与图标）<br/>` +
     `独立技能库：<strong style="color:var(--gold)">${st.skill_count}</strong> 条 ｜ 机制词典：<strong style="color:var(--gold)">${st.keyword_count}</strong> 条<br/>` +
-    `天赋树节点：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 个（含无向图 BFS 算点）`;
+    `天赋树节点：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 个（含加点规划与无向图 BFS 算点）`;
 
   const fillSel = (id, arr) => {
     const sel = document.getElementById(id);
@@ -2176,91 +2604,490 @@ elInput.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
 });
 
-/* ==================== 左侧：交互式天赋树 Canvas + BFS 最短路径 ==================== */
+/* ==================== 天赋规划器：加点 / 点数 / 搜索 / 图集渲染 ==================== */
 const TREE = {
   loaded: false,
   loading: false,
   nodes: {},
-  nodeList: [],
+  list: [],
   edges: [],
+  adj: new Map(),
   classStarts: {},
-  // viewport transform: screen = world * scale + offset
-  scale: 0.04,
+  classGroups: [],
+  ascStarts: {},
+  points: { total: 123, asc: 8 },
+  groupCenters: {},
+  // viewport: screen = world * scale + offset
+  scale: 0.02,
   ox: 0,
   oy: 0,
-  dragging: false,
+  drag: false,
   dragMoved: false,
   lastX: 0,
   lastY: 0,
   hoverId: null,
-  startKey: "魔巫",
-  targetIds: [],
-  pathNodeSet: new Set(),
-  pathEdgeSet: new Set(),
-  searchHitSet: new Set(),
-  totalPoints: 0,
+  selectedId: null,
+  classKey: "",
+  startId: "",
+  ascKey: "",
+  ascStartId: "",
+  alloc: new Set(),
+  ascAlloc: new Set(),
+  canAlloc: new Set(),
+  searchQ: "",
+  searchHits: new Set(),
+  searchList: [],
+  previewNodes: new Set(),
+  previewEdges: new Set(),
+  previewCost: 0,
+  previewOk: true,
+  anointId: "",
+  aiNodes: new Set(),
+  aiEdges: new Set(),
+  aiLegs: [],
+  aiCost: 0,
+  aiStart: "",
+  atlas: null,
+  imgIcons: null,
+  imgFrames: null,
+  iconsReady: false,
+  sideOpen: true,
+  raf: 0,
+  buildKey: "p2f.tree.build.v1",
+  spriteZoom: 0.05,
+  labelZoom: 0.16,
 };
 
+function treeEl(id) { return document.getElementById(id); }
+function treeEdgeKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
+
+/* ---------- 数据加载 ---------- */
 async function ensureTreeLoaded() {
-  if (TREE.loaded) {
-    resizeTreeCanvas();
-    renderTree();
-    return;
-  }
+  if (TREE.loaded) { resizeTreeCanvas(); requestTreeRender(); return; }
   if (TREE.loading) return;
   TREE.loading = true;
-  document.getElementById("tree-status-bar").innerHTML = "<span>正在加载 5,000+ 天赋节点与无向图结构…</span>";
-  const data = await fetch("/api/passive_graph").then(r => r.json());
-  TREE.nodes = data.nodes || {};
-  TREE.nodeList = Object.values(TREE.nodes);
-  TREE.edges = data.edges || [];
-  TREE.classStarts = data.class_starts || {};
-  TREE.loaded = true;
-  TREE.loading = false;
-  initTreeEvents();
-  resizeTreeCanvas();
-  resetTreeView();
-  updateTreeStatusBar();
+  const bar = treeEl("tree-status-bar");
+  if (bar) bar.innerHTML = `<span>正在加载天赋图集与 5,000+ 节点…</span>`;
+  try {
+    const [graph, atlas] = await Promise.all([
+      fetch("/api/passive_graph").then(r => r.json()),
+      fetch("/api/passive_atlas").then(r => r.json()).catch(() => null),
+    ]);
+    TREE.nodes = graph.nodes || {};
+    TREE.list = Object.values(TREE.nodes);
+    TREE.edges = graph.edges || [];
+    TREE.classStarts = graph.class_starts || {};
+    TREE.classGroups = (graph.class_groups || []).filter(g => g.start && TREE.nodes[g.start]);
+    TREE.ascStarts = graph.ascendancy_starts || {};
+    TREE.points = {
+      total: (graph.points && graph.points.total) || 123,
+      asc: (graph.points && graph.points.ascendancy) || 8,
+    };
+    TREE.groupCenters = graph.group_centers || {};
+    TREE.adj = new Map();
+    for (const n of TREE.list) TREE.adj.set(n.id, []);
+    for (const pair of TREE.edges) {
+      const a = pair[0], b = pair[1];
+      if (TREE.adj.has(a) && TREE.adj.has(b)) { TREE.adj.get(a).push(b); TREE.adj.get(b).push(a); }
+    }
+    if (atlas) loadTreeAtlas(atlas);
+    TREE.loaded = true;
+    TREE.loading = false;
+    const boxEl = treeEl("tree-canvas-box");
+    TREE.sideOpen = !!(boxEl && boxEl.clientWidth >= 720);
+    buildTreeClassSelect();
+    initTreeEvents();
+    resizeTreeCanvas();
+    if (!restoreTreeBuild()) {
+      const preferred = TREE.classGroups.find(g => g.names.includes("魔巫")) || TREE.classGroups[0];
+      if (preferred) setTreeClass(preferred.start, false);
+    }
+    resetTreeView();
+    renderTreeHud();
+    renderTreeSide();
+    updateTreeStatusBar();
+    requestTreeRender();
+  } catch (err) {
+    TREE.loading = false;
+    if (bar) bar.innerHTML = `<span style="color:var(--danger)">天赋树加载失败：${escHtml(err && err.message ? err.message : String(err))}</span>`;
+  }
 }
 
+function loadTreeAtlas(atlas) {
+  TREE.atlas = atlas;
+  const images = atlas.images || {};
+  TREE.imgIcons = new Image();
+  TREE.imgFrames = new Image();
+  let pending = 2;
+  const done = () => { if (--pending <= 0) { TREE.iconsReady = true; requestTreeRender(); } };
+  const track = (img, src) => {
+    img.onload = done;
+    img.onerror = done;
+    img.src = src;
+    if (img.complete && (img.naturalWidth || img.width)) done();
+  };
+  track(TREE.imgIcons, images.icons || "");
+  track(TREE.imgFrames, images.frames || "");
+}
+
+function buildTreeClassSelect() {
+  const sel = treeEl("tree-class-sel");
+  if (!sel) return;
+  sel.innerHTML = TREE.classGroups.map(g => {
+    const label = g.names.filter(Boolean).join(" / ") || ("起点 " + g.start);
+    return `<option value="${escAttr(g.start)}">${escHtml(label)}</option>`;
+  }).join("");
+}
+
+function buildTreeAscSelect() {
+  const sel = treeEl("tree-asc-sel");
+  if (!sel) return;
+  const group = TREE.classGroups.find(g => g.start === TREE.startId);
+  const asc = (group && group.ascendancies) || [];
+  sel.innerHTML = `<option value="">未选择升华</option>` + asc
+    .filter(a => a.start && TREE.nodes[a.start])
+    .map(a => `<option value="${escAttr(a.name)}">${escHtml(a.name)}</option>`)
+    .join("");
+  sel.value = TREE.ascKey || "";
+}
+
+function setTreeClass(startId, notify) {
+  const group = TREE.classGroups.find(g => g.start === startId);
+  if (!group) return;
+  const hadPoints = treeSpent("main") > 0 || treeSpent("asc") > 0;
+  TREE.startId = startId;
+  TREE.classKey = group.names[0] || "";
+  TREE.alloc = new Set([startId]);
+  TREE.ascKey = "";
+  TREE.ascStartId = "";
+  TREE.ascAlloc = new Set();
+  TREE.anointId = "";
+  TREE.selectedId = null;
+  TREE.previewNodes = new Set();
+  TREE.previewEdges = new Set();
+  TREE.searchHits = new Set();
+  TREE.searchList = [];
+  TREE.searchQ = "";
+  const input = treeEl("tree-search-input");
+  if (input) input.value = "";
+  buildTreeAscSelect();
+  const sel = treeEl("tree-class-sel");
+  if (sel) sel.value = startId;
+  if (notify && hadPoints) treeToast("已切换职业，加点已重置");
+  treeOnBuildChanged();
+}
+
+function onTreeClassChange() {
+  const sel = treeEl("tree-class-sel");
+  if (!sel) return;
+  setTreeClass(sel.value, true);
+  focusTreeClass();
+}
+
+function setTreeAsc(name, silent) {
+  const group = TREE.classGroups.find(g => g.start === TREE.startId);
+  const list = (group && group.ascendancies) || [];
+  const item = list.find(a => a.name === name && a.start && TREE.nodes[a.start]);
+  TREE.ascKey = item ? item.name : "";
+  TREE.ascStartId = item ? item.start : "";
+  TREE.ascAlloc = new Set();
+  if (TREE.ascStartId) TREE.ascAlloc.add(TREE.ascStartId);
+  const sel = treeEl("tree-asc-sel");
+  if (sel) sel.value = TREE.ascKey;
+  if (!silent) {
+    treeOnBuildChanged();
+    if (TREE.ascStartId) focusTreeAscendancy();
+  }
+}
+
+function onTreeAscChange() {
+  const sel = treeEl("tree-asc-sel");
+  setTreeAsc(sel ? sel.value : "", false);
+}
+
+/* ---------- 状态查询 ---------- */
+function treeSpent(pool) {
+  const set = treeAllocSet(pool);
+  const start = pool === "asc" ? TREE.ascStartId : TREE.startId;
+  return Math.max(0, set.size - (start && set.has(start) ? 1 : 0));
+}
+function treeRemaining(pool) {
+  return (pool === "asc" ? TREE.points.asc : TREE.points.total) - treeSpent(pool);
+}
+function treeAllocSet(pool) { return pool === "asc" ? TREE.ascAlloc : TREE.alloc; }
+function treeSamePool(n, pool) {
+  if (!n) return false;
+  return pool === "asc" ? !!TREE.ascKey && n.asc === TREE.ascKey : !n.asc;
+}
+function treeVisible(n) { return !n.asc || n.asc === TREE.ascKey; }
+function treeIsAllocated(id) { return TREE.alloc.has(id) || TREE.ascAlloc.has(id); }
+function treeNodePool(n) { return n && n.asc ? "asc" : "main"; }
+
+/* 可穿行：职业起点/升华起点只作起点，不当路径中间点 */
+function treeCanEnter(n, pool) {
+  if (!n) return false;
+  if (n.t === "职业起点" || n.t === "升华起点") return false;
+  if (pool === "main") return !n.asc;
+  return !!TREE.ascKey && n.asc === TREE.ascKey;
+}
+
+/* ---------- 路径与加点 ---------- */
+function treeFindPath(pool, targetId) {
+  const set = treeAllocSet(pool);
+  if (set.has(targetId)) return [targetId];
+  const target = TREE.nodes[targetId];
+  if (!target || !treeCanEnter(target, pool)) return null;
+  const prev = new Map();
+  const queue = [];
+  for (const id of set) {
+    if (!treeSamePool(TREE.nodes[id], pool)) continue;
+    prev.set(id, null);
+    queue.push(id);
+  }
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head];
+    for (const nb of TREE.adj.get(cur) || []) {
+      if (prev.has(nb)) continue;
+      const node = TREE.nodes[nb];
+      if (!node || !treeCanEnter(node, pool)) continue;
+      prev.set(nb, cur);
+      if (nb === targetId) {
+        const path = [];
+        let step = nb;
+        while (step !== null && step !== undefined) { path.push(step); step = prev.get(step); }
+        return path.reverse();
+      }
+      queue.push(nb);
+    }
+  }
+  return null;
+}
+
+function treePruneOrphans(pool) {
+  const set = treeAllocSet(pool);
+  const start = pool === "asc" ? TREE.ascStartId : TREE.startId;
+  if (!start || !TREE.nodes[start]) { set.clear(); return; }
+  const reach = new Set([start]);
+  const stack = [start];
+  while (stack.length) {
+    const cur = stack.pop();
+    for (const nb of TREE.adj.get(cur) || []) {
+      if (!set.has(nb) || reach.has(nb)) continue;
+      if (!treeSamePool(TREE.nodes[nb], pool)) continue;
+      reach.add(nb);
+      stack.push(nb);
+    }
+  }
+  for (const id of [...set]) {
+    if (id !== start && !reach.has(id)) set.delete(id);
+  }
+}
+
+function treeRecomputeCanAlloc() {
+  const result = new Set();
+  for (const pool of ["main", "asc"]) {
+    if (pool === "asc" && !TREE.ascKey) continue;
+    const set = treeAllocSet(pool);
+    for (const id of set) {
+      for (const nb of TREE.adj.get(id) || []) {
+        if (set.has(nb)) continue;
+        const n = TREE.nodes[nb];
+        if (!n || !treeCanEnter(n, pool)) continue;
+        result.add(nb);
+      }
+    }
+  }
+  TREE.canAlloc = result;
+}
+
+function treeClickNode(id) {
+  const n = TREE.nodes[id];
+  if (!n) return;
+  TREE.selectedId = id;
+  // 涂油专属/特殊机制节点：没有连线，靠涂油而不是天赋点获得；点一下直接标记/取消涂油
+  if (n.sp) {
+    TREE.previewNodes = new Set();
+    TREE.previewEdges = new Set();
+    if (n.a) { toggleTreeAnoint(id); return; }
+    treeToast("特殊机制节点：不能用天赋点直接点亮");
+    renderTreeSide();
+    requestTreeRender();
+    return;
+  }
+  const pool = treeNodePool(n);
+  if (pool === "asc") {
+    if (!TREE.ascKey) { treeToast("先在左上角选一个升华职业，再点升华天赋", true); renderTreeSide(); return; }
+    if (n.asc !== TREE.ascKey) { renderTreeSide(); return; }
+  }
+  if (id === TREE.startId || id === TREE.ascStartId) {
+    treeToast("职业起点是免费节点，不能取消");
+    renderTreeSide();
+    requestTreeRender();
+    return;
+  }
+  const set = treeAllocSet(pool);
+  if (set.has(id)) {
+    set.delete(id);
+    treePruneOrphans(pool);
+    treeOnBuildChanged();
+    treeToast("已移除该节点（连带移除其后的节点）");
+    return;
+  }
+  const path = treeFindPath(pool, id);
+  if (!path) {
+    treeToast("这个节点与当前加点不连通", true);
+    renderTreeSide();
+    requestTreeRender();
+    return;
+  }
+  const newIds = path.filter(x => !set.has(x));
+  const remaining = treeRemaining(pool);
+  if (newIds.length > remaining) {
+    treeToast(`点数不足：这条路径还需要 ${newIds.length} 点，当前只剩 ${remaining} 点`, true);
+    TREE.previewNodes = new Set(newIds);
+    TREE.previewEdges = new Set();
+    for (let i = 1; i < path.length; i++) TREE.previewEdges.add(treeEdgeKey(path[i - 1], path[i]));
+    TREE.previewCost = newIds.length;
+    renderTreeSide();
+    requestTreeRender();
+    return;
+  }
+  newIds.forEach(x => set.add(x));
+  TREE.previewNodes = new Set();
+  TREE.previewEdges = new Set();
+  treeOnBuildChanged();
+}
+
+function treeRecomputePreview(id) {
+  TREE.previewNodes = new Set();
+  TREE.previewEdges = new Set();
+  TREE.previewCost = 0;
+  TREE.previewOk = true;
+  const n = TREE.nodes[id];
+  if (!n || !treeVisible(n)) return;
+  const pool = treeNodePool(n);
+  if (pool === "asc" && !TREE.ascKey) return;
+  const set = treeAllocSet(pool);
+  if (set.has(id)) return;
+  const path = treeFindPath(pool, id);
+  if (!path) { TREE.previewOk = false; return; }
+  const fresh = path.filter(x => !set.has(x));
+  TREE.previewNodes = new Set(fresh);
+  for (let i = 1; i < path.length; i++) TREE.previewEdges.add(treeEdgeKey(path[i - 1], path[i]));
+  TREE.previewCost = fresh.length;
+}
+
+function clearTreeAlloc() {
+  if (treeSpent("main") + treeSpent("asc") === 0 && !TREE.anointId) { treeToast("当前没有已加点的节点"); return; }
+  TREE.alloc = new Set(TREE.startId ? [TREE.startId] : []);
+  TREE.ascAlloc = new Set(TREE.ascStartId ? [TREE.ascStartId] : []);
+  TREE.anointId = "";
+  TREE.selectedId = null;
+  treeOnBuildChanged();
+  treeToast("已清空加点");
+}
+
+function treeOnBuildChanged() {
+  treePruneOrphans("main");
+  treePruneOrphans("asc");
+  treeRecomputeCanAlloc();
+  saveTreeBuild();
+  renderTreeHud();
+  renderTreeSide();
+  updateTreeStatusBar();
+  requestTreeRender();
+}
+
+/* ---------- 视图变换 ---------- */
+function treeBoxSize() {
+  const box = treeEl("tree-canvas-box");
+  return { w: (box && box.clientWidth) || 600, h: (box && box.clientHeight) || 500 };
+}
+// 规划面板展开时会盖住右侧，取景要按“没被盖住”的那块算，树才不会被压到面板底下
+function treeFitSize() {
+  const { w, h } = treeBoxSize();
+  const pad = TREE.sideOpen && w >= 700 ? Math.min(316, Math.max(240, w - 360)) : 0;
+  return { w: Math.max(220, w - pad), h };
+}
+function treeToScreen(x, y) { return [x * TREE.scale + TREE.ox, y * TREE.scale + TREE.oy]; }
+function treeToWorld(sx, sy) { return [(sx - TREE.ox) / TREE.scale, (sy - TREE.oy) / TREE.scale]; }
+
 function resizeTreeCanvas() {
-  const box = document.getElementById("tree-canvas-box");
-  const cv = document.getElementById("tree-canvas");
+  const box = treeEl("tree-canvas-box");
+  const cv = treeEl("tree-canvas");
   if (!box || !cv) return;
   const dpr = window.devicePixelRatio || 1;
   const w = box.clientWidth || 600;
   const h = box.clientHeight || 500;
-  cv.width = Math.floor(w * dpr);
-  cv.height = Math.floor(h * dpr);
-  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
 }
 
 function resetTreeView() {
-  const box = document.getElementById("tree-canvas-box");
-  if (!box || !TREE.nodeList.length) return;
+  if (!TREE.loaded) return;
+  const { w, h } = treeFitSize();
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const n of TREE.nodeList) {
+  for (const n of TREE.list) {
+    if (n.asc) continue;
     if (n.x < minX) minX = n.x;
     if (n.x > maxX) maxX = n.x;
     if (n.y < minY) minY = n.y;
     if (n.y > maxY) maxY = n.y;
   }
-  const w = box.clientWidth || 600;
-  const h = box.clientHeight || 500;
-  const sx = (w - 40) / Math.max(1, maxX - minX);
-  const sy = (h - 40) / Math.max(1, maxY - minY);
-  TREE.scale = Math.min(sx, sy);
+  if (!isFinite(minX)) return;
+  const pad = 44;
+  TREE.scale = Math.max(0.004, Math.min(0.5, Math.min((w - pad) / Math.max(1, maxX - minX), (h - pad) / Math.max(1, maxY - minY))));
   TREE.ox = w / 2 - ((minX + maxX) / 2) * TREE.scale;
   TREE.oy = h / 2 - ((minY + maxY) / 2) * TREE.scale;
-  renderTree();
+  requestTreeRender();
 }
 
-function focusWorldNodes(ids) {
+function treeCenterOn(x, y, scale) {
+  const { w, h } = treeFitSize();
+  if (scale) TREE.scale = Math.max(0.004, Math.min(0.9, scale));
+  TREE.ox = w / 2 - x * TREE.scale;
+  TREE.oy = h / 2 - y * TREE.scale;
+  requestTreeRender();
+}
+
+function focusTreeClass() {
+  const n = TREE.nodes[TREE.startId];
+  if (!n) return;
+  treeCenterOn(n.x, n.y, Math.max(TREE.scale, 0.22));
+}
+
+function focusTreeAscendancy() {
+  if (!TREE.ascKey) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of TREE.list) {
+    if (n.asc !== TREE.ascKey) continue;
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  }
+  if (!isFinite(minX)) return;
+  const { w, h } = treeFitSize();
+  const pad = 120;
+  const scale = Math.max(0.05, Math.min(0.4, Math.min((w - pad) / Math.max(1, maxX - minX), (h - pad) / Math.max(1, maxY - minY))));
+  treeCenterOn((minX + maxX) / 2, (minY + maxY) / 2, scale);
+}
+
+function zoomTree(factor, anchorX, anchorY) {
+  const { w, h } = treeBoxSize();
+  const ax = anchorX === undefined ? w / 2 : anchorX;
+  const ay = anchorY === undefined ? h / 2 : anchorY;
+  const next = Math.max(0.004, Math.min(0.9, TREE.scale * factor));
+  TREE.ox = ax - ((ax - TREE.ox) / TREE.scale) * next;
+  TREE.oy = ay - ((ay - TREE.oy) / TREE.scale) * next;
+  TREE.scale = next;
+  requestTreeRender();
+}
+
+function treeFocusNodes(ids) {
   const pts = ids.map(id => TREE.nodes[id]).filter(Boolean);
   if (!pts.length) return;
-  const box = document.getElementById("tree-canvas-box");
-  const w = box.clientWidth || 600;
-  const h = box.clientHeight || 500;
+  const { w, h } = treeFitSize();
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const n of pts) {
     if (n.x < minX) minX = n.x;
@@ -2268,163 +3095,353 @@ function focusWorldNodes(ids) {
     if (n.y < minY) minY = n.y;
     if (n.y > maxY) maxY = n.y;
   }
-  const spanX = Math.max(1400, maxX - minX + 1000);
-  const spanY = Math.max(1400, maxY - minY + 1000);
-  TREE.scale = Math.min(0.22, Math.max(0.03, Math.min(w / spanX, h / spanY)));
+  const spanX = Math.max(1800, maxX - minX + 1200);
+  const spanY = Math.max(1800, maxY - minY + 1200);
+  TREE.scale = Math.max(0.02, Math.min(0.24, Math.min(w / spanX, h / spanY)));
   TREE.ox = w / 2 - ((minX + maxX) / 2) * TREE.scale;
   TREE.oy = h / 2 - ((minY + maxY) / 2) * TREE.scale;
-  renderTree();
+  requestTreeRender();
 }
 
-function worldToScreen(x, y) {
-  return [x * TREE.scale + TREE.ox, y * TREE.scale + TREE.oy];
-}
-function screenToWorld(sx, sy) {
-  return [(sx - TREE.ox) / TREE.scale, (sy - TREE.oy) / TREE.scale];
+/* ---------- 渲染 ---------- */
+function requestTreeRender() {
+  if (TREE.raf) return;
+  TREE.raf = requestAnimationFrame(() => { TREE.raf = 0; renderTree(); });
 }
 
-function findNodeAtScreen(sx, sy) {
-  const [wx, wy] = screenToWorld(sx, sy);
-  const hitR = Math.max(110, 11 / TREE.scale);
-  let best = null, bestD2 = hitR * hitR;
-  for (const n of TREE.nodeList) {
-    const dx = n.x - wx, dy = n.y - wy;
-    const d2 = dx * dx + dy * dy;
-    if (d2 < bestD2) { bestD2 = d2; best = n; }
+function treeKind(n) {
+  if (n.kb || n.t === "基石天赋") return "keystone";
+  if (n.nb || n.t === "核心天赋") return "notable";
+  if (n.jb || n.t === "珠宝插槽") return "jewel";
+  if (n.t === "职业起点" || n.t === "升华起点") return "start";
+  return "normal";
+}
+function treeIconRadius(n) {
+  switch (treeKind(n)) {
+    case "keystone": return 69;
+    case "notable":
+    case "jewel": return 49;
+    case "start": return 62;
+    default: return 34;
   }
-  return best;
+}
+function treeFrameRadius(n) {
+  switch (treeKind(n)) {
+    case "keystone": return 109;
+    case "notable":
+    case "jewel":
+    case "start": return 76;
+    default: return 51;
+  }
+}
+function treeDotRadius(n) {
+  switch (treeKind(n)) {
+    case "keystone": return 2.8;
+    case "start": return 3.2;
+    case "notable":
+    case "jewel": return 1.9;
+    default: return 1.2;
+  }
+}
+
+function treeIconRect(n) {
+  const atlas = TREE.atlas;
+  if (!atlas || !atlas.icons) return null;
+  const ic = atlas.icons[n.i];
+  if (!ic) return null;
+  const kind = treeKind(n);
+  if (kind === "keystone") return ic.k || ic.t || ic.n || null;
+  if (kind === "notable") return ic.t || ic.n || null;
+  return ic.n || ic.t || ic.k || null;
+}
+
+function treeFrameRect(n, allocated, canAlloc) {
+  const frames = (TREE.atlas && TREE.atlas.frames) || null;
+  if (!frames) return null;
+  const key = allocated ? "Allocated" : (canAlloc ? "CanAllocate" : "Unallocated");
+  const kind = treeKind(n);
+  let name;
+  switch (kind) {
+    case "start": name = n.t === "升华起点" ? "AscendancyStartNode" : "PSSkillFrameActive"; break;
+    case "keystone": name = "KeystoneFrame" + key; break;
+    case "notable": name = (n.asc ? "AscendancyFrameNotable" : "NotableFrame") + key; break;
+    case "jewel": name = "JewelFrame" + key; break;
+    default: name = n.asc ? "AscendancyFrameNormal" + key
+      : (allocated ? "PSSkillFrameActive" : (canAlloc ? "PSSkillFrameHighlighted" : "PSSkillFrame"));
+  }
+  return frames[name] || null;
+}
+
+function treeEdgeColorSet() {
+  return {
+    base: new Path2D(),
+    alloc: new Path2D(),
+    preview: new Path2D(),
+    ai: new Path2D(),
+  };
+}
+
+function treeAddEdge(path, a, b) {
+  const x1 = a.x * TREE.scale + TREE.ox, y1 = a.y * TREE.scale + TREE.oy;
+  const x2 = b.x * TREE.scale + TREE.ox, y2 = b.y * TREE.scale + TREE.oy;
+  const gid = a.g;
+  if (gid && gid === b.g && a.o === b.o) {
+    const c = TREE.groupCenters[gid];
+    if (c) {
+      const cx = c[0] * TREE.scale + TREE.ox;
+      const cy = c[1] * TREE.scale + TREE.oy;
+      const r = Math.hypot(x1 - cx, y1 - cy);
+      if (r > 2) {
+        const a1 = Math.atan2(y1 - cy, x1 - cx);
+        const a2 = Math.atan2(y2 - cy, x2 - cx);
+        let delta = a2 - a1;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        path.moveTo(x1, y1);
+        path.arc(cx, cy, r, a1, a1 + delta, delta < 0);
+        return;
+      }
+    }
+  }
+  path.moveTo(x1, y1);
+  path.lineTo(x2, y2);
 }
 
 function renderTree() {
-  const cv = document.getElementById("tree-canvas");
-  if (!cv || !TREE.loaded) return;
+  const cv = treeEl("tree-canvas");
+  const box = treeEl("tree-canvas-box");
+  if (!cv || !box || !TREE.loaded) return;
   const ctx = cv.getContext("2d");
-  const box = document.getElementById("tree-canvas-box");
+  const dpr = window.devicePixelRatio || 1;
   const w = box.clientWidth || 600;
   const h = box.clientHeight || 500;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) resizeTreeCanvas();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const startId = TREE.classStarts[TREE.startKey] || "";
-  const targetSet = new Set(TREE.targetIds);
+  const margin = 40;
+  const inView = (x, y) => x > -margin && x < w + margin && y > -margin && y < h + margin;
+  const searching = !!TREE.searchQ;
+  // 缩略图：核心/基石/珠宝槽/起点始终画图集图标（约 1,000 个，能撑住 60fps）；
+  // 放大到一定比例后再把所有小天赋也换成图标（此时视野里没几个，成本可控）
+  const spriteAll = TREE.iconsReady && TREE.scale >= TREE.spriteZoom;
 
-  // 1. 画底图普通边
-  ctx.lineWidth = Math.max(0.6, Math.min(1.6, TREE.scale * 18));
-  ctx.strokeStyle = "#252e44";
-  ctx.beginPath();
-  for (const [u, v] of TREE.edges) {
-    const nu = TREE.nodes[u], nv = TREE.nodes[v];
-    if (!nu || !nv) continue;
-    const [x1, y1] = worldToScreen(nu.x, nu.y);
-    const [x2, y2] = worldToScreen(nv.x, nv.y);
-    if ((x1 < -50 && x2 < -50) || (x1 > w + 50 && x2 > w + 50) || (y1 < -50 && y2 < -50) || (y1 > h + 50 && y2 > h + 50)) continue;
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+  /* 1. 连线：底图 → 已加点 → 预览路径 → AI 路线 */
+  const paths = treeEdgeColorSet();
+  for (const pair of TREE.edges) {
+    const a = TREE.nodes[pair[0]];
+    const b = TREE.nodes[pair[1]];
+    if (!a || !b) continue;
+    if (!treeVisible(a) || !treeVisible(b)) continue;
+    const ax = a.x * TREE.scale + TREE.ox, ay = a.y * TREE.scale + TREE.oy;
+    const bx = b.x * TREE.scale + TREE.ox, by = b.y * TREE.scale + TREE.oy;
+    if (!inView(ax, ay) && !inView(bx, by)) continue;
+    const key = treeEdgeKey(a.id, b.id);
+    if (TREE.aiEdges.has(key)) treeAddEdge(paths.ai, a, b);
+    else if (TREE.previewEdges.has(key)) treeAddEdge(paths.preview, a, b);
+    else if (TREE.alloc.has(a.id) && TREE.alloc.has(b.id)) treeAddEdge(paths.alloc, a, b);
+    else if (TREE.ascAlloc.has(a.id) && TREE.ascAlloc.has(b.id)) treeAddEdge(paths.alloc, a, b);
+    else treeAddEdge(paths.base, a, b);
   }
-  ctx.stroke();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = Math.max(0.8, Math.min(1.8, 90 * TREE.scale));
+  ctx.strokeStyle = "rgba(104, 116, 143, 0.62)";
+  ctx.stroke(paths.base);
+  ctx.lineWidth = Math.max(1.4, Math.min(4, 150 * TREE.scale));
+  ctx.strokeStyle = "#b8873f";
+  ctx.stroke(paths.alloc);
+  ctx.save();
+  ctx.lineWidth = Math.max(2, Math.min(5, 190 * TREE.scale));
+  ctx.strokeStyle = "#fb923c";
+  ctx.shadowColor = "rgba(251, 146, 60, 0.7)";
+  ctx.shadowBlur = 8;
+  ctx.stroke(paths.preview);
+  ctx.strokeStyle = "#f0bd63";
+  ctx.shadowColor = "rgba(240, 189, 99, 0.75)";
+  ctx.stroke(paths.ai);
+  ctx.restore();
 
-  // 2. 画 BFS 高亮金色边
-  if (TREE.pathEdgeSet.size) {
-    ctx.save();
-    ctx.lineWidth = Math.max(2.6, Math.min(5.5, TREE.scale * 55));
-    ctx.strokeStyle = "#f7c466";
-    ctx.shadowColor = "rgba(247, 196, 102, 0.85)";
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    for (const key of TREE.pathEdgeSet) {
-      const [u, v] = key.split("|");
-      const nu = TREE.nodes[u], nv = TREE.nodes[v];
-      if (!nu || !nv) continue;
-      const [x1, y1] = worldToScreen(nu.x, nu.y);
-      const [x2, y2] = worldToScreen(nv.x, nv.y);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
+  /* 2. 节点 */
+  const labels = [];
+  for (const n of TREE.list) {
+    if (!treeVisible(n)) continue;
+    const sx = n.x * TREE.scale + TREE.ox;
+    const sy = n.y * TREE.scale + TREE.oy;
+    if (!inView(sx, sy)) continue;
 
-  // 3. 画节点
-  for (const n of TREE.nodeList) {
-    const [sx, sy] = worldToScreen(n.x, n.y);
-    if (sx < -25 || sx > w + 25 || sy < -25 || sy > h + 25) continue;
+    const allocated = treeIsAllocated(n.id);
+    const canAlloc = !allocated && TREE.canAlloc.has(n.id);
+    const isStart = n.id === TREE.startId || n.id === TREE.ascStartId;
+    const hit = TREE.hoverId === n.id;
+    const selected = TREE.selectedId === n.id;
+    const onPreview = TREE.previewNodes.has(n.id);
+    const onAi = TREE.aiNodes.has(n.id) && !allocated;
+    const isSearchHit = searching && TREE.searchHits.has(n.id);
+    const anointed = TREE.anointId === n.id;
 
-    const isStart = n.id === startId;
-    const isTarget = targetSet.has(n.id);
-    const onPath = TREE.pathNodeSet.has(n.id);
-    const isHit = TREE.searchHitSet.has(n.id);
-    const isHover = n.id === TREE.hoverId;
+    let alpha = 1;
+    if (searching && !isSearchHit) alpha = 0.22;
 
-    let baseR = 32;
-    let fill = "#37435e";
-    if (n.t === "职业起点") { baseR = 115; fill = "#d9a45b"; }
-    else if (n.t === "基石天赋") { baseR = 92; fill = "#e5a94c"; }
-    else if (n.t === "核心天赋") { baseR = 60; fill = "#9f7039"; }
-    else if (n.t === "珠宝插槽") { baseR = 64; fill = "#359ea8"; }
+    ctx.globalAlpha = alpha;
 
-    if (onPath) fill = "#ffd278";
-    if (isTarget) fill = "#ff6b5b";
-    if (isHit && !isTarget) fill = "#54e1d6";
-
-    const r = Math.max(n.t === "小天赋" ? 1.8 : 3.2, Math.min(18, baseR * TREE.scale));
-
-    ctx.beginPath();
-    if (n.t === "基石天赋" || n.t === "珠宝插槽") {
-      ctx.moveTo(sx, sy - r * 1.25);
-      ctx.lineTo(sx + r * 1.25, sy);
-      ctx.lineTo(sx, sy + r * 1.25);
-      ctx.lineTo(sx - r * 1.25, sy);
-      ctx.closePath();
+    const kind = treeKind(n);
+    const spriteOn = spriteAll || (TREE.iconsReady && kind !== "normal");
+    if (spriteOn) {
+      const frameRect = treeFrameRect(n, allocated, canAlloc);
+      const iconRect = treeIconRect(n);
+      const iconR = Math.max(2.2, treeIconRadius(n) * TREE.scale);
+      if (iconRect && TREE.imgIcons) {
+        if (iconR > 6) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, iconR * 0.96, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(TREE.imgIcons, iconRect[0], iconRect[1], iconRect[2], iconRect[3], sx - iconR, sy - iconR, iconR * 2, iconR * 2);
+          ctx.restore();
+        } else {
+          // 小尺寸时省掉每节点一次 clip/save/restore（全图 5000 节点时这就是几十毫秒的差别）
+          ctx.drawImage(TREE.imgIcons, iconRect[0], iconRect[1], iconRect[2], iconRect[3], sx - iconR, sy - iconR, iconR * 2, iconR * 2);
+        }
+      }
+      if (frameRect && TREE.imgFrames) {
+        const fh = Math.max(4, treeFrameRadius(n) * TREE.scale * 2);
+        const fw = fh * (frameRect[2] / frameRect[3]);
+        ctx.drawImage(TREE.imgFrames, frameRect[0], frameRect[1], frameRect[2], frameRect[3], sx - fw / 2, sy - fh / 2, fw, fh);
+      }
     } else {
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      let fill = "#5c6579";
+      if (kind === "keystone") fill = "#d99b3f";
+      else if (kind === "notable") fill = "#a9803f";
+      else if (kind === "jewel") fill = "#4fa9b0";
+      if (n.asc) fill = "#8f74c4";
+      if (n.sp) fill = "#5fbfc7";
+      if (allocated) fill = "#f0bd63";
+      else if (canAlloc) fill = "#9aa7bf";
+      if (onPreview) fill = "#fb923c";
+      if (onAi) fill = "#f5d08a";
+      if (isSearchHit) fill = "#5ad3e0";
+      if (anointed) fill = "#7be3db";
+      const r = treeDotRadius(n) * (isStart ? 1.15 : 1);
+      ctx.beginPath();
+      if (kind === "keystone" || kind === "jewel") {
+        ctx.moveTo(sx, sy - r * 1.3);
+        ctx.lineTo(sx + r * 1.3, sy);
+        ctx.lineTo(sx, sy + r * 1.3);
+        ctx.lineTo(sx - r * 1.3, sy);
+        ctx.closePath();
+      } else {
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = fill;
+      ctx.fill();
     }
-    ctx.fillStyle = fill;
-    ctx.fill();
 
-    if (isStart || isTarget || isHit || isHover || n.t === "基石天赋") {
-      ctx.lineWidth = isTarget || isHover ? 2.2 : 1.3;
-      ctx.strokeStyle = isHover ? "#ffffff" : (isTarget ? "#ffd6cf" : (isHit ? "#9ef6ee" : "#ffe099"));
+    /* 状态描边 */
+    const ringR = spriteOn ? Math.max(4, treeFrameRadius(n) * TREE.scale * 1.08) : treeDotRadius(n) + 2.4;
+    if (selected || hit || onPreview || onAi || isSearchHit || (canAlloc && !spriteOn)) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
+      if (selected) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; }
+      else if (hit) { ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = 1.8; }
+      else if (onPreview) { ctx.strokeStyle = TREE.previewOk ? "#fb923c" : "#c95d63"; ctx.lineWidth = 1.6; }
+      else if (onAi) { ctx.strokeStyle = "#f5d08a"; ctx.lineWidth = 1.4; }
+      else if (isSearchHit) { ctx.strokeStyle = "#5ad3e0"; ctx.lineWidth = 1.4; }
+      else { ctx.strokeStyle = "rgba(154, 167, 191, 0.5)"; ctx.lineWidth = 1; }
       ctx.stroke();
     }
 
-    // 重要节点文字标签（缩放足够大或处于起点/目标/搜索命中时显示）
-    if (isStart || isTarget || isHit || (n.t === "基石天赋" && TREE.scale > 0.032) || (n.t === "核心天赋" && TREE.scale > 0.095)) {
-      ctx.font = (isTarget || isStart ? "bold 12px " : "11px ") + "sans-serif";
-      ctx.fillStyle = isTarget ? "#ffb4a8" : (isHit ? "#7be3db" : "#f5dca3");
-      ctx.textAlign = "center";
-      ctx.fillText(n.n, sx, sy - r - 5);
+    /* 起点光环 */
+    if (isStart) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, ringR + 3, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(240, 189, 99, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
+
+    /* 涂油标记 / 涂油专属（零邻居）节点的青色虚线环 */
+    if (anointed) {
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, ringR + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = "#7be3db";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    } else if (n.sp) {
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, ringR + 2, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(95, 191, 199, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 收集标签 */
+    const wantLabel = selected || hit || onPreview || anointed
+      || (TREE.scale >= TREE.labelZoom && kind !== "normal")
+      || (TREE.scale >= 0.3 && isSearchHit);
+    if (wantLabel && (n.n || isStart)) {
+      labels.push({ n, sx, sy, r: ringR, priority: selected || hit ? 2 : 1, anointed });
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  /* 3. 标签 */
+  for (const item of labels) {
+    let name = item.n.n || (item.n.id === TREE.startId ? TREE.classKey : "");
+    if (!name) continue;
+    if (item.anointed) name = "涂油·" + name;
+    const size = item.priority === 2 ? 12 : 11;
+    ctx.font = `600 ${size}px "Outfit", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    const y = item.sy - item.r - 4;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(9, 10, 12, 0.9)";
+    ctx.strokeText(name, item.sx, y);
+    ctx.fillStyle = item.priority === 2 ? "#f4e3bd" : "#c9b48a";
+    ctx.fillText(name, item.sx, y);
   }
 }
 
+/* ---------- 交互 ---------- */
 let treeEventsBound = false;
 function initTreeEvents() {
   if (treeEventsBound) return;
   treeEventsBound = true;
-  const cv = document.getElementById("tree-canvas");
-  window.addEventListener("resize", () => { if (TREE.loaded) { resizeTreeCanvas(); renderTree(); } });
+  const cv = treeEl("tree-canvas");
+  const box = treeEl("tree-canvas-box");
+  if (!cv || !box) return;
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if (TREE.loaded) { resizeTreeCanvas(); requestTreeRender(); } }).observe(box);
+  } else {
+    window.addEventListener("resize", () => { if (TREE.loaded) { resizeTreeCanvas(); requestTreeRender(); } });
+  }
 
   cv.addEventListener("wheel", e => {
     e.preventDefault();
     const rect = cv.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
     const factor = e.deltaY < 0 ? 1.16 : 0.86;
-    const newScale = Math.min(0.45, Math.max(0.018, TREE.scale * factor));
-    TREE.ox = mx - ((mx - TREE.ox) / TREE.scale) * newScale;
-    TREE.oy = my - ((my - TREE.oy) / TREE.scale) * newScale;
-    TREE.scale = newScale;
-    renderTree();
+    zoomTree(factor, e.clientX - rect.left, e.clientY - rect.top);
   }, { passive: false });
 
   cv.addEventListener("mousedown", e => {
-    TREE.dragging = true;
+    if (e.button !== 0) return;
+    TREE.drag = true;
     TREE.dragMoved = false;
     TREE.lastX = e.clientX;
     TREE.lastY = e.clientY;
   });
 
   window.addEventListener("mousemove", e => {
-    if (!TREE.dragging) return;
+    if (!TREE.drag) return;
     const dx = e.clientX - TREE.lastX;
     const dy = e.clientY - TREE.lastY;
     if (Math.abs(dx) + Math.abs(dy) > 3) TREE.dragMoved = true;
@@ -2432,140 +3449,565 @@ function initTreeEvents() {
     TREE.oy += dy;
     TREE.lastX = e.clientX;
     TREE.lastY = e.clientY;
-    renderTree();
+    requestTreeRender();
   });
 
-  window.addEventListener("mouseup", () => { TREE.dragging = false; });
+  window.addEventListener("mouseup", () => { TREE.drag = false; });
 
   cv.addEventListener("mousemove", e => {
-    if (TREE.dragging) { hideTooltip(); return; }
+    if (TREE.drag) { treeHideTip(); return; }
     const rect = cv.getBoundingClientRect();
-    const hit = findNodeAtScreen(e.clientX - rect.left, e.clientY - rect.top);
-    const newId = hit ? hit.id : null;
-    if (newId !== TREE.hoverId) {
-      TREE.hoverId = newId;
-      renderTree();
-    }
-    if (hit) {
-      const statsHtml = (hit.s && hit.s.length) ? hit.s.map(s => "• " + escHtml(s)).join("<br/>") : "<span style='color:var(--muted)'>（无词条）</span>";
-      const anointHtml = hit.a ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #354160;font-size:11.5px;color:#7be3db"><strong>涂油配方：</strong>${escHtml(hit.a)}</div>` : "";
-      showTooltip(
-        `<div class="tt-kw-hdr">${escHtml(hit.n || hit.id)} <span style="font-size:11px;font-weight:400;color:#8cb8bc">(${escHtml(hit.t)})</span></div>` +
-        `<div class="tt-kw-body" style="white-space:normal">${statsHtml}${anointHtml}<div style="margin-top:6px;font-size:11px;color:var(--gold)">点击设为/取消 BFS 目标</div></div>`,
-        e
-      );
-    } else {
-      hideTooltip();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const hit = treeHitTest(mx, my);
+    const nextId = hit ? hit.id : null;
+    if (nextId !== TREE.hoverId) {
+      TREE.hoverId = nextId;
+      if (hit) {
+        treeRecomputePreview(hit.id);
+        treeShowTip(hit, mx, my);
+      } else {
+        TREE.previewNodes = new Set();
+        TREE.previewEdges = new Set();
+        treeHideTip();
+      }
+      requestTreeRender();
+    } else if (hit) {
+      treeMoveTip(mx, my);
     }
   });
 
-  cv.addEventListener("mouseleave", () => { TREE.hoverId = null; hideTooltip(); renderTree(); });
+  cv.addEventListener("mouseleave", () => {
+    TREE.hoverId = null;
+    TREE.previewNodes = new Set();
+    TREE.previewEdges = new Set();
+    treeHideTip();
+    requestTreeRender();
+  });
 
   cv.addEventListener("click", e => {
-    if (TREE.dragMoved) return;
+    if (TREE.dragMoved) { TREE.dragMoved = false; return; }
     const rect = cv.getBoundingClientRect();
-    const hit = findNodeAtScreen(e.clientX - rect.left, e.clientY - rect.top);
-    if (!hit) return;
-    toggleTreeTarget(hit.id);
+    const hit = treeHitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (!hit) { TREE.selectedId = null; renderTreeSide(); requestTreeRender(); return; }
+    treeClickNode(hit.id);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const view = document.getElementById("view-tree");
+    if (!view || !view.classList.contains("active")) return;
+    if (view.classList.contains("tree-zoomed")) { toggleTreeFullscreen(); return; }
+    const input = treeEl("tree-search-input");
+    if (input && input.value) { input.value = ""; onTreeSearchInput(); }
   });
 }
 
-function onTreeStartChange() {
-  TREE.startKey = document.getElementById("tree-start-sel").value;
-  if (TREE.targetIds.length) recomputeTreeBFS();
-  else { updateTreeStatusBar(); renderTree(); }
+function treeHitTest(mx, my) {
+  let best = null;
+  let bestD = Infinity;
+  for (const n of TREE.list) {
+    if (!treeVisible(n)) continue;
+    const sx = n.x * TREE.scale + TREE.ox;
+    const sy = n.y * TREE.scale + TREE.oy;
+    const dx = sx - mx, dy = sy - my;
+    if (Math.abs(dx) > 20 || Math.abs(dy) > 20) continue;
+    const d = Math.hypot(dx, dy);
+    const hitR = Math.max(7, treeFrameRadius(n) * TREE.scale);
+    if (d <= hitR && d < bestD) { bestD = d; best = n; }
+  }
+  return best;
 }
 
-function toggleTreeTarget(nid) {
-  const idx = TREE.targetIds.indexOf(nid);
-  if (idx >= 0) TREE.targetIds.splice(idx, 1);
-  else TREE.targetIds.push(nid);
-  if (TREE.targetIds.length) recomputeTreeBFS();
-  else clearTreePath();
+/* ---------- 悬浮提示 ---------- */
+function treeTipHtml(n) {
+  const pool = treeNodePool(n);
+  const allocated = treeIsAllocated(n.id);
+  const cost = !allocated && TREE.previewCost > 0 ? TREE.previewCost : 0;
+  let stats = (n.s && n.s.length) ? n.s.map(s => "• " + escHtml(s)).join("<br/>") : `<span style='color:var(--dim)'>（无词条）</span>`;
+  let extra = "";
+  if (n.f && n.f.length) extra += `<div style="margin-top:5px;color:var(--dim);font-style:italic">${escHtml(n.f[0])}</div>`;
+  if (n.a) extra += `<div style="margin-top:5px;color:var(--gem-teal)"><strong>涂油：</strong>${escHtml(n.a)}</div>`;
+  let hint;
+  if (n.sp) hint = n.a ? "涂油专属：点击标记/取消涂油（不占天赋点）" : "特殊机制节点：不能用天赋点直接点亮";
+  else if (n.id === TREE.startId || n.id === TREE.ascStartId) hint = "职业起点（免费）";
+  else if (allocated) hint = "已加点 · 点击退回（会移除其后的节点）";
+  else if (!treeVisible(n)) hint = "先选择对应升华职业";
+  else if (TREE.previewOk && cost) hint = `点击加点：+${cost} 点`;
+  else if (!TREE.previewOk) hint = "与当前加点不连通";
+  else hint = "点击加点";
+  return `<div class="tree-tip-hdr">${escHtml(n.n || n.id)} <span>${escHtml(n.t)}${n.asc ? " · " + escHtml(n.asc) : ""}</span></div>` +
+    `<div class="tree-tip-body">${stats}${extra}<div class="tree-tip-hint">${escHtml(hint)}</div></div>`;
 }
 
-function clearTreePath() {
-  TREE.targetIds = [];
-  TREE.pathNodeSet = new Set();
-  TREE.pathEdgeSet = new Set();
-  TREE.totalPoints = 0;
-  updateTreeStatusBar();
-  renderTree();
+function treeHideTip() {
+  const tip = treeEl("tree-tip");
+  if (tip) tip.style.display = "none";
 }
 
-function applyBFSResult(res) {
-  TREE.pathNodeSet = new Set();
-  TREE.pathEdgeSet = new Set();
-  TREE.totalPoints = res.total_points_required || 0;
-  for (const leg of (res.legs || [])) {
-    const p = leg.path || [];
-    for (let i = 0; i < p.length; i++) {
-      TREE.pathNodeSet.add(p[i].id);
-      if (i > 0) {
-        const a = p[i - 1].id, b = p[i].id;
-        TREE.pathEdgeSet.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+function treeShowTip(n, mx, my) {
+  const tip = treeEl("tree-tip");
+  if (!tip) return;
+  tip.innerHTML = treeTipHtml(n);
+  tip.style.display = "block";
+  treeMoveTip(mx, my);
+}
+
+function treeMoveTip(mx, my) {
+  const tip = treeEl("tree-tip");
+  const box = treeEl("tree-canvas-box");
+  if (!tip || !box || tip.style.display === "none") return;
+  const pad = 14;
+  const w = tip.offsetWidth || 260;
+  const h = tip.offsetHeight || 120;
+  let x = mx + pad;
+  let y = my + pad;
+  if (x + w > box.clientWidth - 8) x = Math.max(8, mx - w - pad);
+  if (y + h > box.clientHeight - 8) y = Math.max(8, box.clientHeight - h - 8);
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+
+function treeToast(msg, warn) {
+  const el = treeEl("tree-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "tree-toast show" + (warn ? " is-warn" : "");
+  clearTimeout(treeToast._timer);
+  treeToast._timer = setTimeout(() => { el.className = "tree-toast" + (warn ? " is-warn" : ""); }, 2600);
+}
+
+/* ---------- 搜索 ---------- */
+function onTreeSearchInput() {
+  const input = treeEl("tree-search-input");
+  const q = (input && input.value ? input.value : "").trim().toLowerCase();
+  TREE.searchQ = q;
+  TREE.searchHits = new Set();
+  TREE.searchList = [];
+  if (q) {
+    const kws = q.split(/\s+/).filter(Boolean);
+    for (const n of TREE.list) {
+      if (!treeVisible(n)) continue;
+      const blob = (n.n + " " + n.t + " " + (n.asc || "") + " " + (n.s || []).join(" ")).toLowerCase();
+      if (kws.every(k => blob.includes(k))) {
+        TREE.searchHits.add(n.id);
+        TREE.searchList.push(n.id);
       }
     }
   }
-  updateTreeStatusBar();
-  renderTree();
+  renderTreeSide();
+  requestTreeRender();
 }
 
-async function recomputeTreeBFS() {
-  const res = await fetch("/api/passive_path", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ start: TREE.startKey, targets: TREE.targetIds }),
-  }).then(r => r.json());
-  if (res.error) {
-    document.getElementById("tree-status-bar").innerHTML = `<span style="color:var(--danger)">${escHtml(res.error)}</span>`;
-    return;
+function onTreeSearchKey(e) {
+  if (e.key !== "Enter") return;
+  if (TREE.searchList.length) treeFocusNode(TREE.searchList[0]);
+}
+
+function searchTreeNodes(focus) {
+  onTreeSearchInput();
+  if (focus && TREE.searchList.length) treeFocusNode(TREE.searchList[0]);
+}
+
+function treeFocusNode(id) {
+  const n = TREE.nodes[id];
+  if (!n) return;
+  TREE.selectedId = id;
+  treeCenterOn(n.x, n.y, Math.max(TREE.scale, 0.2));
+  treeRecomputePreview(id);
+  renderTreeSide();
+  requestTreeRender();
+}
+
+/* ---------- 侧栏 / HUD / 状态条 ---------- */
+function toggleTreeSide() {
+  const fit = treeFitSize();
+  const center = treeToWorld(fit.w / 2, fit.h / 2);
+  TREE.sideOpen = !TREE.sideOpen;
+  const side = treeEl("tree-side");
+  if (side) side.classList.toggle("collapsed", !TREE.sideOpen);
+  renderTreeHud();
+  renderTreeSide();
+  treeCenterOn(center[0], center[1], TREE.scale);
+}
+
+function toggleTreeFullscreen() {
+  const view = treeEl("view-tree");
+  if (!view) return;
+  const fit = treeFitSize();
+  const center = treeToWorld(fit.w / 2, fit.h / 2);
+  const zoomed = view.classList.toggle("tree-zoomed");
+  const btn = treeEl("tree-fs-btn");
+  if (btn) btn.textContent = zoomed ? "退出全屏" : "全屏";
+  // 等布局切完再按新画布尺寸重新居中，缩放级别保持不变
+  setTimeout(() => {
+    resizeTreeCanvas();
+    treeCenterOn(center[0], center[1], TREE.scale);
+  }, 40);
+}
+
+function renderTreeHud() {
+  const hud = treeEl("tree-hud");
+  if (!hud) return;
+  const spent = treeSpent("main");
+  const ascSpent = treeSpent("asc");
+  const toggle = TREE.sideOpen ? "" : `<button class="tree-hud-btn" onclick="toggleTreeSide()">规划面板</button>`;
+  const anoint = TREE.anointId ? `<span class="tree-pts is-anoint">涂油 <strong>1</strong></span>` : "";
+  hud.innerHTML =
+    `<span class="tree-pts">天赋 <strong>${spent}</strong> / ${TREE.points.total} · 剩 ${TREE.points.total - spent}</span>` +
+    `<span class="tree-pts is-asc">升华 <strong>${ascSpent}</strong> / ${TREE.points.asc}</span>` + anoint +
+    toggle;
+}
+
+function updateTreeStatusBar() {
+  const bar = treeEl("tree-status-bar");
+  if (!bar) return;
+  let html = `<span>点击节点加点，再点一次退点 · 青色虚线为涂油专属（详情里可标记）· 滚轮缩放</span>`;
+  if (TREE.aiNodes.size) {
+    html += `<span class="tree-ai-chip">AI 路线 ${TREE.aiCost} 点` +
+      `<button onclick="applyTreeAiPath()">一键加点</button>` +
+      `<button onclick="clearTreePath()">清除</button></span>`;
   }
-  applyBFSResult(res);
+  bar.innerHTML = html;
+}
+
+function treeKindCounts() {
+  const counts = new Map();
+  const bump = (id) => {
+    const n = TREE.nodes[id];
+    if (!n) return;
+    counts.set(n.t, (counts.get(n.t) || 0) + 1);
+  };
+  for (const id of TREE.alloc) bump(id);
+  for (const id of TREE.ascAlloc) bump(id);
+  if (TREE.anointId) counts.set("涂油", (counts.get("涂油") || 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])
+    .map(([t, c]) => `<span class="tree-kind">${escHtml(t)} <b>${c}</b></span>`).join("");
+}
+
+function treeSummarize() {
+  const map = new Map();
+  const add = (id) => {
+    const n = TREE.nodes[id];
+    if (!n) return;
+    for (const line of n.s || []) {
+      const nums = (line.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+      const key = line.replace(/-?\d+(?:\.\d+)?/g, "#");
+      let entry = map.get(key);
+      if (!entry) { entry = { key, nums: new Array(nums.length).fill(0), count: 0 }; map.set(key, entry); }
+      entry.count += 1;
+      nums.forEach((v, i) => { entry.nums[i] += v; });
+    }
+  };
+  for (const id of TREE.alloc) add(id);
+  for (const id of TREE.ascAlloc) add(id);
+  if (TREE.anointId) add(TREE.anointId);
+  const fmt = (v) => String(Math.round(v * 100) / 100);
+  return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 120).map(entry => {
+    let i = 0;
+    const text = entry.key.replace(/#/g, () => fmt(entry.nums[i++] || 0));
+    return { text, count: entry.count };
+  });
+}
+
+function toggleTreeAnoint(id) {
+  const n = TREE.nodes[id];
+  if (!n || !n.a) { treeToast("这个节点没有涂油配方", true); return; }
+  TREE.anointId = TREE.anointId === id ? "" : id;
+  TREE.selectedId = id;
+  treeOnBuildChanged();
+  treeToast(TREE.anointId ? `已标记涂油：${n.n}（不占天赋点）` : "已取消涂油标记");
+}
+
+function treeNodeCard(n) {
+  const allocated = treeIsAllocated(n.id);
+  const anointed = TREE.anointId === n.id;
+  const pool = treeNodePool(n);
+  let hint;
+  if (n.sp) {
+    hint = n.a ? "涂油专属核心天赋：靠涂油获得，不占天赋点" : "特殊机制节点：不能用天赋点直接点亮";
+  } else if (n.id === TREE.startId || n.id === TREE.ascStartId) {
+    hint = "职业起点（免费，不计点数）";
+  } else if (allocated) {
+    hint = "已加点 · 再点一次退回";
+  } else {
+    const path = TREE.ascKey || !n.asc ? treeFindPath(pool, n.id) : null;
+    if (!path) hint = "与当前加点不连通";
+    else {
+      const cost = path.filter(x => !treeAllocSet(pool).has(x)).length;
+      hint = `点击加点：需要 ${cost} 点（剩余 ${treeRemaining(pool)} 点）`;
+    }
+  }
+  const stats = (n.s && n.s.length)
+    ? n.s.map(s => "• " + escHtml(s)).join("<br/>")
+    : `<span style="color:var(--dim)">（无词条）</span>`;
+  const extra = [];
+  if (n.f && n.f.length) extra.push(`<div class="tree-node-flavour">${escHtml(n.f[0])}</div>`);
+  if (n.a) {
+    extra.push(`<div class="tree-node-anoint">涂油配方：${escHtml(n.a)}</div>`);
+    extra.push(`<button class="tree-anoint-btn${anointed ? " is-on" : ""}" onclick="toggleTreeAnoint('${escAttr(n.id)}')">` +
+      `${anointed ? "取消涂油标记" : "标记为涂油"}</button>`);
+  }
+  return `<div>
+      <div class="tree-node-name">${escHtml(n.n || n.id)}</div>
+      <div class="tree-node-sub">${escHtml(n.t)}${n.asc ? " · " + escHtml(n.asc) : ""}${allocated ? " · 已加点" : ""}${anointed ? " · 已涂油" : ""}</div>
+      <div class="tree-node-stats">${stats}</div>
+      ${extra.join("")}
+      <div class="tree-node-hint">${escHtml(hint)}</div>
+    </div>`;
+}
+
+function renderTreeSide() {
+  const side = treeEl("tree-side");
+  if (!side) return;
+  side.classList.toggle("collapsed", !TREE.sideOpen);
+  // 窄画布上 316px 面板会直接盖掉大半棵树，改成整幅抽屉，关掉面板再看树
+  const box = treeEl("tree-canvas-box");
+  side.style.width = box && box.clientWidth < 700 ? Math.max(240, box.clientWidth - 20) + "px" : "";
+  const spent = treeSpent("main");
+  const total = TREE.points.total;
+  const ascSpent = treeSpent("asc");
+  const pct = total ? Math.min(100, (spent / total) * 100) : 0;
+  const selected = TREE.selectedId ? TREE.nodes[TREE.selectedId] : null;
+  const summary = treeSummarize();
+
+  let html = `<div class="tree-side-hdr"><strong>构筑规划</strong><button onclick="toggleTreeSide()" title="收起">×</button></div><div class="tree-side-body">`;
+
+  html += `<div>
+      <div class="tree-sec-title">天赋点 <em>${spent} / ${total} · 剩 ${total - spent}</em></div>
+      <div style="height:6px;background:var(--panel-2);border-radius:99px;overflow:hidden">
+        <div style="height:100%;width:${pct.toFixed(1)}%;background:linear-gradient(90deg,#7a5c32,#efc27a)"></div>
+      </div>
+      <div style="margin-top:7px;font-size:11.5px;color:var(--muted)">
+        升华点 <b style="color:#c3a0ec;font-family:var(--font-mono)">${ascSpent} / ${TREE.points.asc}</b>
+        ${TREE.ascKey ? " · " + escHtml(TREE.ascKey) : " · 未选择升华"}
+      </div>
+    </div>`;
+
+  html += `<div><div class="tree-sec-title">已加点构成</div><div class="tree-kind-row">${treeKindCounts() || '<span class="tree-empty">还没加点</span>'}</div></div>`;
+
+  html += `<div><div class="tree-sec-title">已激活加成 <em>${summary.length} 条词条${TREE.anointId ? " · 含涂油" : ""}</em></div>` +
+    (summary.length
+      ? summary.map(row => `<div class="tree-stat-line"><span>${escHtml(row.text)}</span><em>×${row.count}</em></div>`).join("")
+      : `<div class="tree-empty">点天赋后，这里会实时汇总所有已加点提供的属性与词条（数字按同类词条合并）。</div>`) +
+    `</div>`;
+
+  html += `<div><div class="tree-sec-title">节点详情</div>${selected ? treeNodeCard(selected) : `<div class="tree-empty">把鼠标移到节点看词条；点击节点加点，再点一次退点。</div>`}</div>`;
+
+  if (TREE.searchQ) {
+    const rows = TREE.searchList.slice(0, 120);
+    html += `<div><div class="tree-sec-title">搜索结果 <em>${TREE.searchList.length} 个</em></div>` +
+      (rows.length ? rows.map(id => {
+        const n = TREE.nodes[id];
+        if (!n) return "";
+        return `<div class="tree-hit-row${treeIsAllocated(id) ? " is-alloc" : ""}" onclick="treeFocusNode('${escAttr(id)}')">` +
+          `<span>${escHtml(n.t)}</span>${escHtml(n.n || id)}</div>`;
+      }).join("") : `<div class="tree-empty">没有匹配的天赋</div>`) +
+      `</div>`;
+  }
+
+  html += `</div><div class="tree-side-foot">
+      <button class="btn" onclick="exportTreeBuild()">导出构筑</button>
+      <button class="btn" onclick="document.getElementById('tree-import-file').click()">导入构筑</button>
+      <button class="btn" onclick="copyTreeBuildLink()">复制链接</button>
+      <button class="btn" onclick="clearTreeAlloc()">清空加点</button>
+      <input id="tree-import-file" type="file" accept=".json,application/json" style="display:none" onchange="importTreeBuild(this)" />
+    </div>`;
+  side.innerHTML = html;
+}
+
+/* ---------- 构筑导入导出 ---------- */
+function treeBuildData() {
+  const group = TREE.classGroups.find(g => g.start === TREE.startId);
+  return {
+    app: "poe2-foundry",
+    kind: "passive-build",
+    version: 1,
+    class: group ? group.names.join(" / ") : "",
+    class_start: TREE.startId,
+    ascendancy: TREE.ascKey,
+    ascendancy_start: TREE.ascStartId,
+    passives: [...TREE.alloc].filter(id => id !== TREE.startId),
+    ascendancy_passives: [...TREE.ascAlloc].filter(id => id !== TREE.ascStartId),
+    anoint: TREE.anointId || "",
+  };
+}
+
+function saveTreeBuild() {
+  try { localStorage.setItem(TREE.buildKey, JSON.stringify(treeBuildData())); } catch (e) { /* 忽略隐私模式写入失败 */ }
+}
+
+function applyTreeBuild(data) {
+  if (!data || typeof data !== "object") return false;
+  let startId = data.class_start;
+  if (!startId || !TREE.nodes[startId]) {
+    const byName = TREE.classGroups.find(g => (g.names || []).includes(data.class));
+    startId = byName ? byName.start : "";
+  }
+  if (!startId || !TREE.nodes[startId]) return false;
+  const group = TREE.classGroups.find(g => g.start === startId);
+  if (!group) return false;
+  TREE.startId = startId;
+  TREE.classKey = group.names[0] || "";
+  TREE.alloc = new Set([startId]);
+  for (const id of data.passives || []) {
+    const n = TREE.nodes[id];
+    if (n && !n.asc) TREE.alloc.add(id);
+  }
+  TREE.ascKey = "";
+  TREE.ascStartId = "";
+  TREE.ascAlloc = new Set();
+  TREE.anointId = data.anoint && TREE.nodes[data.anoint] ? data.anoint : "";
+  buildTreeAscSelect();
+  const ascName = data.ascendancy || "";
+  if (ascName) {
+    const item = (group.ascendancies || []).find(a => a.name === ascName && a.start && TREE.nodes[a.start]);
+    if (item) {
+      TREE.ascKey = item.name;
+      TREE.ascStartId = item.start;
+      TREE.ascAlloc = new Set([item.start]);
+      for (const id of data.ascendancy_passives || []) {
+        const n = TREE.nodes[id];
+        if (n && n.asc === TREE.ascKey) TREE.ascAlloc.add(id);
+      }
+    }
+  }
+  const classSel = treeEl("tree-class-sel");
+  if (classSel) classSel.value = startId;
+  const ascSel = treeEl("tree-asc-sel");
+  if (ascSel) ascSel.value = TREE.ascKey;
+  treePruneOrphans("main");
+  treePruneOrphans("asc");
+  treeOnBuildChanged();
+  return true;
+}
+
+function restoreTreeBuild() {
+  const hash = location.hash || "";
+  if (hash.indexOf("#build=") === 0) {
+    try { if (applyTreeBuild(JSON.parse(treeB64Decode(hash.slice(7))))) return true; } catch (e) { /* 坏链接就当没有 */ }
+  }
+  try {
+    const raw = localStorage.getItem(TREE.buildKey);
+    if (raw && applyTreeBuild(JSON.parse(raw))) return true;
+  } catch (e) { /* 忽略损坏缓存 */ }
+  return false;
+}
+
+function exportTreeBuild() {
+  const data = treeBuildData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `p2f-build-${(data.class || "build").replace(/[^\w\u4e00-\u9fa5]+/g, "_")}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  treeToast("构筑已导出为 JSON");
+}
+
+function importTreeBuild(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (applyTreeBuild(data)) { focusTreeClass(); treeToast("构筑已导入"); }
+      else treeToast("构筑文件格式不对，或职业起点无法识别", true);
+    } catch (e) {
+      treeToast("构筑文件不是合法 JSON", true);
+    }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+function treeB64Encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function treeB64Decode(text) {
+  const normalized = text.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(normalized);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function copyTreeBuildLink() {
+  const data = treeBuildData();
+  const hash = "#build=" + treeB64Encode(JSON.stringify(data));
+  const url = location.origin + location.pathname + hash;
+  history.replaceState(null, "", hash);
+  const done = () => treeToast("构筑链接已复制到剪贴板");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, () => treeToast("复制失败，链接已写进地址栏", true));
+  } else {
+    treeToast("链接已写进地址栏，手动复制即可");
+  }
+}
+
+/* ---------- 与 AI 算点联动 ---------- */
+function clearTreePath() {
+  TREE.aiNodes = new Set();
+  TREE.aiEdges = new Set();
+  TREE.aiLegs = [];
+  TREE.aiCost = 0;
+  TREE.aiStart = "";
+  TREE.previewNodes = new Set();
+  TREE.previewEdges = new Set();
+  updateTreeStatusBar();
+  requestTreeRender();
 }
 
 async function showPassivePathOnTree(res) {
   switchLeftTab("tree");
   await ensureTreeLoaded();
-  // 同步起点与目标
-  if (res.start && TREE.classStarts[res.start]) {
-    TREE.startKey = res.start;
-    const sel = document.getElementById("tree-start-sel");
-    if ([...sel.options].some(o => o.value === res.start)) sel.value = res.start;
-  }
-  TREE.targetIds = (res.legs || []).map(l => l.to_id).filter(Boolean);
-  applyBFSResult(res);
-  focusWorldNodes([...TREE.pathNodeSet]);
-}
-
-function updateTreeStatusBar() {
-  const bar = document.getElementById("tree-status-bar");
-  if (!TREE.targetIds.length) {
-    bar.innerHTML = `<span>当前起点：<strong style="color:var(--gold)">${escHtml(TREE.startKey)}</strong> ｜ 点击画布任意天赋节点即可实时 BFS 算点，滚轮缩放、拖拽平移。</span>`;
-    return;
-  }
-  const chips = TREE.targetIds.map(id => {
-    const n = TREE.nodes[id];
-    const label = n ? (n.n || id) : id;
-    return `<span class="tree-target-chip">${escHtml(label)}<button onclick="toggleTreeTarget('${escAttr(id)}')">×</button></span>`;
-  }).join("");
-  bar.innerHTML = `<span class="tree-pts-badge">BFS 最短共需 ${TREE.totalPoints} 点</span> <span>起点：${escHtml(TREE.startKey)} →</span> ${chips}`;
-}
-
-function searchTreeNodes(focus) {
-  const q = (document.getElementById("tree-search-input").value || "").trim().toLowerCase();
-  TREE.searchHitSet = new Set();
-  if (q) {
-    const kws = q.split(/\s+/).filter(Boolean);
-    for (const n of TREE.nodeList) {
-      const blob = `${n.n} ${n.t} ${(n.s || []).join(" ")}`.toLowerCase();
-      if (kws.every(k => blob.includes(k))) TREE.searchHitSet.add(n.id);
+  const legs = (res && res.legs) || [];
+  TREE.aiNodes = new Set();
+  TREE.aiEdges = new Set();
+  TREE.aiLegs = legs;
+  TREE.aiCost = (res && res.total_points_required) || 0;
+  TREE.aiStart = (res && res.start) || "";
+  for (const leg of legs) {
+    const path = leg.path || [];
+    for (let i = 0; i < path.length; i++) {
+      TREE.aiNodes.add(path[i].id);
+      if (i > 0) TREE.aiEdges.add(treeEdgeKey(path[i - 1].id, path[i].id));
     }
   }
-  renderTree();
-  if (focus && TREE.searchHitSet.size) {
-    focusWorldNodes([...TREE.searchHitSet].slice(0, 8));
+  const startName = TREE.aiStart;
+  const group = TREE.classGroups.find(g =>
+    (g.names || []).includes(startName) || (g.ascendancies || []).some(a => a.name === startName));
+  if (group && group.start !== TREE.startId) setTreeClass(group.start, false);
+  if (TREE.aiNodes.size) treeFocusNodes([...TREE.aiNodes]);
+  updateTreeStatusBar();
+  requestTreeRender();
+  treeToast(`已高亮 AI 推荐路线：共 ${TREE.aiCost} 点`);
+}
+
+function applyTreeAiPath() {
+  if (!TREE.aiLegs.length) return;
+  let added = 0;
+  let blocked = 0;
+  for (const leg of TREE.aiLegs) {
+    for (const step of leg.path || []) {
+      const n = TREE.nodes[step.id];
+      if (!n || n.asc || n.id === TREE.startId) continue;
+      if (TREE.alloc.has(n.id)) continue;
+      if (treeRemaining("main") <= 0) { blocked += 1; continue; }
+      if (!treeCanEnter(n, "main")) continue;
+      TREE.alloc.add(n.id);
+      added += 1;
+    }
   }
+  treeOnBuildChanged();
+  if (blocked) treeToast(`已加 ${added} 点；还有 ${blocked} 点因点数不足没加`, true);
+  else treeToast(added ? `已按 AI 路线加 ${added} 点` : "这些节点已经都在加点里了");
 }
 
 /* ==================== 左侧：升华职业图鉴 ==================== */

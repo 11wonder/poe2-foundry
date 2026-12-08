@@ -26,8 +26,8 @@
       <sub><b>多专家并发构筑 + 图鉴实时联动</b>：4 位领域专家并发查库汇总，回复自动提取暗金/技能标签并锚定右侧详情卡</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/screenshots/demo-passive-bfs.jpg" alt="交互式天赋树与 BFS 算点" width="100%" /><br/>
-      <sub><b>交互式天赋星图 + BFS 精确算点</b>：5,040 节点实时缩放拖拽，AI 算点结果直接高亮最短路径</sub>
+      <img src="assets/screenshots/demo-passive-planner.jpg" alt="交互式天赋规划器" width="100%" /><br/>
+      <sub><b>交互式天赋规划器</b>：4,600+ 节点点击加点/退点，123 天赋点 + 8 升华点，右侧实时汇总已激活的属性与词条，支持涂油标记</sub>
     </td>
   </tr>
   <tr>
@@ -56,6 +56,7 @@
   - **左栏**：多会话持久化管理（支持自定义重命名、切换与删除）+ Harness 设置中心。
   - **中栏**：AI 对话、实时耗时计时器、可折叠工具调用轨迹、一键中断请求、简洁/详细模式切换。
   - **右栏**：7 大图鉴模块（暗金 / 词缀 / 技能 / 天赋树 / 升华 / 涂油 / 自定义底层逻辑），AI 回复中提及的暗金、技能与天赋路线自动高亮并一键联动跳转。
+  - **天赋规划器（参考 poe2db 的 passive-skill-tree）**：点击节点自动 BFS 补路径加点、再点退点并连带移除后续节点；天赋点 123 / 升华点 8 分开计数；节点用 poe2db 图集（本地 `skills.webp` + `frame.webp`）按 Art 路径裁切绘制，连线按轨道画弧；右侧常驻「已激活加成」面板，把已加点（含涂油）的属性与词条按同类合并实时汇总；支持职业与升华切换、搜索过滤、悬浮词条、构筑 JSON 导入导出与 `#build=` 分享链接、涂油专属节点标记；AI 算出的路线可「一键加点」。
 - **可热更新的领域逻辑与参数**
   - 在「逻辑」标签页直接编辑 `output/custom_logic.md`（机制优先级、避坑规则），保存后下一轮对话立即注入 System Prompt。
   - 在「设置中心」直接调节 14 项运行时参数（持久化至 `output/runtime_settings.json`），无需重启服务。
@@ -100,7 +101,7 @@ flowchart LR
 | **装备词缀库** | `18,137` 条（46 个装备分类） | 前缀/后缀/腐化/渎灵/增幅器、物等、权重、标签、可出部位 |
 | **暗金装备库** | `447` 件（含 `447` 张高清图） | 游戏内完整悬浮卡、Cultivated 变异词缀池、自定义标签系统 |
 | **技能与辅助库** | `958` 颗（含 `958` 枚图标） | 主动/辅助/精魂/装备自带技能、`1–40` 级数值表、推荐辅助、Supported By |
-| **天赋星图** | `5,040` 节点 / `6,069` 条边 | 真实 `(x, y)` 坐标、6 职业起点、HTML5 Canvas 交互与 BFS 算点 |
+| **天赋星图** | `4,634` 可见节点 / `6,069` 条边 | 真实 `(x, y)` 坐标与分组轨道、6 职业组 / 36 个升华起点、22 个涂油专属节点、本地图标与边框图集、加点规划器与 BFS 算点 |
 | **升华职业库** | `23` 个升华 / `409` 个节点 | 升华立绘、按起点 BFS 深度排列的完整前置依赖链 |
 | **液化情感与涂油** | `27` 种情感 / `874` 条配方 | 完整 3 瓶组合配方，标注 `17` 个涂油专属核心天赋 |
 | **官方机制词典** | `760` 条机制词条 | 装备/技能卡片内悬停即查官方机制定义 |
@@ -128,6 +129,8 @@ python3 web_ui.py
 > 默认端口 `8765`；若被别的程序占用，会自动顺延到下一个空闲端口（最多尝试 20 个），并在终端打印实际访问地址。也可显式指定：`PORT=9000 python3 web_ui.py`。
 
 > 可选：复制 `.env.example` 为 `.env` 填入 API Key；也可以启动后直接在页面左下角 **设置中心** 配置 `Base URL`、`Model` 与 `API Key`（仅保存于本地浏览器）。
+>
+> **API Key 按服务商分开保存**：DeepSeek / 通义千问 / 硅基流动 / OpenAI 各自记自己的 Key，切换服务商会自动换成对应的那把，不会沿用上一个服务商的 Key。没有的服务商可以点 **＋ 自定义服务商** 填名称、Base URL、模型与 Key（同样只存本地浏览器），之后在按钮列表里随时切换、编辑或删除。
 
 > **提示**：如果你使用带深度思考的推理模型（如 `deepseek-v4-pro` / `deepseek-reasoner`），P2F 已默认解除小 `max_tokens` 截断限制，并通过提示词控制简洁/详细输出，避免推理链占满额度导致空回复。
 
@@ -180,10 +183,28 @@ python3 scrape_poe2db_details.py       # 刷新暗金游戏内完整详情卡
 python3 scrape_poe2db_gems.py          # 刷新全量技能/辅助宝石与图标
 python3 scrape_poe2db_gem_details.py   # 刷新 1-40 级数值表与推荐辅助
 python3 scrape_poe2db_keywords.py      # 刷新官方机制词典
-python3 scrape_poe2db_tree.py          # 刷新天赋树节点、坐标与边图
+python3 scrape_poe2db_tree.py          # 刷新天赋树节点、坐标、边图、分组轨道与图标图集
 python3 scrape_poe2db_ascendancies.py  # 刷新 23 个升华职业与节点依赖
 python3 scrape_poe2db_emotions.py      # 刷新液化情感与涂油配方
 ```
+
+### 天赋树（新赛季 / 1.0 上线）
+
+天赋树数据版本**不写死**：脚本会先打开 poe2db 的天赋树页面，从它的画布脚本里读出当前 `poe2version`，再按这个版本抓数据与图集。所以 1.0 上线后通常只要重跑：
+
+```bash
+python3 scrape_poe2db_tree.py            # 自动探测版本 → 重抓 data_cn.json + 图标/边框图集 → 重建图与索引
+python3 scrape_poe2db_tree.py --force    # 本地有旧缓存但想强制重下（比如官方热修）
+python3 scrape_poe2db_tree.py --version 1.0 --force   # 探测失败/想指定版本时
+```
+
+重跑后会自动刷新 `poe2_passive_graph.json`、`poe2_passives.jsonl`、`poe2_passive_atlas.json` 与 `assets/`；重启 `web_ui.py` 即可生效（图只构建一次并缓存在内存里）。
+
+**哪些是数据驱动、哪些可能要动一行代码**：
+
+- 点数（123/8）、职业与升华列表、升华起点、节点坐标/轨道/图标、涂油配方——全部来自数据，不用改代码。
+- 节点样式按「节点类型 + isNotable/isKeystone/isJewelSocket/isBlighted」映射，在 `web_ui.html` 的 `treeKind()` 里；如果 1.0 新增了全新节点类型（比如新的特殊机制节点），它会先按小天赋样式显示，补一行映射即可。
+- 图集文件名（`skills.webp` / `frame.webp`）如果官方改名，改脚本顶部的 `ASSETS` 常量。
 
 ### 抓完自检
 

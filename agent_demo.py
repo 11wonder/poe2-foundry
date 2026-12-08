@@ -172,10 +172,23 @@ class ModDatabase:
                 n for n in self.passive_nodes.values()
                 if not n.get("is_dnt") and (n.get("name") or n.get("stats"))
             ]
+            # 前端规划器需要的图元信息：职业组/升华起点/点数/轨道常量/分组圆心
+            self.passive_meta: dict = pg.get("meta", {})
+            self.passive_class_groups: list[dict] = pg.get("class_groups", [])
+            self.passive_ascendancy_starts: dict[str, str] = pg.get("ascendancy_starts", {})
+            self.passive_points: dict = pg.get("points", {})
+            self.passive_constants: dict = pg.get("constants", {})
+            self.passive_group_centers: dict = pg.get("group_centers", {})
         else:
             self.passive_nodes = {}
             self.passive_class_starts = {}
             self.passive_valid_list = []
+            self.passive_meta = {}
+            self.passive_class_groups = []
+            self.passive_ascendancy_starts = {}
+            self.passive_points = {}
+            self.passive_constants = {}
+            self.passive_group_centers = {}
 
         self.ascendancies = self._load_jsonl(ASCENDANCIES_PATH)
         self.emotions = self._load_jsonl(EMOTIONS_PATH)

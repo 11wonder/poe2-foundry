@@ -172,6 +172,56 @@ class HttpApiTests(unittest.TestCase):
             self.assertIn(b, nodes)
         self.assertTrue(payload["class_starts"])
 
+    def test_passive_graph_planner_metadata(self):
+        """规划器依赖的元数据：点数、职业组、圆心、图集索引，少一样前端就瘫一半。"""
+        status, payload = self.get_json("/api/passive_graph")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["points"], {"total": 123, "ascendancy": 8})
+        self.assertTrue(payload["class_groups"], "缺少职业组，无法选职业起点")
+        self.assertTrue(payload["group_centers"], "缺少分组圆心，连线画不出弧")
+        self.assertTrue(payload["ascendancy_starts"], "缺少升华起点映射")
+        self.assertTrue(payload["meta"].get("data_version"), "缺少数据版本，赛季更新后没法核对")
+
+        nodes = payload["nodes"]
+        sample = next(iter(nodes.values()))
+        for key in ("id", "n", "t", "s", "x", "y", "i", "g", "o", "oi"):
+            self.assertIn(key, sample, f"节点缺字段 {key}")
+        self.assertTrue(any(n.get("asc") for n in nodes.values()), "升华节点没进图")
+
+        # 涂油专属（DeliriumAnoint_*）节点在数据里是零邻居孤点，但它们是特殊机制节点，
+        # 必须保留并带 sp/bl 标记，前端才能把它们画出来并标记涂油
+        degree = {nid: 0 for nid in nodes}
+        for a, b in payload["edges"]:
+            degree[a] += 1
+            degree[b] += 1
+        specials = [nid for nid, n in nodes.items() if n.get("sp")]
+        self.assertTrue(specials, "涂油专属节点被过滤掉了")
+        for nid in specials:
+            self.assertEqual(degree[nid], 0, f"{nid} 标了 sp 却还有连线")
+            self.assertTrue(nodes[nid].get("bl"), f"{nid} 是孤点却不是涂油专属节点")
+
+        status, atlas = self.get_json("/api/passive_atlas")
+        self.assertEqual(status, 200)
+        icon_count = len(atlas["icons"])
+        self.assertGreater(icon_count, 100)
+        bad = [nid for nid, n in nodes.items() if n["i"] >= icon_count]
+        self.assertFalse(bad, f"节点引用了不存在的图集图标：{bad[:5]}")
+
+    def test_passive_atlas_and_sprite_assets(self):
+        status, atlas = self.get_json("/api/passive_atlas")
+        self.assertEqual(status, 200)
+        self.assertIn("PSSkillFrame", atlas["frames"])
+        self.assertIn("NotableFrameAllocated", atlas["frames"])
+        self.assertIn("icons", atlas["images"])
+
+        status, headers, body = self.get("/passive-assets/skills.webp")
+        self.assertEqual(status, 200)
+        self.assertIn("image/webp", headers.get("Content-Type", ""))
+        self.assertGreater(len(body), 10000)
+
+        status, _, _ = self.get("/passive-assets/not-a-real-file.webp")
+        self.assertEqual(status, 404)
+
     def test_anoints_endpoint(self):
         status, payload = self.get_json("/api/anoints")
         self.assertEqual(status, 200)

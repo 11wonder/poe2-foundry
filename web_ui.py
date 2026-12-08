@@ -42,12 +42,120 @@ UNIQUE_IMG_DIR = ROOT / "output" / "uniques" / "images"
 SKILL_ICON_DIR = ROOT / "output" / "skills" / "icons"
 ASC_IMG_DIR = ROOT / "output" / "ascendancies" / "images"
 EMO_IMG_DIR = ROOT / "output" / "liquid_emotions" / "images"
+PASSIVE_ATLAS_PATH = ROOT / "output" / "passive_tree" / "poe2_passive_atlas.json"
+PASSIVE_ASSET_DIR = ROOT / "output" / "passive_tree" / "assets"
 
 load_dotenv(ENV_PATH)
 DB = ModDatabase(DATA_PATH, UNIQUES_PATH)
 CANCELLED_REQUESTS: set[str] = set()
 PROGRESS_LOCK = threading.Lock()
 REQUEST_PROGRESS: dict[str, list[str]] = {}
+
+# 天赋规划器：节点图只在第一次请求时构建一次（5,000+ 节点，逐请求重建太浪费）
+PASSIVE_SKIP_TYPES = {"专精"}  # 专精节点没有独立图标且不可穿行，规划器不画
+PASSIVE_PAYLOAD: dict | None = None
+PASSIVE_PAYLOAD_LOCK = threading.Lock()
+
+
+def _load_passive_atlas() -> dict:
+    try:
+        return json.loads(PASSIVE_ATLAS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"version": "", "images": {}, "icons": [], "index": {}, "frames": {}}
+
+
+PASSIVE_ATLAS = _load_passive_atlas()
+
+
+def get_passive_payload() -> dict:
+    """把离线天赋图压成前端直接可用的一份载荷（节点/边/职业组/点数/圆心/图集索引）。"""
+    global PASSIVE_PAYLOAD
+    if PASSIVE_PAYLOAD is not None:
+        return PASSIVE_PAYLOAD
+    with PASSIVE_PAYLOAD_LOCK:
+        if PASSIVE_PAYLOAD is not None:
+            return PASSIVE_PAYLOAD
+
+        nodes_out: dict[str, dict] = {}
+        for nid, n in DB.passive_nodes.items():
+            if n.get("is_dnt") or n.get("node_type") in PASSIVE_SKIP_TYPES:
+                continue
+            if n.get("x") == 0.0 and n.get("y") == 0.0 and not n.get("neighbors"):
+                continue
+            item = {
+                "id": nid,
+                "n": n.get("name", ""),
+                "t": n.get("node_type", "小天赋"),
+                "s": n.get("stats") or [],
+                "x": n.get("x", 0.0),
+                "y": n.get("y", 0.0),
+                "i": n.get("icon_index", -1),
+                "g": n.get("group", ""),
+                "o": n.get("orbit", 0),
+                "oi": n.get("orbit_index", 0),
+            }
+            asc = n.get("ascendancy") or ""
+            if asc:
+                item["asc"] = asc
+            if n.get("is_notable"):
+                item["nb"] = 1
+            if n.get("is_keystone"):
+                item["kb"] = 1
+            if n.get("is_jewel_socket"):
+                item["jb"] = 1
+            if n.get("is_blighted"):
+                item["bl"] = 1
+            flavour = n.get("flavour_text") or []
+            if flavour:
+                item["f"] = flavour
+            anoint = DB.anoints_by_name.get(n.get("name", ""))
+            if anoint:
+                item["a"] = anoint["recipe_str"]
+            nodes_out[nid] = item
+
+        edges_out = []
+        seen_edges = set()
+        for nid in nodes_out:
+            for nb in (DB.passive_nodes[nid].get("neighbors") or []):
+                if nb in nodes_out:
+                    pair = (nid, nb) if nid < nb else (nb, nid)
+                    if pair not in seen_edges:
+                        seen_edges.add(pair)
+                        edges_out.append([pair[0], pair[1]])
+
+        # 零邻居节点分两种：
+        #   1) 涂油专属（isBlighted，DeliriumAnoint_*）：保留并标 sp，前端单独渲染、可标记涂油
+        #   2) 只剩 [DNT] 邻居的废弃升华桩（名字是 AscendancyTemplar1Small2 这种）：直接隐藏
+        degree = {nid: 0 for nid in nodes_out}
+        for a, b in edges_out:
+            degree[a] += 1
+            degree[b] += 1
+        for nid, deg in list(degree.items()):
+            if deg != 0:
+                continue
+            if nodes_out[nid].get("bl"):
+                nodes_out[nid]["sp"] = 1
+            else:
+                nodes_out.pop(nid, None)
+
+        PASSIVE_PAYLOAD = {
+            "nodes": nodes_out,
+            "edges": edges_out,
+            "meta": DB.passive_meta,
+            "class_starts": DB.passive_class_starts,
+            "class_groups": DB.passive_class_groups,
+            "ascendancy_starts": DB.passive_ascendancy_starts,
+            "points": DB.passive_points,
+            "constants": DB.passive_constants,
+            "group_centers": DB.passive_group_centers,
+            "atlas": {
+                "version": PASSIVE_ATLAS.get("version", ""),
+                "images": PASSIVE_ATLAS.get("images", {}),
+                "icon_count": len(PASSIVE_ATLAS.get("icons") or []),
+            },
+        }
+        return PASSIVE_PAYLOAD
+
 
 
 def push_progress(request_id: str, text: str):
@@ -359,38 +467,24 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
         elif self.path == "/api/passive_graph":
-            # 只返回主天赋树可连通节点（排除升华孤岛、专精和 DNT），前端 Canvas 60FPS 秒级渲染
-            skip_types = {"升华天赋", "升华起点", "专精"}
-            nodes_out = {}
-            for nid, n in DB.passive_nodes.items():
-                if n.get("is_dnt") or n.get("node_type") in skip_types:
-                    continue
-                if n.get("x") == 0.0 and n.get("y") == 0.0 and not n.get("neighbors"):
-                    continue
-                an = DB.anoints_by_name.get(n.get("name", ""))
-                nodes_out[nid] = {
-                    "id": nid,
-                    "n": n.get("name", ""),
-                    "t": n.get("node_type", "小天赋"),
-                    "s": n.get("stats") or [],
-                    "x": n.get("x", 0.0),
-                    "y": n.get("y", 0.0),
-                    "a": an["recipe_str"] if an else "",
-                }
-            edges_out = []
-            seen_e = set()
-            for nid in nodes_out:
-                for nb in (DB.passive_nodes[nid].get("neighbors") or []):
-                    if nb in nodes_out:
-                        pair = (nid, nb) if nid < nb else (nb, nid)
-                        if pair not in seen_e:
-                            seen_e.add(pair)
-                            edges_out.append([pair[0], pair[1]])
-            self._send_json({
-                "nodes": nodes_out,
-                "edges": edges_out,
-                "class_starts": DB.passive_class_starts,
-            })
+            self._send_json(get_passive_payload())
+        elif self.path == "/api/passive_atlas":
+            # 图标/边框图集索引（Art 路径 → webp 裁切矩形），节流后与图一起进浏览器缓存
+            self._send_json(PASSIVE_ATLAS)
+        elif self.path.startswith("/passive-assets/"):
+            fname = Path(urllib.parse.unquote(self.path[len("/passive-assets/"):])).name
+            asset_path = PASSIVE_ASSET_DIR / fname
+            if not asset_path.exists() or not asset_path.is_file():
+                self.send_error(404)
+                return
+            data = asset_path.read_bytes()
+            ctype, _ = mimetypes.guess_type(str(asset_path))
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "image/webp")
+            self.send_header("Cache-Control", "public, max-age=604800")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         elif self.path.startswith("/api/unique/"):
             slug = urllib.parse.unquote(self.path[len("/api/unique/"):]).strip("/")
             item = DB.get_unique_by_slug(slug)
