@@ -162,6 +162,38 @@ class HttpApiTests(unittest.TestCase):
         for key in self.web_ui.DEFAULT_RUNTIME_SETTINGS:
             self.assertIn(key, payload["settings"])
 
+    def test_settings_roundtrip_for_model_context_settings(self):
+        """设置中心「模型与 API」新增的上下文窗口三项：能存能读，越界被钳制。"""
+        import tempfile
+
+        import agent_demo
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_path = Path(tmp) / "runtime_settings.json"
+            with mock.patch.object(agent_demo, "SETTINGS_PATH", settings_path):
+                status, payload = self.post_json("/api/settings", {"settings": {
+                    "context_window": 128000,
+                    "max_output_tokens": 4096,
+                    "request_timeout_sec": 300,
+                    "single_max_steps": 12,
+                }})
+                self.assertEqual(status, 200)
+                self.assertTrue(payload["ok"])
+                self.assertEqual(payload["settings"]["context_window"], 128000)
+                self.assertEqual(payload["settings"]["request_timeout_sec"], 300)
+
+                status, payload = self.get_json("/api/settings")
+                self.assertEqual(status, 200)
+                self.assertEqual(payload["settings"]["context_window"], 128000)
+                self.assertEqual(payload["settings"]["max_output_tokens"], 4096)
+                self.assertEqual(payload["settings"]["single_max_steps"], 12)
+
+                # 越界不是写进去，而是贴到区间边界
+                status, payload = self.post_json("/api/settings", {"settings": {"context_window": 5}})
+                self.assertEqual(payload["settings"]["context_window"], 2000)
+                status, payload = self.post_json("/api/settings", {"settings": {"max_output_tokens": 0}})
+                self.assertEqual(payload["settings"]["max_output_tokens"], 0)
+
     def test_passive_graph_edges_resolve(self):
         status, payload = self.get_json("/api/passive_graph")
         self.assertEqual(status, 200)
@@ -265,6 +297,22 @@ class HttpApiTests(unittest.TestCase):
         status, payload = self.post_json("/api/search_skills", {"keywords": "火"})
         self.assertEqual(status, 200)
         self.assertGreater(payload["matched_count"], 0)
+
+    def test_search_skills_endpoint_serves_whole_library_and_facets(self):
+        status, payload = self.post_json("/api/search_skills", {"keywords": ""})
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(payload["matched_count"], 400, "技能页应一次返回全库，不再截前 80")
+        self.assertEqual(len(payload["items"]), payload["matched_count"])
+        self.assertFalse(payload["truncated"])
+        self.assertTrue(payload["facets"], "筛选条词表要跟列表一起下发")
+        self.assertIn("tag", payload["facets"][0])
+        self.assertIn("count", payload["facets"][0])
+
+    def test_search_skills_endpoint_applies_tags(self):
+        status, payload = self.post_json("/api/search_skills", {"tags": ["火焰", "投射物"]})
+        self.assertEqual(status, 200)
+        self.assertGreater(payload["matched_count"], 0)
+        self.assertLess(payload["matched_count"], 958)
 
     def test_passive_path_endpoint(self):
         db = self.web_ui.DB

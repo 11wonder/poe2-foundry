@@ -254,6 +254,38 @@
   .u-list-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 5px; }
   .u-list-preview { font-size: 11.5px; color: var(--mod-blue); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
+  /* 技能宝石关键词筛选条（对照 poe2db 技能页的标签云） */
+  .tagbar {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 9px 12px 10px;
+  }
+  .tagbar-head { display: flex; align-items: center; gap: 10px; min-height: 20px; }
+  .tagbar-title { font-size: 12px; font-weight: 600; color: var(--gem-teal); letter-spacing: 0.02em; flex-shrink: 0; }
+  .tagbar-selected { font-size: 11.5px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tagbar-selected b { color: var(--text); font-weight: 500; }
+  .tagbar-btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    font-family: var(--font-sans); font-size: 11.5px; line-height: 1; padding: 5px 9px;
+    border-radius: 5px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .tagbar-btn:hover { color: var(--gem-teal); border-color: var(--gem-teal); background: rgba(90, 179, 172, 0.10); }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-chip {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    border: 1px solid rgba(90, 179, 172, 0.30); background: rgba(90, 179, 172, 0.07);
+    color: #a9dcd8; border-radius: 5px; padding: 4px 9px;
+    font-family: var(--font-sans); font-size: 12px; line-height: 1.15; cursor: pointer; white-space: nowrap;
+    transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.1s;
+  }
+  .tag-chip:hover { background: rgba(90, 179, 172, 0.20); border-color: var(--gem-teal); color: #e6fbf9; }
+  .tag-chip:active { transform: translateY(1px); }
+  .tag-chip.active { background: var(--gem-teal); border-color: #7be3db; color: #06100F; font-weight: 600; }
+  .tag-chip .tag-num { font-family: var(--font-mono); font-size: 10px; opacity: 0.5; font-weight: 400; }
+  .tag-chip.active .tag-num { opacity: 0.72; }
+  .sk-empty { grid-column: 1 / -1; padding: 26px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+
   /* PoE2 In-Game Style Unique Detail View (Authentic Item Card, Calibrated Dark) */
   .detail-wrap { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .detail-topbar { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -533,6 +565,14 @@
   .settings-pane { display: none; padding: 18px 20px; overflow-y: auto; }
   .settings-pane.active { display: block; animation: fadeSlideUp 0.18s var(--ease-spring); }
   .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  /* 同一行里标签长短不一时，让输入框底部对齐，不然两列输入框会一高一低 */
+  .set-grid > div { display: flex; flex-direction: column; }
+  .set-grid > div > input { margin-top: auto; }
+  .set-note { margin-top: 7px; font-size: 11px; line-height: 1.65; color: var(--muted); }
+  .set-note b { color: var(--text); font-weight: 600; }
+  .set-note code { font-family: var(--font-mono); color: var(--gold-strong); }
+  .set-note a { color: var(--gold-strong); text-decoration: none; border-bottom: 1px dashed currentColor; }
+  .set-note a:hover { color: var(--gold); }
   .set-group-title { font-size: 12px; color: var(--gold-strong); font-weight: 600; margin: 16px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: 0.01em; }
   .set-group-title:first-child { margin-top: 0; }
   .modal-ftr { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-top: 1px solid var(--border); background: var(--bg-deep); gap: 10px; }
@@ -903,6 +943,16 @@
           </div>
           <button class="btn btn-primary" style="height:33px" onclick="runSkillSearch()">查询</button>
         </div>
+        <div class="tagbar" id="sk-tagbar">
+          <div class="tagbar-head">
+            <span class="tagbar-title">关键词标签</span>
+            <span class="tagbar-selected" id="sk-tag-selected">未选择标签 · 可多选，同时命中才算数</span>
+            <span style="flex:1"></span>
+            <button class="tagbar-btn" id="sk-tag-more" style="display:none" onclick="toggleSkillTagMore()"></button>
+            <button class="tagbar-btn" onclick="resetSkillFilters()">重置筛选</button>
+          </div>
+          <div class="tag-cloud" id="sk-tagcloud"></div>
+        </div>
         <div style="font-size:12px;color:var(--muted)" id="sk-meta">点击任意技能/宝石卡片进入详情页（含 1—40 级数值表与 Supported By）。</div>
         <div class="results-wrap">
           <div class="unique-grid" id="sk-grid"></div>
@@ -1106,6 +1156,29 @@
         </div>
         <div id="key-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
         <div id="env-hint" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+
+        <div class="set-group-title">模型上下文与输出（本地预算，改完点底部「保存参数并关闭」立即生效）</div>
+        <div class="set-grid">
+          <div>
+            <label>上下文窗口 context_window（tokens）</label>
+            <input id="rs-context_window" type="number" min="2000" max="2000000" step="1000" placeholder="64000" />
+          </div>
+          <div>
+            <label>单次最大输出 max_output_tokens（0 = 交给服务商）</label>
+            <input id="rs-max_output_tokens" type="number" min="0" max="200000" step="256" placeholder="0" />
+          </div>
+          <div>
+            <label>请求超时 request_timeout_sec（秒）</label>
+            <input id="rs-request_timeout_sec" type="number" min="10" max="1800" step="10" placeholder="120" />
+          </div>
+        </div>
+        <div class="set-note">
+          上下文窗口 = <b>这个模型真实能吃下的 token 数</b>（deepseek 128K、常见中转 64K～128K、qwen-plus 1M、o3-mini 200K）。
+          它不改变模型能力，只决定<b>每轮带多少历史、单条工具结果最多留多长</b>：填小更快更省但长对话会被裁掉最早几轮（模型会收到「前文已省略」说明），填超服务商上限会直接 400。
+          <br>
+          顺带说明：<b>「（工具调用轮次超过上限…）」是本地轮次上限，不是 API 报错</b>，改法在
+          <a href="javascript:void(0)" onclick="switchSettingsPane('limits')">检索与返回上限</a> → 单 Agent 最大轮次。
+        </div>
       </div>
 
       <!-- Pane 2: 检索与返回上限 / Agent 控制 -->
@@ -1123,12 +1196,18 @@
           </div>
           <div>
             <label>单 Agent 最大轮次 (single_max_steps)</label>
-            <input id="rs-single_max_steps" type="number" min="1" max="20" />
+            <input id="rs-single_max_steps" type="number" min="1" max="60" />
           </div>
           <div>
             <label>多专家单人最大轮次 (expert_max_steps)</label>
-            <input id="rs-expert_max_steps" type="number" min="1" max="15" />
+            <input id="rs-expert_max_steps" type="number" min="1" max="40" />
           </div>
+        </div>
+        <div class="set-note">
+          「工具调用轮次超过上限」就是这两项里较小的那个数到了：模型连续调了这么多步工具还没给结论。
+          调大能救回复杂查询（比如先查暗金再逐个查词缀、或一次问多个部位），代价是更慢更贵；
+          真正吃满窗口时，罪魁祸首往往是一次检索返回的几万字符，那要去
+          <a href="javascript:void(0)" onclick="switchSettingsPane('api')">模型与 API</a> 调上下文窗口，或把返回条数调小。
         </div>
 
         <div class="set-group-title">各数据库工具返回条数上限（调大防漏检，调小省 token）</div>
@@ -1692,6 +1771,7 @@ elUrl.addEventListener("input", onBaseUrlInput);
 // 先渲染一次服务商按钮：即使 /api/config 拉取失败，设置面板里也不会空无一物
 renderProviderChips();
 const RS_KEYS = [
+  "context_window", "max_output_tokens", "request_timeout_sec",
   "temperature", "require_tool_first", "single_max_steps", "expert_max_steps",
   "limit_uniques", "limit_mods", "limit_bases", "limit_skills", "limit_rank_top_n",
   "limit_passives", "limit_anoints", "limit_keywords",
@@ -1724,7 +1804,11 @@ async function saveRuntimeSettingsUI() {
   RS_KEYS.forEach(k => {
     const el = document.getElementById("rs-" + k);
     if (!el) return;
-    payload[k] = el.type === "checkbox" ? el.checked : Number(el.value);
+    if (el.type === "checkbox") { payload[k] = el.checked; return; }
+    const raw = String(el.value ?? "").trim();
+    if (raw === "") return;          // 留空 = 这一项不动，避免 0 / NaN 把参数打回默认
+    const num = Number(raw);
+    if (Number.isFinite(num)) payload[k] = num;
   });
   const st = document.getElementById("rs-status");
   st.textContent = "保存中…";
@@ -2610,19 +2694,71 @@ async function openSkillDetail(slug) {
   document.getElementById("skills-detail-mode").scrollTop = 0;
 }
 
-async function runSkillSearch() {
-  showSkillList();
-  const data = await fetch("/api/search_skills", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      keywords: document.getElementById("sk-kw").value,
-      category: document.getElementById("sk-cat").value,
-      gem_color: document.getElementById("sk-col").value,
-    }),
-  }).then(r => r.json());
-  document.getElementById("sk-meta").textContent = `共命中 ${data.matched_count} 个宝石/技能` + (data.truncated ? "（显示前 80 个，点击卡片进入完整详情页）" : "（点击卡片进入完整详情页）");
-  document.getElementById("sk-grid").innerHTML = data.items.map(sk => `
+// —— 技能宝石：全量列表 + poe2db 式关键词标签筛选 ——
+let SKILL_FACETS = [];          // [{tag, count}]，后端按出现次数排好序
+const SKILL_TAG_SEL = new Set();
+const SKILL_TAG_FIRST = 40;     // 默认先露 40 个高频标签，其余折叠
+let SKILL_TAGS_EXPANDED = false;
+let SKILL_SEARCH_SEQ = 0;       // 连点标签时只认最后一次请求
+let SKILL_RENDER_SEQ = 0;       // 分批渲染的令牌，旧批次自动作废
+
+function skillChipHtml(f) {
+  const on = SKILL_TAG_SEL.has(f.tag);
+  return `<button class="tag-chip${on ? " active" : ""}" data-tag="${escAttr(f.tag)}" title="${escAttr(f.tag)}：${f.count} 个宝石" onclick="toggleSkillTag(this.dataset.tag)">${escHtml(f.tag)}<span class="tag-num">${f.count}</span></button>`;
+}
+
+function renderSkillTagCloud() {
+  const box = document.getElementById("sk-tagcloud");
+  if (!box) return;
+  // 窄屏一行只放得下五六个标签，默认就少露一些，免得筛选条吃掉半屏
+  const firstN = window.innerWidth < 720 ? 24 : SKILL_TAG_FIRST;
+  const primary = SKILL_FACETS.slice(0, firstN);
+  const rest = SKILL_FACETS.slice(firstN);
+  // 已选中的标签即使被折叠也必须留着，否则点掉了就取消不掉
+  const shown = SKILL_TAGS_EXPANDED ? SKILL_FACETS.slice() : primary.concat(rest.filter(f => SKILL_TAG_SEL.has(f.tag)));
+  box.innerHTML = shown.map(skillChipHtml).join("");
+
+  const more = document.getElementById("sk-tag-more");
+  if (more) {
+    if (rest.length) {
+      more.style.display = "";
+      more.textContent = SKILL_TAGS_EXPANDED ? "收起标签" : `展开其余 ${rest.length} 个标签`;
+    } else {
+      more.style.display = "none";
+    }
+  }
+  const sel = document.getElementById("sk-tag-selected");
+  if (sel) {
+    const tags = Array.from(SKILL_TAG_SEL);
+    sel.innerHTML = tags.length
+      ? `已选：<b>${tags.map(escHtml).join(" + ")}</b>（需同时命中，再点一次取消）`
+      : "未选择标签 · 可多选，同时命中才算数";
+  }
+}
+
+function toggleSkillTagMore() {
+  SKILL_TAGS_EXPANDED = !SKILL_TAGS_EXPANDED;
+  renderSkillTagCloud();
+}
+
+function toggleSkillTag(tag) {
+  if (SKILL_TAG_SEL.has(tag)) SKILL_TAG_SEL.delete(tag); else SKILL_TAG_SEL.add(tag);
+  renderSkillTagCloud();
+  runSkillSearch();
+}
+
+function resetSkillFilters() {
+  SKILL_TAG_SEL.clear();
+  SKILL_TAGS_EXPANDED = false;
+  document.getElementById("sk-kw").value = "";
+  document.getElementById("sk-cat").value = "";
+  document.getElementById("sk-col").value = "";
+  renderSkillTagCloud();
+  runSkillSearch();
+}
+
+function skillCardHtml(sk) {
+  return `
     <div class="u-list-card" onclick="openSkillDetail('${escAttr(sk.slug)}')">
       ${sk.icon_web_path ? `<img class="u-list-img" src="${escAttr(sk.icon_web_path)}" loading="lazy" />` : ""}
       <div style="min-width:0;flex:1">
@@ -2630,9 +2766,69 @@ async function runSkillSearch() {
         <div class="u-list-sub">${escHtml(sk.gem_color || "")} ${sk.tags ? "· " + escHtml(sk.tags) : ""}</div>
         <div class="u-list-preview">${(sk.explicit_mods || []).slice(0, 3).map(m => escHtml(m)).join("<br/>")}</div>
       </div>
-    </div>`).join("");
+    </div>`;
+}
+
+function renderSkillCards(items) {
+  const grid = document.getElementById("sk-grid");
+  const seq = ++SKILL_RENDER_SEQ;
+  grid.innerHTML = "";
+  if (!items.length) {
+    grid.innerHTML = `<div class="sk-empty">没有命中任何宝石 —— 取消一两个标签或清空关键词再试。</div>`;
+    return;
+  }
+  // 全库近千张卡片，一次 innerHTML 会卡住主线程；按帧分批追加，滚到哪都有内容
+  const CHUNK = 120;
+  let idx = 0;
+  const paint = () => {
+    if (seq !== SKILL_RENDER_SEQ) return;
+    const html = items.slice(idx, idx + CHUNK).map(skillCardHtml).join("");
+    grid.insertAdjacentHTML("beforeend", html);
+    idx += CHUNK;
+    if (idx < items.length) requestAnimationFrame(paint);
+  };
+  paint();
+}
+
+async function runSkillSearch() {
+  showSkillList();
+  const seq = ++SKILL_SEARCH_SEQ;
+  const meta = document.getElementById("sk-meta");
+  meta.textContent = "查询中…";
+  const data = await fetch("/api/search_skills", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      keywords: document.getElementById("sk-kw").value,
+      category: document.getElementById("sk-cat").value,
+      gem_color: document.getElementById("sk-col").value,
+      tags: Array.from(SKILL_TAG_SEL),
+    }),
+  }).then(r => r.json()).catch(e => ({ error: String(e) }));
+  if (seq !== SKILL_SEARCH_SEQ) return;
+  if (data.error) { meta.textContent = "查询失败：" + data.error; return; }
+  if (Array.isArray(data.facets) && data.facets.length) {
+    SKILL_FACETS = data.facets;
+    renderSkillTagCloud();
+  } else {
+    // 后端还是旧版本（没有 facets）时先收起筛选条，不要留一个空壳
+    document.getElementById("sk-tagbar").style.display = "none";
+  }
+  const tags = Array.from(SKILL_TAG_SEL);
+  const metaParts = [`共命中 ${data.matched_count} / ${data.total || (data.items || []).length} 个宝石/技能`];
+  if (tags.length) metaParts.push(`标签：${tags.join(" + ")}`);
+  metaParts.push(data.truncated ? "已截断显示" : "全部显示");
+  meta.textContent = metaParts.join(" ｜ ") + "（点击卡片进入完整详情页）";
+  renderSkillCards(data.items || []);
 }
 document.getElementById("sk-kw").addEventListener("keydown", e => { if (e.key === "Enter") runSkillSearch(); });
+// 输入即筛（防抖 280ms），跟标签点选一样即时；查询按钮保留给习惯点的人
+let SKILL_KW_TIMER = null;
+document.getElementById("sk-kw").addEventListener("input", () => {
+  clearTimeout(SKILL_KW_TIMER);
+  SKILL_KW_TIMER = setTimeout(runSkillSearch, 280);
+});
+
 
 async function loadCustomLogic() {
   const res = await fetch("/api/custom_logic").then(r => r.json());

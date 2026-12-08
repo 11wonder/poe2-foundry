@@ -16,6 +16,8 @@ if str(ROOT) not in sys.path:
 
 from tests import fixtures  # noqa: E402
 
+import agent_demo  # noqa: E402
+
 
 class ToolTests(unittest.TestCase):
     @classmethod
@@ -170,6 +172,50 @@ class ToolTests(unittest.TestCase):
         res = self.db.search_skills(keywords=["火"])
         self.assertGreater(res["matched_count"], 0, "搜不到任何「火」系技能")
         for item in res["items"]:
+            self.assertIn("icon_web_path", item)
+
+    # ------------------------------------------------------------------
+    # 技能标签条（poe2db 式关键词筛选）
+    # ------------------------------------------------------------------
+    def test_skill_tag_facets_are_clean_and_ranked(self):
+        facets = self.db.skill_facets
+        self.assertGreater(len(facets), 20)
+        tags = [f["tag"] for f in facets]
+        self.assertIn("效果区域", tags)
+        self.assertIn("持续时间", tags)
+        self.assertFalse([t for t in tags if t.startswith("类别:")], "类别: 前缀应被清洗掉")
+        self.assertFalse([t for t in tags if t.startswith("等级:")], "等级行不是标签")
+        counts = [f["count"] for f in facets]
+        self.assertEqual(counts, sorted(counts, reverse=True), "标签条应按出现次数降序")
+
+    def test_normalize_skill_tag(self):
+        self.assertEqual(agent_demo.normalize_skill_tag(" 类别: 晕眩 "), "晕眩")
+        self.assertEqual(agent_demo.normalize_skill_tag("类别：处决"), "处决")
+        self.assertEqual(agent_demo.normalize_skill_tag("等级: (1—20)"), "")
+        self.assertEqual(agent_demo.normalize_skill_tag("火焰"), "火焰")
+
+    def test_search_skills_tag_filter_is_and(self):
+        fire = self.db.search_skills(tags=["火焰"], limit=0)
+        both = self.db.search_skills(tags=["火焰", "投射物"], limit=0)
+        self.assertGreater(both["matched_count"], 0)
+        self.assertLessEqual(both["matched_count"], fire["matched_count"])
+        for item in both["items"][:20]:
+            self.assertIn("火焰", self.db.skill_tag_sets[item["slug"]])
+            self.assertIn("投射物", self.db.skill_tag_sets[item["slug"]])
+
+    def test_search_skills_zero_limit_returns_whole_library(self):
+        res = self.db.search_skills(limit=0)
+        self.assertEqual(res["matched_count"], len(self.db.skills))
+        self.assertEqual(len(res["items"]), len(self.db.skills))
+        self.assertFalse(res["truncated"], "技能页要铺全库，不能再截前 80 个")
+
+    def test_search_skills_compact_items_are_slim(self):
+        res = self.db.search_skills(keywords=["火"], compact=True, limit=5)
+        self.assertTrue(res["items"])
+        for item in res["items"]:
+            self.assertNotIn("level_effect", item)
+            self.assertNotIn("supported_by", item)
+            self.assertLessEqual(len(item["explicit_mods"]), 3)
             self.assertIn("icon_web_path", item)
 
     def test_get_skill_detail(self):

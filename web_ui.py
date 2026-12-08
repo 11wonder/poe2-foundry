@@ -29,10 +29,14 @@ from agent_demo import (
     ModDatabase,
     build_system_prompt,
     call_chat_api,
+    clip_tool_result,
+    context_budget,
     dispatch_tool,
     load_dotenv,
     load_runtime_settings,
+    prepare_messages,
     save_runtime_settings,
+    shrink_messages_to_budget,
 )
 from multi_agent import run_multi_agent
 from updater import apply_update, check_for_update, get_local_version
@@ -200,15 +204,24 @@ def run_chat(
     rs = load_runtime_settings()
     if max_steps is None:
         max_steps = rs["single_max_steps"]
-    messages = [{"role": "system", "content": build_system_prompt(concise=concise)}] + user_messages
+    context_window = rs["context_window"]
+    messages, _dropped = prepare_messages(
+        build_system_prompt(concise=concise),
+        user_messages,
+        context_window=context_window,
+        reserve_tokens=rs["max_output_tokens"],
+    )
     tool_trace = []
     tool_skills = {}
     last_passive_path = None
+    turn_budget = context_budget(context_window, rs["max_output_tokens"])
     for step in range(max_steps):
         if request_id and request_id in CANCELLED_REQUESTS:
             CANCELLED_REQUESTS.discard(request_id)
             return {"reply": "", "tool_trace": tool_trace, "cancelled": True}
         tc_mode = "required" if (step == 0 and rs["require_tool_first"]) else "auto"
+        # 12 步工具循环自己也能把窗口撑爆（一步一条大结果），超了就丢旧工具结果正文、保配对
+        messages = shrink_messages_to_budget(messages, turn_budget)
         data = call_chat_api(base_url, api_key, model, messages, TOOLS, tool_choice=tc_mode)
         if request_id and request_id in CANCELLED_REQUESTS:
             CANCELLED_REQUESTS.discard(request_id)
@@ -303,9 +316,18 @@ def run_chat(
             messages.append({
                 "role": "tool",
                 "tool_call_id": tc["id"],
-                "content": result_str,
+                "content": clip_tool_result(result_str, context_window, f"工具 {fn_name} 的结果"),
             })
-    return {"reply": "（工具调用轮次超过上限，请缩小问题范围后重试）", "tool_trace": tool_trace}
+    return {
+        "reply": (
+            f"（已达单 Agent 最大轮次 {max_steps}（single_max_steps）：模型连续 {max_steps} 步都在调工具，"
+            "这是本地轮次上限，不是 API 报错。可在 设置中心 → 检索与返回上限 调大"
+            "「单 Agent 最大轮次」，或把问题拆成更小的范围再问。）"
+        ),
+        "tool_trace": tool_trace,
+        "limit_hit": "single_max_steps",
+        "limit_value": max_steps,
+    }
 
 
 COMPRESS_MIN_BYTES = 1024  # 小于这个体量的响应压了也省不了几个字节，反而多耗 CPU
@@ -763,12 +785,17 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 kw_str = (body.get("keywords") or "").strip()
                 keywords = [k for k in kw_str.split() if k] if kw_str else None
-                self._send_json(DB.search_skills(
+                res = DB.search_skills(
                     keywords=keywords,
                     category=(body.get("category") or "").strip() or None,
                     gem_color=(body.get("gem_color") or "").strip() or None,
-                    limit=80,
-                ))
+                    tags=body.get("tags") or None,
+                    compact=True,
+                    limit=0,  # 技能页一次铺完整个库，不再只给前 80 个
+                )
+                # 标签词表与出现次数保持全库口径，选中标签后筛选条不会跟着塌掉
+                res["facets"] = DB.skill_facets
+                self._send_json(res)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
 
