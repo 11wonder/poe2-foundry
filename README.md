@@ -149,6 +149,26 @@ python3 -m pytest tests -q
 
 ---
 
+## 开发协作约定
+
+本仓库是 [`11wonder/poe2-foundry`](https://github.com/11wonder/poe2-foundry) 的 fork，两个远程分工明确：
+
+```bash
+git remote -v
+# origin    <你的 fork>               # 推送目标
+# upstream  https://github.com/11wonder/poe2-foundry.git   # 上游原仓库
+
+# 跟进上游更新
+git fetch upstream
+git merge upstream/main
+```
+
+- **每个开发阶段单独开分支**（如 `chore/engineering-foundation`、`perf/gzip-json`），完成后合并回 `main`，`main` 保持随时可跑。
+- 合并前先跑一遍测试：`python3 -m unittest discover -s tests -t .`
+- `output/` 下的离线数据视作资产：刷新数据走 `scrape_poe2db_*.py`，并用测试里的结构不变量自检。
+
+---
+
 ## 数据抓取与版本更新
 
 当《流放之路 2》发布新赛季或数值补丁时，可按需重新运行对应的零依赖爬虫脚本刷新本地离线库：
