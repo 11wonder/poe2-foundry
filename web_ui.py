@@ -7,6 +7,7 @@
   默认访问：http://127.0.0.1:8765
 """
 from __future__ import annotations
+import gzip
 import json
 import mimetypes
 import os
@@ -180,17 +181,58 @@ def run_chat(
     return {"reply": "（工具调用轮次超过上限，请缩小问题范围后重试）", "tool_trace": tool_trace}
 
 
+COMPRESS_MIN_BYTES = 1024  # 小于这个体量的响应压了也省不了几个字节，反而多耗 CPU
+
+
+def _accepts_gzip(accept_encoding: str) -> bool:
+    """解析 Accept-Encoding，正确处理 q=0（明确拒绝）与通配符 *。"""
+    for part in (accept_encoding or "").split(","):
+        token, _, params = part.strip().partition(";")
+        if token.strip().lower() not in ("gzip", "*"):
+            continue
+        quality = 1.0
+        for param in params.split(";"):
+            key, _, value = param.partition("=")
+            if key.strip().lower() != "q":
+                continue
+            try:
+                quality = float(value)
+            except ValueError:
+                quality = 0.0
+        if quality > 0:
+            return True
+    return False
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write(f"[WebUI] {self.address_string()} - {fmt % args}\n")
 
-    def _send_json(self, obj: dict, status: int = 200):
-        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+    def _send_body(
+        self,
+        body: bytes,
+        content_type: str,
+        status: int = 200,
+    ):
+        """统一出口：按客户端能力选择 gzip，并保证 Content-Length 与实际字节数一致。"""
+        if len(body) >= COMPRESS_MIN_BYTES and _accepts_gzip(self.headers.get("Accept-Encoding", "")):
+            body = gzip.compress(body, compresslevel=6)
+            compressed = True
+        else:
+            compressed = False
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
+        if compressed:
+            self.send_header("Content-Encoding", "gzip")
+        # 同一 URL 可能返回压缩或未压缩两种表示，必须声明，避免被缓存串味
+        self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_json(self, obj: dict, status: int = 200):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self._send_body(body, "application/json; charset=utf-8", status)
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
@@ -199,12 +241,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            html = HTML_PATH.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(html)))
-            self.end_headers()
-            self.wfile.write(html)
+            self._send_body(HTML_PATH.read_bytes(), "text/html; charset=utf-8")
         elif self.path == "/api/config":
             env_key = os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             self._send_json({
