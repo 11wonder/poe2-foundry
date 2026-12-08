@@ -185,6 +185,21 @@ python3 scrape_poe2db_ascendancies.py  # 刷新 23 个升华职业与节点依�
 python3 scrape_poe2db_emotions.py      # 刷新液化情感与涂油配方
 ```
 
+### 抓完自检
+
+刷新数据后跑一遍结构自检，避免把半截数据带进仓库：
+
+```bash
+python3 data_health.py            # 人类可读报告；有 error 时退出码 1
+python3 data_health.py --quiet    # 只输出结论（适合塞进脚本/CI）
+python3 data_health.py --json     # 机器可读
+python3 data_health.py --no-assets  # 跳过图片落地检查（只想查 JSON 时更快）
+```
+
+它校验的是**结构与引用完整性**：词缀字段是否齐全、天赋图邻居是否可解析、主树是否连通、机制别名索引是否自洽、涂油是否标准 3 瓶、引用的图标是否真的落在磁盘上。规模异常、少量孤点这类「数据源本身就不完美」的情况只报 warn，不会把自检判死。
+
+退出码：`0` 无 error ｜ `1` 有 error ｜ `2` 数据文件读不出来。
+
 ---
 
 ## 目录结构
@@ -195,6 +210,7 @@ poe2-foundry/
 ├── web_ui.html               # 三栏工作台前端（Obsidian Foundry 视觉体系）
 ├── agent_demo.py             # 本地知识库加载、确定性工具集与单 Agent 循环
 ├── multi_agent.py            # 4 专家并发协作引擎与主控汇总器
+├── data_health.py            # 离线库结构自检（抓完数据跑一遍）
 ├── DESIGN.md                 # Obsidian Foundry 前端设计系统规范
 ├── CHANGELOG.md              # 版本更新日志
 ├── scrape_poe2db_*.py        # 面向 poe2db.tw/cn 的离线数据抓取脚本集
