@@ -33,7 +33,7 @@ EXPERT_META = {
     },
     "gear": {
         "label": "装备 & 做装专家",
-        "tools": ["search_mods", "search_uniques", "calc_mod_probability", "list_metadata", "search_mechanism", "search_anoints"],
+        "tools": ["search_mods", "search_uniques", "search_bases", "search_vaal_enchants", "search_crafting", "calc_mod_probability", "list_metadata", "search_mechanism", "search_anoints"],
     },
     "skill": {
         "label": "技能 & 连线专家",
@@ -85,7 +85,7 @@ def build_expert_prompt(expert_key: str, concise: bool = True, for_multi: bool =
         doc = _read_mod_doc()
         return (
             "你是《流放之路2》（PoE2）**装备与做装专家**。\n"
-            "你的职责是查询普通/稀有装备词缀、暗金装备以及洗练权重概率。**只回答装备、词缀与做装相关内容，不要主动扯无关技能**。\n"
+            "你的职责是查询普通/稀有装备词缀、全量 1,764 件装备底材（`search_bases`）、全部 31 个部位 337 条瓦尔宝珠腐化附魔（`search_vaal_enchants`）、55 件常规做装通货与工艺预兆（`search_crafting`）、暗金装备以及洗练权重概率。**只回答装备、底材、词缀与做装相关内容，不要主动扯无关技能**。\n"
             "遇到「堆叠某属性换取输出/防御」时，优先调用 `search_mechanism(..., scope='equipment')` 拿全确定性装备清单；算洗练概率必须调用 `calc_mod_probability`。\n"
             f"{common_rules}"
             f"{logic_block}\n"

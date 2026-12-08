@@ -142,14 +142,31 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
   }
 
-  /* Segmented Atlas Navigation */
-  .nav-tabs {
-    display: flex; gap: 2px; background: var(--bg-deep); padding: 3px;
+  /* Segmented Atlas Navigation (4-visible horizontal scroll carousel) */
+  .nav-tabs-shell {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--bg-deep); padding: 3px;
     border-radius: var(--radius); border: 1px solid var(--border);
+    max-width: 100%;
   }
-  .nav-tab {
+  .nav-scroll-btn {
     border: none; background: transparent; color: var(--muted);
-    padding: 5px 11px; border-radius: 6px; cursor: pointer;
+    width: 24px; height: 26px; border-radius: 5px; cursor: pointer;
+    display: grid; place-items: center; flex-shrink: 0;
+    transition: background 0.14s, color 0.14s, opacity 0.14s;
+  }
+  .nav-scroll-btn:hover:not(:disabled) { background: var(--panel-2); color: var(--gold-strong); }
+  .nav-scroll-btn:disabled { opacity: 0.25; cursor: default; }
+  .nav-tabs {
+    display: flex; gap: 2px; width: 254px; max-width: calc(100vw - 140px);
+    overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex: 0 0 62px; scroll-snap-align: start;
+    border: none; background: transparent; color: var(--muted);
+    padding: 5px 4px; border-radius: 6px; cursor: pointer; text-align: center;
     font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; white-space: nowrap;
     transition: background 0.18s var(--ease-spring), color 0.18s var(--ease-spring);
   }
@@ -413,6 +430,11 @@
   .linked-chip-skill:hover, .linked-chip-skill.active { background: rgba(90, 179, 172, 0.25); border-color: var(--gem-teal); color: var(--text); }
   .skill-ref { color: var(--gem-teal); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(90, 179, 172, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
   .skill-ref:hover { color: var(--text); background: rgba(90, 179, 172, 0.22); }
+  .linked-bar-base { background: rgba(194, 155, 97, 0.08); border-color: rgba(194, 155, 97, 0.34); }
+  .linked-chip-base { background: var(--bg-deep); border-color: var(--gold-border); color: var(--gold-strong); }
+  .linked-chip-base:hover, .linked-chip-base.active { background: var(--gold); border-color: var(--gold); color: #111214; }
+  .base-ref { color: var(--gold-strong); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(194, 155, 97, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
+  .base-ref:hover { color: #111214; background: var(--gold); }
 
   /* Markdown Prose Inside Assistant Replies */
   .md h1, .md h2, .md h3 { color: var(--gold-strong); margin: 12px 0 6px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
@@ -498,6 +520,9 @@
     </div>
     <div class="conv-list" id="conv-list"></div>
     <div class="conv-footer">
+      <button class="btn btn-gold-outline" id="update-pill-btn" style="display:none;width:100%;font-size:12px" onclick="openSettings(true);switchSettingsPane('stats')">
+        发现新版本 · 一键更新
+      </button>
       <button class="btn" style="width:100%" onclick="openSettings(true)">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         设置中心
@@ -554,14 +579,24 @@
   <section class="pane pane-atlas" id="pane-atlas">
     <header class="pane-bar">
       <button class="btn btn-gold-outline mobile-switch" onclick="switchMobilePane('chat')">← 对话</button>
-      <div class="nav-tabs">
-        <button class="nav-tab active" id="tab-uniques" onclick="switchLeftTab('uniques')">暗金</button>
-        <button class="nav-tab" id="tab-mods" onclick="switchLeftTab('mods')">词缀</button>
-        <button class="nav-tab" id="tab-skills" onclick="switchLeftTab('skills')">技能</button>
-        <button class="nav-tab" id="tab-tree" onclick="switchLeftTab('tree')">天赋树</button>
-        <button class="nav-tab" id="tab-asc" onclick="switchLeftTab('asc')">升华</button>
-        <button class="nav-tab" id="tab-anoint" onclick="switchLeftTab('anoint')">涂油</button>
-        <button class="nav-tab" id="tab-logic" onclick="switchLeftTab('logic')">逻辑</button>
+      <div class="nav-tabs-shell">
+        <button class="nav-scroll-btn" id="nav-prev" onclick="scrollNavTabs(-1)" title="向左滑动分类">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="nav-tabs" id="atlas-nav-tabs">
+          <button class="nav-tab active" id="tab-uniques" onclick="switchLeftTab('uniques')">暗金</button>
+          <button class="nav-tab" id="tab-mods" onclick="switchLeftTab('mods')">词缀</button>
+          <button class="nav-tab" id="tab-bases" onclick="switchLeftTab('bases')">底材</button>
+          <button class="nav-tab" id="tab-craft" onclick="switchLeftTab('craft')">工艺</button>
+          <button class="nav-tab" id="tab-skills" onclick="switchLeftTab('skills')">技能</button>
+          <button class="nav-tab" id="tab-tree" onclick="switchLeftTab('tree')">天赋树</button>
+          <button class="nav-tab" id="tab-asc" onclick="switchLeftTab('asc')">升华</button>
+          <button class="nav-tab" id="tab-anoint" onclick="switchLeftTab('anoint')">涂油</button>
+          <button class="nav-tab" id="tab-logic" onclick="switchLeftTab('logic')">逻辑</button>
+        </div>
+        <button class="nav-scroll-btn" id="nav-next" onclick="scrollNavTabs(1)" title="向右滑动分类">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
       </div>
       <span style="font-size:11px;color:var(--muted);white-space:nowrap">PoE2 图鉴</span>
     </header>
@@ -663,6 +698,113 @@
               </tr>
             </thead>
             <tbody id="s-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.5 全量装备底材库 -->
+    <div class="left-view" id="view-bases">
+      <div class="search-wrap">
+        <div class="filters" style="grid-template-columns: 1.5fr 0.9fr 1fr 1.1fr auto">
+          <div>
+            <label>关键词（底材名 / 基底词缀 / 自带技能）</label>
+            <input id="b-kw" placeholder="如：投射物、裂隙戒指、混沌箭、符文结界…" onkeydown="if(event.key==='Enter')runBaseSearch()" />
+          </div>
+          <div>
+            <label>大类</label>
+            <select id="b-group" onchange="runBaseSearch()"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>具体部位</label>
+            <select id="b-cat" onchange="runBaseSearch()"><option value="">全部</option></select>
+          </div>
+          <div>
+            <label>排序方式</label>
+            <select id="b-sort" onchange="runBaseSearch()">
+              <option value="req_level">需求等级 ↓</option>
+              <option value="req_level_asc">需求等级 ↑</option>
+              <option value="phys_dps">基础物理 DPS ↓</option>
+              <option value="armour">护甲 ↓</option>
+              <option value="evasion">闪避值 ↓</option>
+              <option value="es">能量护盾 ↓</option>
+              <option value="ward">符文结界 ↓</option>
+              <option value="crit">暴击率 ↓</option>
+              <option value="aps">攻速 ↓</option>
+              <option value="block">格挡几率 ↓</option>
+              <option value="spirit">精魂 ↓</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="runBaseSearch()">查询</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap">
+          <span id="b-meta">共 1,764 件装备底材（33 个分类）。</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer">
+              <input id="b-imp" type="checkbox" style="width:auto" onchange="runBaseSearch()" /> 仅看带固有词缀 / 自带技能
+            </label>
+            <button class="btn btn-gold-outline" id="vaal-toggle-btn" style="padding:3px 10px;font-size:11.5px" onclick="toggleVaalPanel()">瓦尔腐化附魔池 ▾</button>
+          </div>
+        </div>
+        <div id="vaal-panel" style="display:none;background:var(--panel);border:1px solid var(--gold-border);border-radius:var(--radius-lg);overflow:hidden;flex-shrink:0">
+          <div onclick="toggleVaalPanel()" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel-2);border-bottom:1px solid var(--border);cursor:pointer;gap:8px;user-select:none" title="点击折叠收起">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <strong style="color:var(--gold-strong);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="vaal-panel-title">瓦尔宝珠被腐化附魔</strong>
+              <span style="font-size:11px;color:var(--muted);white-space:nowrap">普通/魔法/稀有/暗金共用</span>
+            </div>
+            <span style="font-size:11.5px;color:var(--gold-strong);white-space:nowrap;flex-shrink:0">收起 ▴</span>
+          </div>
+          <div id="vaal-panel-body" style="max-height:165px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:12px"></div>
+        </div>
+        <div class="results-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th style="min-width:155px;white-space:nowrap">底材名</th>
+                <th style="width:68px;white-space:nowrap">部位</th>
+                <th style="width:48px;white-space:nowrap">等级</th>
+                <th style="min-width:165px;white-space:nowrap">基础面板属性</th>
+                <th style="white-space:nowrap">固有词缀 / 自带技能</th>
+              </tr>
+            </thead>
+            <tbody id="b-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.8 常规工艺物品库（通货 / 预兆 / 亵渎） -->
+    <div class="left-view" id="view-craft">
+      <div class="search-wrap">
+        <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+          <div>
+            <label>关键词（工艺名 / 预兆 / 效果）</label>
+            <input id="cr-kw" placeholder="如：崇高、预兆、左旋、同质化、剥离、亵渎…" oninput="renderCrafting()" />
+          </div>
+          <div>
+            <label>工艺分类</label>
+            <select id="cr-cat" onchange="renderCrafting()">
+              <option value="">全部</option>
+              <option value="提升稀有度">提升稀有度</option>
+              <option value="强化或移除词缀">强化或移除词缀</option>
+              <option value="工艺预兆">工艺预兆</option>
+              <option value="亵渎">亵渎</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="height:33px" onclick="renderCrafting()">筛选</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="cr-meta">加载常规工艺物品中…</div>
+        <div class="results-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th style="min-width:165px;white-space:nowrap">工艺物品</th>
+                <th style="width:92px;white-space:nowrap">分类</th>
+                <th style="min-width:120px;white-space:nowrap">适用限制</th>
+                <th style="white-space:nowrap">官方效果与说明</th>
+              </tr>
+            </thead>
+            <tbody id="cr-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -836,7 +978,7 @@
       <nav class="settings-nav">
         <button class="settings-nav-btn active" id="snav-api" onclick="switchSettingsPane('api')">模型与 API</button>
         <button class="settings-nav-btn" id="snav-limits" onclick="switchSettingsPane('limits')">检索与返回上限</button>
-        <button class="settings-nav-btn" id="snav-stats" onclick="switchSettingsPane('stats')">本地数据概览</button>
+        <button class="settings-nav-btn" id="snav-stats" onclick="switchSettingsPane('stats')">数据与在线更新</button>
       </nav>
 
       <!-- Pane 1: 模型与 API -->
@@ -903,6 +1045,10 @@
             <input id="rs-limit_mods" type="number" min="10" max="250" />
           </div>
           <div>
+            <label>底材检索上限 (search_bases)</label>
+            <input id="rs-limit_bases" type="number" min="5" max="200" />
+          </div>
+          <div>
             <label>技能检索上限 (search_skills)</label>
             <input id="rs-limit_skills" type="number" min="5" max="200" />
           </div>
@@ -941,8 +1087,28 @@
         </div>
       </div>
 
-      <!-- Pane 3: 本地数据概览 -->
+      <!-- Pane 3: 本地数据与在线更新 -->
       <div class="settings-pane" id="spane-stats">
+        <div class="set-group-title">版本与一键在线更新（GitHub Releases）</div>
+        <div style="padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="font-size:13px">
+              当前版本：<strong class="mono-num" id="upd-cur-ver" style="color:var(--gold-strong)">v0.1.1</strong>
+              <span id="upd-latest-badge" style="margin-left:8px;font-size:12px;color:var(--muted)">尚未检查</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn" id="upd-check-btn" onclick="checkAppUpdate(false)">检查更新</button>
+              <button class="btn btn-primary" id="upd-apply-btn" style="display:none" onclick="applyAppUpdate()">一键更新并重启</button>
+            </div>
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:7px;margin:0;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.5">
+            <input id="upd-preserve" type="checkbox" checked style="width:auto;margin-top:2px;flex-shrink:0" />
+            <span>更新时保护我的个人文件（<code>.env</code> / 运行参数 / 暗金标签 / <code>custom_logic.md</code>）</span>
+          </label>
+          <div id="upd-status" style="font-size:12px;color:var(--muted);line-height:1.55"></div>
+          <div id="upd-notes" style="display:none;max-height:110px;overflow-y:auto;padding:8px 10px;background:var(--panel);border:1px solid var(--border-subtle);border-radius:6px;font-size:11.5px;color:var(--muted);white-space:pre-wrap;line-height:1.5"></div>
+        </div>
+
         <div class="set-group-title">已加载本地数据库</div>
         <div id="stat-card" style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted);line-height:1.9"></div>
         <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7">
@@ -1008,6 +1174,7 @@ const WELCOME_HTML = document.getElementById("welcome").outerHTML;
 let UNIQUE_INDEX = [];     // [{name, slug, item_class}] sorted by name length desc
 let UNIQUE_NAME_TO_SLUG = {};
 let SKILL_INDEX = [];      // [{name, slug, category}] sorted by name length desc
+let BASE_INDEX = [];       // [{name, slug, category}] sorted by name length desc
 const SKILL_STOPWORDS = new Set([
   "闪电", "冻结", "感电", "击退", "献祭", "奉献", "完美", "招架", "触电",
   "瘫痪", "脆弱", "腐蚀", "衰弱", "分叉", "穿刺", "齐射", "过载", "忠诚",
@@ -1122,7 +1289,7 @@ function applyPreset(name) {
 }
 const RS_KEYS = [
   "temperature", "require_tool_first", "single_max_steps", "expert_max_steps",
-  "limit_uniques", "limit_mods", "limit_skills", "limit_rank_top_n",
+  "limit_uniques", "limit_mods", "limit_bases", "limit_skills", "limit_rank_top_n",
   "limit_passives", "limit_anoints", "limit_keywords",
   "limit_mech_uniques", "limit_mech_mods", "limit_mech_skills",
 ];
@@ -1214,16 +1381,94 @@ function switchMobilePane(side) {
     if (el) el.classList.toggle("mobile-active", p === target);
   });
 }
+function scrollNavTabs(dir) {
+  const el = document.getElementById("atlas-nav-tabs");
+  if (!el) return;
+  el.scrollBy({ left: dir * 192, behavior: "smooth" });
+}
+function updateNavScrollBtns() {
+  const el = document.getElementById("atlas-nav-tabs");
+  const prev = document.getElementById("nav-prev");
+  const next = document.getElementById("nav-next");
+  if (!el || !prev || !next) return;
+  prev.disabled = el.scrollLeft <= 2;
+  next.disabled = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+}
+(function initNavTabsScroll() {
+  const el = document.getElementById("atlas-nav-tabs");
+  if (!el) return;
+  el.addEventListener("scroll", updateNavScrollBtns, { passive: true });
+  el.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+  updateNavScrollBtns();
+})();
+
 function switchLeftTab(tab) {
-  ["uniques", "mods", "skills", "tree", "asc", "anoint", "logic"].forEach(t => {
+  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "logic"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("active", tab === t);
     document.getElementById("view-" + t).classList.toggle("active", tab === t);
   });
+  const activeBtn = document.getElementById("tab-" + tab);
+  if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  if (tab === "bases" && !document.getElementById("b-tbody").children.length) runBaseSearch();
+  if (tab === "craft") ensureCraftingLoaded();
   if (tab === "skills" && !document.getElementById("sk-grid").children.length) runSkillSearch();
   if (tab === "tree") ensureTreeLoaded();
   if (tab === "asc") ensureAscLoaded();
   if (tab === "anoint") ensureAnointsLoaded();
   if (tab === "logic") loadCustomLogic();
+}
+
+let CRAFT_LIST = null;
+async function ensureCraftingLoaded() {
+  if (CRAFT_LIST !== null) { renderCrafting(); return; }
+  const res = await fetch("/api/crafting").then(r => r.json());
+  CRAFT_LIST = res.items || [];
+  renderCrafting();
+}
+function renderCrafting() {
+  if (!CRAFT_LIST) return;
+  const kw = (document.getElementById("cr-kw").value || "").trim().toLowerCase();
+  const cat = document.getElementById("cr-cat").value;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = CRAFT_LIST.filter(c => {
+    if (cat && c.category !== cat) return false;
+    if (kws.length) {
+      const hay = [c.name, c.name_en, c.category, c.restriction, c.summary_effect, ...(c.explicit_mods || []), c.description].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  document.getElementById("cr-meta").textContent = `共 ${filtered.length} / ${CRAFT_LIST.length} 件常规工艺物品（含 27 种做装预兆与亵渎骨头）`;
+  document.getElementById("cr-tbody").innerHTML = filtered.map(c => {
+    const imgHtml = c.icon_web_path
+      ? `<img src="${escAttr(c.icon_web_path)}" loading="lazy" alt="${escAttr(c.name)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px;border:1px solid var(--border);background:var(--bg-deep);padding:3px;flex-shrink:0" />`
+      : "";
+    const detailLines = [...(c.explicit_mods || [])];
+    if (c.description && !detailLines.includes(c.description)) detailLines.push(c.description);
+    const detailHtml = detailLines.map(ln => `<div style="color:var(--mod-blue)">${escHtml(ln)}</div>`).join("") || `<div style="color:var(--muted)">${escHtml(c.summary_effect || "—")}</div>`;
+    const sumHtml = c.summary_effect && !detailLines.join("").includes(c.summary_effect)
+      ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:3px">${escHtml(c.summary_effect)}</div>`
+      : "";
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:9px">
+          ${imgHtml}
+          <div style="min-width:0">
+            <strong style="color:var(--gold-strong)">${escHtml(c.name)}</strong>
+            <div style="font-size:11px;color:var(--dim);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(c.name_en || "")}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="tag-pill">${escHtml(c.category || "")}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${escHtml(c.restriction || "—")}</td>
+      <td>${sumHtml}${detailHtml}</td>
+    </tr>`;
+  }).join("");
 }
 
 async function init() {
@@ -1246,6 +1491,10 @@ async function init() {
     .filter(x => x.name && x.name.length >= 2)
     .sort((a, b) => b.name.length - a.name.length);
 
+  BASE_INDEX = (cfg.base_index || [])
+    .filter(x => x.name && x.name.length >= 3)
+    .sort((a, b) => b.name.length - a.name.length);
+
   elUrl.value = localStorage.getItem("poe2_base_url") || cfg.default_base_url;
   elModel.value = localStorage.getItem("poe2_model") || cfg.default_model;
   elFastModel.value = localStorage.getItem("poe2_fast_model") || "";
@@ -1262,6 +1511,7 @@ async function init() {
   const st = cfg.stats;
   document.getElementById("stat-card").innerHTML =
     `装备词缀：<strong style="color:var(--gold)">${st.total_records.toLocaleString()}</strong> 条（${st.category_count} 分类）<br/>` +
+    `装备底材：<strong style="color:var(--gold)">${(st.base_count || 0).toLocaleString()}</strong> 件（${(st.base_categories || []).length} 部位）｜ 瓦尔腐化附魔：<strong style="color:var(--gold)">${st.vaal_enchant_count || 0}</strong> 条 ｜ 常规工艺：<strong style="color:var(--gold)">${st.crafting_count || 0}</strong> 件<br/>` +
     `传奇暗金：<strong style="color:var(--gold)">${st.unique_count}</strong> 件（含详情卡片与图标）<br/>` +
     `独立技能库：<strong style="color:var(--gold)">${st.skill_count}</strong> 条 ｜ 机制词典：<strong style="color:var(--gold)">${st.keyword_count}</strong> 条<br/>` +
     `天赋树节点：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 个（含无向图 BFS 算点）`;
@@ -1272,13 +1522,222 @@ async function init() {
   };
   fillSel("s-cat", st.categories);
   fillSel("s-src", st.sources);
+  fillSel("b-group", st.base_groups);
+  fillSel("b-cat", st.base_categories);
   fillSel("u-tab", st.unique_tabs);
   fillSel("u-cls", st.unique_classes);
   refreshCustomTagOptions(st.unique_custom_tags || []);
 
-  // 默认加载暗金列表 & 恢复多对话会话
+  if (cfg.version) {
+    const vEl = document.getElementById("upd-cur-ver");
+    if (vEl) vEl.textContent = "v" + cfg.version;
+  }
+
+  // 默认加载暗金列表 & 恢复多对话会话 & 静默检查更新
   runUniqueSearch();
   loadConversations();
+  checkAppUpdate(true);
+}
+
+let LAST_UPDATE_INFO = null;
+
+async function checkAppUpdate(silent = false) {
+  const btn = document.getElementById("upd-check-btn");
+  const applyBtn = document.getElementById("upd-apply-btn");
+  const badge = document.getElementById("upd-latest-badge");
+  const st = document.getElementById("upd-status");
+  const notes = document.getElementById("upd-notes");
+  const pill = document.getElementById("update-pill-btn");
+
+  if (!silent && btn) btn.disabled = true;
+  if (!silent && st) st.textContent = "正在连接 GitHub 检查最新版本…";
+
+  try {
+    const info = await fetch("/api/update_check").then(r => r.json());
+    LAST_UPDATE_INFO = info;
+    if (!info.ok) {
+      if (!silent && st) st.innerHTML = `<span style="color:var(--danger)">${escHtml(info.error || "检查失败")}</span>`;
+      return;
+    }
+    document.getElementById("upd-cur-ver").textContent = "v" + info.current_version;
+    if (info.has_update) {
+      badge.innerHTML = `→ 最新 <strong style="color:var(--ok)">v${escHtml(info.latest_version)}</strong>`;
+      applyBtn.style.display = "inline-flex";
+      const sizeMb = info.asset_size ? `（约 ${(info.asset_size / 1048576).toFixed(1)} MB）` : "";
+      st.innerHTML = `发现新版本 <strong>${escHtml(info.release_name)}</strong>${sizeMb}，点击「一键更新并重启」自动升级，或前往 <a href="${escAttr(info.release_url)}" target="_blank" style="color:var(--gold-strong)">GitHub Release</a>。`;
+      if (info.release_notes) {
+        notes.style.display = "block";
+        notes.textContent = info.release_notes;
+      }
+      if (pill) {
+        pill.style.display = "inline-flex";
+        pill.textContent = `发现新版 v${info.latest_version} · 一键更新`;
+      }
+    } else {
+      badge.innerHTML = `<span class="badge-ok">已是最新（线上 v${escHtml(info.latest_version)}）</span>`;
+      applyBtn.style.display = "none";
+      notes.style.display = "none";
+      if (!silent) st.innerHTML = `<span class="badge-ok">当前已是最新版本，无需更新。</span>`;
+      if (pill) pill.style.display = "none";
+    }
+  } catch (e) {
+    if (!silent && st) st.innerHTML = `<span style="color:var(--danger)">检查失败：${escHtml(e.message)}</span>`;
+  } finally {
+    if (!silent && btn) btn.disabled = false;
+  }
+}
+
+async function applyAppUpdate() {
+  const applyBtn = document.getElementById("upd-apply-btn");
+  const checkBtn = document.getElementById("upd-check-btn");
+  const st = document.getElementById("upd-status");
+  const preserve = document.getElementById("upd-preserve").checked;
+
+  applyBtn.disabled = true;
+  checkBtn.disabled = true;
+  st.textContent = "正在启动更新任务…";
+
+  try {
+    const startRes = await fetch("/api/update_apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        download_url: LAST_UPDATE_INFO ? LAST_UPDATE_INFO.download_url : "",
+        preserve_user_files: preserve,
+      }),
+    }).then(r => r.json());
+
+    if (!startRes.ok) {
+      st.innerHTML = `<span style="color:var(--danger)">${escHtml(startRes.error || "启动更新失败")}</span>`;
+      applyBtn.disabled = false;
+      checkBtn.disabled = false;
+      return;
+    }
+
+    const timer = setInterval(async () => {
+      try {
+        const s = await fetch("/api/update_status").then(r => r.json());
+        if (s.status) st.textContent = s.status;
+        if (s.error) {
+          clearInterval(timer);
+          st.innerHTML = `<span style="color:var(--danger)">更新失败：${escHtml(s.error)}</span>`;
+          applyBtn.disabled = false;
+          checkBtn.disabled = false;
+          return;
+        }
+        if (s.done) {
+          clearInterval(timer);
+          st.innerHTML = `<span class="badge-ok">${escHtml(s.status || "更新完成，正在自动刷新页面…")}</span>`;
+          // 等待后端热重启完成后自动刷新页面
+          let retries = 0;
+          const waitAlive = setInterval(async () => {
+            retries++;
+            try {
+              const r = await fetch("/api/config", { cache: "no-store" });
+              if (r.ok && retries >= 2) {
+                clearInterval(waitAlive);
+                location.reload();
+              }
+            } catch (_) {}
+            if (retries > 25) {
+              clearInterval(waitAlive);
+              st.innerHTML = `<span class="badge-ok">更新已完成，请手动刷新页面。</span>`;
+            }
+          }, 800);
+        }
+      } catch (_) {
+        // 服务正在重启瞬间可能短暂断连，继续等待恢复
+      }
+    }, 600);
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--danger)">更新请求异常：${escHtml(e.message)}</span>`;
+    applyBtn.disabled = false;
+    checkBtn.disabled = false;
+  }
+}
+
+async function runBaseSearch() {
+  const tbody = document.getElementById("b-tbody");
+  const meta = document.getElementById("b-meta");
+  meta.textContent = "查询底材中…";
+  const res = await fetch("/api/search_bases", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      keywords: document.getElementById("b-kw").value,
+      group: document.getElementById("b-group").value,
+      category: document.getElementById("b-cat").value,
+      sort_by: document.getElementById("b-sort").value,
+      has_implicit: document.getElementById("b-imp").checked,
+    }),
+  }).then(r => r.json());
+  meta.textContent = `共命中 ${res.matched_count} 件底材` + (res.truncated ? "（显示前 120 件，可进一步筛选部位或关键词）" : "");
+  tbody.innerHTML = (res.items || []).map(b => {
+    const propsHtml = (b.properties || []).map(p => `<div>${escHtml(p)}</div>`).join("") || '<span style="color:var(--dim)">—</span>';
+    const dpsBadge = b.phys_dps ? `<div style="color:var(--gold-strong);font-family:var(--font-mono);font-size:11.5px">物理 DPS: ${b.phys_dps}</div>` : "";
+    const impList = [...(b.implicits || []), ...(b.explicits || []), ...(b.descriptions || [])];
+    const impHtml = impList.length
+      ? impList.map(line => `<div style="color:var(--mod-blue)">${escHtml(line)}</div>`).join("")
+      : '<span style="color:var(--dim)">—</span>';
+    const imgSrc = b.image_web_path || b.image_url || "";
+    const imgHtml = imgSrc
+      ? `<img src="${escAttr(imgSrc)}" loading="lazy" alt="${escAttr(b.name)}" style="width:42px;height:42px;object-fit:contain;border-radius:6px;border:1px solid var(--border);background:var(--bg-deep);padding:3px;flex-shrink:0" />`
+      : "";
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          ${imgHtml}
+          <div style="min-width:0">
+            <strong style="color:var(--text)">${escHtml(b.name)}</strong>
+            <div style="font-size:11px;color:var(--dim);font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(b.name_en || "")}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="tag-pill">${escHtml(b.category || "")}</span></td>
+      <td class="mono-num">${b.req_level != null ? b.req_level : "—"}</td>
+      <td>${dpsBadge}${propsHtml}</td>
+      <td>${impHtml}</td>
+    </tr>`;
+  }).join("");
+  if (document.getElementById("vaal-panel").style.display !== "none") loadVaalPanel();
+}
+
+function toggleVaalPanel() {
+  const box = document.getElementById("vaal-panel");
+  const btn = document.getElementById("vaal-toggle-btn");
+  const open = box.style.display === "none";
+  box.style.display = open ? "block" : "none";
+  if (btn) btn.textContent = open ? "收起瓦尔腐化池 ▴" : "瓦尔腐化附魔池 ▾";
+  if (open) loadVaalPanel();
+}
+
+async function loadVaalPanel() {
+  const cat = document.getElementById("b-cat").value;
+  const grp = document.getElementById("b-group").value;
+  const titleEl = document.getElementById("vaal-panel-title");
+  const bodyEl = document.getElementById("vaal-panel-body");
+  titleEl.textContent = `瓦尔宝珠腐化附魔 · ${cat || grp || "全部部位"}`;
+  bodyEl.innerHTML = '<span style="color:var(--muted)">加载中…</span>';
+  const res = await fetch("/api/search_vaal_enchants", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category: cat, group: grp }),
+  }).then(r => r.json());
+  const items = res.items || [];
+  if (!items.length) {
+    bodyEl.innerHTML = '<span style="color:var(--muted)">该部位暂无瓦尔腐化附魔记录（如药剂/咒符/陷阱）。</span>';
+    return;
+  }
+  titleEl.textContent = `瓦尔宝珠腐化附魔 · ${cat || grp || "全部部位"}（${res.matched_count} 条）`;
+  bodyEl.innerHTML = items.map(v => `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0;border-bottom:1px solid var(--border-subtle)">
+      <div>
+        ${!cat ? `<span class="tag-pill" style="margin-right:6px">${escHtml(v.category)}</span>` : ""}
+        <span style="color:var(--mod-blue)">${escHtml(v.text)}</span>
+      </div>
+      <span class="mono-num" style="font-size:11px;color:var(--dim);flex-shrink:0">iLvL ${v.level} · W ${v.weight}</span>
+    </div>
+  `).join("");
 }
 
 /* ==================== 多对话管理（localStorage 持久化） ==================== */
@@ -1869,10 +2328,41 @@ function findMentionedSkills(rawText, toolSkills) {
   return out;
 }
 
-function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills) {
+function findMentionedBases(rawText, excludeNames) {
+  const ex = new Set(excludeNames || []);
+  const hits = [];
+  const seen = new Set();
+  for (const item of BASE_INDEX) {
+    if (seen.has(item.name) || ex.has(item.name)) continue;
+    const idx = rawText.indexOf(item.name);
+    if (idx !== -1) {
+      seen.add(item.name);
+      hits.push({ idx, name: item.name, slug: item.slug, category: item.category || "" });
+    }
+  }
+  hits.sort((a, b) => (a.idx - b.idx) || (b.name.length - a.name.length));
+  return hits;
+}
+
+function openBaseItem(name, category) {
+  switchLeftTab("bases");
+  const kwEl = document.getElementById("b-kw");
+  const grpEl = document.getElementById("b-group");
+  const catEl = document.getElementById("b-cat");
+  const impEl = document.getElementById("b-imp");
+  if (kwEl) kwEl.value = name || "";
+  if (grpEl) grpEl.value = "";
+  if (catEl) catEl.value = category || "";
+  if (impEl) impEl.checked = false;
+  runBaseSearch();
+  if (window.innerWidth <= 960) switchMobilePane("atlas");
+}
+
+function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, mentionedBases) {
   const all = [
     ...(mentionedUniques || []).map(u => ({ type: "unique", name: u.name, slug: u.slug })),
     ...(mentionedSkills || []).map(s => ({ type: "skill", name: s.name, slug: s.slug })),
+    ...(mentionedBases || []).map(b => ({ type: "base", name: b.name, slug: b.slug, category: b.category || "" })),
   ];
   if (!all.length) return htmlStr;
   // 按名称长度降序，且同一位置避免重复套标签
@@ -1883,9 +2373,14 @@ function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills) {
     for (const ent of all) {
       const en = escHtml(ent.name);
       if (!seg.includes(en)) continue;
-      const replacement = ent.type === "unique"
-        ? `<a class="unique-ref" href="javascript:void(0)" onclick="openUniqueDetail('${escAttr(ent.slug)}')" title="点击在左侧查看暗金「${escAttr(ent.name)}」">${en}</a>`
-        : `<a class="skill-ref" href="javascript:void(0)" onclick="openSkillDetail('${escAttr(ent.slug)}')" title="点击在左侧查看技能「${escAttr(ent.name)}」详情与等级表">${en}</a>`;
+      let replacement = "";
+      if (ent.type === "unique") {
+        replacement = `<a class="unique-ref" href="javascript:void(0)" onclick="openUniqueDetail('${escAttr(ent.slug)}')" title="点击在右侧查看暗金「${escAttr(ent.name)}」">${en}</a>`;
+      } else if (ent.type === "skill") {
+        replacement = `<a class="skill-ref" href="javascript:void(0)" onclick="openSkillDetail('${escAttr(ent.slug)}')" title="点击在右侧查看技能「${escAttr(ent.name)}」详情与等级表">${en}</a>`;
+      } else {
+        replacement = `<a class="base-ref" href="javascript:void(0)" onclick="openBaseItem('${escAttr(ent.name)}','${escAttr(ent.category)}')" title="点击在右侧底材库查看「${escAttr(ent.name)}」">${en}</a>`;
+      }
       // 用占位符防止后续短词替换进已生成的标签里
       const subParts = seg.split(/(<[^>]+>)/g);
       for (let j = 0; j < subParts.length; j += 2) {
@@ -1898,7 +2393,7 @@ function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills) {
   return parts.join("");
 }
 
-function renderMarkdown(md, mentionedUniques, mentionedSkills) {
+function renderMarkdown(md, mentionedUniques, mentionedSkills, mentionedBases) {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   let html = "", inList = false, inTable = false;
 
@@ -1939,7 +2434,7 @@ function renderMarkdown(md, mentionedUniques, mentionedSkills) {
     }
   }
   closeList(); closeTable();
-  return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || []);
+  return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || [], mentionedBases || []);
 }
 
 function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null) {
@@ -1951,9 +2446,11 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
 
   let mentioned = [];
   let mentionedSkills = [];
+  let mentionedBases = [];
   if (role === "assistant" && content) {
     mentioned = findMentionedUniques(content);
     mentionedSkills = findMentionedSkills(content, toolSkills);
+    mentionedBases = findMentionedBases(content, [...mentioned.map(x => x.name), ...mentionedSkills.map(x => x.name)]);
   }
 
   const timeTag = elapsedSec != null ? ` · 耗时 ${elapsedSec}s` : "";
@@ -2010,9 +2507,19 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
     wrap.appendChild(sbar);
   }
 
+  if (mentionedBases.length) {
+    const bbar = document.createElement("div");
+    bbar.className = "linked-bar linked-bar-base";
+    bbar.innerHTML = `<span class="linked-bar-label">联动底材：</span>` +
+      mentionedBases.slice(0, 15).map((b, idx) =>
+        `<button class="linked-chip linked-chip-base ${(!mentioned.length && !mentionedSkills.length && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'base', '${escAttr(b.name)}', '${escAttr(b.category)}')">${escHtml(b.name)}</button>`
+      ).join("");
+    wrap.appendChild(bbar);
+  }
+
   const bubble = document.createElement("div");
   bubble.className = "bubble" + (role === "assistant" ? " md" : "");
-  bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills) : escHtml(content).replace(/\n/g, "<br/>");
+  bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills, mentionedBases) : escHtml(content).replace(/\n/g, "<br/>");
   wrap.appendChild(bubble);
 
   elScroll.appendChild(wrap);
@@ -2029,15 +2536,19 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
     } else if (mentioned.length) {
       openUniqueDetail(mentioned[0].slug);
       if (window.innerWidth <= 900) switchMobilePane("right");
+    } else if (mentionedBases.length) {
+      openBaseItem(mentionedBases[0].name, mentionedBases[0].category);
+      if (window.innerWidth <= 900) switchMobilePane("right");
     }
   }
   return wrap;
 }
 
-function selectLinkedChip(btn, type, slug) {
+function selectLinkedChip(btn, type, slug, extra) {
   btn.closest(".msg").querySelectorAll(".linked-chip").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   if (type === "skill") openSkillDetail(slug);
+  else if (type === "base") openBaseItem(slug, extra || "");
   else openUniqueDetail(slug);
 }
 
