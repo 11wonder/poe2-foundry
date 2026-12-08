@@ -1013,8 +1013,7 @@ const SKILL_STOPWORDS = new Set([
   "瘫痪", "脆弱", "腐蚀", "衰弱", "分叉", "穿刺", "齐射", "过载", "忠诚",
   "冰川", "动量", "扩展", "康复", "机动", "残破", "绝望", "无常", "运势",
 ]);
-let HOVER_SKILLS = {};     // slug -> skill obj
-let HOVER_KEYWORDS = {};   // alias -> {name, description}
+let HOVER_KEYWORDS = {};   // alias -> {name, description}（仅关键词，技能详情走 openSkillDetail 按需拉取）
 let CURRENT_DETAIL_ITEM = null;
 
 const elUrl = document.getElementById("cfg-base-url");
@@ -1227,12 +1226,12 @@ function switchLeftTab(tab) {
 }
 
 async function init() {
+  // 只拉关键词词典（~0.5MB）；失败也不阻塞工作台初始化，退化为「无悬浮解释」。
   const [cfg, hoverData] = await Promise.all([
     fetch("/api/config").then(r => r.json()),
-    fetch("/api/hover_data").then(r => r.json()),
+    fetch("/api/hover_data?scope=keywords").then(r => r.json()).catch(() => ({})),
   ]);
 
-  HOVER_SKILLS = hoverData.skills || {};
   HOVER_KEYWORDS = hoverData.keywords || {};
 
   // 暗金名称索引（按名称长度降序，避免短名称截断长名称）
@@ -1423,26 +1422,6 @@ function refreshCustomTagOptions(allTags) {
     const d = document.createElement("option"); d.value = t; dl.appendChild(d);
   });
   if (allTags.includes(cur)) sel.value = cur;
-}
-
-/* ==================== 悬浮 Tooltip（技能 & 机制关键词） ==================== */
-function renderSkillTooltip(sk) {
-  return `
-    <div class="tt-skill-hdr">
-      ${sk.icon_web_path ? `<img src="${escAttr(sk.icon_web_path)}" />` : ""}
-      <div>
-        <div class="tt-skill-name">${escHtml(sk.name)}</div>
-        <div class="tt-skill-type">${escHtml(sk.type_line || sk.english_name)}</div>
-      </div>
-    </div>
-    <div class="tt-skill-body">
-      ${sk.tags ? `<div style="color:#9da8be;margin-bottom:4px">${escHtml(sk.tags)}</div>` : ""}
-      ${(sk.properties || []).map(p => `<div style="color:#d7dce8">${escHtml(p)}</div>`).join("")}
-      ${sk.requirements ? `<div style="color:#a4aebf;margin-top:3px">${escHtml(sk.requirements)}</div>` : ""}
-      ${sk.description ? `<div style="color:#8fc7a2;font-style:italic;margin:7px 0;padding-top:6px;border-top:1px solid #263142">${escHtml(sk.description)}</div>` : ""}
-      ${(sk.explicit_mods || []).length ? `<div style="color:#8b9dff;padding-top:5px;border-top:1px solid #263142">${sk.explicit_mods.map(m => escHtml(m)).join("<br/>")}</div>` : ""}
-      ${(sk.quality_mods || []).length ? `<div style="color:#d9a45b;margin-top:6px;padding-top:5px;border-top:1px solid #263142"><strong>品质额外效果：</strong><br/>${sk.quality_mods.map(m => escHtml(m)).join("<br/>")}</div>` : ""}
-    </div>`;
 }
 
 function showTooltip(html, evt) {
