@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import socket
 import sys
 import threading
 import time
@@ -235,18 +236,38 @@ class Handler(BaseHTTPRequestHandler):
                     if s.get("name") and s.get("slug")
                 ],
             })
-        elif self.path == "/api/hover_data":
-            skills_map = {}
-            for s in DB.skills:
-                icon_f = s.get("icon_file") or ""
-                item = dict(s)
+        elif self.path.split("?", 1)[0] == "/api/hover_data":
+            # 首屏只需要关键词（~0.5MB）；全量技能悬浮数据（~4MB）对当前 UI 无用，
+            # 改为按需拉取：?scope=keywords|skills|all，或 ?scope=skill&slug=xxx 取单个。
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            scope = (query.get("scope", ["keywords"])[0] or "keywords").strip().lower()
+            payload: dict = {}
+
+            if scope in ("keywords", "all"):
+                payload["keywords"] = {
+                    alias: {"name": kw["name"], "description": kw["description"]}
+                    for alias, kw in DB.keywords_by_alias.items()
+                }
+            if scope in ("skills", "all"):
+                skills_map = {}
+                for s in DB.skills:
+                    icon_f = s.get("icon_file") or ""
+                    item = dict(s)
+                    item["icon_web_path"] = f"/skill-icons/{Path(icon_f).name}" if icon_f else ""
+                    skills_map[s["slug"]] = item
+                payload["skills"] = skills_map
+            if scope == "skill":
+                slug = (query.get("slug", [""])[0] or "").strip()
+                skill = DB.skills_by_slug.get(slug)
+                if not skill:
+                    self._send_json({"error": f"未找到技能: {slug}"}, 404)
+                    return
+                icon_f = skill.get("icon_file") or ""
+                item = dict(skill)
                 item["icon_web_path"] = f"/skill-icons/{Path(icon_f).name}" if icon_f else ""
-                skills_map[s["slug"]] = item
-            kw_map = {
-                alias: {"name": kw["name"], "description": kw["description"]}
-                for alias, kw in DB.keywords_by_alias.items()
-            }
-            self._send_json({"skills": skills_map, "keywords": kw_map})
+                payload["skill"] = item
+
+            self._send_json(payload)
         elif self.path == "/api/settings":
             self._send_json({
                 "settings": load_runtime_settings(),
@@ -587,13 +608,66 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
 
-def main():
+def _is_port_in_use(port: int, host: str = "127.0.0.1", timeout: float = 0.2) -> bool:
+    """端口上是否已有进程在监听。
+
+    Windows 上 http.server 默认带 SO_REUSEADDR，两个实例可以"绑同一端口"而不报错，
+    结果是后启动的静默抢占、先启动的收不到请求。所以绑定前先做一次 TCP 探测，
+    让回退行为确定：真有人占着就跳过，不靠 bind 抛不抛异常。
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(timeout)
+        return probe.connect_ex((host, port)) == 0
+
+
+def create_http_server(
+    preferred_port: int,
+    host: str = "127.0.0.1",
+    max_attempts: int = 20,
+) -> tuple[ThreadingHTTPServer, int]:
+    """
+    在 preferred_port 上创建 HTTP 服务；端口被占用或处于系统保留区间时自动顺延。
+
+    Windows 上端口被别的进程占用往往报 WinError 10013（PermissionError）而不是
+    10048，看起来像权限问题，实际只是端口不可用。这里统一按 OSError 处理并顺延，
+    避免用户双击启动脚本后拿到一段 traceback。
+    """
+    last_error: OSError | None = None
+    tried = 0
+    for port in range(preferred_port, min(preferred_port + max_attempts, 65536)):
+        tried += 1
+        # preferred_port=0 交给系统分配，不需要探测
+        if port != 0 and _is_port_in_use(port, host):
+            print(f"[端口] {port} 已被其他进程监听，尝试下一个…")
+            continue
+        try:
+            server = ThreadingHTTPServer((host, port), Handler)
+            # preferred_port=0 时由系统分配端口，必须回传真实端口，否则浏览器会打开错地址
+            return server, server.server_address[1]
+        except OSError as e:
+            last_error = e
+            reason = getattr(e, "strerror", "") or str(e)
+            print(f"[端口] {port} 不可用（{reason}），尝试下一个…")
+    raise RuntimeError(
+        f"连续 {tried} 个端口（{preferred_port}–{preferred_port + tried - 1}）都无法绑定：{last_error}"
+    )
+
+
+def main() -> int:
     import sys
     import webbrowser
 
-    port = int(os.environ.get("PORT", "8765"))
+    preferred_port = int(os.environ.get("PORT", "8765"))
+    try:
+        server, port = create_http_server(preferred_port)
+    except RuntimeError as e:
+        print(f"[错误] {e}")
+        print("提示：可换一个端口启动，例如 PORT=9000 python web_ui.py")
+        return 1
+
     url = f"http://127.0.0.1:{port}"
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    if port != preferred_port:
+        print(f"[提示] 端口 {preferred_port} 已被占用，本次改用 {port}（可用 PORT 环境变量指定端口）。")
     print(f"P2F · PoE2 Foundry 已启动：{url}")
     print(f"已加载 {len(DB.mods)} 条词缀、{len(DB.uniques)} 件暗金、{len(DB.skills)} 颗技能宝石。按 Ctrl+C 退出。")
 
@@ -611,7 +685,10 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n已停止服务。")
+    finally:
+        server.server_close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

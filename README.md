@@ -125,9 +125,27 @@ cd poe2-foundry
 python3 web_ui.py
 ```
 
+> 默认端口 `8765`；若被别的程序占用，会自动顺延到下一个空闲端口（最多尝试 20 个），并在终端打印实际访问地址。也可显式指定：`PORT=9000 python3 web_ui.py`。
+
 > 可选：复制 `.env.example` 为 `.env` 填入 API Key；也可以启动后直接在页面左下角 **设置中心** 配置 `Base URL`、`Model` 与 `API Key`（仅保存于本地浏览器）。
 
 > **提示**：如果你使用带深度思考的推理模型（如 `deepseek-v4-pro` / `deepseek-reasoner`），P2F 已默认解除小 `max_tokens` 截断限制，并通过提示词控制简洁/详细输出，避免推理链占满额度导致空回复。
+
+---
+
+## 运行测试
+
+测试同样零第三方依赖（只用标准库 `unittest`；装了 pytest 也能直接跑）：
+
+```bash
+# 标准库（任意 Python 3.9+ 可用）
+python3 -m unittest discover -s tests -t .
+
+# 或使用 pytest
+python3 -m pytest tests -q
+```
+
+测试锁定的是**数据结构不变量**（键是否齐全、天赋图引用是否可解析、主树是否连通、图标是否落地）与**确定性工具的行为**（检索、排序、BFS 算点、权重概率），不锁死会随赛季变动的具体数值——因此重新抓取数据后不会误报，而真正坏掉的数据会立刻报出来。
 
 ---
 
@@ -160,6 +178,7 @@ poe2-foundry/
 ├── DESIGN.md                 # Obsidian Foundry 前端设计系统规范
 ├── CHANGELOG.md              # 版本更新日志
 ├── scrape_poe2db_*.py        # 面向 poe2db.tw/cn 的离线数据抓取脚本集
+├── tests/                    # 回归测试（零依赖 unittest，pytest 兼容）
 ├── assets/                   # 品牌横幅、P2F 浮雕图标与界面截图
 └── output/                   # 结构化本地离线数据库、自定义逻辑与运行时参数
 ```

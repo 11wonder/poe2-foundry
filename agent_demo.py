@@ -69,6 +69,21 @@ def load_runtime_settings() -> dict:
     return cfg
 
 
+_TRUTHY_STRINGS = {"1", "true", "yes", "on", "是", "开"}
+_FALSY_STRINGS = {"0", "false", "no", "off", "否", "关", ""}
+
+
+def _coerce_bool(value) -> bool:
+    """字符串布尔按字面意思解析，避免 bool("false") is True 这种坑。"""
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in _TRUTHY_STRINGS:
+            return True
+        if text in _FALSY_STRINGS:
+            return False
+    return bool(value)
+
+
 def save_runtime_settings(updates: dict) -> dict:
     cfg = load_runtime_settings()
     for k, v in (updates or {}).items():
@@ -76,7 +91,7 @@ def save_runtime_settings(updates: dict) -> dict:
             continue
         default_val = DEFAULT_RUNTIME_SETTINGS[k]
         if isinstance(default_val, bool):
-            cfg[k] = bool(v)
+            cfg[k] = _coerce_bool(v)
         elif isinstance(default_val, int):
             try:
                 cfg[k] = max(1, min(300, int(v)))
@@ -360,8 +375,9 @@ class ModDatabase:
             return ref
         if ref in self.passive_class_starts:
             return self.passive_class_starts[ref]
-        # 精确中文名匹配（优先主树基石/核心/起点，避开重名小天赋）
-        priority = {"基石天赋": 5, "核心天赋": 4, "职业起点": 3, "升华天赋": 2, "小天赋": 1}
+        # 精确中文名匹配（优先主树节点：576 个天赋名重名，其中 64 个名字同时出现在
+        # 升华与主树。若优先升华节点，算点会因升华孤岛无法连通而直接报错）
+        priority = {"基石天赋": 5, "核心天赋": 4, "职业起点": 3, "珠宝插槽": 2, "小天赋": 2, "专精": 1, "升华天赋": 0, "升华起点": 0}
         exact = [n for n in self.passive_valid_list if n.get("name") == ref]
         if exact:
             exact.sort(key=lambda n: -priority.get(n.get("node_type", ""), 0))
