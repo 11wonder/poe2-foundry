@@ -118,6 +118,8 @@ flowchart LR
 
 ## 快速启动
 
+> 📖 第一次使用？先看 **[图文教程 TUTORIAL.md](TUTORIAL.md)**（也可直接打开自包含网页版 `TUTORIAL.html`）：安装、接入模型、九大图鉴、天赋算点全流程，均配界面截图。
+
 ### 1. 环境要求
 - **Python 3.9+**（零第三方依赖，不需要 `pip install` 任何包）
 
@@ -160,23 +162,13 @@ python3 -m pytest tests -q
 
 ---
 
-## 开发协作约定
+## 贡献指南
 
-本仓库是 [`11wonder/poe2-foundry`](https://github.com/11wonder/poe2-foundry) 的 fork，两个远程分工明确：
+欢迎通过 Fork + Pull Request 参与共建：
 
-```bash
-git remote -v
-# origin    <你的 fork>               # 推送目标
-# upstream  https://github.com/11wonder/poe2-foundry.git   # 上游原仓库
-
-# 跟进上游更新
-git fetch upstream
-git merge upstream/main
-```
-
-- **每个开发阶段单独开分支**（如 `chore/engineering-foundation`、`perf/gzip-json`），完成后合并回 `main`，`main` 保持随时可跑。
-- 合并前先跑一遍测试：`python3 -m unittest discover -s tests -t .`
-- `output/` 下的离线数据视作资产：刷新数据走 `scrape_poe2db_*.py`，并用测试里的结构不变量自检。
+- **按功能切分分支**：开发新功能或修复建议单独开分支，保持 `main` 随时可运行。
+- **提交前跑通测试**：`python3 -m unittest discover -s tests -t .`（零第三方依赖）。
+- **离线数据校验**：若通过 `scrape_poe2db_*.py` 刷新了 `output/` 数据，请运行 `python3 data_health.py` 完成结构自检。
 
 ---
 
