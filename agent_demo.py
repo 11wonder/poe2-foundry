@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -41,10 +42,20 @@ SETTINGS_PATH = ROOT / "output" / "runtime_settings.json"
 DOC_PATH = ROOT / "output" / "md" / "00_词缀数据说明.md"
 
 DEFAULT_RUNTIME_SETTINGS = {
+    # —— 模型 / 请求层（设置中心 → 模型与 API）——
+    # context_window：模型真实能吃下的 token 数，用来裁剪历史与工具结果（不是 API 参数，只是本地预算）
+    "context_window": 64000,
+    # max_output_tokens：单次回复上限；0 = 不下发 max_tokens，交给服务商默认值
+    "max_output_tokens": 0,
+    # request_timeout_sec：单次模型请求的读超时（推理模型 + 长上下文会慢，120s 常常不够）
+    "request_timeout_sec": 120,
+    # —— Agent 循环层（设置中心 → 检索与返回上限）——
     "temperature": 0.0,
     "require_tool_first": True,
-    "single_max_steps": 8,
-    "expert_max_steps": 5,
+    # 8 步对「先查暗金 → 再查词缀 → 再算概率」这类多段查询常常不够，撞上限就只剩一句提示；
+    # 12 步覆盖面更广，代价只是每轮多几次很便宜的本地检索。
+    "single_max_steps": 12,
+    "expert_max_steps": 6,
     "limit_mods": 80,
     "limit_uniques": 40,
     "limit_bases": 35,
@@ -57,6 +68,36 @@ DEFAULT_RUNTIME_SETTINGS = {
     "limit_mech_skills": 40,
     "limit_rank_top_n": 20,
 }
+
+
+# —— 技能宝石标签条（对照 poe2db 技能宝石页的关键词筛选）——
+# 只用来给同次数的标签排个稳定顺序；实际展示按出现次数降序，常见标签排在前面。
+SKILL_TAG_ORDER = [
+    "伙伴", "光环", "冰霜", "印记", "危害", "双足飞龙形态", "变形", "召唤生物", "可重复",
+    "吟唱", "命令", "咒祈", "图腾", "增益", "层数", "巨熊形态", "引爆", "弹药", "战吼",
+    "打击", "投射物", "持续性技能", "持续时间", "捷", "攻击", "效果区域", "新星", "旅行",
+    "旗帜", "条件", "植物技能与蔓生", "榴弹", "残片", "永久性", "法术", "法球", "混沌",
+    "清算", "火焰", "物理", "狼人形态", "猛击", "融合", "触发", "诅咒", "近战", "连锁",
+    "闪电", "非凡", "风暴", "风系", "秘术", "弓", "锤", "元素", "战矛", "战弩", "节杖", "原始",
+]
+_SKILL_TAG_CATEGORY_RE = re.compile(r"^类别\s*[:：]\s*")
+_SKILL_TAG_NOISE_RE = re.compile(r"^(等级|Level|需求|Requires)\s*[:：]")
+
+
+def normalize_skill_tag(raw: str) -> str:
+    """把宝石卡片的标签行清洗成筛选用标签。
+
+    辅助宝石的 `类别: 晕眩` 只留分类名 `晕眩`（玩家真正会去筛的词）；
+    `等级: (1—20)` 这类属性行根本不是标签，直接丢掉。
+    """
+    tag = _SKILL_TAG_CATEGORY_RE.sub("", (raw or "").strip())
+    if not tag or _SKILL_TAG_NOISE_RE.match(tag):
+        return ""
+    return tag
+
+
+def skill_tags_of(skill: dict) -> set[str]:
+    return {t for t in (normalize_skill_tag(x) for x in (skill.get("tags") or "").split(",")) if t}
 
 
 def load_runtime_settings() -> dict:
@@ -73,6 +114,31 @@ def load_runtime_settings() -> dict:
     return cfg
 
 
+# 整数型设置各自的合法区间；没列出来的沿用 1~300（返回条数一类参数够用了）
+SETTING_RANGES = {
+    "context_window": (2000, 2_000_000),
+    "max_output_tokens": (0, 200_000),
+    "request_timeout_sec": (10, 1800),
+    "single_max_steps": (1, 60),
+    "expert_max_steps": (1, 40),
+}
+
+
+_TRUTHY_STRINGS = {"1", "true", "yes", "on", "是", "开"}
+_FALSY_STRINGS = {"0", "false", "no", "off", "否", "关", ""}
+
+
+def _coerce_bool(value) -> bool:
+    """字符串布尔按字面意思解析，避免 bool("false") is True 这种坑。"""
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in _TRUTHY_STRINGS:
+            return True
+        if text in _FALSY_STRINGS:
+            return False
+    return bool(value)
+
+
 def save_runtime_settings(updates: dict) -> dict:
     cfg = load_runtime_settings()
     for k, v in (updates or {}).items():
@@ -80,10 +146,11 @@ def save_runtime_settings(updates: dict) -> dict:
             continue
         default_val = DEFAULT_RUNTIME_SETTINGS[k]
         if isinstance(default_val, bool):
-            cfg[k] = bool(v)
+            cfg[k] = _coerce_bool(v)
         elif isinstance(default_val, int):
+            low, high = SETTING_RANGES.get(k, (1, 300))
             try:
-                cfg[k] = max(1, min(300, int(v)))
+                cfg[k] = max(low, min(high, int(v)))
             except (TypeError, ValueError):
                 pass
         elif isinstance(default_val, float):
@@ -94,6 +161,148 @@ def save_runtime_settings(updates: dict) -> dict:
     SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
     SETTINGS_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     return cfg
+
+
+# ---------------------------------------------------------------------------
+# 1.5 上下文窗口预算（历史裁剪 + 工具结果裁剪）
+#
+# context_window 只影响「本地发什么给模型」，不是 API 参数：模型窗口只有 64K 时硬塞 200K
+# 历史只会换来 400 invalid_request_error 或者被服务商静默截断（前端看到的就是答非所问）。
+# 所以这里统一做两件事：
+#   1) 历史超预算就丢最早的几轮（系统提示词与最新提问永远保留）；
+#   2) 单条工具结果超预算就截断（一次 search_mods 能返回上万个中文字符）。
+# ---------------------------------------------------------------------------
+CONTEXT_FILL_RATIO = 0.85   # 只用窗口的 85%，剩下的留给回复正文与分词误差
+TOOL_RESULT_SHARE = 0.15    # 单条工具结果最多占窗口的 15%
+CHARS_PER_TOKEN = 2.5       # token → 字符的保守换算（中文约 1 字 1 token，ASCII 约 4 字符 1 token）
+
+
+def estimate_tokens(text: str) -> int:
+    """粗估 token：CJK 字符按 1 字 ≈ 1 token，其余按 3 字符 ≈ 1 token（偏保守）。"""
+    if not text:
+        return 0
+    cjk = 0
+    for ch in text:
+        code = ord(ch)
+        if 0x2E80 <= code <= 0x9FFF or 0xF900 <= code <= 0xFAFF or 0xFF00 <= code <= 0xFFEF:
+            cjk += 1
+    other = len(text) - cjk
+    return cjk + other // 3 + (1 if other % 3 else 0)
+
+
+def estimate_messages_tokens(messages: list) -> int:
+    total = 0
+    for m in messages or []:
+        content = m.get("content") or ""
+        if not isinstance(content, str):
+            content = json.dumps(content, ensure_ascii=False)
+        total += estimate_tokens(content) + 4  # 每条消息的 role/分隔符开销
+    return total
+
+
+def context_budget(context_window: int | None = None, reserve_tokens: int = 0) -> int:
+    """这一次请求最多能给「系统提示词 + 历史」用多少 token。"""
+    if context_window is None:
+        context_window = load_runtime_settings()["context_window"]
+    usable = int(max(2000, context_window) * CONTEXT_FILL_RATIO) - max(0, int(reserve_tokens or 0))
+    return max(1024, usable)
+
+
+def trim_messages_to_context(
+    history: list,
+    budget: int,
+) -> tuple[list, int]:
+    """按预算从最旧的消息开始丢，返回 (保留的消息, 丢弃条数)。
+
+    - 最新一条消息永远保留：否则这一轮就等于没问。
+    - 裁剪后不能以 assistant 开头（它对应的提问已经被裁掉了），最多保留到只剩一条。
+    - 不处理 tool / assistant(tool_calls) 配对：历史里的多步工具调用由调用方先整理成纯文本历史。
+    """
+    msgs = list(history or [])
+    if not msgs:
+        return [], 0
+    kept: list = []
+    used = 0
+    for m in reversed(msgs):
+        cost = estimate_messages_tokens([m])
+        if kept and used + cost > budget:
+            break
+        kept.append(m)
+        used += cost
+    kept.reverse()
+    while len(kept) > 1 and (kept[0].get("role") or "") != "user":
+        kept.pop(0)
+    return kept, len(msgs) - len(kept)
+
+
+def prepare_messages(
+    system_text: str,
+    history: list,
+    context_window: int | None = None,
+    reserve_tokens: int = 0,
+) -> tuple[list, int]:
+    """组装 [system] + 裁剪后的历史；有裁剪时在系统提示词里说明，避免模型以为看全了对话。"""
+    if context_window is None or reserve_tokens == 0:
+        rs = load_runtime_settings()
+        context_window = rs["context_window"] if context_window is None else context_window
+        reserve_tokens = reserve_tokens or rs["max_output_tokens"]
+    budget = context_budget(context_window, reserve_tokens) - estimate_tokens(system_text)
+    kept, dropped = trim_messages_to_context(history, max(256, budget))
+    if dropped:
+        system_text = (
+            f"{system_text}\n\n"
+            f"（提示：更早的 {dropped} 条对话已因上下文窗口 context_window={context_window} 被省略，"
+            "请只基于当前可见内容回答；需要旧信息时请让用户重述关键点。）"
+        )
+    return [{"role": "system", "content": system_text}] + kept, dropped
+
+
+def clip_tool_result(
+    text: str,
+    context_window: int | None = None,
+    label: str = "工具结果",
+) -> str:
+    """把单条工具结果裁到窗口的一个固定份额内，避免一次检索吃掉整轮上下文。"""
+    if not text:
+        return text
+    if context_window is None:
+        context_window = load_runtime_settings()["context_window"]
+    max_chars = max(800, int(context_window * TOOL_RESULT_SHARE * CHARS_PER_TOKEN))
+    if len(text) <= max_chars:
+        return text
+    return (
+        f"{text[:max_chars]}\n"
+        f"…（{label}过长已截断：原始 {len(text)} 字符，只给了前 {max_chars} 字符。"
+        "把检索条件写窄一点，或在 设置中心 → 模型与 API 调大上下文窗口 context_window）"
+    )
+
+
+TOOL_STUB = "（较早的工具结果已因上下文窗口不足被省略；需要这些数据请重新检索一次）"
+
+
+def shrink_messages_to_budget(messages: list, budget: int, keep_recent: int = 2) -> list:
+    """单轮工具循环里超预算时的兜底：只把较早的 tool 结果正文换成占位符。
+
+    绝不能像裁剪历史那样整条删消息——assistant 的 tool_calls 与 tool 结果必须成对，
+    删一条就是 400。所以这里保结构、丢正文，且最近 keep_recent 条工具结果原样留着
+    （模型下一步通常正在用它们）。
+
+    如果连「只留最近几条」都还超预算，就继续收紧到 1 条、0 条：宁可让模型重新检索，
+    也不要把注定 400 的请求发出去。落到 0 条时结果里只剩占位符，模型会自己再查一次。
+    """
+    if not messages or estimate_messages_tokens(messages) <= budget:
+        return messages
+    tool_indexes = [i for i, m in enumerate(messages) if m.get("role") == "tool"]
+    for keep in (keep_recent, 1, 0):
+        for i in (tool_indexes[:-keep] if keep else tool_indexes):
+            if estimate_messages_tokens(messages) <= budget:
+                return messages
+            messages[i] = {**messages[i], "content": TOOL_STUB}
+        if estimate_messages_tokens(messages) <= budget:
+            break
+    return messages
+
+
 ENV_PATH = ROOT / ".env"
 
 
@@ -145,6 +354,8 @@ class ModDatabase:
 
         self.skills = self._load_jsonl(SKILLS_PATH)
         self.skills_by_slug = {s["slug"]: s for s in self.skills if s.get("slug")}
+        # 标签条词表与每颗宝石的标签集合：启动时算一次，之后每次筛选都只是集合比对
+        self.skill_tag_sets, self.skill_facets = self._build_skill_tag_index()
         self.keywords = self._load_jsonl(KEYWORDS_PATH)
         self.keywords_by_alias: dict[str, dict] = {}
         for kw in self.keywords:
@@ -161,10 +372,23 @@ class ModDatabase:
                 n for n in self.passive_nodes.values()
                 if not n.get("is_dnt") and (n.get("name") or n.get("stats"))
             ]
+            # 前端规划器需要的图元信息：职业组/升华起点/点数/轨道常量/分组圆心
+            self.passive_meta: dict = pg.get("meta", {})
+            self.passive_class_groups: list[dict] = pg.get("class_groups", [])
+            self.passive_ascendancy_starts: dict[str, str] = pg.get("ascendancy_starts", {})
+            self.passive_points: dict = pg.get("points", {})
+            self.passive_constants: dict = pg.get("constants", {})
+            self.passive_group_centers: dict = pg.get("group_centers", {})
         else:
             self.passive_nodes = {}
             self.passive_class_starts = {}
             self.passive_valid_list = []
+            self.passive_meta = {}
+            self.passive_class_groups = []
+            self.passive_ascendancy_starts = {}
+            self.passive_points = {}
+            self.passive_constants = {}
+            self.passive_group_centers = {}
 
         self.ascendancies = self._load_jsonl(ASCENDANCIES_PATH)
         self.emotions = self._load_jsonl(EMOTIONS_PATH)
@@ -550,8 +774,9 @@ class ModDatabase:
             return ref
         if ref in self.passive_class_starts:
             return self.passive_class_starts[ref]
-        # 精确中文名匹配（优先主树基石/核心/起点，避开重名小天赋）
-        priority = {"基石天赋": 5, "核心天赋": 4, "职业起点": 3, "升华天赋": 2, "小天赋": 1}
+        # 精确中文名匹配（优先主树节点：576 个天赋名重名，其中 64 个名字同时出现在
+        # 升华与主树。若优先升华节点，算点会因升华孤岛无法连通而直接报错）
+        priority = {"基石天赋": 5, "核心天赋": 4, "职业起点": 3, "珠宝插槽": 2, "小天赋": 2, "专精": 1, "升华天赋": 0, "升华起点": 0}
         exact = [n for n in self.passive_valid_list if n.get("name") == ref]
         if exact:
             exact.sort(key=lambda n: -priority.get(n.get("node_type", ""), 0))
@@ -746,15 +971,31 @@ class ModDatabase:
         keywords: list[str] | None = None,
         category: str | None = None,
         gem_color: str | None = None,
+        tags: list[str] | str | None = None,
         limit: int = 30,
+        compact: bool = False,
     ) -> dict:
+        """检索技能/宝石。
+
+        tags：标签筛选项（AND 逻辑），对应前端 poe2db 式关键词条；
+        limit<=0 表示返回全部命中（技能页一次铺完整个库）；
+        compact=True 时只回列表卡片需要的字段（等级表/Supported By 交给详情接口）。
+        """
         kws = [k.lower() for k in (keywords or []) if k]
+        if isinstance(tags, str):
+            tag_list = [t for t in re.split(r"[,，\s]+", tags) if t]
+        else:
+            tag_list = [t for t in (tags or []) if t]
         matched = []
         for s in self.skills:
             if category and category != s.get("category"):
                 continue
             if gem_color and gem_color not in (s.get("gem_color") or ""):
                 continue
+            if tag_list:
+                have = self.skill_tag_sets.get(s.get("slug", ""), set())
+                if not all(t in have for t in tag_list):
+                    continue
             blob = " ".join([
                 s.get("name", ""),
                 s.get("english_name", ""),
@@ -769,11 +1010,63 @@ class ModDatabase:
             ]).lower()
             if kws and not all(k in blob for k in kws):
                 continue
-            icon_f = s.get("icon_file") or ""
-            item = dict(s)
-            item["icon_web_path"] = f"/skill-icons/{Path(icon_f).name}" if icon_f else ""
-            matched.append(item)
-        return {"matched_count": len(matched), "truncated": len(matched) > limit, "items": matched[:limit]}
+            matched.append(self._skill_list_item(s) if compact else self._skill_full_item(s))
+        items = matched[:limit] if limit and limit > 0 else matched
+        return {
+            "matched_count": len(matched),
+            "total": len(self.skills),
+            "truncated": bool(limit and limit > 0 and len(matched) > limit),
+            "items": items,
+        }
+
+    def _build_skill_tag_index(self) -> tuple[dict[str, set[str]], list[dict]]:
+        """预生成「slug → 标签集合」和筛选条词表（含出现次数）。
+
+        词表按出现次数降序（常见标签先露脸），同次数用 poe2db 的展示顺序兜底。
+        """
+        counts: dict[str, int] = defaultdict(int)
+        by_slug: dict[str, set[str]] = {}
+        for s in self.skills:
+            tags = skill_tags_of(s)
+            if s.get("slug"):
+                by_slug[s["slug"]] = tags
+            for t in tags:
+                counts[t] += 1
+        order = {t: i for i, t in enumerate(SKILL_TAG_ORDER)}
+        facets = [
+            {"tag": t, "count": c}
+            for t, c in sorted(counts.items(), key=lambda kv: (-kv[1], order.get(kv[0], len(SKILL_TAG_ORDER)), kv[0]))
+        ]
+        return by_slug, facets
+
+    @staticmethod
+    def _skill_icon_web_path(s: dict) -> str:
+        icon_f = s.get("icon_file") or ""
+        return f"/skill-icons/{Path(icon_f).name}" if icon_f else ""
+
+    def _skill_full_item(self, s: dict) -> dict:
+        item = dict(s)
+        item["icon_web_path"] = self._skill_icon_web_path(s)
+        return item
+
+    def _skill_list_item(self, s: dict) -> dict:
+        """列表卡片用的精简技能条目：去掉 1—40 级表和整份 Supported By，响应体积能小一个量级。"""
+        desc = (s.get("description") or "").split("\n")[0].strip()
+        if len(desc) > 96:
+            desc = desc[:94] + "…"
+        return {
+            "slug": s.get("slug", ""),
+            "name": s.get("name", ""),
+            "english_name": s.get("english_name", ""),
+            "category": s.get("category", ""),
+            "gem_color": s.get("gem_color", ""),
+            "type_line": s.get("type_line", ""),
+            "tags": s.get("tags", ""),
+            "description": desc,
+            "explicit_mods": (s.get("explicit_mods") or [])[:3],
+            "icon_web_path": self._skill_icon_web_path(s),
+        }
+
 
     def rank_skills_by_level(
         self,
@@ -1722,9 +2015,17 @@ def call_chat_api(
     tool_choice: str = "auto",
     max_tokens: int | None = None,
     temperature: float | None = None,
+    timeout: float | None = None,
 ) -> dict:
     url = base_url.rstrip("/") + "/chat/completions"
-    temp = load_runtime_settings()["temperature"] if temperature is None else temperature
+    rs = load_runtime_settings()
+    temp = rs["temperature"] if temperature is None else temperature
+    if max_tokens is None:
+        # 0 = 不下发 max_tokens。注意 deepseek-v4-pro 这类推理模型的思考 token 也计入
+        # max_tokens，填小了正文会直接是空的，所以默认交给服务商。
+        max_tokens = rs["max_output_tokens"] or None
+    if timeout is None:
+        timeout = rs["request_timeout_sec"]
     payload = {
         "model": model,
         "messages": messages,
@@ -1744,11 +2045,24 @@ def call_chat_api(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"API 请求失败 HTTP {e.code}: {body}") from e
+    except (TimeoutError, socket.timeout) as e:
+        raise RuntimeError(
+            f"请求超时（{timeout}s 内模型没有返回）：推理模型 + 长上下文常见，"
+            "可在 设置中心 → 模型与 API 调大 request_timeout_sec"
+        ) from e
+    except urllib.error.URLError as e:
+        # urlopen 常把底层超时包在 URLError.reason 里；连不上服务器时不该报成「超时」
+        if isinstance(getattr(e, "reason", None), (TimeoutError, socket.timeout)):
+            raise RuntimeError(
+                f"请求超时（{timeout}s 内模型没有返回）：推理模型 + 长上下文常见，"
+                "可在 设置中心 → 模型与 API 调大 request_timeout_sec"
+            ) from e
+        raise
 
 
 def build_system_prompt(concise: bool = True) -> str:
@@ -1931,10 +2245,22 @@ def run_agent_turn(
     base_url: str,
     api_key: str,
     model: str,
-    max_steps: int = 8,
+    max_steps: int | None = None,
 ) -> str:
+    rs = load_runtime_settings()
+    if max_steps is None:
+        max_steps = rs["single_max_steps"]
+    context_window = rs["context_window"]
+    turn_budget = context_budget(context_window, rs["max_output_tokens"])
     for _ in range(max_steps):
-        data = call_chat_api(base_url, api_key, model, messages, TOOLS)
+        # 真实窗口只有 context_window 时，历史必须每步重新裁一次：工具结果一步就能涨几万 token
+        system_text = messages[0].get("content", "") if messages else ""
+        trimmed, _dropped = prepare_messages(
+            system_text, messages[1:], context_window=context_window,
+            reserve_tokens=rs["max_output_tokens"],
+        )
+        trimmed = shrink_messages_to_budget(trimmed, turn_budget)
+        data = call_chat_api(base_url, api_key, model, trimmed, TOOLS)
         msg = data["choices"][0]["message"]
         messages.append(msg)
         tool_calls = msg.get("tool_calls")
@@ -1948,9 +2274,13 @@ def run_agent_turn(
             messages.append({
                 "role": "tool",
                 "tool_call_id": tc["id"],
-                "content": tool_result,
+                "content": clip_tool_result(tool_result, context_window, f"工具 {fn_name} 的结果"),
             })
-    return "（工具调用轮次超过上限，请缩小问题范围后重试）"
+    return (
+        f"（已达单 Agent 最大轮次 {max_steps}：模型连续 {max_steps} 步都在调工具，"
+        "这是本地轮次上限，不是 API 报错。可在 设置中心 → 检索与返回上限 调大 single_max_steps，"
+        "或把问题拆小一点再问。）"
+    )
 
 
 # ---------------------------------------------------------------------------

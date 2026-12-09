@@ -20,8 +20,12 @@ from agent_demo import (
     TOOLS,
     ModDatabase,
     call_chat_api,
+    clip_tool_result,
+    context_budget,
     dispatch_tool,
     load_runtime_settings,
+    prepare_messages,
+    shrink_messages_to_budget,
 )
 
 TOOLS_BY_NAME = {t["function"]["name"]: t for t in TOOLS}
@@ -212,12 +216,19 @@ def run_expert(
     rs = load_runtime_settings()
     if max_steps is None:
         max_steps = rs["expert_max_steps"]
+    context_window = rs["context_window"]
     meta = EXPERT_META[expert_key]
     tools = [TOOLS_BY_NAME[n] for n in meta["tools"]]
-    messages = [{"role": "system", "content": build_expert_prompt(expert_key, concise=concise, for_multi=for_multi)}] + task_messages
+    messages, _dropped = prepare_messages(
+        build_expert_prompt(expert_key, concise=concise, for_multi=for_multi),
+        task_messages,
+        context_window=context_window,
+        reserve_tokens=rs["max_output_tokens"],
+    )
     tool_trace = []
     tool_skills = {}
     last_passive_path = None
+    turn_budget = context_budget(context_window, rs["max_output_tokens"])
     # 不设小额 max_tokens（deepseek-v4-pro 等推理模型的思考 token 计入 max_tokens，设小会导致正文为空）
     if on_progress:
         on_progress(f"[{meta['label']}] 正在查库…")
@@ -226,6 +237,7 @@ def run_expert(
         if is_cancelled():
             return {"expert": expert_key, "label": meta["label"], "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
         tc_mode = "required" if (step == 0 and rs["require_tool_first"]) else "auto"
+        messages = shrink_messages_to_budget(messages, turn_budget)
         data = call_chat_api(base_url, api_key, model, messages, tools, tool_choice=tc_mode)
         if is_cancelled():
             return {"expert": expert_key, "label": meta["label"], "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
@@ -263,16 +275,25 @@ def run_expert(
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
                 last_passive_path = result_obj
             tool_trace.append({"name": fn_name, "args": fn_args, "summary": _summarize_tool(fn_name, result_obj)})
-            messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result_str})
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tc["id"],
+                "content": clip_tool_result(result_str, context_window, f"工具 {fn_name} 的结果"),
+            })
 
     return {
         "expert": expert_key,
         "label": meta["label"],
-        "reply": "（该专家工具调用轮次达上限）",
+        "reply": (
+            f"（{meta['label']}已达工具轮次上限 {max_steps}，这是本地轮次上限而不是 API 报错；"
+            "可在 设置中心 → 检索与返回上限 调大「多专家单人最大轮次」expert_max_steps。）"
+        ),
         "tool_trace": tool_trace,
         "tool_skills": tool_skills,
         "passive_path": last_passive_path,
         "cancelled": False,
+        "limit_hit": "expert_max_steps",
+        "limit_value": max_steps,
     }
 
 
@@ -358,6 +379,8 @@ def synthesize_reports(
         for r in expert_results
         if r.get("reply")
     )
+    # 4 位专家各写一大段时也能撑爆窗口，汇总前统一按 context_window 裁一次
+    reports_text = clip_tool_result(reports_text, label="专家报告")
     latest_q = user_messages[-1]["content"] if user_messages else ""
     brevity_rule = (
         "4. **极致精简**：直接给结论与紧凑清单（每项 1 句话点明关键数值/作用），总字数控制在 500 字以内，不要抄写整张装备卡片，不要写废话和客套。\n"
@@ -379,14 +402,17 @@ def synthesize_reports(
         {"role": "user", "content": f"用户问题：{latest_q}\n\n以下是各专家查库报告：\n\n{reports_text}"},
     ]
     import urllib.request
-    payload = {"model": model, "messages": msgs, "temperature": load_runtime_settings()["temperature"]}
+    rs = load_runtime_settings()
+    payload = {"model": model, "messages": msgs, "temperature": rs["temperature"]}
+    if rs["max_output_tokens"]:
+        payload["max_tokens"] = rs["max_output_tokens"]
     req = urllib.request.Request(
         base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=rs["request_timeout_sec"]) as resp:
         m = json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]
         return (m.get("content") or "").strip() or (m.get("reasoning_content") or "").strip() or "（模型返回空内容，请重试）"
 
