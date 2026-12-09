@@ -114,7 +114,12 @@ def _create_macos_shortcut(desktop_dir: Path) -> dict:
         encoding="utf-8",
     )
     os.chmod(launcher, 0o755)
-    subprocess.run(["touch", str(app_dir)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # 刷新 .app 包时间戳，让 Finder / LaunchServices 感知到这个新包。
+    # 用 os.utime 而不是外部 touch：等价效果，且不依赖系统命令（Windows 上没有 touch）。
+    try:
+        os.utime(app_dir, None)
+    except OSError:
+        pass
     return {
         "ok": True,
         "platform": "macOS",
