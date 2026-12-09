@@ -39,6 +39,7 @@ from agent_demo import (
     shrink_messages_to_budget,
 )
 from multi_agent import run_multi_agent
+from shortcut import create_desktop_shortcut
 from updater import apply_update, check_for_update, get_local_version
 
 ROOT = Path(__file__).resolve().parent
@@ -834,6 +835,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(res)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
+
+        elif self.path == "/api/create_shortcut":
+            try:
+                res = create_desktop_shortcut()
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, 500)
 
         elif self.path == "/api/update_apply":
             with UPDATE_LOCK:

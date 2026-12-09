@@ -420,5 +420,44 @@ class ToolTests(unittest.TestCase):
             self.assertIn("生命", blob)
 
 
+class SlangSynonymTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = fixtures.get_db()
+
+    def test_normalize_query_preserves_longer_and_exact_rules(self):
+        self.assertEqual(agent_demo.normalize_query_text("削切"), "消减预兆")
+        self.assertEqual(agent_demo.normalize_query_text("切"), "消减预兆")
+        self.assertEqual(agent_demo.normalize_query_text("黑鸡爪"), "幻梦者之掌")
+        self.assertEqual(agent_demo.normalize_query_text("鸡爪"), "神圣之火")
+        self.assertEqual(agent_demo.normalize_query_text("扑杀手"), "恐惧之翼")
+        self.assertEqual(agent_demo.normalize_query_text("扑杀"), "终结")
+        self.assertEqual(agent_demo.normalize_query_text("瓦"), "腐化")
+        self.assertEqual(agent_demo.normalize_query_text("瓦尔宝珠"), "瓦尔宝珠")
+        self.assertEqual(agent_demo.normalize_query_text("MOM"), "心灵升华")
+
+    def test_search_crafting_with_slang(self):
+        for slang in ("削切", "切"):
+            res = self.db.search_crafting(keywords=[slang])
+            names = [i["name"] for i in res["items"]]
+            self.assertIn("消减预兆", names, f"{slang} 应命中消减预兆")
+
+    def test_search_uniques_with_slang(self):
+        cases = {
+            "尿布头": "靛蓝之冠",
+            "大血甲": "冈姆的壮志",
+            "黑鸡爪": "幻梦者之掌",
+            "鸡爪": "神圣之火",
+            "狼头": "極地之嗥",
+            "扑杀手": "恐惧之翼",
+            "独创": "奇思妙想",
+            "分叉矛": "纠缠之舌",
+        }
+        for slang, expected in cases.items():
+            res = self.db.search_uniques(keywords=[slang])
+            names = [i["name"] for i in res["items"]]
+            self.assertIn(expected, names, f"{slang} 应命中 {expected}")
+
+
 if __name__ == "__main__":
     unittest.main()

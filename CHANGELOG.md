@@ -2,7 +2,7 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
-## [未发布]
+## [0.1.2] - 2026-12-09
 
 天赋规划器（参考 [poe2db passive-skill-tree](https://poe2db.tw/cn/passive-skill-tree/)）+ 技能页全量列表与标签筛选 + 工程地基（回归测试 + 启动健壮性 + 传输体积 + 数据自检）。
 
@@ -49,6 +49,12 @@
   - 「＋ 自定义服务商」填写名称 / Base URL / 默认模型 / 模型列表 / 独立 API Key，保存后直接作为一棵服务商按钮出现在预设旁，可随时编辑（✎）或删除（✕，会连带清掉它的 Key）。
   - 面板内「测试连接 / 拉模型」会打一次 `/api/models`，成功时把接口返回的模型自动填进模型列表（前 12 个，可自行增删）。
   - 自定义服务商与内置服务商一样按名称去重，定义存 `localStorage.poe2_custom_providers`，不写服务器。
+- **一键生成桌面启动图标（`shortcut.py` + 设置中心 → 数据与在线更新）**
+  - 自动识别 macOS / Windows / Linux，在桌面生成带无白边圆角 P2F 图标的启动入口（macOS 生成 `PoE2 Foundry.app`，Windows 自动转出 `.ico` 并静默后台启动 `.lnk`，Linux 生成 `.desktop`）；双击图标时若本地服务已在运行则直接打开浏览器，避免重复启动。
+- **新版本主动弹窗通告（`#update-announce-modal`）**
+  - 打开页面静默检测到 GitHub 新 Release 时自动弹出更新通告窗，展示版本对比、安装包大小与完整更新日志，提供「立即更新」与「稍后更新」两个选项。
+- **黑话 / 外号确定性归一化（`SYNONYM_MAP`）与严格 PoE2 知识边界**
+  - 在 `agent_demo.py` 新增 `SLANG_EXACT_MAP` / `SLANG_SUBSTR_MAP`（覆盖 `削切/切 → 消减预兆`、`尿布头 → 靛蓝之冠`、`大血甲 → 冈姆的壮志`、`女王衣 → 阿兹里的威权`、`黑鸡爪 → 幻梦者之掌`、`狼头 → 極地之嗥`、`独创 → 奇思妙想` 等 35+ 组常用外号），接入全检索入口与 System Prompt，并严格禁止 AI 联想或引用 PoE1 内容。
 
 ### 重构
 - `tests/test_knowledge_base.py` 瘦身：结构不变量移交 `data_health`，测试只断言「零 error」+ 保留查询索引类行为用例。

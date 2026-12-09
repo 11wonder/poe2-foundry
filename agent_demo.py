@@ -41,6 +41,99 @@ CUSTOM_LOGIC_PATH = ROOT / "output" / "custom_logic.md"
 SETTINGS_PATH = ROOT / "output" / "runtime_settings.json"
 DOC_PATH = ROOT / "output" / "md" / "00_词缀数据说明.md"
 
+# 确定性黑话 / 外号 / 简繁同义词归一化（仅精确整词匹配的短词，避免误伤长词）
+SLANG_EXACT_MAP: dict[str, str] = {
+    "切": "消减预兆",
+    "瓦": "腐化",
+    "mom": "心灵升华",
+    "eb": "异能魔力",
+    "es": "能量护盾",
+}
+
+# 确定性黑话 / 外号 / 台服词映射（单次正则按长度降序匹配，避免嵌套替换）
+SLANG_SUBSTR_MAP: dict[str, str] = {
+    # 工艺 / 预兆
+    "削切预兆": "消减预兆",
+    "削切": "消减预兆",
+    # 暗金外号
+    "尿布头": "靛蓝之冠",
+    "大血甲": "冈姆的壮志",
+    "球杖": "阿多尼娅的自我",
+    "银叉": "符文猎手的呼唤",
+    "寡妇弓": "遗孀之雹",
+    "小鸟弓": "骤雨之弦",
+    "帝王杖": "暗影的重负",
+    "女王杖": "阿兹里的统治",
+    "狼杖": "森林灵像",
+    "黑鸡爪": "幻梦者之掌",
+    "鸡爪": "神圣之火",
+    "大脸手": "毁面者",
+    "中毒手": "毒疫之指",
+    "女王手": "阿兹里的捷思",
+    "智手": "智行之手",
+    "偷盾手": "精华收割器",
+    "雷弹项链": "暴风之语",
+    "百属": "均衡之符",
+    "卡戒": "卡兰德之触",
+    "火花项链": "烈火繁花",
+    "冰花项链": "黄昏花瓣",
+    "狼头": "極地之嗥",
+    "极地之嗥": "極地之嗥",
+    "盛怒手": "死神铰链",
+    "扑杀手": "恐惧之翼",
+    "药水衣": "幻梦曲",
+    "华服": "无生之辱",
+    "女王衣": "阿兹里的威权",
+    "精魂法器": "明光丝缕",
+    "打宝箭袋": "卡迪罗的赌局",
+    "独创": "奇思妙想",
+    "分叉矛": "纠缠之舌",
+    "神巅矛": "天选之人",
+    "女王矛": "阿兹里的蔑视",
+    # 机制 / 台服常用词
+    "撲殺": "终结",
+    "扑杀": "终结",
+    "爆伤": "暴击伤害",
+}
+
+_SLANG_SUBSTR_LOWER: dict[str, str] = {k.lower(): v for k, v in SLANG_SUBSTR_MAP.items()}
+_SLANG_SUBSTR_RE = re.compile(
+    "|".join(re.escape(k) for k in sorted(SLANG_SUBSTR_MAP, key=len, reverse=True)),
+    re.IGNORECASE,
+)
+
+
+def normalize_query_text(text: str) -> str:
+    """将单个检索词或短语中的玩家黑话、外号及简繁异体归一化为库内标准词。"""
+    s = (text or "").strip()
+    if not s:
+        return ""
+    exact = SLANG_EXACT_MAP.get(s.lower())
+    if exact:
+        return exact
+    return _SLANG_SUBSTR_RE.sub(lambda m: _SLANG_SUBSTR_LOWER[m.group(0).lower()], s)
+
+
+def normalize_keywords(keywords: list[str] | None) -> list[str]:
+    """对关键词列表逐项执行黑话/外号归一化。"""
+    out: list[str] = []
+    for kw in keywords or []:
+        norm = normalize_query_text(kw)
+        if norm:
+            out.append(norm)
+    return out
+
+
+def format_slang_prompt_block() -> str:
+    """生成注入 System Prompt 的黑话/外号权威映射表，防止模型凭 PoE1 记忆自行猜测。"""
+    pairs = [f"{k}→{v}" for k, v in SLANG_EXACT_MAP.items()]
+    pairs.extend(f"{k}→{v}" for k, v in SLANG_SUBSTR_MAP.items())
+    return (
+        "\n\n## PoE2 玩家外号与黑话权威映射（严禁自行脑补或联想 1 代外号！必须严格按此表并用标准名查库）\n"
+        + "；".join(pairs)
+        + "\n"
+    )
+
 DEFAULT_RUNTIME_SETTINGS = {
     # —— 模型 / 请求层（设置中心 → 模型与 API）——
     # context_window：模型真实能吃下的 token 数，用来裁剪历史与工具结果（不是 API 参数，只是本地预算）
@@ -517,7 +610,7 @@ class ModDatabase:
         limit: int = 35,
     ) -> dict:
         """检索 1,764 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         g_filter = (group or "").strip()
         c_filter = (category or "").strip()
         matched = []
@@ -578,7 +671,7 @@ class ModDatabase:
         limit: int = 60,
     ) -> dict:
         """检索全量 337 条瓦尔宝珠被腐化附魔（31 个装备与珠宝部位，普通/魔法/稀有/暗金通用）。"""
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         c_filter = (category or "").strip()
         g_filter = (group or "").strip()
         matched = []
@@ -618,7 +711,7 @@ class ModDatabase:
         limit: int = 40,
     ) -> dict:
         """检索 PoE2 常规工艺物品（蜕变/点金/富豪/增幅/崇高/剥离/混沌/亵渎骨头及 27 种做装预兆）。"""
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         c_filter = (category or "").strip()
         matched = []
         for c in self.crafting:
@@ -653,7 +746,7 @@ class ModDatabase:
         limit: int = 30,
     ) -> dict:
         """检索液化情感涂油配方（874 条核心天赋，含 17 条涂油专属天赋），支持按天赋名/效果或按情感材料反查。"""
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         emos = [e.lower() for e in (emotions or []) if e]
         matched = []
         for a in self.anoints:
@@ -731,7 +824,7 @@ class ModDatabase:
         limit: int = 30,
     ) -> dict:
         """检索天赋树节点（基石/核心/小天赋/升华/珠宝插槽），重要大点优先排前。"""
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         type_rank = {"基石天赋": 5, "核心天赋": 4, "升华天赋": 3, "珠宝插槽": 2, "专精": 1, "小天赋": 0}
         hits = []
         for n in self.passive_valid_list:
@@ -981,7 +1074,7 @@ class ModDatabase:
         limit<=0 表示返回全部命中（技能页一次铺完整个库）；
         compact=True 时只回列表卡片需要的字段（等级表/Supported By 交给详情接口）。
         """
-        kws = [k.lower() for k in (keywords or []) if k]
+        kws = [k.lower() for k in normalize_keywords(keywords)]
         if isinstance(tags, str):
             tag_list = [t for t in re.split(r"[,，\s]+", tags) if t]
         else:
@@ -1159,7 +1252,7 @@ class ModDatabase:
         }
 
     def search_keywords(self, query: str, limit: int = 15) -> dict:
-        q = (query or "").strip().lower()
+        q = normalize_query_text(query).lower()
         exact, partial = [], []
         for kw in self.keywords:
             aliases = [a.lower() for a in (kw.get("aliases") or [kw.get("name", "")])]
@@ -1205,8 +1298,10 @@ class ModDatabase:
         limit_uniques = limit_uniques if limit_uniques is not None else rs["limit_mech_uniques"]
         limit_mods = limit_mods if limit_mods is not None else rs["limit_mech_mods"]
         limit_skills = limit_skills if limit_skills is not None else rs["limit_mech_skills"]
-        stat_terms = self.SYNONYM_MAP.get(core_stat.strip(), [core_stat.strip()])
-        goal_terms = self.SYNONYM_MAP.get(goal.strip(), [goal.strip()]) if goal else []
+        stat_key = normalize_query_text(core_stat)
+        goal_key = normalize_query_text(goal) if goal else ""
+        stat_terms = self.SYNONYM_MAP.get(stat_key, [stat_key])
+        goal_terms = self.SYNONYM_MAP.get(goal_key, [goal_key]) if goal_key else []
         mech_patterns = [
             ("缩放型", ["每"]),
             ("转化/附加型", ["相当于", "等同", "转化为", "附加", "造成"]),
@@ -1381,7 +1476,7 @@ class ModDatabase:
     ) -> dict:
         """检索传奇（暗金）装备，优先把所有关键词命中在同一条词缀内的装备排在最前面。"""
         matched = []
-        kws_lower = [kw.lower() for kw in (keywords or []) if kw]
+        kws_lower = [kw.lower() for kw in normalize_keywords(keywords)]
         ex_lower = [kw.lower() for kw in (exclude_keywords or []) if kw]
 
         for u in self.uniques:
@@ -1448,11 +1543,12 @@ class ModDatabase:
         limit: int = 80,
     ) -> dict:
         """按条件精确检索词缀，并按「来源/前后缀/词条文本」合并装备分类，避免刷屏。"""
+        norm_kws = normalize_keywords(keywords)
         results = []
         for m in self.mods:
             text = m["text"]
             searchable = f"{text} {m['name']} {' '.join(m['mod_family'])} {' '.join(m['tags'])}"
-            if keywords and not all(kw in searchable for kw in keywords):
+            if norm_kws and not all(kw in searchable for kw in norm_kws):
                 continue
             if exclude_keywords and any(kw in text for kw in exclude_keywords):
                 continue
@@ -2082,13 +2178,17 @@ def build_system_prompt(concise: bool = True) -> str:
     )
     return (
         "你是《流放之路2》（PoE2）装备词缀与传奇（暗金）装备专家助手。\n"
-        "你必须严格通过工具查询本地数据库来回答问题，严禁凭记忆编造词缀数值、部位、等级、概率或暗金效果。\n"
+        "【核心铁律】你只能基于本地 PoE2 数据库工具的真实查询结果回答问题：\n"
+        "- 严禁凭模型记忆编造词缀数值、部位、等级、概率或暗金效果；\n"
+        "- **严禁提及、对比、联想或引用《流放之路 1》（PoE1）的任何内容**（不要说“源自 PoE1”“PoE1 经典暗金的延续”等），PoE2 与 PoE1 是完全独立的两款游戏；\n"
+        "- 本地数据库未查到的内容，直接如实回答「本地 PoE2 数据库中未找到相关记录」，绝不用外部记忆补全。\n"
         "回答原则：\n"
         "1. **严格紧扣用户提问范围**：用户只问「技能」时，只查只答技能/精神增益/辅助宝石（调用 `search_mechanism` 时传 `scope='skills'`），不要主动列出装备和暗金；用户只问「装备」时，只查只答装备与暗金（传 `scope='equipment'`），不要主动扯无关技能。\n"
         "2. 当用户问「堆叠某属性换取输出/防御」「A 转化/缩放成 B」类机制问题时，必须优先调用 `search_mechanism` 一次性拿全确定性清单，不得遗漏重点命中项。\n"
         "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
         "4. **禁止在回复中输出任何 Markdown 图片语法（`![...](...)`）**——右侧图鉴面板会自动联动展示高清装备/技能卡片和图标，正文只需写准确的中文装备名/技能名即可（前端会自动把名称渲染成可点击跳转链接）。\n"
         f"{style_rule}"
+        f"{format_slang_prompt_block()}"
         f"{logic_block}\n"
         "以下是普通/稀有装备词缀数据库的完整规则说明：\n"
         "---\n"

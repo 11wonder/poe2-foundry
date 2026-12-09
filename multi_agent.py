@@ -23,6 +23,7 @@ from agent_demo import (
     clip_tool_result,
     context_budget,
     dispatch_tool,
+    format_slang_prompt_block,
     load_runtime_settings,
     prepare_messages,
     shrink_messages_to_budget,
@@ -71,9 +72,11 @@ def build_expert_prompt(expert_key: str, concise: bool = True, for_multi: bool =
         )
     )
     common_rules = (
-        "严格通过工具查询本地数据库作答，严禁凭记忆编造数值、公式、装备名或技能名。\n"
+        "【核心铁律】只能基于本地 PoE2 数据库工具的真实查询结果作答，严禁凭记忆编造数值、公式、装备名或技能名。\n"
+        "**严禁提及、对比、联想或引用《流放之路 1》（PoE1）的任何内容**（不要提“PoE1 延续/老暗金”等）；数据库未查到就直接说明未收录，绝不用外部记忆补全。\n"
         "禁止输出任何 Markdown 图片语法（`![...](...)`）。\n"
         f"{brevity}"
+        f"{format_slang_prompt_block()}"
     )
 
     if expert_key == "mechanism":
@@ -391,7 +394,7 @@ def synthesize_reports(
         "你是《流放之路2》（PoE2）多专家系统的**主控构筑师**。\n"
         "下面是几位领域专家分别查询本地数据库后提交的报告。请基于这些**真实查库事实**，为用户整合出一份无冲突、可落地的最终回答。\n"
         "要求：\n"
-        "1. 严禁编造专家报告中未出现的数值、装备名或技能名。\n"
+        "1. 严禁编造专家报告中未出现的数值、装备名或技能名；**严禁提及、联想或引用《流放之路 1》（PoE1）的任何内容**，只基于 PoE2 本地查库事实作答。\n"
         "2. 主动交叉校验冲突/门槛（如偷取上限、魔力消耗、护甲只防物理等）。\n"
         "3. 禁止输出任何 Markdown 图片语法（`![...](...)`），直接写准确中文装备名/技能名（右侧图鉴会自动联动展示）。\n"
         f"{brevity_rule}"

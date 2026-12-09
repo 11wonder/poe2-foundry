@@ -14,8 +14,9 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Local scraper HTML cache
+# Local scraper HTML cache & release archives
 cache/
+dist/
 
 # Local IDE / Editor
 .vscode/
