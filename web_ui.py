@@ -132,7 +132,11 @@ def get_passive_payload() -> dict:
             flavour = n.get("flavour_text") or []
             if flavour:
                 item["f"] = flavour
-            anoint = DB.anoints_by_name.get(n.get("name", ""))
+            node_name = n.get("name", "")
+            anoint = DB.anoints_by_name.get(node_name)
+            if not anoint and "(" in node_name and node_name.endswith(")"):
+                cn_part = node_name.rsplit("(", 1)[-1][:-1].strip()
+                anoint = DB.anoints_by_name.get(cn_part)
             if anoint:
                 item["a"] = anoint["recipe_str"]
             nodes_out[nid] = item

@@ -30,6 +30,53 @@ class TreeScraperTests(unittest.TestCase):
         # 兜底版本同样要能拼出合法地址，断网时脚本仍可跑旧缓存
         self.assertIn(scraper.DEFAULT_VERSION, scraper.tree_data_url(scraper.DEFAULT_VERSION))
 
+    def test_ggg_url_and_bilingual_formatting(self):
+        url = scraper.ggg_raw_url("1.0.0", "data.json")
+        self.assertIn("grindinggear/poe2-skilltree-export/1.0.0/data.json", url)
+        self.assertEqual(scraper._format_bilingual("Heat of the Forge", "锻炉的热浪"), "Heat of the Forge(锻炉的热浪)")
+        self.assertEqual(scraper._format_bilingual("Heat of the Forge", ""), "Heat of the Forge")
+
+    def test_clean_stat_strips_ggg_markup(self):
+        self.assertEqual(
+            scraper.clean_stat("Grants Skill: <underline>{Fire Spell on Hit}"),
+            "Grants Skill: Fire Spell on Hit",
+        )
+        self.assertEqual(
+            scraper.clean_stat("20% increased [Fire] Damage with [Spell|Spells]"),
+            "20% increased Fire Damage with Spells",
+        )
+
+    def test_translate_stat_line_preserves_numbers(self):
+        tpl_map = {
+            "{}% increased Fire Damage": "火焰伤害提高 {}%",
+            "{} to Maximum Darkness": "+{} 最大黑暗值",
+        }
+        cn1, ok1 = scraper.translate_stat_line("15% increased Fire Damage", tpl_map)
+        self.assertTrue(ok1)
+        self.assertEqual(cn1, "火焰伤害提高 15%")
+        cn2, ok2 = scraper.translate_stat_line("+25 to Maximum Darkness", tpl_map)
+        self.assertTrue(ok2)
+        self.assertEqual(cn2, "+25 最大黑暗值")
+
+    def test_build_atlas_from_ggg_sprites(self):
+        skills = {
+            "frames": {
+                "normalActive:Art/A.png": {"frame": {"x": 1, "y": 2, "w": 34, "h": 34}},
+                "notableActive:Art/A.png": {"frame": {"x": 10, "y": 20, "w": 49, "h": 49}},
+            }
+        }
+        frames = {
+            "frames": {
+                "frame:NotableFrameAllocated": {"frame": {"x": 5, "y": 6, "w": 50, "h": 50}},
+            }
+        }
+        atlas = scraper.build_atlas_from_ggg(skills, frames, "1.0.0")
+        self.assertEqual(atlas["version"], "1.0.0")
+        self.assertEqual(atlas["index"]["Art/A.png"], 0)
+        self.assertEqual(atlas["icons"][0]["n"], [1, 2, 34, 34])
+        self.assertEqual(atlas["icons"][0]["t"], [10, 20, 49, 49])
+        self.assertEqual(atlas["frames"]["NotableFrameAllocated"], [5, 6, 50, 50])
+
 
 if __name__ == "__main__":
     unittest.main()

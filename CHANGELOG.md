@@ -2,6 +2,24 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.1.3] - 2026-12-11
+
+天赋树升级至 GGG 官方 `1.0.0`（含决斗者 / 暗影等新升华），配套全量双语节点名、中文词条翻译与规划器顶部机翻声明。
+
+### 新增与更新
+- **天赋树数据与图集升级至 GGG 官方 `1.0.0`**（数据源：`grindinggear/poe2-skilltree-export` tag `1.0.0`）
+  - 重建 `output/passive_tree/` 全量离线图与索引：**5,421** 有效节点 / **5,592** 总节点 / **6,604** 条无向边（含 `Duelist(决斗者)` 的 `Master at Arms(武器大师)` / `Knight(骑士)`、`Shadow(暗影)` 的 `Assassin(刺客)` / `Infiltrator(渗透者)` 等新升华）。
+  - 同步更新本地离线图集 `assets/skills.webp` 与 `assets/frame.webp`（663 个图标 / 40 个边框），适配 GGG 1.0.0 `skills.json` / `frame.json` 与 `connections[].to`、`ascendancyId` 等新结构。
+- **全量双语节点名 + 中文词条翻译（`ggg_en_to_cn_dict.json`）**
+  - 节点名称统一格式化为 **`英文(中文)`**：5,006 个同 ID 节点优先复用 0.5 官方中文译名，其余 216 个 1.0.0 新增唯一节点名全部补齐中文翻译。
+  - 全部 **6,443** 条天赋词条文本完成中文翻译（84.9% 通过 0.5 数值模板精确回填 1.0.0 数值，其余 572 条新增词条模板全部补齐，未命中数为 `0`）。
+  - `class_starts` 同时注册英文、中文与双语别名，AI 与规划器中英文算点、搜索与涂油匹配（`web_ui.py` 兼容括号内中文名）均可正常联动。
+- **天赋树页顶部机翻声明（`web_ui.html`）**
+  - 在天赋规划器顶部新增 Obsidian Foundry 风格提示条（`.tree-mt-notice`，无 Emoji）：当图数据带 `meta.machine_translated` 时自动显示「当前为 GGG 1.0.0 英文源 + 0.5 参考对照与机器翻译，不一定完全准确」声明；后续切回官方中文源时自动隐藏。
+- **抓取脚本双源支持与回归测试**
+  - `scrape_poe2db_tree.py` 新增 `--source ggg` 与 `--source poe2db` 双源切换（保留本地 `raw_tree_cn.json` 作为参考库），后续可一键刷新 GGG 新 tag，或待 poe2db 上线 1.0 中文后一键切回官方中文。
+  - `tests/test_tree_scraper.py` 新增 4 项单测，覆盖 GGG 图集解析、双语格式化、`<underline>` / `[Tag]` 清洗与词条数值模板翻译。
+
 ## [0.1.2] - 2026-12-09
 
 天赋规划器（参考 [poe2db passive-skill-tree](https://poe2db.tw/cn/passive-skill-tree/)）+ 技能页全量列表与标签筛选 + 工程地基（回归测试 + 启动健壮性 + 传输体积 + 数据自检）。
