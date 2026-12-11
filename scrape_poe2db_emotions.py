@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-抓取 poe2db.tw/cn/Liquid_Emotions 的全部液化情感（27 种）与涂油天赋配方（875 普通核心 + 17 涂油专属核心）。
+抓取 poe2db.tw/cn/Liquid_Emotions 的全部液化情感（27 种）与涂油天赋配方（939 普通核心 + 18 涂油专属核心）。
 
 输出到 output/liquid_emotions/：
   - poe2_emotions.jsonl : 27 种液化情感物品及其引路石/地图附魔效果、图标
-  - poe2_anoints.jsonl  : 892 条项链涂油配方（天赋名、是否仅涂油专属、3 瓶液化情感配方、完整天赋效果）
+  - poe2_anoints.jsonl  : 957 条项链涂油配方（天赋名、是否仅涂油专属、3 瓶液化情感配方、完整天赋效果）
   - images/             : 27 张液化情感图标
   - md/液化情感涂油配方.md
 """
@@ -29,6 +29,7 @@ IMG_DIR = OUT_DIR / "images"
 MD_DIR = OUT_DIR / "md"
 EMOTIONS_JSONL = OUT_DIR / "poe2_emotions.jsonl"
 ANOINTS_JSONL = OUT_DIR / "poe2_anoints.jsonl"
+OVERLAY_FILE = OUT_DIR / "cn_overlay.json"
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -130,7 +131,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         list(ex.map(lambda t: download_img(t[0], t[1]), img_tasks))
 
-    # 2. 解析全部涂油天赋配方（先扫涂油专属 17 条，再扫全部 875 条，保证 anoint_only 标记准确）
+    # 2. 解析全部涂油天赋配方（先扫涂油专属 18 条，再扫全部 939 条，保证 anoint_only 标记准确）
     anoints = []
     seen_slugs = set()
     for tid, is_only in [("液化情感OnlyPassives", True), ("液化情感Passives", False)]:
@@ -154,6 +155,8 @@ def main():
             stats = [clean_inline(x) for x in re.findall(r'<div class="implicitMod">(.*?)</div>', card, re.S)]
             stats = [st for st in stats if st]
 
+            stats = [st for st in stats if not re.search(r"\[\s*-?\d+\s*\]$", st)]
+
             anoints.append(OrderedDict(
                 slug=slug,
                 name=name,
@@ -166,6 +169,21 @@ def main():
                 stats=stats,
                 url=f"{BASE}/cn/{slug}",
             ))
+
+    # 套用中文译制表（名称/词条）
+    if OVERLAY_FILE.exists():
+        overlay = json.loads(OVERLAY_FILE.read_text(encoding="utf-8"))
+        names_map = overlay.get("names") or {}
+        stats_map = overlay.get("stats") or {}
+        fixed = 0
+        for a in anoints:
+            if names_map.get(a["slug"]):
+                a["name"] = names_map[a["slug"]]
+                fixed += 1
+            if stats_map.get(a["slug"]) is not None:
+                a["stats"] = list(stats_map[a["slug"]])
+                fixed += 1
+        print(f"已套用中文译制表：{fixed} 处")
 
     with open(EMOTIONS_JSONL, "w", encoding="utf-8") as f:
         for e in emotions:

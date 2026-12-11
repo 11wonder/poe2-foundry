@@ -3,8 +3,9 @@
 抓取 poe2db.tw/cn/Unique_item 的全部传奇装备数据与图片。
 
 用法:
-  python3 scrape_poe2db_uniques.py fetch   # 下载页面与全部装备图片（需要联网）
-  python3 scrape_poe2db_uniques.py build   # 解析缓存，生成 JSONL 和 Markdown
+  python3 scrape_poe2db_uniques.py fetch    # 下载页面与全部装备图片（需要联网）
+  python3 scrape_poe2db_uniques.py build    # 解析缓存，生成 JSONL 和 Markdown（自动套用中文译制表）
+  python3 scrape_poe2db_uniques.py overlay  # 不联网，对已有 JSONL 重新套用 output/uniques/cn_overlay.json
 """
 from __future__ import annotations
 
@@ -26,6 +27,14 @@ CACHE_FILE = ROOT / "cache" / "Unique_item.html"
 OUT_DIR = ROOT / "output" / "uniques"
 IMG_DIR = OUT_DIR / "images"
 MD_DIR = OUT_DIR / "md"
+JSONL_PATH = OUT_DIR / "poe2_uniques.jsonl"
+OVERLAY_FILE = OUT_DIR / "cn_overlay.json"
+PATCH_FILE = OUT_DIR / "patch_0_4.json"  # 0.4 传奇重做/平衡补丁（编年史尚未跟进，按官方补丁说明覆盖）
+SKILLS_JSONL = ROOT / "output" / "skills" / "poe2_skills.jsonl"
+
+# 编年史会在词缀末尾输出引擎内部标记（如 `use thunderfist art variation [1]`），
+# 与 scrape_poe2db_details.py 的过滤口径保持一致，构建时直接剔除。
+TRAILING_ENGINE_RE = re.compile(r"\[\s*-?\d+\s*\]$")
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -184,6 +193,50 @@ def parse_all(page_html: str) -> list[dict]:
     return all_items
 
 
+def load_overlay() -> dict:
+    if not OVERLAY_FILE.exists():
+        return {}
+    return json.loads(OVERLAY_FILE.read_text(encoding="utf-8"))
+
+
+def apply_overlay(items: list[dict]) -> list[dict]:
+    """用人工译制表补齐 /cn/ 缺失的中文，并剔除引擎内部标记行。"""
+    overlay = load_overlay()
+    names = overlay.get("names") or {}
+    skills = overlay.get("skills") or {}
+    strings = overlay.get("strings") or {}
+    drops = set(overlay.get("drop") or [])
+    if not overlay:
+        return items
+
+    def fix(text: str) -> str:
+        return strings.get(text, text)
+
+    for it in items:
+        name = names.get(it.get("slug", ""))
+        if name:
+            it["name"] = name
+        it["base_type"] = fix(it.get("base_type") or "")
+        it["item_class"] = fix(it.get("item_class") or "")
+        for key in ("implicit_mods", "explicit_mods", "cultivated_mods", "properties", "detailed_properties"):
+            if key not in it:
+                continue
+            kept = []
+            for mod in it[key]:
+                if mod in drops or TRAILING_ENGINE_RE.search(mod):
+                    continue
+                kept.append(fix(mod))
+            it[key] = kept
+        if "granted_skills" in it:
+            granted = []
+            for g in it["granted_skills"] or []:
+                g = dict(g)
+                g["name"] = skills.get(g.get("slug", ""), fix(g.get("name") or ""))
+                granted.append(g)
+            it["granted_skills"] = granted
+    return items
+
+
 def cmd_fetch():
     CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
@@ -235,16 +288,7 @@ def cmd_fetch():
             print(f"  - {fn}: {err}")
 
 
-def cmd_build():
-    if not CACHE_FILE.exists():
-        raise FileNotFoundError(f"请先运行 fetch：{CACHE_FILE}")
-    page_html = CACHE_FILE.read_text(encoding="utf-8")
-    items = parse_all(page_html)
-
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    MD_DIR.mkdir(parents=True, exist_ok=True)
-
-    # 检查图片实际存在情况
+def _mark_images(items: list[dict]) -> int:
     img_ok = 0
     for it in items:
         if it["image_file"]:
@@ -252,14 +296,17 @@ def cmd_build():
                 img_ok += 1
             else:
                 it["image_downloaded"] = False
+    return img_ok
 
-    # 写 JSONL
-    jsonl_path = OUT_DIR / "poe2_uniques.jsonl"
-    with open(jsonl_path, "w", encoding="utf-8") as f:
+
+def _write_jsonl(items: list[dict], path: Path = JSONL_PATH) -> None:
+    with open(path, "w", encoding="utf-8") as f:
         for it in items:
             f.write(json.dumps(it, ensure_ascii=False) + "\n")
 
-    # 按标签页分别写 Markdown
+
+def _write_markdown(items: list[dict]) -> None:
+    MD_DIR.mkdir(parents=True, exist_ok=True)
     by_tab: OrderedDict[str, list[dict]] = OrderedDict()
     for it in items:
         by_tab.setdefault(it["tab"], []).append(it)
@@ -304,7 +351,11 @@ def cmd_build():
             lines.append("")
         (MD_DIR / f"{tab}.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # 写索引 README
+
+def _write_readme(items: list[dict], img_ok: int) -> None:
+    by_tab: OrderedDict[str, list[dict]] = OrderedDict()
+    for it in items:
+        by_tab.setdefault(it["tab"], []).append(it)
     readme = [
         "# 流放之路2（PoE2）传奇装备数据集",
         "",
@@ -313,6 +364,8 @@ def cmd_build():
         f"- 传奇装备总数：{len(items)} 件（图片已下载 {img_ok} 张）",
         "- 结构化数据：`poe2_uniques.jsonl`",
         "- 图片目录：`images/`",
+        "- 中文译制表：`cn_overlay.json`（补齐编年史 /cn/ 未翻译的名称与词缀，并剔除引擎内部标记行）",
+        "- 0.4 补丁覆盖：`patch_0_4.json`（官方重做/平衡说明，编年史页面尚未跟进时以此为准）",
         "",
         "| 分类 | 数量 | Markdown 文件 |",
         "|---|---|---|",
@@ -321,7 +374,123 @@ def cmd_build():
         readme.append(f"| {tab} | {len(t_items)} | md/{tab}.md |")
     (OUT_DIR / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")
 
+
+def _apply_skill_overlay() -> int:
+    """把译制表里的技能名/描述同步到独立技能库（暗金自带技能的新增条目）。"""
+    overlay = load_overlay()
+    names = overlay.get("skills") or {}
+    strings = overlay.get("skill_strings") or {}
+    if not (names or strings) or not SKILLS_JSONL.exists():
+        return 0
+    recs = [
+        json.loads(ln)
+        for ln in SKILLS_JSONL.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    changed = 0
+    for rec in recs:
+        if names.get(rec.get("slug")):
+            rec["name"] = names[rec["slug"]]
+            changed += 1
+        for key in ("description", "type_line"):
+            if rec.get(key) in strings:
+                rec[key] = strings[rec[key]]
+                changed += 1
+    SKILLS_JSONL.write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in recs) + "\n",
+        encoding="utf-8",
+    )
+    return changed
+
+
+def load_patch() -> dict:
+    if not PATCH_FILE.exists():
+        return {}
+    return json.loads(PATCH_FILE.read_text(encoding="utf-8"))
+
+
+def apply_patch(items: list[dict]) -> list[dict]:
+    """按 0.4 官方补丁说明覆盖传奇装备的名称/基底/需求等级/词缀。"""
+    patch = load_patch()
+    if not patch:
+        return items
+    applied = 0
+    for it in items:
+        entry = patch.get(it.get("slug", ""))
+        if not entry:
+            continue
+        applied += 1
+        if entry.get("name"):
+            it["name"] = entry["name"]
+        if entry.get("base_type"):
+            it["base_type"] = entry["base_type"]
+        if entry.get("req_level") is not None:
+            it["req_level"] = entry["req_level"]
+        if entry.get("explicit_mods") is not None:
+            it["explicit_mods"] = list(entry["explicit_mods"])
+        mods = it.get("explicit_mods") or []
+        for frag in entry.get("remove") or []:
+            mods = [m for m in mods if frag not in m]
+        for old, new in entry.get("replace") or []:
+            mods = [(new if old in m else m) for m in mods]
+        for line in entry.get("add") or []:
+            if line not in mods:
+                mods.append(line)
+        if mods:
+            it["explicit_mods"] = mods
+        cult = list(it.get("cultivated_mods") or [])
+        for frag in entry.get("cultivated_remove") or []:
+            cult = [m for m in cult if frag not in m]
+        for old, new in entry.get("cultivated_replace") or []:
+            cult = [(new if old in m else m) for m in cult]
+        for line in entry.get("cultivated_add") or []:
+            if line not in cult:
+                cult.append(line)
+        if cult or entry.get("cultivated_add") or entry.get("cultivated_remove"):
+            it["cultivated_mods"] = cult
+        if entry.get("note"):
+            it["patch_note"] = entry["note"]
+        if entry.get("drop_note"):
+            it["drop_note"] = entry["drop_note"]
+    if applied:
+        print(f"已套用 0.4 传奇补丁：{applied} 件")
+    return items
+
+
+def cmd_build():
+    if not CACHE_FILE.exists():
+        raise FileNotFoundError(f"请先运行 fetch：{CACHE_FILE}")
+    page_html = CACHE_FILE.read_text(encoding="utf-8")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    items = apply_patch(apply_overlay(parse_all(page_html)))
+
+    img_ok = _mark_images(items)
+    _write_jsonl(items)
+    _write_markdown(items)
+    _write_readme(items, img_ok)
+    _apply_skill_overlay()
     print(f"构建完成：{len(items)} 件传奇装备，图片就绪 {img_ok} 张 -> {OUT_DIR}")
+
+
+def cmd_overlay():
+    """对已构建的 JSONL 补应用中文译制表（联网抓取后再跑一次即可保持中文）。"""
+    if not JSONL_PATH.exists():
+        raise FileNotFoundError(f"请先运行 build：{JSONL_PATH}")
+    items = [
+        json.loads(ln)
+        for ln in JSONL_PATH.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    before = {it["slug"]: it["name"] for it in items}
+    items = apply_patch(apply_overlay(items))
+    renamed = sum(1 for it in items if before.get(it["slug"]) != it["name"])
+
+    img_ok = _mark_images(items)
+    _write_jsonl(items)
+    _write_markdown(items)
+    _write_readme(items, img_ok)
+    touched = _apply_skill_overlay()
+    print(f"已应用中文译制表：改名 {renamed} 件，共 {len(items)} 件（技能库同步 {touched} 处）-> {JSONL_PATH}")
 
 
 if __name__ == "__main__":
@@ -330,5 +499,7 @@ if __name__ == "__main__":
         cmd_fetch()
     elif cmd == "build":
         cmd_build()
+    elif cmd == "overlay":
+        cmd_overlay()
     else:
         print(__doc__)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-抓取全部 958 个技能/辅助宝石的编年史详情页（poe2db.tw/cn/<slug>），提取：
+抓取全部 1119 个技能/辅助宝石的编年史详情页（poe2db.tw/cn/<slug>），提取：
   - Level Effect 等级数值表（1—40 级每级需求、消耗、伤害/投射物等全部列）
   - Recommended Support Gems 推荐辅助宝石（按等阶）
   - Supported By（主动技能可连的全部辅助宝石列表）
@@ -26,6 +26,8 @@ BASE = "https://poe2db.tw"
 ROOT = Path(__file__).resolve().parent
 SKILLS_JSONL = ROOT / "output" / "skills" / "poe2_skills.jsonl"
 DETAIL_CACHE = ROOT / "cache" / "gem_pages"
+ALTQ_URL = BASE + "/cn/Advanced_Thaumaturgy"
+ALTQ_CACHE = DETAIL_CACHE / "_Advanced_Thaumaturgy.html"
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -146,6 +148,67 @@ def parse_detail_page(raw: str) -> dict:
     }
 
 
+def parse_altq_page(raw: str) -> dict:
+    """解析「奇术深造（Advanced Thaumaturgy）」品质总表：{slug: {quality, quality_slug, effects}}"""
+    quality, quality_slug = "", "Advanced_Thaumaturgy"
+    a = re.search(r'<h5 class="card-header">\s*[^<]*品质[^<]*</h5>', raw)
+    m_q = re.search(r'<a class="PassiveSkills"[^>]*href="([A-Za-z0-9_]+)"[^>]*>([^<]+)</a>', raw)
+    if m_q:
+        quality_slug, quality = m_q.group(1), clean_inline(m_q.group(2))
+
+    out: dict[str, dict] = {}
+    for card in raw.split('<div class="col"><div class="d-flex border-top rounded">')[1:]:
+        m_slug = re.search(r'href="/cn/([^"]+)"', card)
+        if not m_slug:
+            continue
+        slug = m_slug.group(1)
+        eff = re.search(r'<div class="secondaryQualityMod">(.*?)</div>', card, re.S)
+        effects = []
+        if eff:
+            for line in re.split(r'<br\s*/?>', eff.group(1)):
+                text = clean_inline(line)
+                if text:
+                    effects.append(text)
+        entry = out.setdefault(slug, {"quality": quality, "quality_slug": quality_slug, "effects": []})
+        for text in effects:
+            if text not in entry["effects"]:
+                entry["effects"].append(text)
+    return out
+
+
+def cmd_altq():
+    """把古灵升华的异品质（奇术深造）效果按 slug 写进技能库。"""
+    DETAIL_CACHE.mkdir(parents=True, exist_ok=True)
+    if not ALTQ_CACHE.exists() or ALTQ_CACHE.stat().st_size < 10000:
+        req = urllib.request.Request(ALTQ_URL, headers={"User-Agent": UA, "Referer": BASE + "/cn/Gem"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ALTQ_CACHE.write_bytes(r.read())
+    table = parse_altq_page(ALTQ_CACHE.read_text(encoding="utf-8", errors="replace"))
+
+    overlay_path = SKILLS_JSONL.parent / "cn_overlay.json"
+    overrides = {}
+    if overlay_path.exists():
+        overrides = json.loads(overlay_path.read_text(encoding="utf-8")).get("altq_effects") or {}
+        overrides.pop("_note", None)
+
+    gems = [json.loads(ln) for ln in SKILLS_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    hit = 0
+    for g in gems:
+        slug = g.get("slug", "")
+        entry = table.get(slug)
+        if entry:
+            if slug in overrides:
+                entry = dict(entry, effects=list(overrides[slug]))
+            g["alternate_qualities"] = [entry]
+            hit += 1
+        else:
+            g.pop("alternate_qualities", None)
+    with open(SKILLS_JSONL, "w", encoding="utf-8") as f:
+        for g in gems:
+            f.write(json.dumps(g, ensure_ascii=False) + "\n")
+    print(f"异品质回写完成：{hit}/{len(gems)} 个技能带有「{next(iter(table.values()))['quality'] if table else ''}」品质")
+
+
 def cmd_fetch():
     gems = [json.loads(ln) for ln in SKILLS_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
     slugs = [g["slug"] for g in gems if g.get("slug")]
@@ -194,5 +257,7 @@ if __name__ == "__main__":
         cmd_fetch()
     elif cmd == "build":
         cmd_build()
+    elif cmd == "altq":
+        cmd_altq()
     else:
-        print("Usage: python3 scrape_poe2db_gem_details.py fetch | build")
+        print("Usage: python3 scrape_poe2db_gem_details.py fetch | build | altq")

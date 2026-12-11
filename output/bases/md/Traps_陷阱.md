@@ -1,19 +1,28 @@
 # PoE2 底材图鉴：陷阱（双手武器）
 
-- 共 `13` 件底材 | 来源：`https://poe2db.tw/cn/Traps`
+- 共 `22` 件底材 | 来源：`https://poe2db.tw/cn/Traps`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
-| 黏土陷阱 | Clay Trap | 2 | Throw Time: 0.75 Sec；Detonation Type: Proximity | - |
-| 铁颚陷阱 | Clamping Trap | 6 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 破片陷阱 | Shrapnel Trap | 10 | Throw Time: 0.80 Sec；Detonation Type: Manual | - |
-| 古瓮陷阱 | Urn Trap | 16 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 熏香陷阱 | Incense Trap | 22 | Throw Time: 0.80 Sec；Detonation Type: Manual | 陷阱冷却回复速度提高 (20—30)% |
-| 利刃陷阱 | Bladed Trap | 27 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 飞镖陷阱 | Dart Trap | 33 | Throw Time: 0.80 Sec；Detonation Type: Manual | - |
-| 尖刺陷阱 | Spike Trap | 38 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 盘曲陷阱 | Coiled Trap | 45 | Throw Time: 0.80 Sec；Detonation Type: Manual | - |
-| 铅链陷阱 | Lead Trap | 49 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 纹章陷阱 | Medallion Trap | 52 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
-| 巧妙陷阱 | Intricate Trap | 56 | Throw Time: 0.80 Sec；Detonation Type: Manual | - |
-| 精工陷阱 | Refined Trap | 65 | Throw Time: 0.80 Sec；Detonation Type: Proximity | - |
+| 黏土陷阱 | Basket Trap | - | 物理伤害: 6-9；暴击率: 10%；每秒攻击次数: 1.8 | - |
+| 铁颚陷阱 | Clay Trap | 5 | 物理伤害: 8-14；暴击率: 10%；每秒攻击次数: 1.75 | - |
+| 破片陷阱 | Clamping Trap | 11 | 物理伤害: 11-20；暴击率: 10%；每秒攻击次数: 1.7 | 物理伤害可以造成定身 |
+| 古瓮陷阱 | Urn Trap | 16 | 物理伤害: 13-20；暴击率: 10%；每秒攻击次数: 1.75 | 获得技能: Release Toxins |
+| 熏香陷阱 | Brazier Trap | 21 | 物理伤害: 14.3-24.05；火焰伤害: 7.7-12.95；暴击率: 10%；每秒攻击次数: 1.65 | 你施加的点燃会扩散至 在 1.5 米范围内停留 0.5 秒的其他敌人身上 local weapon implicit hidden % base damage is fire [35] |
+| 利刃陷阱 | Bladed Trap | 26 | 物理伤害: 18-33；暴击率: 14%；每秒攻击次数: 1.75 | - |
+| 飞镖陷阱 | Spike Trap | 33 | 物理伤害: 21-43；暴击率: 10%；每秒攻击次数: 1.7 | 使用此武器进行穿刺的击中，穿刺次数 +1 |
+| 尖刺陷阱 | Conduit Trap | 38 | 物理伤害: 15-44.25；闪电伤害: 5-14.75；暴击率: 10%；每秒攻击次数: 1.75 | 获得技能: Conduit；local weapon implicit hidden % base damage is lightning [25] |
+| 盘曲陷阱 | Snare Trap | 45 | 物理伤害: 28-47；暴击率: 10%；每秒攻击次数: 1.7 | 诱捕击中的目标 |
+| 铅链陷阱 | Lead Trap | 48 | 物理伤害: 40-61；暴击率: 10%；每秒攻击次数: 1.5 | 陷阱重新武装时间为 4 秒 陷阱有 100% 溢出几率重新武装 |
+| 纹章陷阱 | Medallion Trap | 54 | 物理伤害: 34-56；暴击率: 12%；每秒攻击次数: 1.7 | - |
+| 巧妙陷阱 | Clockwork Trap | 57 | 物理伤害: 31-58；暴击率: 10%；每秒攻击次数: 1.8 | 陷阱投掷技能 +1 冷却时间次数 |
+| 精工陷阱 | Refined Trap | 61 | 物理伤害: 36-59；暴击率: 10%；每秒攻击次数: 1.7 | +1 陷阱上限 |
+| 捕兽陷阱 | Jaw Trap | 67 | 物理伤害: 39-73；暴击率: 10%；每秒攻击次数: 1.7 | 物理伤害可以造成定身 |
+| 陶罐陷阱 | Amphora Trap | 72 | 物理伤害: 46-69；暴击率: 10%；每秒攻击次数: 1.75 | 获得技能: Release Toxins |
+| 致命陷阱 | Lethal Trap | 74 | 物理伤害: 36-67；暴击率: 14%；每秒攻击次数: 1.75 | - |
+| 纵火陷阱 | Arsonists Trap | 75 | 物理伤害: 38.35-63.7；火焰伤害: 20.65-34.3；暴击率: 10%；每秒攻击次数: 1.65 | 你施加的点燃会扩散至 在 1.5 米范围内停留 0.5 秒的其他敌人身上 local weapon implicit hidden % base damage is fire [35] |
+| 钩索陷阱 | Hook Trap | 76 | 物理伤害: 40-67；暴击率: 10%；每秒攻击次数: 1.7 | 诱捕击中的目标 |
+| 重型陷阱 | Heavy Trap | 77 | 物理伤害: 59-88；暴击率: 10%；每秒攻击次数: 1.5 | 陷阱重新武装时间为 4 秒 陷阱有 100% 溢出几率重新武装 |
+| 杰作陷阱 | Masterwork Trap | 78 | 物理伤害: 43-71；暴击率: 10%；每秒攻击次数: 1.7 | +1 陷阱上限 |
+| 电流陷阱 | Voltaic Trap | 78 | 物理伤害: 25.5-76.5；闪电伤害: 8.5-25.5；暴击率: 10%；每秒攻击次数: 1.75 | 获得技能: Conduit；local weapon implicit hidden % base damage is lightning [25] |
+| 机械陷阱 | Mechanised Trap | 79 | 物理伤害: 41-75；暴击率: 10%；每秒攻击次数: 1.75 | 陷阱投掷技能 +1 冷却时间次数 |

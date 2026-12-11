@@ -331,6 +331,31 @@
   .skill-card-hdr { background: linear-gradient(180deg, #162B2E 0%, #111D20 100%); border-bottom: 1px solid rgba(90, 179, 172, 0.35); padding: 13px 16px; display: flex; align-items: center; gap: 14px; }
   .skill-card-hdr img { width: 52px; height: 52px; border-radius: var(--radius-sm); border: 1px solid rgba(90, 179, 172, 0.45); background: var(--bg-deep); }
   .skill-card-body { padding: 14px 16px; font-size: 13px; line-height: 1.62; display: flex; flex-direction: column; gap: 8px; }
+
+  /* 升华全景（立绘 + 树 + 悬停浮卡，按编年史样式） */
+  .asc-stage { position:relative; width:100%; max-width:980px; aspect-ratio:16/10; border:1px solid rgba(150,118,70,0.55); border-radius:var(--radius); overflow:hidden; background-color:#0b0d10; background-size:cover; background-position:center 32%; background-repeat:no-repeat; box-shadow:var(--shadow-elev); }
+  .asc-stage::after { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(circle at 50% 46%, rgba(6,8,10,0.18) 0%, rgba(6,8,10,0.62) 62%, rgba(6,8,10,0.82) 100%); }
+  .asc-stage svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; }
+  .asc-tree-node { position:absolute; z-index:2; transform:translate(-50%,-50%); border-radius:50%; cursor:pointer; background-repeat:no-repeat; background-color:rgba(10,12,15,0.55); box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.5); transition:box-shadow .15s ease, filter .15s ease; }
+  .asc-tree-node:hover { filter:brightness(1.2); box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(217,164,91,0.55); }
+  .asc-tree-node.is-notable { box-shadow:0 0 0 2px rgba(196,154,92,0.85), 0 2px 10px rgba(0,0,0,0.55); }
+  .asc-tree-node.is-start { box-shadow:0 0 0 2px #7fb6d9, 0 0 14px rgba(127,182,217,0.55); }
+  .asc-tip { position:absolute; z-index:6; width:min(404px, 84%); display:none; pointer-events:none; border:1px solid rgba(158,126,74,0.8); border-radius:3px; background:linear-gradient(180deg, rgba(22,19,14,0.985) 0%, rgba(10,10,11,0.985) 100%); box-shadow:0 14px 34px rgba(0,0,0,0.65); overflow:hidden; }
+  .asc-tip-title { text-align:center; padding:11px 18px; font-size:17.5px; color:var(--gold-strong); letter-spacing:0.05em; background:linear-gradient(180deg, rgba(38,31,20,0.96), rgba(16,13,9,0.96)); border-bottom:1px solid rgba(140,112,66,0.55); }
+  .asc-tip-meta { padding:11px 18px 0; color:#c1a273; font-size:12.5px; line-height:1.7; }
+  .asc-tip-meta b { color:#efe6d4; font-weight:600; }
+  .asc-tip-stats { padding:8px 18px 11px; color:#a9b6ff; font-size:13px; line-height:1.72; }
+  .asc-tip-foot { display:flex; justify-content:space-between; gap:12px; align-items:flex-end; padding:0 18px 12px; color:#8c8677; font-size:11.5px; }
+  .asc-tip-en { color:#c9b48a; font-style:italic; text-align:right; }
+  .asc-stage-meta { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; color:#b79a6a; font-size:12.5px; padding:12px 4px 0; max-width:980px; width:100%; }
+  .asc-stage-meta b { color:#eae2d2; font-weight:600; }
+
+  /* 升华沉浸层（全窗口，接近编年史整页效果） */
+  .asc-overlay { position:fixed; inset:0; z-index:90; display:none; background:rgba(6,7,9,0.88); }
+  .asc-overlay.show { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; }
+  .asc-overlay-bar { width:min(94vw,1480px); display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#b79a6a; font-size:13px; }
+  .asc-overlay-bar b { color:#efe6d4; font-weight:600; }
+  .asc-overlay-bar .btn { margin-left:auto; }
   .skill-section { width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
   .skill-sec-hdr { padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-weight: 600; color: var(--gold-strong); font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .level-table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
@@ -524,6 +549,11 @@
   .linked-chip-base:hover, .linked-chip-base.active { background: var(--gold); border-color: var(--gold); color: #111214; }
   .base-ref { color: var(--gold-strong); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(194, 155, 97, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
   .base-ref:hover { color: #111214; background: var(--gold); }
+  .linked-bar-passive { background: rgba(142, 162, 216, 0.08); border-color: rgba(142, 162, 216, 0.34); }
+  .linked-chip-passive { background: var(--bg-deep); border-color: rgba(142, 162, 216, 0.45); color: #A6B8E8; }
+  .linked-chip-passive:hover, .linked-chip-passive.active { background: rgba(142, 162, 216, 0.28); border-color: #A6B8E8; color: var(--text); }
+  .passive-ref { color: #A6B8E8; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(142, 162, 216, 0.55); cursor: pointer; padding: 0 2px; border-radius: 3px; }
+  .passive-ref:hover { color: var(--text); background: rgba(142, 162, 216, 0.24); }
 
   /* Markdown Prose Inside Assistant Replies */
   .md h1, .md h2, .md h3 { color: var(--gold-strong); margin: 12px 0 6px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
@@ -667,7 +697,7 @@
           <div class="example-card" onclick="askExample(this.innerText)">哪些装备能通过堆叠生命值获得输出？</div>
           <div class="example-card" onclick="askExample(this.innerText)">什么技能40级时候的伤害倍率最高？</div>
           <div class="example-card" onclick="askExample(this.innerText)">从魔巫起点同时点出异能魔力和心灵升华需要多少天赋点？</div>
-          <div class="example-card" onclick="askExample(this.innerText)">我想用大法师 + 献祭之心做一套电球 BD，帮我拆解机制、连线、装备和天赋路线</div>
+          <div class="example-card" onclick="askExample(this.innerText)">有什么办法尽可能的获得多的狂怒球并且不消耗狂怒球</div>
         </div>
       </div>
     </div>
@@ -1014,19 +1044,25 @@
           </div>
           <button class="btn btn-primary" style="height:33px" onclick="renderAscList()">筛选</button>
         </div>
-        <div style="font-size:12px;color:var(--muted)" id="asc-meta">共 23 个升华职业（点击卡片查看完整升华节点与前置依赖链）。</div>
+        <div style="font-size:12px;color:var(--muted)" id="asc-meta">共 27 个升华职业（点击卡片查看完整升华节点与前置依赖链）。</div>
         <div class="results-wrap">
           <div class="unique-grid" id="asc-grid"></div>
         </div>
       </div>
 
       <div class="detail-wrap" id="asc-detail-mode" style="display:none">
-        <div class="detail-topbar" style="max-width:680px">
+        <div class="detail-topbar" style="max-width:980px">
           <button class="btn" onclick="showAscList()">← 返回升华列表</button>
           <span style="font-size:12px;color:var(--muted)">按升华起点 BFS 深度与前置依赖排列</span>
         </div>
-        <div id="asc-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div>
+        <div id="asc-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:20px"></div>
       </div>
+    </div>
+
+    <!-- 升华沉浸层 -->
+    <div class="asc-overlay" id="asc-overlay" onclick="if(event.target===this)closeAscOverlay()">
+      <div class="asc-overlay-bar" id="asc-overlay-bar"></div>
+      <div id="asc-overlay-body"></div>
     </div>
 
     <!-- 6. 液化情感与涂油配方 -->
@@ -1408,6 +1444,14 @@ let UNIQUE_INDEX = [];     // [{name, slug, item_class}] sorted by name length d
 let UNIQUE_NAME_TO_SLUG = {};
 let SKILL_INDEX = [];      // [{name, slug, category}] sorted by name length desc
 let BASE_INDEX = [];       // [{name, slug, category}] sorted by name length desc
+let PASSIVE_INDEX = [];    // [{id, name, cn, en, type, asc}] keystones / notables / ascendancies
+const PASSIVE_STOPWORDS = new Set([
+  "力量", "敏捷", "智慧", "属性", "护甲", "闪避", "生命", "魔力", "精魂", "护盾",
+  "暴击", "攻击", "法术", "伤害", "抗性", "速度", "图腾", "战吼", "药剂", "穿刺",
+  "余震", "流血", "中毒", "点燃", "冰冻", "感电", "诅咒", "印记", "陷阱", "地雷",
+  "投射物", "近战", "召唤", "火焰", "冰霜", "闪电", "混沌", "物理", "元素", "格挡",
+  "重踏", "雪崩", "腐朽", "掠夺", "剑圣", "破灭", "巨剑", "战舞", "觅食者",
+]);
 const SKILL_STOPWORDS = new Set([
   "闪电", "冻结", "感电", "击退", "献祭", "奉献", "完美", "招架", "触电",
   "瘫痪", "脆弱", "腐蚀", "衰弱", "分叉", "穿刺", "齐射", "过载", "忠诚",
@@ -2030,6 +2074,9 @@ async function init() {
   BASE_INDEX = (cfg.base_index || [])
     .filter(x => x.name && x.name.length >= 3)
     .sort((a, b) => b.name.length - a.name.length);
+
+  PASSIVE_INDEX = (cfg.passive_index || [])
+    .filter(x => x.id && x.name);
 
   elUrl.value = localStorage.getItem("poe2_base_url") || cfg.default_base_url;
   elModel.value = localStorage.getItem("poe2_model") || cfg.default_model;
@@ -2753,6 +2800,7 @@ async function openSkillDetail(slug) {
         ${sk.description ? `<div style="color:#96d4a8;font-style:italic;padding-top:6px;border-top:1px solid #22303c">${escHtml(sk.description).replace(/\n/g, "<br/>")}</div>` : ""}
         ${(sk.explicit_mods || []).length ? `<div style="color:#8b9dff;padding-top:6px;border-top:1px solid #22303c">${sk.explicit_mods.map(m => "• " + escHtml(m)).join("<br/>")}</div>` : ""}
         ${(sk.quality_mods || []).length ? `<div style="color:var(--gold);padding-top:6px;border-top:1px solid #22303c"><strong>品质额外效果：</strong>${sk.quality_mods.map(m => escHtml(m)).join(" / ")}</div>` : ""}
+        ${(sk.alternate_qualities || []).length ? sk.alternate_qualities.map(q => `<div style="color:#b99bff;padding-top:6px;border-top:1px solid #22303c"><strong>${escHtml(q.quality)}（古灵升华异品质）：</strong>${(q.effects || []).map(m => escHtml(m)).join(" / ")}</div>`).join("") : ""}
       </div>
     </div>
 
@@ -3045,6 +3093,78 @@ function findMentionedBases(rawText, excludeNames) {
   return hits;
 }
 
+function findMentionedPassives(rawText, excludeNames) {
+  if (!rawText || !PASSIVE_INDEX.length) return [];
+  const ex = new Set(excludeNames || []);
+  const hits = [];
+  const seenId = new Set();
+  const seenMatch = new Set();
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  for (const item of PASSIVE_INDEX) {
+    if (seenId.has(item.id)) continue;
+    let matchText = "";
+    let idx = -1;
+
+    // 1. 优先匹配完整双语名（如 Chaos Inoculation(异灵之体)）
+    if (item.name && !ex.has(item.name) && !PASSIVE_STOPWORDS.has(item.name)) {
+      const i = rawText.indexOf(item.name);
+      if (i !== -1) { matchText = item.name; idx = i; }
+    }
+    // 2. 其次匹配中文名（如 异灵之体）
+    if (idx === -1 && item.cn && item.cn.length >= 2 && !ex.has(item.cn) && !PASSIVE_STOPWORDS.has(item.cn)) {
+      const i = rawText.indexOf(item.cn);
+      if (i !== -1) { matchText = item.cn; idx = i; }
+    }
+    // 3. 再次匹配英文名（长度 >= 5 且词边界匹配，避免误伤单词片段）
+    if (idx === -1 && item.en && item.en.length >= 5 && !ex.has(item.en)) {
+      const m = new RegExp(`(?<![A-Za-z])${escRe(item.en)}(?![A-Za-z])`).exec(rawText);
+      if (m) { matchText = item.en; idx = m.index; }
+    }
+
+    if (idx !== -1 && matchText && !seenMatch.has(matchText)) {
+      seenId.add(item.id);
+      seenMatch.add(matchText);
+      hits.push({
+        idx,
+        id: item.id,
+        name: item.name,
+        matchText,
+        type: item.type || "",
+        asc: item.asc || "",
+      });
+    }
+  }
+  hits.sort((a, b) => (a.idx - b.idx) || (b.matchText.length - a.matchText.length));
+  return hits;
+}
+
+async function openPassiveNode(nodeId) {
+  if (!nodeId) return;
+  switchLeftTab("tree");
+  await ensureTreeLoaded();
+  const n = TREE.nodes[nodeId];
+  if (!n) {
+    treeToast("未在当前天赋图中找到该节点", true);
+    return;
+  }
+  if (n.asc) {
+    const grp = TREE.classGroups.find(g => (g.ascendancies || []).some(a => a.name === n.asc));
+    if (grp && grp.start !== TREE.startId) setTreeClass(grp.start, false);
+    if (TREE.ascName !== n.asc) setTreeAsc(n.asc, true);
+  } else if (TREE.ascName) {
+    setTreeAsc("", true);
+  }
+  TREE.selectedId = nodeId;
+  TREE.searchMatches = new Set([nodeId]);
+  TREE.sideOpen = true;
+  treeFocusNodes([nodeId]);
+  renderTreeSide();
+  requestTreeRender();
+  treeToast(`已定位天赋：${n.n || nodeId}`);
+  if (window.innerWidth <= 960) switchMobilePane("atlas");
+}
+
 function openBaseItem(name, category) {
   switchLeftTab("bases");
   const kwEl = document.getElementById("b-kw");
@@ -3059,11 +3179,12 @@ function openBaseItem(name, category) {
   if (window.innerWidth <= 960) switchMobilePane("atlas");
 }
 
-function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, mentionedBases) {
+function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, mentionedBases, mentionedPassives) {
   const all = [
     ...(mentionedUniques || []).map(u => ({ type: "unique", name: u.name, slug: u.slug })),
     ...(mentionedSkills || []).map(s => ({ type: "skill", name: s.name, slug: s.slug })),
     ...(mentionedBases || []).map(b => ({ type: "base", name: b.name, slug: b.slug, category: b.category || "" })),
+    ...(mentionedPassives || []).map(p => ({ type: "passive", name: p.matchText || p.name, fullName: p.name, id: p.id })),
   ];
   if (!all.length) return htmlStr;
   // 按名称长度降序，且同一位置避免重复套标签
@@ -3079,6 +3200,8 @@ function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, menti
         replacement = `<a class="unique-ref" href="javascript:void(0)" onclick="openUniqueDetail('${escAttr(ent.slug)}')" title="点击在右侧查看暗金「${escAttr(ent.name)}」">${en}</a>`;
       } else if (ent.type === "skill") {
         replacement = `<a class="skill-ref" href="javascript:void(0)" onclick="openSkillDetail('${escAttr(ent.slug)}')" title="点击在右侧查看技能「${escAttr(ent.name)}」详情与等级表">${en}</a>`;
+      } else if (ent.type === "passive") {
+        replacement = `<a class="passive-ref" href="javascript:void(0)" onclick="openPassiveNode('${escAttr(ent.id)}')" title="点击在右侧天赋树定位「${escAttr(ent.fullName || ent.name)}」">${en}</a>`;
       } else {
         replacement = `<a class="base-ref" href="javascript:void(0)" onclick="openBaseItem('${escAttr(ent.name)}','${escAttr(ent.category)}')" title="点击在右侧底材库查看「${escAttr(ent.name)}」">${en}</a>`;
       }
@@ -3094,7 +3217,7 @@ function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, menti
   return parts.join("");
 }
 
-function renderMarkdown(md, mentionedUniques, mentionedSkills, mentionedBases) {
+function renderMarkdown(md, mentionedUniques, mentionedSkills, mentionedBases, mentionedPassives) {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   let html = "", inList = false, inTable = false;
 
@@ -3135,7 +3258,7 @@ function renderMarkdown(md, mentionedUniques, mentionedSkills, mentionedBases) {
     }
   }
   closeList(); closeTable();
-  return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || [], mentionedBases || []);
+  return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || [], mentionedBases || [], mentionedPassives || []);
 }
 
 function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null) {
@@ -3148,10 +3271,12 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   let mentioned = [];
   let mentionedSkills = [];
   let mentionedBases = [];
+  let mentionedPassives = [];
   if (role === "assistant" && content) {
     mentioned = findMentionedUniques(content);
     mentionedSkills = findMentionedSkills(content, toolSkills);
     mentionedBases = findMentionedBases(content, [...mentioned.map(x => x.name), ...mentionedSkills.map(x => x.name)]);
+    mentionedPassives = findMentionedPassives(content, [...mentioned.map(x => x.name), ...mentionedSkills.map(x => x.name), ...mentionedBases.map(x => x.name)]);
   }
 
   const timeTag = elapsedSec != null ? ` · 耗时 ${elapsedSec}s` : "";
@@ -3218,9 +3343,19 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
     wrap.appendChild(bbar);
   }
 
+  if (mentionedPassives.length) {
+    const pbar = document.createElement("div");
+    pbar.className = "linked-bar linked-bar-passive";
+    pbar.innerHTML = `<span class="linked-bar-label">联动天赋：</span>` +
+      mentionedPassives.slice(0, 15).map((p, idx) =>
+        `<button class="linked-chip linked-chip-passive ${(!mentioned.length && !mentionedSkills.length && !mentionedBases.length && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'passive', '${escAttr(p.id)}')" title="${escAttr(p.name)}">${escHtml(p.matchText)}</button>`
+      ).join("");
+    wrap.appendChild(pbar);
+  }
+
   const bubble = document.createElement("div");
   bubble.className = "bubble" + (role === "assistant" ? " md" : "");
-  bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills, mentionedBases) : escHtml(content).replace(/\n/g, "<br/>");
+  bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills, mentionedBases, mentionedPassives) : escHtml(content).replace(/\n/g, "<br/>");
   wrap.appendChild(bubble);
 
   elScroll.appendChild(wrap);
@@ -3250,6 +3385,7 @@ function selectLinkedChip(btn, type, slug, extra) {
   btn.classList.add("active");
   if (type === "skill") openSkillDetail(slug);
   else if (type === "base") openBaseItem(slug, extra || "");
+  else if (type === "passive") openPassiveNode(slug);
   else openUniqueDetail(slug);
 }
 
@@ -4861,36 +4997,211 @@ function renderAscList() {
       </div>`;
   }).join("");
 }
-function openAscDetail(slug) {
+let ASC_ATLAS = null;
+let ASC_CUR = null;
+const ascState = { w: 0, h: 0, nodeSize: 62, tipW: 420 };
+
+async function ensureAscAtlas() {
+  if (ASC_ATLAS) return ASC_ATLAS;
+  try {
+    const atlas = await fetch("/api/passive_atlas").then(r => r.json());
+    const img = new Image();
+    const ready = new Promise(res => { img.onload = res; img.onerror = res; });
+    img.src = ((atlas.images || {}).icons) || "";
+    await ready;
+    ASC_ATLAS = { atlas, img };
+  } catch (e) {
+    ASC_ATLAS = { atlas: null, img: null };
+  }
+  return ASC_ATLAS;
+}
+
+function ascIconStyle(node, size) {
+  const at = ASC_ATLAS || {};
+  const atlas = at.atlas, img = at.img;
+  if (!atlas || !atlas.icons || !img || !img.naturalWidth || node.icon_index == null || node.icon_index < 0) return "";
+  const ic = atlas.icons[node.icon_index];
+  if (!ic) return "";
+  const rect = node.is_notable ? (ic.t || ic.n) : (ic.n || ic.t);
+  if (!rect) return "";
+  const k = size / rect[2];
+  const sx = img.naturalWidth * k, sy = img.naturalHeight * k;
+  return `width:${size}px;height:${size}px;background-image:url('${(atlas.images || {}).icons}');` +
+         `background-size:${sx}px ${sy}px;background-position:${-rect[0] * k}px ${-rect[1] * k}px;`;
+}
+
+function applyAscNodeStyle(el, node, px) {
+  el.style.width = px + "px";
+  el.style.height = px + "px";
+  const at = ASC_ATLAS || {};
+  const atlas = at.atlas, img = at.img;
+  if (!atlas || !atlas.icons || !img || !img.naturalWidth || node.icon_index == null || node.icon_index < 0) {
+    el.style.backgroundImage = "none";
+    el.style.backgroundColor = node.is_notable ? "rgba(196,154,92,0.42)" : "rgba(120,130,150,0.36)";
+    return;
+  }
+  const ic = atlas.icons[node.icon_index];
+  const rect = ic && (node.is_notable ? (ic.t || ic.n) : (ic.n || ic.t));
+  if (!rect) {
+    el.style.backgroundImage = "none";
+    return;
+  }
+  const k = px / rect[2];
+  el.style.backgroundColor = "rgba(10,12,15,0.55)";
+  el.style.backgroundImage = `url('${(atlas.images || {}).icons}')`;
+  el.style.backgroundSize = `${img.naturalWidth * k}px ${img.naturalHeight * k}px`;
+  el.style.backgroundPosition = `${-rect[0] * k}px ${-rect[1] * k}px`;
+  el.style.backgroundRepeat = "no-repeat";
+}
+
+function ascPositions(a) {
+  const all = [];
+  if (a.start && a.start.id) all.push(Object.assign({}, a.start, { __start: true }));
+  for (const n of (a.nodes || [])) all.push(n);
+  if (!all.length) return { all: [], pos: {} };
+  const hasLayout = all.every(n => n.lx != null && n.ly != null);
+  const pos = {};
+  if (hasLayout) {
+    for (const n of all) pos[n.id] = { left: Number(n.lx), top: Number(n.ly) };
+    return { all, pos };
+  }
+  const xs = all.map(n => Number(n.x) || 0), ys = all.map(n => Number(n.y) || 0);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+  for (const n of all) {
+    pos[n.id] = {
+      left: 7 + ((Number(n.x) - minX) / spanX) * 86,
+      top: 9 + ((maxY - Number(n.y)) / spanY) * 82,
+    };
+  }
+  return { all, pos };
+}
+
+function ascStageHtml(a, atlasReady, size) {
+  const { all, pos } = ascPositions(a);
+  if (!all.length) return "";
+  const lines = (a.edges || []).map(([u, v]) => {
+    const p = pos[u], q = pos[v];
+    if (!p || !q) return "";
+    return `<line x1="${p.left.toFixed(2)}" y1="${p.top.toFixed(2)}" x2="${q.left.toFixed(2)}" y2="${q.top.toFixed(2)}" stroke="rgba(196,168,118,0.55)" stroke-width="0.28" />`;
+  }).join("");
+  const dots = all.map(n => {
+    const p = pos[n.id];
+    const isStart = !!(n.__start || (a.start && n.id === a.start.id));
+    const px = isStart ? size + 10 : (n.is_notable ? size : Math.round(size * 0.72));
+    const cls = `asc-tree-node${n.is_notable ? " is-notable" : ""}${isStart ? " is-start" : ""}`;
+    const style = `width:${px}px;height:${px}px;`;
+    return `<div class="${cls}" data-nid="${escAttr(n.id)}" style="left:${p.left.toFixed(2)}%;top:${p.top.toFixed(2)}%;${style}" ` +
+      `onmouseenter="ascShowTip('${escAttr(n.id)}', this)" onmouseleave="ascHideTip()" onclick="ascShowTip('${escAttr(n.id)}', this)"></div>`;
+  }).join("");
+  const heroStyle = a.art_web_path ? `background-image:url('${escAttr(a.art_web_path)}')` : "";
+  return `
+    <div class="asc-stage" id="asc-stage" style="${heroStyle}">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
+      ${dots}
+      <div class="asc-tip" id="asc-tip"></div>
+    </div>`;
+}
+
+function ascNodeById(id) {
+  if (!ASC_CUR) return null;
+  if (ASC_CUR.start && ASC_CUR.start.id === id) return ASC_CUR.start;
+  return (ASC_CUR.nodes || []).find(n => n.id === id) || null;
+}
+
+function ascShowTip(id, el) {
+  const a = ASC_CUR;
+  const n = a && ascNodeById(id);
+  const tip = document.getElementById("asc-tip");
+  const stage = tip && tip.parentElement;
+  if (!a || !n || !tip || !stage) return;
+  const isStart = !!(a.start && a.start.id === id);
+  const stats = (n.stats || []).map(x => escHtml(x).replace(/\n/g, "<br/>")).join("<br/>");
+  tip.innerHTML = `
+    <div class="asc-tip-title">${escHtml(n.name)}</div>
+    <div class="asc-tip-meta">升华：<b>${escHtml(a.name)}</b><br/>角色：<b>${escHtml(a.base_class)}</b></div>
+    <div class="asc-tip-stats">${stats || (isStart ? "升华起点" : "")}</div>
+    <div class="asc-tip-foot">
+      <span>${isStart ? "起点节点" : (n.depth != null ? `深度 ${n.depth}${n.prereqs && n.prereqs.length ? " ｜ 前置：" + escHtml(n.prereqs.join(" → ")) : " ｜ 直连升华起点"}` : "")}</span>
+      <span class="asc-tip-en">${escHtml(n.english_name || "")}</span>
+    </div>`;
+  const stageW = stage.clientWidth || 900;
+  const stageH = stage.clientHeight || 560;
+  const nodeLeft = parseFloat(el.style.left) / 100 * stageW;
+  const nodeTop = parseFloat(el.style.top) / 100 * stageH;
+  tip.style.display = "block";
+  const tw = ascState.tipW;
+  const th = tip.offsetHeight || 170;
+  let x = nodeLeft + 34;
+  if (nodeLeft > stageW * 0.55) x = nodeLeft - tw - 34;
+  x = Math.max(10, Math.min(x, stageW - tw - 10));
+  let y = nodeTop + 18;
+  if (y + th > stageH - 10) y = nodeTop - th - 18;
+  y = Math.max(10, Math.min(y, stageH - th - 10));
+  tip.style.width = tw + "px";
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+
+function ascHideTip() {
+  const tip = document.getElementById("asc-tip");
+  if (tip) tip.style.display = "none";
+}
+
+function ascFitStage() {
+  const body = document.getElementById("asc-overlay-body");
+  const stage = document.getElementById("asc-stage");
+  if (!body || !stage) return;
+  const availW = Math.min(window.innerWidth * 0.94, 1480);
+  const availH = window.innerHeight * 0.74;
+  let w = availW, h = Math.round(w * 0.62);
+  if (h > availH) { h = Math.round(availH); w = Math.round(h / 0.62); }
+  stage.style.width = w + "px";
+  stage.style.height = h + "px";
+  ascState.w = w; ascState.h = h;
+  ascState.nodeSize = Math.max(46, Math.min(92, Math.round(w * 0.058)));
+  ascState.tipW = Math.max(320, Math.min(460, Math.round(w * 0.34)));
+  body.querySelectorAll(".asc-tree-node").forEach(el => {
+    const n = ascNodeById(el.dataset.nid);
+    if (!n) return;
+    const isStart = el.classList.contains("is-start");
+    const px = isStart ? ascState.nodeSize + 12 : (n.is_notable ? ascState.nodeSize : Math.round(ascState.nodeSize * 0.72));
+    applyAscNodeStyle(el, n, px);
+  });
+}
+
+async function openAscDetail(slug) {
   const a = ASC_LIST.find(x => x.slug === slug);
   if (!a) return;
-  document.getElementById("asc-list-mode").style.display = "none";
-  document.getElementById("asc-detail-mode").style.display = "flex";
-  const box = document.getElementById("asc-detail-container");
-  box.innerHTML = `
-    <div class="skill-card-main" style="border-color:#7c5a2b">
-      <div class="skill-card-hdr" style="background:linear-gradient(180deg,#332512 0%,#1a1309 100%);border-bottom-color:#7c5a2b">
-        ${a.icon_web_path ? `<img src="${escAttr(a.icon_web_path)}" style="border-color:var(--gold)" />` : ""}
-        <div style="flex:1">
-          <div style="font-size:18px;font-weight:700;color:var(--gold)">${escHtml(a.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">${escHtml(a.english_name)}</span></div>
-          <div style="font-size:12px;color:#c9b48a;margin-top:2px">基础职业：${escHtml(a.base_class)} ｜ 共 ${a.node_count} 个升华节点</div>
-        </div>
-        <a href="${escAttr(a.url)}" target="_blank" style="font-size:12px;color:#70c8ff;text-decoration:none">编年史 ↗</a>
-      </div>
-      <div class="skill-card-body">
-        ${(a.nodes || []).map(n => `
-          <div style="padding:8px 10px;background:${n.is_notable ? "rgba(217,164,91,0.08)" : "var(--bg)"};border:1px solid ${n.is_notable ? "#6b502a" : "var(--border)"};border-radius:6px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong style="color:${n.is_notable ? "var(--gold)" : "#b5bdd1"}">${n.is_notable ? "★ " : "· "}${escHtml(n.name)}</strong>
-              <span style="font-size:11px;color:var(--muted)">深度 ${n.depth}${n.prereqs && n.prereqs.length ? " ｜ 前置：" + escHtml(n.prereqs.join(" → ")) : " ｜ 直连起点"}</span>
-            </div>
-            <div style="margin-top:4px;color:var(--mod-blue);font-size:12.5px">${(n.stats || []).map(s => escHtml(s).replace(/\n/g, "<br/>")).join("<br/>")}</div>
-          </div>
-        `).join("")}
-      </div>
-    </div>`;
-  document.getElementById("asc-detail-mode").scrollTop = 0;
+  ASC_CUR = a;
+  const at = await ensureAscAtlas();
+  const ready = !!(at && at.atlas && at.img && at.img.naturalWidth);
+  const body = document.getElementById("asc-overlay-body");
+  const bar = document.getElementById("asc-overlay-bar");
+  bar.innerHTML = `<span>升华：<b>${escHtml(a.name)}</b></span><span>角色：<b>${escHtml(a.base_class)}</b></span>` +
+    `<span>升华节点：<b>${a.node_count}</b></span><span style="color:#8c8677">鼠标移到节点查看天赋效果</span>` +
+    `<a href="${escAttr(a.url)}" target="_blank" style="color:#70c8ff;text-decoration:none">编年史 ↗</a>` +
+    `<button class="btn" onclick="closeAscOverlay()">关闭 (Esc)</button>`;
+  body.innerHTML = ascStageHtml(a, ready, 62);
+  document.getElementById("asc-overlay").classList.add("show");
+  ascFitStage();
 }
+
+function closeAscOverlay() {
+  ascHideTip();
+  document.getElementById("asc-overlay").classList.remove("show");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const ov = document.getElementById("asc-overlay");
+    if (ov && ov.classList.contains("show")) { closeAscOverlay(); e.preventDefault(); }
+  }
+});
+window.addEventListener("resize", () => {
+  const ov = document.getElementById("asc-overlay");
+  if (ov && ov.classList.contains("show")) { ascFitStage(); ascHideTip(); }
+});
 
 /* ==================== 右侧：液化情感与涂油配方 ==================== */
 let ANOINT_DATA = { loaded: false, emotions: [], anoints: [] };

@@ -3,8 +3,9 @@
 抓取 poe2db.tw/cn 的装备词缀，输出 Markdown（按装备分类拆分）和 JSONL。
 
 用法:
-  python3 scrape_poe2db_mods.py fetch   # 下载页面到 cache/（需要联网）
-  python3 scrape_poe2db_mods.py build   # 解析 cache/ 生成 output/
+  python3 scrape_poe2db_mods.py fetch    # 下载页面到 cache/（需要联网）
+  python3 scrape_poe2db_mods.py build    # 解析 cache/ 生成 output/（自动套用中文译制表）
+  python3 scrape_poe2db_mods.py overlay  # 不联网，对已有 JSONL 重新套用 output/mods_cn_overlay.json
 """
 import html
 import json
@@ -21,6 +22,8 @@ ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "cache"
 OUT = ROOT / "output"
 MD_DIR = OUT / "md"
+JSONL_PATH = OUT / "poe2_mods.jsonl"
+OVERLAY_FILE = OUT / "mods_cn_overlay.json"
 
 # 词缀总页导航里要抓取的分组（装备相关）；遗物 / 石板 / 引路石 不包含
 INCLUDE_GROUPS = {
@@ -149,6 +152,21 @@ def to_int(v):
         return v
 
 
+def apply_overlay(records):
+    """把译制表里的中文名称/文本套到词缀记录上（编年史 /cn/ 缺 0.4 新词缀的中文名）。"""
+    if not OVERLAY_FILE.exists():
+        return records
+    overlay = json.loads(OVERLAY_FILE.read_text(encoding="utf-8"))
+    names = overlay.get("names") or {}
+    texts = overlay.get("texts") or {}
+    for rec in records:
+        if rec.get("name") in names:
+            rec["name"] = names[rec["name"]]
+        if rec.get("text") in texts:
+            rec["text"] = texts[rec["text"]]
+    return records
+
+
 def cmd_build():
     cats = json.loads((CACHE / "_categories.json").read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
@@ -219,6 +237,7 @@ def cmd_build():
                     continue
                 seen[key] = rec
                 records.append(rec)
+        records = apply_overlay(records)
         for r in records:
             jsonl.write(json.dumps(r, ensure_ascii=False) + "\n")
         total += len(records)
@@ -283,11 +302,37 @@ def write_readme(summary, total):
     (OUT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def cmd_overlay():
+    """对已构建的 JSONL 补应用中文译制表并重建 Markdown 索引。"""
+    if not JSONL_PATH.exists():
+        raise FileNotFoundError(f"请先运行 build：{JSONL_PATH}")
+    records = [json.loads(ln) for ln in JSONL_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    records = apply_overlay(records)
+    with open(JSONL_PATH, "w", encoding="utf-8") as f:
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    grouped = OrderedDict()
+    for r in records:
+        key = (r["category_group"], r["category"], r["category_slug"])
+        grouped.setdefault(key, []).append(r)
+
+    summary = []
+    for (group, label, slug), rs in grouped.items():
+        write_md(group, label, slug, rs)
+        summary.append((group, label, slug, len(rs),
+                        sum(1 for r in rs if r["source_key"] == "normal")))
+    write_readme(summary, len(records))
+    print(f"已应用中文译制表：{len(records)} 条词缀 -> {JSONL_PATH}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "fetch":
         cmd_fetch()
     elif cmd == "build":
         cmd_build()
+    elif cmd == "overlay":
+        cmd_overlay()
     else:
         print(__doc__)

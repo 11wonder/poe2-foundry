@@ -1,6 +1,6 @@
 # PoE2 底材图鉴：鞋子（护甲）
 
-- 共 `192` 件底材 | 来源：`https://poe2db.tw/cn/Boots`
+- 共 `191` 件底材 | 来源：`https://poe2db.tw/cn/Boots`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -10,6 +10,7 @@
 | 符文稻草鞋履 | Runeforged Straw Sandals | - | 能量护盾: 14；符文结界: 14 | - |
 | 符文粗制胫甲 | Runeforged Rough Greaves | - | 护甲: 22；符文结界: 14 | - |
 | 粗制胫甲 | Rough Greaves | - | 护甲: 22 | - |
+| 羽翼轻鞋 | Featherweight Boots | - | - | - |
 | 金色护胫 | Golden Greaves | - | - | - |
 | 磨损便鞋 | Frayed Shoes | 5 | 闪避值: 15；能量护盾: 10 | - |
 | 符文磨损便鞋 | Runeforged Frayed Shoes | 5 | 闪避值: 15；能量护盾: 10；符文结界: 17 | - |
@@ -40,8 +41,8 @@
 | 符文丝绸便鞋 | Runeforged Silk Slippers | 27 | 能量护盾: 36；符文结界: 31 | - |
 | 符文镶边胫甲 | Runeforged Trimmed Greaves | 27 | 护甲: 112；符文结界: 31 | - |
 | 镶边胫甲 | Trimmed Greaves | 27 | 护甲: 112 | - |
-| 符文钢趾靴 | Runeforged Steeltoe Boots | 28 | 闪避值: 102；符文结界: 32 | - |
-| 钢趾靴 | Steeltoe Boots | 28 | 闪避值: 102 | - |
+| 符文钢趾靴 | Runeforged Studded Boots | 28 | 闪避值: 102；符文结界: 32 | - |
+| 钢趾靴 | Studded Boots | 28 | 闪避值: 102 | - |
 | 坚石胫甲 | Stone Greaves | 33 | 护甲: 133 | - |
 | 层钢战靴 | Stacked Sabatons | 33 | 护甲: 73；闪避值: 65 | - |
 | 毛皮绑腿 | Pelt Leggings | 33 | 护甲: 73；能量护盾: 22 | - |
@@ -71,7 +72,7 @@
 | 符文师匠狩猎便鞋 | Runemastered Hunting Shoes | 40 | 闪避值: 70；能量护盾: 23；符文结界: 28 | - |
 | 符文师匠羽饰鞋履 | Runemastered Feathered Sandals | 40 | 能量护盾: 33；符文结界: 42 | - |
 | 符文师匠蜥鳞靴 | Runemastered Lizardscale Boots | 40 | 闪避值: 99；符文结界: 42 | - |
-| 符文师匠钢趾靴 | Runemastered Steeltoe Boots | 40 | 闪避值: 113；符文结界: 28 | - |
+| 符文师匠钢趾靴 | Runemastered Studded Boots | 40 | 闪避值: 113；符文结界: 28 | - |
 | 符文师匠镶边胫甲 | Runemastered Trimmed Greaves | 40 | 护甲: 79；符文结界: 71 | 移动速度提高 5% |
 | 卷钢胫甲 | Reefsteel Greaves | 45 | 护甲: 174 | - |
 | 坚铁胫甲 | Plated Greaves | 45 | 护甲: 174 | - |
@@ -97,24 +98,22 @@
 | 缚革绑腿 | Bound Leggings | 51 | 护甲: 107；能量护盾: 31 | - |
 | 金工战靴 | Goldwork Sabatons | 51 | 护甲: 107；闪避值: 97 | - |
 | 银扣便鞋 | Silverbuckled Shoes | 51 | 闪避值: 97；能量护盾: 31 | - |
-| 典范胫甲 | Monument Greaves | 52 | 护甲: 199 | - |
-| 灵便战靴 | Flexile Sabatons | 52 | 护甲: 109；闪避值: 99 | - |
-| 符文典范胫甲 | Runeforged Monument Greaves | 52 | 符文结界: 175 | - |
-| 符文灵便战靴 | Runeforged Flexile Sabatons | 52 | 符文结界: 175 | - |
-| 符文覆皮板靴 | Runeforged Leatherplate Boots | 52 | 符文结界: 175 | - |
-| 符文镀金护腿 | Runeforged Gilt Leggings | 52 | 符文结界: 175 | - |
-| 符文镶钉鞋履 | Runeforged Studded Sandals | 52 | 符文结界: 175 | - |
-| 符文鹅绒便鞋 | Runeforged Velour Shoes | 52 | 符文结界: 175 | - |
-| 覆皮板靴 | Leatherplate Boots | 52 | 闪避值: 180 | - |
-| 镀金护腿 | Gilt Leggings | 52 | 护甲: 109；能量护盾: 31 | - |
-| 镶钉鞋履 | Studded Sandals | 52 | 能量护盾: 57 | - |
-| 鹅绒便鞋 | Velour Shoes | 52 | 闪避值: 99；能量护盾: 31 | - |
-| 符文镶钉长靴 | Runeforged Studded Boots | 54 | 闪避值: 179；符文结界: 36 | - |
+| 典范胫甲 | Monument Greaves | 54 | 护甲: 206 | - |
+| 灵便战靴 | Flexile Sabatons | 54 | 护甲: 113；闪避值: 102 | - |
+| 符文典范胫甲 | Runeforged Monument Greaves | 54 | 护甲: 206；符文结界: 45 | - |
+| 符文灵便战靴 | Runeforged Flexile Sabatons | 54 | 护甲: 113；闪避值: 102；符文结界: 45 | - |
+| 符文覆皮板靴 | Runeforged Leatherplate Boots | 54 | 闪避值: 186；符文结界: 45 | - |
+| 符文镀金护腿 | Runeforged Gilt Leggings | 54 | 护甲: 113；能量护盾: 32；符文结界: 45 | - |
+| 符文镶钉鞋履 | Runeforged Studded Sandals | 54 | 能量护盾: 58；符文结界: 45 | - |
 | 符文雅致便鞋 | Runeforged Elegant Slippers | 54 | 能量护盾: 51；符文结界: 54 | - |
 | 符文雅致胫甲 | Runeforged Elegant Greaves | 54 | 护甲: 189；符文结界: 45 | - |
-| 镶钉长靴 | Studded Boots | 54 | 闪避值: 186 | - |
+| 符文鹅绒便鞋 | Runeforged Velour Shoes | 54 | 闪避值: 102；能量护盾: 32；符文结界: 45 | - |
+| 覆皮板靴 | Leatherplate Boots | 54 | 闪避值: 186 | - |
+| 镀金护腿 | Gilt Leggings | 54 | 护甲: 113；能量护盾: 32 | - |
+| 镶钉鞋履 | Studded Sandals | 54 | 能量护盾: 58 | - |
 | 雅致便鞋 | Elegant Slippers | 54 | 能量护盾: 58 | - |
 | 雅致胫甲 | Elegant Greaves | 54 | 护甲: 206 | - |
+| 鹅绒便鞋 | Velour Shoes | 54 | 闪避值: 102；能量护盾: 32 | - |
 | 符文师匠坚石胫甲 | Runemastered Stone Greaves | 55 | 护甲: 157；符文结界: 46 | - |
 | 符文师匠掩护战靴 | Runemastered Covered Sabatons | 55 | 护甲: 69；闪避值: 63；符文结界: 73 | - |
 | 坚城壁垒战靴 | Bastion Sabatons | 59 | 护甲: 123；闪避值: 111 | - |
@@ -129,36 +128,36 @@
 | 萨满绑腿 | Shamanistic Leggings | 59 | 护甲: 123；能量护盾: 34 | - |
 | 蛇鳞长靴 | Serpentscale Boots | 59 | 闪避值: 203 | - |
 | 雕饰胫甲 | Carved Greaves | 59 | 护甲: 223 | - |
+| 光鲜战靴 | Bold Sabatons | 61 | 护甲: 126；闪避值: 115 | - |
+| 刺绣靴 | Embroidered Boots | 61 | 闪避值: 209 | - |
+| 图腾胫甲 | Totemic Greaves | 61 | 护甲: 230 | - |
+| 嵌刃便鞋 | Bladed Shoes | 61 | 闪避值: 115；能量护盾: 35 | - |
+| 符文光鲜战靴 | Runeforged Bold Sabatons | 61 | 护甲: 114；闪避值: 103；符文结界: 70 | - |
+| 符文刺绣靴 | Runeforged Embroidered Boots | 61 | 闪避值: 188；符文结界: 70 | - |
+| 符文图腾胫甲 | Runeforged Totemic Greaves | 61 | 护甲: 207；符文结界: 70 | - |
+| 符文嵌刃便鞋 | Runeforged Bladed Shoes | 61 | 闪避值: 103；能量护盾: 32；符文结界: 70 | - |
+| 符文精美鞋履 | Runeforged Elaborate Sandals | 61 | 能量护盾: 58；符文结界: 70 | - |
+| 符文虔信护腿 | Runeforged Pious Leggings | 61 | 护甲: 114；能量护盾: 32；符文结界: 70 | - |
+| 精美鞋履 | Elaborate Sandals | 61 | 能量护盾: 64 | - |
+| 虔信护腿 | Pious Leggings | 61 | 护甲: 126；能量护盾: 35 | - |
 | 信仰护腿 | Faithful Leggings | 65 | 护甲: 134；能量护盾: 37 | - |
-| 光鲜战靴 | Bold Sabatons | 65 | 护甲: 134；闪避值: 122 | - |
-| 刺绣靴 | Embroidered Boots | 65 | 闪避值: 222 | - |
-| 图腾胫甲 | Totemic Greaves | 65 | 护甲: 244 | - |
 | 堡垒胫甲 | Bulwark Greaves | 65 | 护甲: 244 | - |
-| 嵌刃便鞋 | Bladed Shoes | 65 | 闪避值: 122；能量护盾: 37 | - |
 | 恢弘腿甲 | Grand Cuisses | 65 | 护甲: 89；闪避值: 81；能量护盾: 25 | - |
 | 束带长靴 | Cinched Boots | 65 | 闪避值: 222 | - |
 | 游荡者便鞋 | Wanderer Shoes | 65 | 闪避值: 122；能量护盾: 37 | - |
 | 符文信仰护腿 | Runeforged Faithful Leggings | 65 | 护甲: 126；能量护盾: 35；符文结界: 42 | - |
-| 符文光鲜战靴 | Runeforged Bold Sabatons | 65 | 符文结界: 211 | - |
-| 符文刺绣靴 | Runeforged Embroidered Boots | 65 | 符文结界: 211 | - |
-| 符文图腾胫甲 | Runeforged Totemic Greaves | 65 | 符文结界: 211 | - |
 | 符文堡垒胫甲 | Runeforged Bulwark Greaves | 65 | 护甲: 229；符文结界: 42 | - |
-| 符文嵌刃便鞋 | Runeforged Bladed Shoes | 65 | 符文结界: 211 | - |
-| 符文师匠恢弘腿甲 | Runemastered Grand Cuisses | 65 | 护甲: 45；闪避值: 41；能量护盾: 12；符文结界: 106 | - |
+| 符文师匠恢弘腿甲 | Runemastered Grand Cuisses | 65 | 护甲: 67；闪避值: 61；能量护盾: 19；符文结界: 148 | - |
 | 符文师匠束带长靴 | Runemastered Cinched Boots | 65 | 闪避值: 178；符文结界: 74 | - |
 | 符文师匠远古护腿 | Runemastered Ancient Leggings | 65 | 护甲: 107；能量护盾: 30；符文结界: 53 | - |
 | 符文师匠鹅绒便鞋 | Runemastered Velour Shoes | 65 | 闪避值: 85；能量护盾: 26；符文结界: 63 | - |
 | 符文恢弘腿甲 | Runeforged Grand Cuisses | 65 | 护甲: 67；闪避值: 61；能量护盾: 19；符文结界: 53 | - |
 | 符文束带长靴 | Runeforged Cinched Boots | 65 | 闪避值: 209；符文结界: 42 | - |
 | 符文游荡者便鞋 | Runeforged Wanderer Shoes | 65 | 闪避值: 115；能量护盾: 35；符文结界: 42 | - |
-| 符文精美鞋履 | Runeforged Elaborate Sandals | 65 | 符文结界: 211 | - |
 | 符文缚革鞋履 | Runeforged Bound Sandals | 65 | 能量护盾: 64；符文结界: 42 | - |
 | 符文老兵战靴 | Runeforged Veteran Sabatons | 65 | 护甲: 133；闪避值: 121；符文结界: 42 | - |
-| 符文虔信护腿 | Runeforged Pious Leggings | 65 | 符文结界: 211 | - |
-| 精美鞋履 | Elaborate Sandals | 65 | 能量护盾: 68 | - |
 | 缚革鞋履 | Bound Sandals | 65 | 能量护盾: 68 | - |
 | 老兵战靴 | Veteran Sabatons | 65 | 护甲: 134；闪避值: 122 | - |
-| 虔信护腿 | Pious Leggings | 65 | 护甲: 134；能量护盾: 37 | - |
 | 远古护腿 | Ancient Leggings | 65 | 护甲: 134；能量护盾: 37 | - |
 | 使徒护腿 | Apostle Leggings | 70 | 护甲: 134；能量护盾: 37 | - |
 | 华丽胫甲 | Ornate Greaves | 70 | 护甲: 256 | - |

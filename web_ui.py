@@ -185,6 +185,57 @@ def get_passive_payload() -> dict:
         return PASSIVE_PAYLOAD
 
 
+PASSIVE_INDEX_CACHE: list[dict] | None = None
+
+
+def get_passive_index() -> list[dict]:
+    """构建供前端 AI 回复超链接使用的核心/基石/升华天赋索引（按优先级去重）。"""
+    global PASSIVE_INDEX_CACHE
+    if PASSIVE_INDEX_CACHE is not None:
+        return PASSIVE_INDEX_CACHE
+
+    # 优先级：主树基石 > 主树核心 > 升华大点 > 其余升华节点（跳过零散小属性点）
+    candidates = []
+    for n in DB.passive_valid_list:
+        nid = str(n.get("id") or "")
+        name = (n.get("name") or "").strip()
+        if not nid or not name or n.get("is_dnt"):
+            continue
+        ntype = n.get("node_type") or ""
+        is_keystone = bool(n.get("is_keystone")) or ntype == "基石天赋"
+        is_notable = bool(n.get("is_notable")) or ntype == "核心天赋"
+        is_asc = ntype == "升华天赋"
+        if not (is_keystone or is_notable or (is_asc and is_notable)):
+            if not (is_asc and len(n.get("stats") or []) >= 2):
+                continue
+        en_part, cn_part = "", ""
+        if "(" in name and name.endswith(")"):
+            en_part = name.rsplit("(", 1)[0].strip()
+            cn_part = name.rsplit("(", 1)[1][:-1].strip()
+        else:
+            cn_part = name
+        prio = 0 if (is_keystone and not is_asc) else (1 if (is_notable and not is_asc) else (2 if is_notable else 3))
+        candidates.append((prio, {
+            "id": nid,
+            "name": name,
+            "cn": cn_part,
+            "en": en_part,
+            "type": ntype,
+            "asc": n.get("ascendancy") or "",
+        }))
+
+    candidates.sort(key=lambda x: (x[0], -len(x[1]["name"])))
+    seen_name: set[str] = set()
+    out: list[dict] = []
+    for _, item in candidates:
+        key = item["name"].lower()
+        if key in seen_name:
+            continue
+        seen_name.add(key)
+        out.append(item)
+    PASSIVE_INDEX_CACHE = out
+    return out
+
 
 def push_progress(request_id: str, text: str):
     if not request_id:
@@ -376,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
             compressed = False
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        # 本地图鉴数据更新频繁，禁止浏览器启发式缓存，避免刷新后仍读到旧数据
+        self.send_header("Cache-Control", "no-store, must-revalidate")
         if compressed:
             self.send_header("Content-Encoding", "gzip")
         # 同一 URL 可能返回压缩或未压缩两种表示，必须声明，避免被缓存串味
@@ -437,6 +490,7 @@ class Handler(BaseHTTPRequestHandler):
                     for b in DB.bases
                     if b.get("name") and len(b.get("name", "")) >= 3
                 ],
+                "passive_index": get_passive_index(),
             })
         elif self.path.split("?", 1)[0] == "/api/hover_data":
             # 首屏只需要关键词（~0.5MB）；全量技能悬浮数据（~4MB）对当前 UI 无用，
@@ -537,6 +591,7 @@ class Handler(BaseHTTPRequestHandler):
                 obj = dict(a)
                 obj["icon_web_path"] = f"/ascendancy-images/{Path(a['icon_file']).name}" if a.get("icon_file") else ""
                 obj["base_icon_web_path"] = f"/ascendancy-images/{Path(a['base_icon_file']).name}" if a.get("base_icon_file") else ""
+                obj["art_web_path"] = f"/ascendancy-images/{Path(a['art_file']).name}" if a.get("art_file") else ""
                 items.append(obj)
             self._send_json({"total": len(items), "items": items})
         elif self.path.startswith("/ascendancy-images/"):

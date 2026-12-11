@@ -17,10 +17,12 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import math
 import re
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
@@ -38,6 +40,10 @@ DEFAULT_CENTRE_INNER_RADIUS = 130
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "output" / "passive_tree"
 RAW_JSON = OUT_DIR / "raw_tree_cn.json"
+REF_JSON = OUT_DIR / "raw_tree_cn_ref.json"  # 0.5 官方中文参考库
+TM_JSON = OUT_DIR / "tm_1.0_en_cn.json"      # 1.0 英文 ↔ 1.0 繁中（转简）对照翻译记忆
+TM_FIXUPS = OUT_DIR / "tm_1.0_fixups.json"    # 正体树个别漏译/错译的人工订正（按节点 ID）
+ASC_PAGE = ROOT / "cache" / "Ascendancy_class.html"  # /cn/Ascendancy_class 页面：升华简中官方名（以网站为准）
 RAW_META = OUT_DIR / "raw_tree_cn.meta.json"
 RAW_GGG_JSON = OUT_DIR / "raw_tree_ggg.json"
 RAW_GGG_META = OUT_DIR / "raw_tree_ggg.meta.json"
@@ -278,6 +284,26 @@ def build_atlas_from_ggg(skills_json: dict, frame_json: dict, version: str) -> d
     }
 
 
+def load_asc_page_names() -> dict[str, str]:
+    """/cn/Ascendancy_class 的升华英文名 → 简中官方名（页面缺失中文时跳过）。"""
+    if not ASC_PAGE.exists():
+        return {}
+    try:
+        raw = ASC_PAGE.read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return {}
+    out: dict[str, str] = {}
+    for slug, name in re.findall(r'<a[^>]*href="/cn/([A-Za-z0-9_%\-\.]+)"[^>]*>([^<]+)</a>', raw):
+        text = html.unescape(name).strip()
+        if not text or not re.search(r"[\u4e00-\u9fff]", text):
+            continue
+        en = urllib.parse.unquote(slug).replace("_", " ").strip()
+        if en:
+            out.setdefault(en, text)
+            out.setdefault(en.lower(), text)
+    return out
+
+
 def _format_bilingual(en_name: str, cn_name: str) -> str:
     en = (en_name or "").strip()
     cn = (cn_name or "").strip()
@@ -301,6 +327,8 @@ def translate_stat_line(stat_en: str, stat_tpl_map: dict[str, str]) -> tuple[str
     """将英文天赋词条按数值模板翻译为中文，保留精确数值；未命中时返回原文。"""
     if not stat_en or not stat_tpl_map:
         return stat_en, False
+    if stat_en in stat_tpl_map:  # 原文精确命中（同版本对照表）
+        return stat_tpl_map[stat_en], True
     tpl, nums = _stat_to_template(stat_en)
     cn_tpl = stat_tpl_map.get(tpl)
     if not cn_tpl or cn_tpl.count("{}") != len(nums):
@@ -331,9 +359,44 @@ def load_ggg_translation_maps(
     asc_en_to_cn: dict[str, str] = {}
     stat_tpl_votes: dict[str, Counter] = defaultdict(Counter)
 
-    if RAW_JSON.exists():
+    # 优先使用 1.0 同版本对照翻译记忆（英文 ↔ 官方繁中），避免跨版本节点 ID 复用造成的错译
+    if TM_JSON.exists():
         try:
-            old = json.loads(RAW_JSON.read_text(encoding="utf-8"))
+            tm = json.loads(TM_JSON.read_text(encoding="utf-8"))
+            id_to_cn.update(tm.get("names_by_id") or {})
+            en_to_cn.update(tm.get("names") or {})
+            class_en_to_cn.update(tm.get("classes") or {})
+            asc_en_to_cn.update(tm.get("ascendancies") or {})
+            stat_map = dict(tm.get("stats") or {})
+            stat_map.update(tm.get("stat_templates") or {})
+            stats_by_id = dict(tm.get("stats_by_id") or {})
+            if TM_FIXUPS.exists():
+                try:
+                    stats_by_id.update(json.loads(TM_FIXUPS.read_text(encoding="utf-8")))
+                except Exception as e:
+                    print(f"[警告] 读取词条订正表失败（{e}）")
+            if GGG_DICT_JSON.exists():
+                try:
+                    d = json.loads(GGG_DICT_JSON.read_text(encoding="utf-8"))
+                    for k, v in (d.get("classes") or {}).items():
+                        class_en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("ascendancies") or {}).items():
+                        asc_en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("nodes") or {}).items():
+                        en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("stat_templates") or {}).items():
+                        stat_map.setdefault(k, v)
+                except Exception as e:
+                    print(f"[警告] 读取补充词典失败（{e}）")
+            print(f"[翻译] 已载入 1.0 对照翻译记忆：名称 {len(id_to_cn)} 个、词条 {len(stat_map)} 条、按节点词条 {len(stats_by_id)} 组")
+            return id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn, stat_map, stats_by_id
+        except Exception as e:
+            print(f"[警告] 读取 1.0 翻译记忆失败（{e}），回退到 0.5 对照流程")
+
+    ref_path = REF_JSON if REF_JSON.exists() else RAW_JSON
+    if ref_path.exists():
+        try:
+            old = json.loads(ref_path.read_text(encoding="utf-8"))
             old_nodes = old.get("nodes") or {}
             ggg_nodes = raw_ggg.get("nodes") or {}
             for nid, gn in ggg_nodes.items():
@@ -375,7 +438,7 @@ def load_ggg_translation_maps(
         except Exception as e:
             print(f"[警告] 读取补充词典失败（{e}）")
 
-    return id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn, stat_tpl_map
+    return id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn, stat_tpl_map, {}
 
 
 def load_raw_ggg(ref: str, force: bool) -> dict:
@@ -541,15 +604,26 @@ def main(argv: list[str] | None = None):
         raw = load_raw_ggg(version, args.force)
         asset_sizes, skills_json, frame_json = ensure_ggg_assets(version, args.force)
         atlas = build_atlas_from_ggg(skills_json, frame_json, version)
-        id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map = load_ggg_translation_maps(raw)
+        id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map, stats_by_id = load_ggg_translation_maps(raw)
         source_url = ggg_raw_url(version, "data.json")
     else:
         version = (args.version or "").strip() or (DEFAULT_VERSION if args.no_detect else detect_tree_version())
         raw = load_raw(version, args.force)
         asset_sizes = ensure_assets(version, args.force)
         atlas = build_atlas(raw, version)
-        id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map = {}, {}, {}, {}, {}
+        raw_nodes_peek = raw.get("nodes") or {}
+        data_has_cn = any(
+            re.search(r"[\u4e00-\u9fff]", (n.get("name") or ""))
+            for n in raw_nodes_peek.values() if isinstance(n, dict)
+        )
         source_url = tree_data_url(version)
+        if data_has_cn:
+            id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map, stats_by_id = {}, {}, {}, {}, {}, {}
+        else:
+            id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map, stats_by_id = load_ggg_translation_maps(raw)
+            print("[翻译] poe2db 1.0 数据为英文，已载入中文对照翻译记忆")
+
+    translate = is_ggg or (not is_ggg and not data_has_cn)
 
     raw_nodes = raw.get("nodes", {})
     groups = raw.get("groups", {})
@@ -563,6 +637,7 @@ def main(argv: list[str] | None = None):
     icon_index = atlas["index"]
 
     # 1. 构建升华ID -> 显示名 & 职业/升华 -> 起点节点 ID 映射（GGG 模式同时注册英文/中文/双语别名）
+    asc_page_names = load_asc_page_names() if translate else {}
     asc_id_to_display = {}
     class_idx_to_aliases: dict[int, list[str]] = {}
     class_idx_to_asc_aliases: dict[int, list[str]] = {}
@@ -571,7 +646,7 @@ def main(argv: list[str] | None = None):
         c_aliases = []
         if cname:
             c_aliases.append(cname)
-            if is_ggg and cname in class_en_to_cn:
+            if translate and cname in class_en_to_cn:
                 cn = class_en_to_cn[cname]
                 c_aliases.append(cn)
                 c_aliases.append(_format_bilingual(cname, cn))
@@ -583,12 +658,16 @@ def main(argv: list[str] | None = None):
             aid = a.get("id") or ""
             if not aname:
                 continue
-            display_name = _format_bilingual(aname, asc_en_to_cn_dict.get(aname, "")) if is_ggg else aname
+            cn_disp = asc_en_to_cn_dict.get(aname, "")
+            page_cn = asc_page_names.get(aname) or asc_page_names.get(aname.lower())
+            if page_cn:
+                cn_disp = page_cn
+            display_name = _format_bilingual(aname, cn_disp) if translate else aname
             if aid:
                 asc_id_to_display[aid] = display_name
             a_aliases.append(aname)
-            if is_ggg and aname in asc_en_to_cn_dict:
-                a_aliases.append(asc_en_to_cn_dict[aname])
+            if translate and (aname in asc_en_to_cn_dict or aname in asc_page_names):
+                a_aliases.append(asc_en_to_cn_dict.get(aname) or asc_page_names.get(aname, ""))
                 a_aliases.append(display_name)
         class_idx_to_asc_aliases[idx] = a_aliases
 
@@ -649,22 +728,26 @@ def main(argv: list[str] | None = None):
             continue
         raw_name = clean_stat(n.get("name") or "")
         is_dnt = ("[DNT" in raw_name or "[UNUSED" in raw_name)
-        if is_ggg and raw_name and not is_dnt:
+        if translate and not is_dnt:
             cn_name = id_to_cn.get(sid) or en_to_cn.get(raw_name) or ""
-            if not cn_name:
+            if not cn_name and raw_name:
                 untranslated_en.add(raw_name)
-            name = _format_bilingual(raw_name, cn_name)
+            name = _format_bilingual(raw_name, cn_name) if raw_name else cn_name
         else:
             name = raw_name
 
         raw_stats = [cs for cs in (clean_stat(st) for st in (n.get("stats") or []) if st) if cs]
-        if is_ggg and not is_dnt:
-            stats = []
-            for st in raw_stats:
-                cn_st, ok = translate_stat_line(st, stat_tpl_map)
-                if not ok:
-                    untranslated_stats.add(st)
-                stats.append(cn_st)
+        if translate and not is_dnt:
+            preset = stats_by_id.get(sid)
+            if preset is not None and len(preset) == len(raw_stats):
+                stats = list(preset)
+            else:
+                stats = []
+                for st in raw_stats:
+                    cn_st, ok = translate_stat_line(st, stat_tpl_map)
+                    if not ok:
+                        untranslated_stats.add(st)
+                    stats.append(cn_st)
         else:
             stats = raw_stats
         flavour = [cs for cs in (clean_stat(fl) for fl in (n.get("flavourText") or []) if fl) if cs]
@@ -712,8 +795,8 @@ def main(argv: list[str] | None = None):
     points = raw.get("points") or {}
     class_groups = build_class_groups(
         raw,
-        class_en_to_cn=class_en_to_cn if is_ggg else None,
-        asc_en_to_cn=asc_en_to_cn_dict if is_ggg else None,
+        class_en_to_cn=class_en_to_cn if translate else None,
+        asc_en_to_cn=asc_en_to_cn_dict if translate else None,
     )
     ascendancy_starts = {
         a["name"]: a["start"]
@@ -731,10 +814,12 @@ def main(argv: list[str] | None = None):
         "edge_count": len(edges),
         "counts_by_type": counts_by_type,
         "asset_bytes": asset_sizes,
-        "machine_translated": is_ggg,
+        "machine_translated": translate,
         "translation_notice": (
-            f"当前天赋树数据来自 GGG 官方 {version} 英文导出，节点名（英文(中文)）与词条文本均为 0.5 参考对照与机器翻译，不一定完全准确，请以游戏内实际文本为准。"
-            if is_ggg
+            (f"当前天赋树数据来自 GGG 官方 {version} 英文导出，节点名（英文(中文)）与词条文本均为 0.5 参考对照与机器翻译，不一定完全准确，请以游戏内实际文本为准。"
+             if is_ggg
+             else f"当前天赋树数据来自 poe2db {version}（简中页面仍为英文），中文名称与词条由编年史正体中文版对照译制（繁转简），少数未翻译词条为机器翻译，不一定完全准确，请以游戏内实际文本为准。")
+            if translate
             else ""
         ),
     }
@@ -767,7 +852,7 @@ def main(argv: list[str] | None = None):
     print("按类型统计:", dict(counts_by_type))
     print(f"已映射职业/升华起点: {len(class_starts)}；职业组 {len(class_groups)}；点数 {graph_payload['points']}")
     print(f"图集索引 {len(atlas['icons'])} 个图标 / {len(atlas['frames'])} 个边框，本地图集 {asset_sizes}")
-    if is_ggg:
+    if translate:
         print(f"未命中中文词典的英文节点名数量: {len(untranslated_en)}，未命中中文模板的词条数量: {len(untranslated_stats)}")
     print("提示：新赛季重跑本脚本即可；节点类型/样式映射在前端 treeKind() 里，若有新模式再补一行。")
 

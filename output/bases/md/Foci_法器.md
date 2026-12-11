@@ -33,21 +33,21 @@
 | 涡旋法器 | Whorl Focus | 51 | 能量护盾: 47 | - |
 | 符文涡旋法器 | Runeforged Whorl Focus | 51 | 能量护盾: 47；符文结界: 34 | - |
 | 铃鸣法器 | Jingling Focus | 51 | 能量护盾: 47 | - |
-| 优雅法器 | Elegant Focus | 52 | 能量护盾: 47 | - |
-| 符文优雅法器 | Runeforged Elegant Focus | 52 | 符文结界: 146 | - |
+| 优雅法器 | Attuned Focus | 54 | 能量护盾: 49 | - |
 | 排列法器 | Arrayed Focus | 54 | 能量护盾: 49 | - |
+| 符文优雅法器 | Runeforged Elegant Focus | 54 | 能量护盾: 49；符文结界: 42 | - |
 | 符文排列法器 | Runeforged Arrayed Focus | 54 | 能量护盾: 43；符文结界: 45 | - |
 | 符文师匠巫毒法器 | Runemastered Voodoo Focus | 55 | 能量护盾: 40；符文结界: 31 | - |
-| 协调法器 | Attuned Focus | 57 | 能量护盾: 51 | - |
-| 符文协调法器 | Runeforged Attuned Focus | 57 | 符文结界: 157 | - |
+| 协调法器 | Radiant Focus | 57 | 能量护盾: 51 | - |
+| 符文协调法器 | Runeforged Attuned Focus | 57 | 能量护盾: 46；符文结界: 63 | - |
 | 密会法器 | Cultist Focus | 59 | 能量护盾: 52 | - |
 | 符文密会法器 | Runeforged Cultist Focus | 59 | 能量护盾: 50；符文结界: 32 | - |
+| 术士法器 | Oracular Focus | 61 | 能量护盾: 54 | - |
 | 神圣法器 | Hallowed Focus | 61 | 能量护盾: 57 | - |
+| 符文术士法器 | Runeforged Magus Focus | 61 | 能量护盾: 43；符文结界: 83 | - |
 | 符文神圣法器 | Runeforged Hallowed Focus | 61 | 能量护盾: 43；符文结界: 58 | - |
 | 德鲁伊法器 | Druidic Focus | 65 | 能量护盾: 62 | - |
-| 术士法器 | Magus Focus | 65 | 能量护盾: 56 | - |
 | 符文德鲁伊法器 | Runeforged Druidic Focus | 65 | 能量护盾: 55；符文结界: 62 | - |
-| 符文术士法器 | Runeforged Magus Focus | 65 | 符文结界: 176 | - |
 | 符文荒凉原野法器 | Runeforged Leyline Focus | 70 | 能量护盾: 47；符文结界: 114 | - |
 | 荒凉原野法器 | Leyline Focus | 70 | 能量护盾: 71 | - |
 | 圣洁法器 | Sacred Focus | 75 | 能量护盾: 81 | - |

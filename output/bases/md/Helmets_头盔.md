@@ -1,6 +1,6 @@
 # PoE2 底材图鉴：头盔（护甲）
 
-- 共 `257` 件底材 | 来源：`https://poe2db.tw/cn/Helmets`
+- 共 `258` 件底材 | 来源：`https://poe2db.tw/cn/Helmets`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -87,6 +87,7 @@
 | 符文师匠铁锻王冠 | Runemastered Iron Crown | 38 | 护甲: 72；能量护盾: 21；符文结界: 72 | - |
 | 符文师匠锈蚀巨盔 | Runemastered Rusted Greathelm | 38 | 护甲: 360；符文结界: 36 | - |
 | 符文毒蝰帽 | Runeforged Viper Cap | 38 | 闪避值: 179；符文结界: 52 | - |
+| 符文花边兜帽 | Runemastered Lace Hood | 38 | 闪避值: 90；符文结界: 72 | - |
 | 烁金头冠 | Gold Circlet | 40 | 能量护盾: 62 | - |
 | 符文师匠掩面之盔 | Runemastered Cowled Helm | 40 | 护甲: 104；闪避值: 93；符文结界: 19 | - |
 | 符文师匠猎者兜帽 | Runemastered Hunter Hood | 40 | 闪避值: 73；符文结界: 75 | - |
@@ -131,30 +132,30 @@
 | 狂热者王冠 | Zealot Crown | 51 | 护甲: 143；能量护盾: 41 | - |
 | 窄型兜帽 | Narrow Hood | 51 | 闪避值: 235 | - |
 | 符文刚烈巨盔 | Runeforged Fierce Greathelm | 51 | 护甲: 260；符文结界: 57 | - |
-| 丝绒帽 | Velvet Cap | 52 | 闪避值: 240 | - |
-| 华饰之盔 | Decorated Helm | 52 | 护甲: 146；闪避值: 132 | - |
-| 哨卫巨盔 | Sentinel Greathelm | 52 | 护甲: 265 | - |
-| 奢华王冠 | Lavish Crown | 52 | 护甲: 146；能量护盾: 42 | - |
-| 影蔽之面 | Shaded Mask | 52 | 闪避值: 132；能量护盾: 42 | - |
-| 符文丝绒帽 | Runeforged Velvet Cap | 52 | 符文结界: 233 | - |
-| 符文华饰之盔 | Runeforged Decorated Helm | 52 | 符文结界: 233 | - |
-| 符文哨卫巨盔 | Runeforged Sentinel Greathelm | 52 | 符文结界: 233 | - |
-| 符文奢华王冠 | Runeforged Lavish Crown | 52 | 符文结界: 233 | - |
 | 符文师匠部族之面 | Runemastered Tribal Mask | 52 | 闪避值: 105；能量护盾: 33；符文结界: 47 | - |
-| 符文影蔽之面 | Runeforged Shaded Mask | 52 | 符文结界: 233 | - |
-| 符文贵族头冠 | Runeforged Noble Circlet | 52 | 符文结界: 233 | - |
-| 贵族头冠 | Noble Circlet | 52 | 能量护盾: 76 | - |
+| 丝绒帽 | Velvet Cap | 54 | 闪避值: 248 | - |
 | 包裹帽 | Wrapped Cap | 54 | 闪避值: 248 | - |
+| 华饰之盔 | Decorated Helm | 54 | 护甲: 151；闪避值: 137 | - |
+| 哨卫巨盔 | Sentinel Greathelm | 54 | 护甲: 274 | - |
+| 奢华王冠 | Lavish Crown | 54 | 护甲: 151；能量护盾: 43 | - |
+| 影蔽之面 | Shaded Mask | 54 | 闪避值: 137；能量护盾: 43 | - |
 | 沙誓冠冕 | Sandsworn Tiara | 54 | 能量护盾: 78 | - |
 | 神圣王冠 | Hallowed Crown | 54 | 护甲: 151；能量护盾: 43 | - |
 | 秘法家头盔 | Cabalist Helm | 54 | 护甲: 151；闪避值: 137 | - |
+| 符文丝绒帽 | Runeforged Velvet Cap | 54 | 闪避值: 248；符文结界: 63 | - |
 | 符文包裹帽 | Runeforged Wrapped Cap | 54 | 闪避值: 219；符文结界: 72 | - |
+| 符文华饰之盔 | Runeforged Decorated Helm | 54 | 护甲: 151；闪避值: 137；符文结界: 63 | - |
+| 符文哨卫巨盔 | Runeforged Sentinel Greathelm | 54 | 护甲: 274；符文结界: 63 | - |
+| 符文奢华王冠 | Runeforged Lavish Crown | 54 | 护甲: 151；能量护盾: 43；符文结界: 63 | - |
+| 符文影蔽之面 | Runeforged Shaded Mask | 54 | 闪避值: 137；能量护盾: 43；符文结界: 63 | - |
 | 符文沙誓冠冕 | Runeforged Sandsworn Tiara | 54 | 能量护盾: 75；符文结界: 48 | - |
 | 符文神圣王冠 | Runeforged Hallowed Crown | 54 | 护甲: 127；能量护盾: 36；符文结界: 84 | - |
 | 符文秘法家头盔 | Runeforged Cabalist Helm | 54 | 护甲: 121；闪避值: 109；符文结界: 96 | - |
 | 符文贱民面具 | Runeforged Pariah Mask | 54 | 闪避值: 126；能量护盾: 39；符文结界: 60 | - |
+| 符文贵族头冠 | Runeforged Noble Circlet | 54 | 能量护盾: 78；符文结界: 63 | - |
 | 符文雅致巨盔 | Runeforged Elegant Greathelm | 54 | 护甲: 252；符文结界: 60 | - |
 | 贱民面具 | Pariah Mask | 54 | 闪避值: 137；能量护盾: 43 | - |
+| 贵族头冠 | Noble Circlet | 54 | 能量护盾: 78 | - |
 | 雅致巨盔 | Elegant Greathelm | 54 | 护甲: 274 | - |
 | 符文师匠刚烈巨盔 | Runemastered Fierce Greathelm | 55 | 护甲: 334；符文结界: 24 | - |
 | 符文师匠卫护之盔 | Runemastered Shielded Helm | 55 | 护甲: 107；闪避值: 97；符文结界: 122 | - |
@@ -167,63 +168,63 @@
 | 符文师匠烁金头冠 | Runemastered Gold Circlet | 55 | 能量护盾: 16；符文结界: 196 | - |
 | 符文师匠精锐巨盔 | Runemastered Elite Greathelm | 55 | 护甲: 209；符文结界: 61 | - |
 | 符文师匠羽饰冠冕 | Runemastered Feathered Tiara | 55 | 能量护盾: 32；符文结界: 98 | - |
-| 匿踪兜帽 | Covert Hood | 56 | 闪避值: 257 | - |
-| 符文匿踪兜帽 | Runeforged Covert Hood | 56 | 符文结界: 248 | - |
 | 符文师匠匿踪兜帽 | Runemastered Covert Hood | 56 | 闪避值: 129；符文结界: 124 | - |
-| 歌利亚巨盔 | Goliath Greathelm | 57 | 护甲: 288 | - |
-| 符文歌利亚巨盔 | Runeforged Goliath Greathelm | 57 | 符文结界: 252 | - |
-| 暮光冠冕 | Twilight Tiara | 58 | 能量护盾: 82 | - |
-| 符文暮光冠冕 | Runeforged Twilight Tiara | 58 | 符文结界: 256 | - |
+| 匿踪兜帽 | Covert Hood | 57 | 闪避值: 261 | - |
+| 符文匿踪兜帽 | Runeforged Covert Hood | 57 | 闪避值: 235；符文结界: 81 | - |
+| 歌利亚巨盔 | Goliath Greathelm | 58 | 护甲: 293 | - |
+| 符文歌利亚巨盔 | Runeforged Goliath Greathelm | 58 | 护甲: 263；符文结界: 82 | - |
 | 丛林冠冕 | Jungle Tiara | 59 | 能量护盾: 84 | - |
 | 判官王冠 | Inquisitor Crown | 59 | 护甲: 163；能量护盾: 46 | - |
+| 暮光冠冕 | Twilight Tiara | 59 | 能量护盾: 84 | - |
 | 海螺头盔 | Cassis Helm | 59 | 护甲: 163；闪避值: 149 | - |
 | 猎踪兜帽 | Deerstalker Hood | 59 | 闪避值: 270 | - |
 | 符文丛林冠冕 | Runeforged Jungle Tiara | 59 | 能量护盾: 67；符文结界: 104 | - |
 | 符文判官王冠 | Runeforged Inquisitor Crown | 59 | 护甲: 157；能量护盾: 44；符文结界: 52 | - |
+| 符文暮光冠冕 | Runeforged Twilight Tiara | 59 | 能量护盾: 75；符文结界: 83 | - |
 | 符文猎踪兜帽 | Runeforged Deerstalker Hood | 59 | 闪避值: 227；符文结界: 91 | - |
 | 符文角斗士头盔 | Runeforged Gladiatorial Helm | 59 | 护甲: 150；闪避值: 137；符文结界: 65 | - |
 | 符文贵族巨盔 | Runeforged Noble Greathelm | 59 | 护甲: 238；符文结界: 104 | - |
 | 符文飞羽面具 | Runeforged Avian Mask | 59 | 闪避值: 125；能量护盾: 39；符文结界: 91 | - |
 | 贵族巨盔 | Noble Greathelm | 59 | 护甲: 297 | - |
 | 飞羽面具 | Avian Mask | 59 | 闪避值: 149；能量护盾: 46 | - |
+| 守护者巨盔 | Guardian Greathelm | 61 | 护甲: 306 | - |
+| 执政官王冠 | Archon Crown | 61 | 护甲: 169；能量护盾: 47 | - |
+| 术士冠冕 | Magus Tiara | 61 | 能量护盾: 86 | - |
+| 死神之面 | Death Mask | 61 | 闪避值: 153；能量护盾: 47 | - |
+| 符文守护者巨盔 | Runeforged Guardian Greathelm | 61 | 护甲: 245；符文结界: 133 | - |
+| 符文执政官王冠 | Runeforged Archon Crown | 61 | 护甲: 152；能量护盾: 42；符文结界: 85 | - |
+| 符文术士冠冕 | Runeforged Magus Tiara | 61 | 能量护盾: 69；符文结界: 133 | - |
+| 符文死神之面 | Runeforged Death Mask | 61 | 闪避值: 138；能量护盾: 42；符文结界: 85 | - |
+| 符文英武之盔 | Runeforged Gallant Helm | 61 | 护甲: 152；闪避值: 138；符文结界: 85 | - |
+| 符文覆甲帽 | Runeforged Plumed Cap | 61 | 闪避值: 223；符文结界: 133 | - |
+| 英武之盔 | Gallant Helm | 61 | 护甲: 169；闪避值: 153 | - |
+| 覆甲帽 | Plumed Cap | 61 | 闪避值: 279 | - |
 | 天冠冠冕 | Skycrown Tiara | 65 | 能量护盾: 90 | - |
 | 好战者巨盔 | Warmonger Greathelm | 65 | 护甲: 325 | - |
-| 守护者巨盔 | Guardian Greathelm | 65 | 护甲: 325 | - |
 | 强盗面具 | Brigand Mask | 65 | 闪避值: 163；能量护盾: 50 | - |
 | 德鲁伊王冠 | Druidic Crown | 65 | 护甲: 179；能量护盾: 50 | - |
 | 恢弘面罩 | Grand Visage | 65 | 护甲: 119；闪避值: 109；能量护盾: 33 | - |
-| 执政官王冠 | Archon Crown | 65 | 护甲: 179；能量护盾: 50 | - |
 | 掩蔽头盔 | Warded Helm | 65 | 护甲: 179；闪避值: 163 | - |
-| 术士冠冕 | Magus Tiara | 65 | 能量护盾: 90 | - |
-| 死神之面 | Death Mask | 65 | 闪避值: 163；能量护盾: 50 | - |
 | 符文天冠冠冕 | Runeforged Skycrown Tiara | 65 | 能量护盾: 85；符文结界: 56 | - |
 | 符文好战者巨盔 | Runeforged Warmonger Greathelm | 65 | 护甲: 305；符文结界: 56 | - |
-| 符文守护者巨盔 | Runeforged Guardian Greathelm | 65 | 符文结界: 282 | - |
 | 符文师匠丝绒帽 | Runemastered Velvet Cap | 65 | 闪避值: 222；符文结界: 70 | - |
 | 符文师匠华饰之盔 | Runemastered Decorated Helm | 65 | 护甲: 161；闪避值: 146；符文结界: 70 | - |
-| 符文师匠恢弘面罩 | Runemastered Grand Visage | 65 | 护甲: 77；闪避值: 71；能量护盾: 22；符文结界: 99 | - |
+| 符文师匠恢弘面罩 | Runemastered Grand Visage | 65 | 护甲: 95；闪避值: 87；能量护盾: 26；符文结界: 155 | - |
 | 符文师匠暮光冠冕 | Runemastered Twilight Tiara | 65 | 能量护盾: 72；符文结界: 56 | - |
 | 符文师匠术士冠冕 | Runemastered Magus Tiara | 65 | 能量护盾: 68；符文结界: 70 | - |
 | 符文师匠死神之面 | Runemastered Death Mask | 65 | 闪避值: 130；能量护盾: 40；符文结界: 70 | - |
 | 符文师匠灵骨王冠 | Runemastered Spiritbone Crown | 65 | 护甲: 116；能量护盾: 32；符文结界: 113 | 有 3 个插槽 |
 | 符文师匠皮缚兜帽 | Runemastered Leatherbound Hood | 65 | 闪避值: 266；符文结界: 28 | - |
 | 符文师匠翠玉冠冕 | Runemastered Jade Tiara | 65 | 能量护盾: 45；符文结界: 141 | - |
-| 符文师匠覆甲帽 | Runemastered Armoured Cap | 65 | 闪避值: 178；符文结界: 113 | - |
+| 符文师匠覆甲帽 | Runemastered Plumed Cap | 65 | 闪避值: 178；符文结界: 113 | - |
 | 符文师匠远古面甲 | Runemastered Ancient Visor | 65 | 护甲: 168；闪避值: 153；符文结界: 59 | - |
 | 符文师匠阴暗王冠 | Runemastered Tenebrous Crown | 65 | 护甲: 143；能量护盾: 40；符文结界: 56 | - |
 | 符文强盗面具 | Runeforged Brigand Mask | 65 | 闪避值: 160；能量护盾: 49；符文结界: 42 | - |
 | 符文德鲁伊王冠 | Runeforged Druidic Crown | 65 | 护甲: 168；能量护盾: 47；符文结界: 56 | - |
 | 符文恢弘面罩 | Runeforged Grand Visage | 65 | 护甲: 113；闪避值: 103；能量护盾: 31；符文结界: 56 | - |
-| 符文执政官王冠 | Runeforged Archon Crown | 65 | 符文结界: 282 | - |
 | 符文掩蔽头盔 | Runeforged Warded Helm | 65 | 护甲: 172；闪避值: 156；符文结界: 48 | - |
-| 符文术士冠冕 | Runeforged Magus Tiara | 65 | 符文结界: 282 | - |
-| 符文死神之面 | Runeforged Death Mask | 65 | 符文结界: 282 | - |
 | 符文编织帽 | Runeforged Woven Cap | 65 | 闪避值: 290；符文结界: 42 | - |
-| 符文英武之盔 | Runeforged Gallant Helm | 65 | 符文结界: 282 | - |
-| 符文覆甲帽 | Runeforged Armoured Cap | 65 | 符文结界: 282 | - |
 | 编织帽 | Woven Cap | 65 | 闪避值: 296 | - |
-| 英武之盔 | Gallant Helm | 65 | 护甲: 179；闪避值: 163 | - |
-| 覆甲帽 | Armoured Cap | 65 | 闪避值: 296 | - |
 | 远古面甲 | Ancient Visor | 65 | 护甲: 179；闪避值: 163 | - |
 | 阴暗王冠 | Tenebrous Crown | 65 | 护甲: 179；能量护盾: 50 | - |
 | 圣洁王冠 | Saintly Crown | 70 | 护甲: 188；能量护盾: 52 | - |

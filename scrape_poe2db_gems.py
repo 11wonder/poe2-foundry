@@ -29,6 +29,7 @@ HOVER_CACHE = ROOT / "cache" / "hover"
 
 SKILLS_DIR = ROOT / "output" / "skills"
 SKILLS_JSONL = SKILLS_DIR / "poe2_skills.jsonl"
+OVERLAY_FILE = SKILLS_DIR / "cn_overlay.json"
 ICONS_DIR = SKILLS_DIR / "icons"
 MD_DIR = SKILLS_DIR / "md"
 
@@ -44,6 +45,10 @@ COLOR_MAP = {
     "gem_white": "通用(白)",
     "gemitem": "装备自带",
 }
+
+# 增强字段由 scrape_poe2db_gem_details.py 回写；重建基础库时按 slug 保留，避免丢失
+ENRICH_KEYS = ("level_effect", "recommended_supports", "supported_by", "supported_gems",
+               "active_types", "from_sources", "alternate_qualities")
 
 TARGET_TABS = [
     ("GemsSummary", "宝石总表"),
@@ -284,6 +289,21 @@ def cmd_fetch():
                 print(f"  [图标] {i}/{len(icon_tasks)} (就绪 {ok_i}, 失败 {fail_i})")
 
 
+def load_overlay() -> dict:
+    if not OVERLAY_FILE.exists():
+        return {}
+    return json.loads(OVERLAY_FILE.read_text(encoding="utf-8"))
+
+
+def apply_overlay(gem: dict) -> dict:
+    """补齐 /cn/ 缺失的 0.4 技能中文名。"""
+    names = load_overlay().get("names") or {}
+    cn = names.get(gem.get("slug", ""))
+    if cn:
+        gem["name"] = cn
+    return gem
+
+
 def cmd_build():
     if not CACHE_PAGE.exists():
         raise FileNotFoundError(f"请先运行 fetch: {CACHE_PAGE}")
@@ -294,21 +314,29 @@ def cmd_build():
     SKILLS_DIR.mkdir(parents=True, exist_ok=True)
     MD_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 先读入已有技能（保留之前暗金自带技能里不在 Gem 总页上的，如某些特殊暗金技能）
-    merged: OrderedDict[str, dict] = OrderedDict()
+    # 严格对齐官网 Gem 总表：只收录页面上的宝石，页面没有的（旧版本技能/改名条目）一律不保留；
+    # 但同 slug 的增强字段（等级表 / 推荐辅助 / Supported By）从旧库原样继承。
+    previous: dict[str, dict] = {}
     if SKILLS_JSONL.exists():
         for ln in SKILLS_JSONL.read_text(encoding="utf-8").splitlines():
             if ln.strip():
-                obj = json.loads(ln)
-                obj.setdefault("category", "装备自带技能")
-                obj.setdefault("gem_color", "装备自带")
-                merged[obj["slug"]] = obj
+                old = json.loads(ln)
+                previous[old.get("slug", "")] = old
 
+    merged: OrderedDict[str, dict] = OrderedDict()
+    kept = 0
     for e in entries:
         hp = hover_cache_path(e["hover_url"])
         raw = hp.read_text(encoding="utf-8", errors="replace") if hp.exists() else ""
-        gem = parse_gem_hover(e, raw)
+        gem = apply_overlay(parse_gem_hover(e, raw))
+        prev = previous.get(gem["slug"]) or {}
+        for key in ENRICH_KEYS:
+            if key in prev:
+                gem[key] = prev[key]
+                kept += 1
         merged[gem["slug"]] = gem
+    if kept:
+        print(f"已继承 {len([1 for v in previous.values() if any(k in v for k in ENRICH_KEYS)])} 个条目的增强字段")
 
     all_gems = list(merged.values())
     with open(SKILLS_JSONL, "w", encoding="utf-8") as f:
@@ -320,6 +348,7 @@ def cmd_build():
     for g in all_gems:
         by_cat.setdefault(g.get("category", "技能宝石"), []).append(g)
 
+    written: set[str] = set()
     for cat, items in by_cat.items():
         lines = [f"# 流放之路2 {cat}（共 {len(items)} 个）", "", f"数据来源：{PAGE_URL}", ""]
         for g in items:
@@ -343,7 +372,12 @@ def cmd_build():
                 lines.append("- 品质额外效果：" + " / ".join(g["quality_mods"]))
             lines.append("")
         fname = safe_filename(cat) + ".md"
+        written.add(fname)
         (MD_DIR / fname).write_text("\n".join(lines), encoding="utf-8")
+
+    for stale in MD_DIR.glob("*.md"):
+        if stale.name not in written:
+            stale.unlink()
 
     # README
     readme = [

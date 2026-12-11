@@ -9,9 +9,9 @@
 | 圣骨箭袋 | Sacral Quiver | 16 | - | 攻击每击中一名敌人获得(2—3)点生命 |
 | 双锋箭袋 | Two-Point Quiver | 24 | - | 命中值提高 (20—30)% |
 | 钝矢箭袋 | Blunt Quiver | 33 | - | 晕眩积蓄值提高 (25—40)% |
-| 淬毒箭袋 | Toxic Quiver | 39 | - | 攻击击中时有 (20—30)% 的几率使目标中毒 |
-| 锯齿箭袋 | Serrated Quiver | 44 | - | 攻击有 (20—30)% 的几率导致流血 |
+| 淬毒箭袋 | Toxic Quiver | 39 | - | 你造成的中毒强度提高 (15—25)% |
+| 锯齿箭袋 | Serrated Quiver | 44 | - | 攻击击中时有 (15—20)% 的几率造成瘫痪 |
 | 精工箭袋 | Primed Quiver | 51 | - | 攻击速度提高 (7—10)% |
-| 穿射箭袋 | Penetrating Quiver | 55 | - | 100% 的几率穿透一个敌人 |
-| 飞矢箭袋 | Volant Quiver | 61 | - | 箭矢速度提高 (20—30)% |
-| 贯心箭袋 | Visceral Quiver | 65 | - | 攻击暴击率提高 (20—30)% |
+| 穿射箭袋 | Penetrating Quiver | 54 | - | 100% 的几率穿透一个敌人 |
+| 飞矢箭袋 | Volant Quiver | 58 | - | 箭矢速度提高 (20—30)% |
+| 贯心箭袋 | Visceral Quiver | 61 | - | 攻击暴击率提高 (20—30)% |

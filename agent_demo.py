@@ -77,8 +77,9 @@ SLANG_SUBSTR_MAP: dict[str, str] = {
     "卡戒": "卡兰德之触",
     "火花项链": "烈火繁花",
     "冰花项链": "黄昏花瓣",
-    "狼头": "極地之嗥",
-    "极地之嗥": "極地之嗥",
+    "狼头": "极地之眼",
+    "极地之嗥": "极地之眼",
+    "極地之嗥": "极地之眼",
     "盛怒手": "死神铰链",
     "扑杀手": "恐惧之翼",
     "药水衣": "幻梦曲",
@@ -609,7 +610,7 @@ class ModDatabase:
         sort_by: str = "req_level",
         limit: int = 35,
     ) -> dict:
-        """检索 1,764 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
+        """检索 1,827 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
         kws = [k.lower() for k in normalize_keywords(keywords)]
         g_filter = (group or "").strip()
         c_filter = (category or "").strip()
@@ -745,7 +746,7 @@ class ModDatabase:
         include_emotion_items: bool = False,
         limit: int = 30,
     ) -> dict:
-        """检索液化情感涂油配方（874 条核心天赋，含 17 条涂油专属天赋），支持按天赋名/效果或按情感材料反查。"""
+        """检索液化情感涂油配方（957 条核心天赋，含 18 条涂油专属天赋），支持按天赋名/效果或按情感材料反查。"""
         kws = [k.lower() for k in normalize_keywords(keywords)]
         emos = [e.lower() for e in (emotions or []) if e]
         matched = []
@@ -789,7 +790,7 @@ class ModDatabase:
         return out
 
     def get_ascendancy(self, name: str | None = None) -> dict:
-        """获取指定升华（或基础职业下所有升华）的完整大小点、前置依赖链与效果；不传 name 时返回全部 23 个升华目录。"""
+        """获取指定升华（或基础职业下所有升华）的完整大小点、前置依赖链与效果；不传 name 时返回全部 27 个升华目录。"""
         if not name:
             return {
                 "total": len(self.ascendancies),
@@ -1169,7 +1170,7 @@ class ModDatabase:
         top_n: int = 20,
     ) -> dict:
         """
-        全量扫描所有 958 个宝石的 Level Effect 等级数值表，按指定等级和指标精确排序（防止大模型靠猜漏掉高倍率/高点伤技能）。
+        全量扫描所有 1119 个宝石的 Level Effect 等级数值表，按指定等级和指标精确排序（防止大模型靠猜漏掉高倍率/高点伤技能）。
         metric:
           - 'attack_multiplier': 按指定等级的伤害倍率(%)降序排列（攻击技能核心指标）
           - 'spell_damage': 按指定等级的基础伤害数值（如 '造成 X - Y 伤害' 的均值）降序排列（法术技能核心指标）
@@ -1407,7 +1408,7 @@ class ModDatabase:
             out["mod_matched_count"] = len(mod_items)
             out["mods"] = mod_items[:limit_mods]
 
-        # 3. 扫描全量 958 个技能/精神增益/辅助宝石
+        # 3. 扫描全量 1119 个技能/精神增益/辅助宝石
         if scope in ("all", "skills"):
             skill_hits = []
             for s in self.skills:
@@ -1828,7 +1829,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_skills",
-            "description": "在独立全量技能与宝石库（poe2_skills.jsonl，共 958 个主动技能/辅助宝石/精神增益/装备自带技能）中查询技能与辅助宝石的详细数值、消耗、暴击率、标签、辅助效果、品质额外效果等。",
+            "description": "在独立全量技能与宝石库（poe2_skills.jsonl，共 1119 个主动技能/辅助宝石/精神增益/装备自带技能）中查询技能与辅助宝石的详细数值、消耗、暴击率、标签、辅助效果、品质额外效果等。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1869,7 +1870,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "rank_skills_by_level",
-            "description": "【全量排行必用】扫描全部 958 个技能宝石的 Level Effect 等级表，按指定等级（如 20 级或 40 级）精确排行。用户问「什么技能 X 级伤害倍率最高」「法术基础点伤最高的是哪个技能」「蓝耗最高」时，必须调用此工具，严禁靠猜测几个技能来比较！",
+            "description": "【全量排行必用】扫描全部 1119 个技能宝石的 Level Effect 等级表，按指定等级（如 20 级或 40 级）精确排行。用户问「什么技能 X 级伤害倍率最高」「法术基础点伤最高的是哪个技能」「蓝耗最高」时，必须调用此工具，严禁靠猜测几个技能来比较！",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1893,7 +1894,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_mechanism",
-            "description": "【优先使用】确定性多路机制检索工具：当用户问「堆叠某属性(如生命/魔力/护盾/力量)换取输出/防御」「有哪些装备或技能能把 A 转化/缩放成 B」时，优先调用此工具！它会在后端一次性自动覆盖缩放型(每)、转化/附加型(相当于/等同/转化为/附加/造成)、消耗/献祭型，同时扫描【稀有词缀 + 全部暗金 + 全部 958 个技能/精神增益/辅助宝石】，保证每次结果完整且稳定不漏检。",
+            "description": "【优先使用】确定性多路机制检索工具：当用户问「堆叠某属性(如生命/魔力/护盾/力量)换取输出/防御」「有哪些装备或技能能把 A 转化/缩放成 B」时，优先调用此工具！它会在后端一次性自动覆盖缩放型(每)、转化/附加型(相当于/等同/转化为/附加/造成)、消耗/献祭型，同时扫描【稀有词缀 + 全部暗金 + 全部 1119 个技能/精神增益/辅助宝石】，保证每次结果完整且稳定不漏检。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1919,7 +1920,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_anoints",
-            "description": "查询液化情感（Liquid Emotions）项链涂油配方（共 874 条核心天赋配方，含 17 条仅涂油可获得的专属天赋）以及 27 种液化情感本身的地图/珠宝效果。支持按天赋名/效果查配方，或按手头的情感材料反查能涂什么天赋。",
+            "description": "查询液化情感（Liquid Emotions）项链涂油配方（共 957 条核心天赋配方，含 18 条仅涂油可获得的专属天赋）以及 27 种液化情感本身的地图/珠宝效果。支持按天赋名/效果查配方，或按手头的情感材料反查能涂什么天赋。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1950,7 +1951,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_ascendancy",
-            "description": "获取 PoE2 升华职业的完整天赋分支树（含每个升华节点的深度、前置依赖链与完整词条，方便规划 8 点升华路线）。不传 name 时列出全部 23 个升华职业。",
+            "description": "获取 PoE2 升华职业的完整天赋分支树（含每个升华节点的深度、前置依赖链与完整词条，方便规划 8 点升华路线）。不传 name 时列出全部 27 个升华职业。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1966,7 +1967,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_passives",
-            "description": "在 PoE2 天赋树（5,040 个有效节点）中搜索基石天赋(Keystone)、核心天赋(Notable)、升华天赋、小天赋或珠宝插槽的名称与效果。",
+            "description": "在 PoE2 天赋树（5,422 个有效节点）中搜索基石天赋(Keystone)、核心天赋(Notable)、升华天赋、小天赋或珠宝插槽的名称与效果。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2015,7 +2016,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_bases",
-            "description": "检索 PoE2 全量 1,764 件装备底材（含武器/护甲/副手/饰品/腰带/药剂/咒符/珠宝），可查最高基础物理 DPS、最高基础护甲/闪避/能量护盾/符文结界/精魂/暴击率/攻速/格挡，以及带特定基底固有词缀或自带技能的底材。问「什么底子 X 最高/最多」时务必传入对应的 sort_by（如 ward 查符文结界、armour 查护甲、es 查能量护盾）。",
+            "description": "检索 PoE2 全量 1,827 件装备底材（含武器/护甲/副手/饰品/腰带/药剂/咒符/珠宝），可查最高基础物理 DPS、最高基础护甲/闪避/能量护盾/符文结界/精魂/暴击率/攻速/格挡，以及带特定基底固有词缀或自带技能的底材。问「什么底子 X 最高/最多」时务必传入对应的 sort_by（如 ward 查符文结界、armour 查护甲、es 查能量护盾）。",
             "parameters": {
                 "type": "object",
                 "properties": {

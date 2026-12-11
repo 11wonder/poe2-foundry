@@ -1,14 +1,14 @@
 # PoE2 底材图鉴：手套（护甲）
 
-- 共 `202` 件底材 | 来源：`https://poe2db.tw/cn/Gloves`
+- 共 `203` 件底材 | 来源：`https://poe2db.tw/cn/Gloves`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
 | 敦实护手 | Stocky Mitts | - | 护甲: 15 | - |
-| 石拳 | Fists of Stone | - | - | 每有一级玩家等级，+3 闪避值 每有一级玩家等级，+1 能量护盾上限 local level requirement override [1] |
+| 石拳 | Fists of Stone | - | - | 每有 2 级玩家等级，+3 闪避值 每有 2 级玩家等级，+1 能量护盾上限 local level requirement override [1] |
 | 破碎手套 | Torn Gloves | - | 能量护盾: 9 | - |
 | 符文敦实护手 | Runeforged Stocky Mitts | - | 护甲: 15；符文结界: 10 | - |
-| 符文石拳 | Runeforged Fists of Stone | - | - | 每有一级玩家等级，+2 闪避值 每有一级玩家等级，+1 能量护盾上限 每有一级玩家等级，+1 符文结界上限 local level requirement override [1] |
+| 符文石拳 | Runeforged Fists of Stone | - | - | 每有 2 级玩家等级，+2 闪避值 每有 2 级玩家等级，+1 能量护盾上限 每有 2 级玩家等级，+1 符文结界上限 local level requirement override [1] |
 | 符文破碎手套 | Runeforged Torn Gloves | - | 能量护盾: 9；符文结界: 10 | - |
 | 符文绒皮护腕 | Runeforged Suede Bracers | - | 闪避值: 10；符文结界: 10 | - |
 | 绒皮护腕 | Suede Bracers | - | 闪避值: 10 | - |
@@ -98,26 +98,26 @@
 | 细麻布裹手 | Cambric Wraps | 51 | 闪避值: 65；能量护盾: 21 | - |
 | 迅捷护腕 | Swift Bracers | 51 | 闪避值: 118 | - |
 | 队长手套 | Captain Gauntlets | 51 | 护甲: 72；闪避值: 65 | - |
-| 冷芒手甲 | Burnished Gauntlets | 52 | 护甲: 73；闪避值: 66 | - |
-| 刺绣手套 | Embroidered Gloves | 52 | 能量护盾: 38 | - |
-| 正义袖带 | Righteous Cuffs | 52 | 护甲: 73；能量护盾: 21 | - |
-| 泰坦护手 | Titan Mitts | 52 | 护甲: 132 | - |
-| 硬化护腕 | Hardened Bracers | 52 | 闪避值: 120 | - |
-| 符文冷芒手甲 | Runeforged Burnished Gauntlets | 52 | 符文结界: 117 | - |
-| 符文刺绣手套 | Runeforged Embroidered Gloves | 52 | 符文结界: 117 | - |
 | 符文师匠冷芒手甲 | Runemastered Burnished Gauntlets | 52 | 护甲: 36；闪避值: 33；符文结界: 58 | - |
 | 符文师匠刺绣手套 | Runemastered Embroidered Gloves | 52 | 能量护盾: 26；符文结界: 35 | - |
-| 符文正义袖带 | Runeforged Righteous Cuffs | 52 | 符文结界: 117 | - |
-| 符文泰坦护手 | Runeforged Titan Mitts | 52 | 符文结界: 117 | - |
-| 符文硬化护腕 | Runeforged Hardened Bracers | 52 | 符文结界: 117 | - |
-| 符文鬼祟裹手 | Runeforged Furtive Wraps | 52 | 符文结界: 117 | - |
-| 鬼祟裹手 | Furtive Wraps | 52 | 闪避值: 66；能量护盾: 21 | - |
+| 冷芒手甲 | Burnished Gauntlets | 54 | 护甲: 75；闪避值: 68 | - |
+| 刺绣手套 | Embroidered Gloves | 54 | 能量护盾: 39 | - |
 | 巴洛克手套 | Baroque Gloves | 54 | 能量护盾: 39 | - |
+| 正义袖带 | Righteous Cuffs | 54 | 护甲: 75；能量护盾: 21 | - |
+| 泰坦护手 | Titan Mitts | 54 | 护甲: 137 | - |
+| 硬化护腕 | Hardened Bracers | 54 | 闪避值: 124 | - |
+| 符文冷芒手甲 | Runeforged Burnished Gauntlets | 54 | 护甲: 75；闪避值: 68；符文结界: 31 | - |
+| 符文刺绣手套 | Runeforged Embroidered Gloves | 54 | 能量护盾: 39；符文结界: 31 | - |
 | 符文巴洛克手套 | Runeforged Baroque Gloves | 54 | 能量护盾: 34；符文结界: 36 | - |
+| 符文正义袖带 | Runeforged Righteous Cuffs | 54 | 护甲: 75；能量护盾: 21；符文结界: 31 | - |
+| 符文泰坦护手 | Runeforged Titan Mitts | 54 | 护甲: 137；符文结界: 31 | - |
+| 符文硬化护腕 | Runeforged Hardened Bracers | 54 | 闪避值: 124；符文结界: 31 | - |
 | 符文精制护腕 | Runeforged Refined Bracers | 54 | 闪避值: 119；符文结界: 24 | - |
 | 符文远古护手 | Runeforged Ancient Mitts | 54 | 护甲: 110；符文结界: 48 | - |
+| 符文鬼祟裹手 | Runeforged Furtive Wraps | 54 | 闪避值: 68；能量护盾: 21；符文结界: 31 | - |
 | 精制护腕 | Refined Bracers | 54 | 闪避值: 124 | - |
 | 远古护手 | Ancient Mitts | 54 | 护甲: 137 | - |
+| 鬼祟裹手 | Furtive Wraps | 54 | 闪避值: 68；能量护盾: 21 | - |
 | 符文师匠合钢手甲 | Runemastered Doubled Gauntlets | 55 | 护甲: 61；闪避值: 56；符文结界: 24 | - |
 | 符文师匠海灵鳞缀手套 | Runemastered Pauascale Gloves | 55 | 能量护盾: 30；符文结界: 31 | - |
 | 符文师匠精致手套 | Runemastered Intricate Gloves | 55 | 能量护盾: 47；符文结界: 24 | - |
@@ -139,35 +139,36 @@
 | 符文黄金手套 | Runeforged Gold Gloves | 59 | 能量护盾: 33；符文结界: 52 | - |
 | 羽饰护手 | Feathered Mitts | 59 | 护甲: 149 | - |
 | 黄金手套 | Gold Gloves | 59 | 能量护盾: 42 | - |
-| 万用裹手 | Utility Wraps | 65 | 闪避值: 81；能量护盾: 25 | - |
+| 万用裹手 | Utility Wraps | 61 | 闪避值: 77；能量护盾: 24 | - |
+| 华贵护手 | Ornate Gauntlets | 61 | 护甲: 84；闪避值: 77 | - |
+| 华饰手套 | Adorned Gloves | 61 | 能量护盾: 43 | - |
+| 堂皇护手 | Destroyer Mitts | 61 | 护甲: 153 | - |
+| 符文万用裹手 | Runeforged Utility Wraps | 61 | 闪避值: 70；能量护盾: 22；符文结界: 48 | - |
+| 符文华贵护手 | Runeforged Ornate Gauntlets | 61 | 护甲: 78；闪避值: 70；符文结界: 48 | - |
+| 符文华饰手套 | Runeforged Adorned Gloves | 61 | 能量护盾: 39；符文结界: 48 | - |
+| 符文堂皇护手 | Runeforged Destroyer Mitts | 61 | 护甲: 141；符文结界: 48 | - |
+| 符文纹饰袖带 | Runeforged Signet Cuffs | 61 | 护甲: 78；能量护盾: 22；符文结界: 48 | - |
+| 符文雕饰护腕 | Runeforged Engraved Bracers | 61 | 闪避值: 128；符文结界: 48 | - |
+| 纹饰袖带 | Signet Cuffs | 61 | 护甲: 84；能量护盾: 24 | - |
+| 雕饰护腕 | Engraved Bracers | 61 | 闪避值: 139 | - |
 | 冷酷手套 | Grim Gloves | 65 | 能量护盾: 45 | - |
-| 华贵护手 | Ornate Gauntlets | 65 | 护甲: 89；闪避值: 81 | - |
-| 华饰手套 | Adorned Gloves | 65 | 能量护盾: 45 | - |
-| 堂皇护手 | Grand Mitts | 65 | 护甲: 162 | - |
 | 恢弘袖口 | Grand Manchettes | 65 | 护甲: 60；闪避值: 54；能量护盾: 17 | - |
 | 战争裹手 | War Wraps | 65 | 闪避值: 94；能量护盾: 29 | - |
 | 潜行护腕 | Stalking Bracers | 65 | 闪避值: 148 | - |
-| 符文万用裹手 | Runeforged Utility Wraps | 65 | 符文结界: 141 | - |
 | 符文冷酷手套 | Runeforged Grim Gloves | 65 | 能量护盾: 42；符文结界: 28 | - |
-| 符文华贵护手 | Runeforged Ornate Gauntlets | 65 | 符文结界: 141 | - |
-| 符文华饰手套 | Runeforged Adorned Gloves | 65 | 符文结界: 141 | - |
-| 符文堂皇护手 | Runeforged Grand Mitts | 65 | 符文结界: 141 | - |
 | 符文师匠万用裹手 | Runemastered Utility Wraps | 65 | 闪避值: 49；能量护盾: 15；符文结界: 56 | - |
-| 符文师匠恢弘袖口 | Runemastered Grand Manchettes | 65 | 护甲: 30；闪避值: 27；能量护盾: 8；符文结界: 70 | - |
+| 符文师匠恢弘袖口 | Runemastered Grand Manchettes | 65 | 护甲: 30；闪避值: 27；能量护盾: 8；符文结界: 113 | - |
 | 符文师匠泰坦护手 | Runemastered Titan Mitts | 65 | 护甲: 114；符文结界: 49 | - |
 | 符文恢弘袖口 | Runeforged Grand Manchettes | 65 | 护甲: 15；闪避值: 14；能量护盾: 4；符文结界: 123 | - |
 | 符文战争裹手 | Runeforged War Wraps | 65 | 闪避值: 76；能量护盾: 23；符文结界: 28 | - |
 | 符文潜行护腕 | Runeforged Stalking Bracers | 65 | 闪避值: 139；符文结界: 28 | - |
-| 符文纹饰袖带 | Runeforged Signet Cuffs | 65 | 符文结界: 141 | - |
 | 符文缚革袖带 | Runeforged Bound Cuffs | 65 | 护甲: 84；能量护盾: 23；符文结界: 28 | - |
 | 符文钢甲手甲 | Runeforged Steelmail Gauntlets | 65 | 护甲: 84；闪避值: 76；符文结界: 28 | - |
-| 符文雕饰护腕 | Runeforged Engraved Bracers | 65 | 闪避值: 133；符文结界: 35 | - |
 | 符文骑士护手 | Runeforged Knightly Mitts | 65 | 护甲: 153；符文结界: 28 | - |
-| 纹饰袖带 | Signet Cuffs | 65 | 护甲: 89；能量护盾: 25 | - |
+| 符炼带扣裹手 | Runemastered Buckled Wraps | 65 | 闪避值: 61；能量护盾: 19；符文结界: 70 | - |
 | 缚革袖带 | Bound Cuffs | 65 | 护甲: 89；能量护盾: 25 | - |
 | 钢甲手甲 | Steelmail Gauntlets | 65 | 护甲: 89；闪避值: 81 | - |
 | 锁魂束带 | Tethering Bands | 65 | 护甲: 98；能量护盾: 27 | - |
-| 雕饰护腕 | Engraved Bracers | 65 | 闪避值: 148 | - |
 | 骑士护手 | Knightly Mitts | 65 | 护甲: 162 | - |
 | 丰裕手套 | Opulent Gloves | 70 | 能量护盾: 48 | - |
 | 军官手甲 | Commander Gauntlets | 70 | 护甲: 94；闪避值: 85 | - |

@@ -96,6 +96,9 @@ class HttpApiTests(unittest.TestCase):
         self.assertEqual(cfg["stats"]["skill_count"], len(db.skills))
         self.assertTrue(cfg["unique_index"], "暗金索引为空，前端无法锚定装备名")
         self.assertTrue(cfg["skill_index"], "技能索引为空")
+        self.assertTrue(cfg["passive_index"], "天赋节点索引为空，前端无法给天赋点加超链接")
+        for sample in cfg["passive_index"][:10]:
+            self.assertIn(sample["id"], db.passive_nodes)
 
     # ------------------------------------------------------------------
     # hover 数据懒加载（本次改动的核心回归点）
