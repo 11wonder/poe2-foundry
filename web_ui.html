@@ -3500,7 +3500,7 @@ async function ensureTreeLoaded() {
     if (mtBanner) {
       const meta = graph.meta || {};
       if (meta.machine_translated) {
-        const noticeText = meta.translation_notice || "当前天赋树中文名称为机器翻译，不一定完全准确，请以英文原文与游戏内为准。";
+        const noticeText = meta.translation_notice || "当前天赋树为 GGG 英文导出，中文按 0.5 官方对照与人工校订映射，1.0 新增文本可能与最终官方译名有出入。";
         mtBanner.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg><span>${escHtml(noticeText)}</span>`;
         mtBanner.style.display = "flex";
       } else {

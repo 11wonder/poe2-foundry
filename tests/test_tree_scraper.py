@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -76,6 +77,69 @@ class TreeScraperTests(unittest.TestCase):
         self.assertEqual(atlas["icons"][0]["n"], [1, 2, 34, 34])
         self.assertEqual(atlas["icons"][0]["t"], [10, 20, 49, 49])
         self.assertEqual(atlas["frames"]["NotableFrameAllocated"], [5, 6, 50, 50])
+
+
+class TranslationLayerTests(unittest.TestCase):
+    """英中对照解记忆 + 校订表的纯逻辑测试（不联网）。"""
+
+    def test_stat_pair_ok_requires_same_numbers(self):
+        self.assertTrue(scraper.stat_pair_ok("10% increased Bleeding Duration", "流血持续时间提高 10%"))
+        # 数值对不上：老实现就是靠这种硬配对把 A 的中文贴到 B 上
+        self.assertFalse(scraper.stat_pair_ok("10% increased Bleeding Duration", "流血持续时间提高 15%"))
+        # 占位符数量对不上
+        self.assertFalse(scraper.stat_pair_ok("{}% increased Damage", "伤害提高 {}%（每 {} 点力量）"))
+
+    def test_stat_pair_ok_rejects_polarity_flip(self):
+        self.assertFalse(scraper.stat_pair_ok("{}% reduced Accuracy Rating", "命中值提高 {}%"))
+        self.assertTrue(scraper.stat_pair_ok("{}% reduced Accuracy Rating", "命中值降低 {}%"))
+
+    def test_numbers_kept_allows_chinese_measure_words(self):
+        # 中文可以补「1 个 / 1 层」这类量词数字，但不能改掉英文的数
+        self.assertTrue(scraper._numbers_kept("Grenade Skills Fire an additional Projectile", "榴弹技能发射 1 个额外投射物"))
+        self.assertTrue(scraper._numbers_kept("15% increased Damage", "伤害提高 15%"))
+        self.assertFalse(scraper._numbers_kept("15% increased Damage", "伤害提高 25%"))
+        self.assertFalse(scraper._numbers_kept("Deal 10% more Damage for 8 seconds", "造成更多伤害 8%，持续 10 秒"))
+
+    def test_build_translation_memory_resolves_and_rejects(self):
+        en_nodes = {
+            "1": {"name": "Fire Damage", "stats": ["10% increased Fire Damage"]},
+            "2": {"name": "Ambiguous", "stats": ["5% increased Cold Damage", "5% increased Lightning Damage"]},
+            "3": {"name": "Bleeding Out", "stats": ["Bleeding you inflict deals damage 10% faster"]},
+        }
+        cn_nodes = {
+            "1": {"name": "火焰伤害", "stats": ["火焰伤害提高 10%"]},
+            "2": {"name": "歧义", "stats": ["闪电伤害提高 5%", "冰霜伤害提高 5%"]},
+            "3": {"name": "失血", "stats": ["你造成的流血伤害生效速度加快 10%"]},
+        }
+        memory = scraper.build_translation_memory(en_nodes, cn_nodes)
+        self.assertEqual(memory["stats"].get("{}% increased Fire Damage"), "火焰伤害提高 {}%")
+        self.assertEqual(memory["stats"].get("Bleeding you inflict deals damage {}% faster"), "你造成的流血伤害生效速度加快 {}%")
+        self.assertEqual(memory["names"].get("Bleeding Out"), "失血")
+        # 两条数值相同、无法区分谁对谁的节点不该被瞎配
+        self.assertNotIn("{}% increased Cold Damage", memory["stats"])
+        self.assertNotIn("{}% increased Lightning Damage", memory["stats"])
+
+    def test_translator_prefers_curated_then_memory(self):
+        memory = {"names": {"Bleeding Out": "失血"}, "stats": {"{}% increased Fire Damage": "火焰伤害提高 {}%"}}
+        curated = {"names": {"Bleeding Out": "流血流尽"}, "stats": {"{}% increased Fire Damage": "火焰伤害提升 {}%"}}
+        tr = scraper.PassiveTranslator(memory, curated, {})
+        self.assertEqual(tr.name("Bleeding Out"), "流血流尽")
+        self.assertEqual(tr.stat("25% increased Fire Damage"), "火焰伤害提升 25%")
+        # 查不到就保留英文，并记进未翻译清单，绝不编中文
+        self.assertEqual(tr.stat("99% increased Nothing"), "99% increased Nothing")
+        self.assertIn("{}% increased Nothing", tr.untranslated_stats)
+
+    def test_curated_table_matches_placeholders(self):
+        path = ROOT / "output" / "passive_tree" / "poe2_tree_cn_curated.json"
+        if not path.exists():
+            self.skipTest("校订表尚未生成")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for en, cn in (data.get("stats") or {}).items():
+            self.assertEqual(
+                scraper._stat_to_template(en)[0].count("{}"),
+                cn.count("{}"),
+                f"占位符数量不一致：{en} → {cn}",
+            )
 
 
 if __name__ == "__main__":

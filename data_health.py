@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -24,6 +25,8 @@ ROOT = Path(__file__).resolve().parent
 
 ERROR = "error"
 WARN = "warn"
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+LATIN_RE = re.compile(r"[A-Za-z]{3,}")
 
 # 规模下限：数据被截断/清空时才会触发，读的是“这个库还在不在”，不是具体版本
 MIN_COUNTS = {
@@ -252,6 +255,20 @@ def check_passive_tree(db) -> list[Issue]:
             _error("passive.unreachable", message) if ratio > UNREACHABLE_TOLERANCE
             else _warn("passive.unreachable", message)
         )
+
+    # 中文完整性：词条/节点名里没有汉字，说明翻译层漏了一条（会直接显示成英文）
+    untranslated = [
+        f"{node_id}({node.get('name') or '?'})：{stat}"
+        for node_id, node in nodes.items()
+        if not node.get("is_dnt")
+        for stat in (node.get("stats") or [])
+        if stat and not CJK_RE.search(stat) and LATIN_RE.search(stat)
+    ]
+    if untranslated:
+        issues.append(_warn(
+            "passive.untranslated_stat",
+            f"{len(untranslated)} 条天赋词条没有中文（保留英文原文）：{_sample(untranslated)}",
+        ))
     return issues
 
 

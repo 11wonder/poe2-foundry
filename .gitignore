@@ -26,3 +26,6 @@ dist/
 
 # Local user-tuned runtime overrides (optional: uncomment to keep local only)
 # output/runtime_settings.json
+
+# 天赋树重建用的 0.5 英文参考树（约 5MB，运行时按需自动下载）
+output/passive_tree/raw_tree_us_0.5.json
