@@ -2106,12 +2106,47 @@ TOOLS = [
 # ---------------------------------------------------------------------------
 # 4. OpenAI 兼容 API 调用与 Agent 循环
 # ---------------------------------------------------------------------------
+DEFAULT_API_USER_AGENT = "PoE2-Foundry/1.0"
+
+
+def build_api_headers(
+    api_key: str,
+    base_headers: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """构造 OpenAI 兼容接口请求头，默认附带 User-Agent 并合并 EXTRA_HEADERS。"""
+    headers: dict[str, str] = {
+        "User-Agent": DEFAULT_API_USER_AGENT,
+        "Authorization": f"Bearer {api_key}",
+    }
+
+    def _set_ci(k: str, v: str) -> None:
+        for existing in list(headers.keys()):
+            if existing.lower() == k.lower():
+                del headers[existing]
+        headers[k] = v
+
+    if base_headers:
+        for k, v in base_headers.items():
+            _set_ci(str(k), str(v))
+
+    raw_extra = os.environ.get("EXTRA_HEADERS", "").strip()
+    if raw_extra:
+        try:
+            extra = json.loads(raw_extra)
+            if isinstance(extra, dict):
+                for k, v in extra.items():
+                    _set_ci(str(k), str(v))
+        except Exception:
+            pass
+    return headers
+
+
 def call_chat_api(
     base_url: str,
     api_key: str,
     model: str,
     messages: list,
-    tools: list,
+    tools: list | None = None,
     tool_choice: str = "auto",
     max_tokens: int | None = None,
     temperature: float | None = None,
@@ -2129,19 +2164,17 @@ def call_chat_api(
     payload = {
         "model": model,
         "messages": messages,
-        "tools": tools,
-        "tool_choice": tool_choice,
         "temperature": temp,
     }
+    if tools is not None:
+        payload["tools"] = tools
+        payload["tool_choice"] = tool_choice
     if max_tokens:
         payload["max_tokens"] = max_tokens
     req = urllib.request.Request(
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
+        headers=build_api_headers(api_key, {"Content-Type": "application/json"}),
         method="POST",
     )
     try:

@@ -404,20 +404,13 @@ def synthesize_reports(
         {"role": "system", "content": synth_prompt},
         {"role": "user", "content": f"用户问题：{latest_q}\n\n以下是各专家查库报告：\n\n{reports_text}"},
     ]
-    import urllib.request
-    rs = load_runtime_settings()
-    payload = {"model": model, "messages": msgs, "temperature": rs["temperature"]}
-    if rs["max_output_tokens"]:
-        payload["max_tokens"] = rs["max_output_tokens"]
-    req = urllib.request.Request(
-        base_url.rstrip("/") + "/chat/completions",
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
-        method="POST",
+    data = call_chat_api(base_url, api_key, model, msgs, tools=None)
+    m = data["choices"][0]["message"]
+    return (
+        (m.get("content") or "").strip()
+        or (m.get("reasoning_content") or "").strip()
+        or "（模型返回空内容，请重试）"
     )
-    with urllib.request.urlopen(req, timeout=rs["request_timeout_sec"]) as resp:
-        m = json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]
-        return (m.get("content") or "").strip() or (m.get("reasoning_content") or "").strip() or "（模型返回空内容，请重试）"
 
 
 def run_multi_agent(
