@@ -15,6 +15,7 @@ import socket
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +28,7 @@ from agent_demo import (
     TOOLS,
     UNIQUES_PATH,
     ModDatabase,
+    build_api_headers,
     build_system_prompt,
     call_chat_api,
     clip_tool_result,
@@ -783,13 +785,16 @@ class Handler(BaseHTTPRequestHandler):
                 import urllib.request
                 req = urllib.request.Request(
                     base_url.rstrip("/") + "/models",
-                    headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
+                    headers=build_api_headers(api_key, {"Accept": "application/json"}),
                     method="GET",
                 )
                 with urllib.request.urlopen(req, timeout=20) as resp:
                     raw = json.loads(resp.read().decode("utf-8"))
                 ids = sorted({m["id"] for m in (raw.get("data") or []) if isinstance(m, dict) and m.get("id")})
                 self._send_json({"models": ids})
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")
+                self._send_json({"error": f"拉取模型列表失败: HTTP {e.code}: {err_body}"}, 500)
             except Exception as e:
                 self._send_json({"error": f"拉取模型列表失败: {e}"}, 500)
 
