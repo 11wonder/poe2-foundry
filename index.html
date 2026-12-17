@@ -239,6 +239,27 @@ a:hover { text-decoration: underline; }
   text-align: center;
 }
 
+.nav-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: oklch(12.5% 0.027 290 / 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-rule);
+}
+.nav-top {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#sec-p2f, #sec-builds, #sec-why {
+  scroll-margin-top: 76px;
+}
 .build-ext-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .ext-bili { color: #fb7299; font-weight: 600; }
 .ext-ninja { color: var(--color-muted); }
@@ -247,7 +268,7 @@ a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
-<main class="wrap">
+<header class="nav-sticky">
   <nav class="nav-top">
     <div class="brand">poe2bd<span>.top</span></div>
     <div class="nav-links">
@@ -257,6 +278,8 @@ a:hover { text-decoration: underline; }
       <a href="https://github.com/11wonder/poe2-foundry" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </nav>
+</header>
+<main class="wrap">
 
   <section class="hero" id="sec-p2f">
     <div>
