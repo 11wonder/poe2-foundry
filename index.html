@@ -105,6 +105,140 @@ a:hover { text-decoration: underline; }
 .m-ok { color: #6ee7b7; }
 
 
+/* 3D Coverflow Stage */
+.hero { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.25fr); }
+@media (max-width: 1020px) { .hero { grid-template-columns: 1fr; } }
+
+.cf-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.cf-stage {
+  position: relative;
+  height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+@media (max-width: 640px) { .cf-stage { height: 240px; } }
+.cf-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cf-slide {
+  position: absolute;
+  width: 78%;
+  max-width: 580px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+.cf-slide img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+.cf-slide[data-pos="center"] {
+  z-index: 3;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  border-color: var(--color-accent);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62);
+  cursor: default;
+}
+.cf-slide[data-pos="left"] {
+  z-index: 1;
+  opacity: 0.42;
+  transform: translate3d(-28%, 4%, 0) scale(0.8);
+}
+.cf-slide[data-pos="right"] {
+  z-index: 1;
+  opacity: 0.42;
+  transform: translate3d(28%, 4%, 0) scale(0.8);
+}
+.cf-slide[data-pos="left"]:hover,
+.cf-slide[data-pos="right"]:hover {
+  opacity: 0.72;
+}
+.cf-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--color-rule);
+  background: rgba(16, 13, 24, 0.78);
+  color: var(--color-ink);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.cf-arrow:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: rgba(16, 13, 24, 0.94);
+}
+.cf-prev { left: 8px; }
+.cf-next { right: 8px; }
+
+.cf-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cf-dots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cf-dot {
+  border: 1px solid var(--color-rule);
+  background: transparent;
+  color: var(--color-muted);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.cf-dot.is-active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+.shot-cap {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
 .build-ext-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .ext-bili { color: #fb7299; font-weight: 600; }
 .ext-ninja { color: var(--color-muted); }
@@ -139,14 +273,17 @@ a:hover { text-decoration: underline; }
         <div><div class="fact-v">0 依赖</div><div class="fact-k">纯 Python 标准库</div></div>
       </div>
     </div>
-    <div class="shot-stage">
-      <div class="shot-tabs">
-        <button type="button" class="shot-tab is-active" data-shot="multi" onclick="setShot('multi')">多专家并发构筑</button>
-        <button type="button" class="shot-tab" data-shot="tree" onclick="setShot('tree')">交互式天赋规划器</button>
-        <button type="button" class="shot-tab" data-shot="skills" onclick="setShot('skills')">1–40 级技能图鉴</button>
+
+    <div class="cf-wrap">
+      <div class="cf-stage">
+        <button type="button" class="cf-arrow cf-prev" aria-label="上一张截图" onclick="stepShot(-1)">‹</button>
+        <div class="cf-track" id="cf-track"></div>
+        <button type="button" class="cf-arrow cf-next" aria-label="下一张截图" onclick="stepShot(1)">›</button>
       </div>
-      <img id="shot-img" src="assets/screenshots/demo-multi-expert-unique.jpg" alt="P2F 界面预览">
-      <p class="shot-cap" id="shot-cap"></p>
+      <div class="cf-controls">
+        <div class="cf-dots" id="cf-dots"></div>
+        <p class="shot-cap" id="shot-cap"></p>
+      </div>
     </div>
   </section>
 
@@ -237,35 +374,80 @@ const SHOTS = [
   }
 ];
 
-let CURRENT_TAG = "ALL";
+let ACTIVE_SHOT = 0;
 
-function filteredBuilds() {
-  return BUILDS.filter(b => CURRENT_TAG === "ALL" || b.tags.includes(CURRENT_TAG));
-}
+function renderCoverflow() {
+  const track = document.getElementById("cf-track");
+  const capEl = document.getElementById("shot-cap");
+  const dots = document.getElementById("cf-dots");
+  if (!track) return;
 
-function setShot(id) {
-  const s = SHOTS.find(x => x.id === id) || SHOTS[0];
-  const img = document.getElementById("shot-img");
-  const cap = document.getElementById("shot-cap");
-  if (img) { img.src = s.src; img.alt = s.label; }
-  if (cap) cap.textContent = s.cap;
-  document.querySelectorAll("[data-shot]").forEach(btn => {
-    btn.classList.toggle("is-active", btn.dataset.shot === s.id);
+  const n = SHOTS.length;
+  track.querySelectorAll(".cf-slide").forEach((el, i) => {
+    let diff = (i - ACTIVE_SHOT + n) % n;
+    if (diff > n / 2) diff -= n;
+    el.dataset.pos = diff === 0 ? "center" : (diff < 0 ? "left" : "right");
   });
+
+  const cur = SHOTS[ACTIVE_SHOT];
+  if (capEl) capEl.textContent = cur.label + " — " + cur.cap;
+  if (dots) {
+    dots.querySelectorAll(".cf-dot").forEach((d, i) => {
+      d.classList.toggle("is-active", i === ACTIVE_SHOT);
+    });
+  }
 }
 
-function setTag(tag) {
-  CURRENT_TAG = tag;
-  document.querySelectorAll("[data-tag]").forEach(btn => {
-    btn.classList.toggle("is-active", btn.dataset.tag === tag);
-  });
-  renderBuilds();
+function goShot(idx) {
+  const n = SHOTS.length;
+  ACTIVE_SHOT = ((idx % n) + n) % n;
+  renderCoverflow();
 }
+
+function stepShot(delta) {
+  goShot(ACTIVE_SHOT + delta);
+}
+
+(function initCoverflow() {
+  const track = document.getElementById("cf-track");
+  const dots = document.getElementById("cf-dots");
+  if (!track) return;
+
+  track.innerHTML = SHOTS.map((s, i) => `
+    <div class="cf-slide" data-idx="${i}">
+      <img src="${s.src}" alt="${s.label}" draggable="false" />
+    </div>
+  `).join("");
+
+  if (dots) {
+    dots.innerHTML = SHOTS.map((s, i) => `
+      <button type="button" class="cf-dot" aria-label="${s.label}" onclick="goShot(${i})">${s.label}</button>
+    `).join("");
+  }
+
+  track.querySelectorAll(".cf-slide").forEach(el => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.idx);
+      if (idx !== ACTIVE_SHOT) goShot(idx);
+    });
+  });
+
+  // Touch / pointer swipe support
+  let startX = null;
+  track.addEventListener("pointerdown", e => { startX = e.clientX; });
+  track.addEventListener("pointerup", e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 42) stepShot(dx < 0 ? 1 : -1);
+  });
+
+  renderCoverflow();
+})();
 
 function renderBuilds() {
   const el = document.getElementById("build-list");
-  const list = filteredBuilds();
-  el.innerHTML = list.map(b => `
+  el.innerHTML = BUILDS.map(b => `
     <article class="build-item">
       <div class="build-top">
         <div>
@@ -289,7 +471,6 @@ function renderBuilds() {
   `).join("");
 }
 
-setShot("multi");
 renderBuilds();
 </script>
 </body>
