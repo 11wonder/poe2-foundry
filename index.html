@@ -153,13 +153,7 @@ a:hover { text-decoration: underline; }
   <section class="diptych" id="sec-builds">
     <div class="diptych-aside">
       <h2>流放2 1.0赛季bd可交互文档</h2>
-      <p>作者（B站 UP主：DIO_The_Gemling）自用与实测构筑合集。每份文档均含 poe.ninja 交互式装备人偶、悬停完整词缀、辅助连线、双套天赋星图与 B站实机视频。</p>
-      <div class="filter-col">
-        <button type="button" class="f-pill is-active" data-tag="ALL" onclick="setTag('ALL')">全部 BD</button>
-        <button type="button" class="f-pill" data-tag="古灵使徒" onclick="setTag('古灵使徒')">古灵使徒</button>
-        <button type="button" class="f-pill" data-tag="物理近战" onclick="setTag('物理近战')">物理近战</button>
-        <button type="button" class="f-pill" data-tag="大法师法系" onclick="setTag('大法师法系')">大法师法系</button>
-      </div>
+      <p>B站 UP主 <a class="ext-bili" href="https://space.bilibili.com/454947479" target="_blank" rel="noopener">最好的迪奥 ↗</a> 自用与实测构筑合集。每份文档均含 poe.ninja 交互式装备人偶、悬停完整词缀、辅助连线、双套天赋星图与实机视频。</p>
     </div>
     <div class="build-list" id="build-list"></div>
   </section>
@@ -177,7 +171,7 @@ a:hover { text-decoration: underline; }
     </div>
   </section>
 
-  <footer class="footer">poe2bd.top · UP主：DIO_The_Gemling · Powered by P2F (PoE2 Foundry) · MIT License</footer>
+  <footer class="footer">poe2bd.top · UP主：<a class="ext-bili" href="https://space.bilibili.com/454947479" target="_blank" rel="noopener">最好的迪奥</a> · Powered by P2F (PoE2 Foundry) · MIT License</footer>
 </main>
 <script>
 
@@ -276,7 +270,7 @@ function renderBuilds() {
       <div class="build-top">
         <div>
           <h3 class="build-title">${b.title}</h3>
-          <div class="build-meta">UP主 / 作者：${b.character} · Lv.${b.level} · ${b.league}</div>
+          <div class="build-meta">UP主：<a class="ext-bili" href="https://space.bilibili.com/454947479" target="_blank" rel="noopener">最好的迪奥</a> · 角色：${b.character} · Lv.${b.level} · ${b.league}</div>
         </div>
         <a class="btn-primary" href="${b.href}">打开交互式文档 →</a>
       </div>
