@@ -460,8 +460,7 @@ function renderBuilds() {
       <div class="build-metrics">
         ${b.metrics.map(m => `<div><div class="bm-k">${m.k}</div><div class="bm-v ${m.cls}">${m.v}</div></div>`).join("")}
       </div>
-      <div class="build-tags">
-        <div class="tag-list">${b.tags.map(t => `<span class="tag-chip">${t}</span>`).join("")}</div>
+      <div class="build-tags" style="justify-content:flex-end">
         <div class="build-ext-links">
           <a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>
           <a class="ext-ninja" href="${b.ninja}" target="_blank" rel="noopener">poe.ninja 原页 ↗</a>
