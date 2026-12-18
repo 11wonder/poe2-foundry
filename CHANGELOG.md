@@ -2,6 +2,28 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.2.3] - 2026-12-18
+
+**全局中英双语切换（Global EN / 中文 Switch）+ 全量英文离线库 + 英文 MCP Server & README_EN**：海外与英文环境玩家开箱即用，顶部一键无刷新切换全英文界面、英文图鉴/天赋树、英文单/多专家 AI 推理与英文 MCP 服务，且中文黑话映射在英文模式下自动旁路。
+
+### 新增功能与数据
+- **全量离线英文数据库（`output/en/`，`scrape_poe2db_en.py`）**：
+  - 基于 `poe2db.tw/us/` 与官方英文天赋树 `raw_tree_ggg.json` 并发构建全部 12 份英文数据集（100% 复用现有本地图片/图标/天赋图集，零图片重复）：
+    - 词缀 **23,539** 条（81 分类）、暗金 **512** 件、技能/辅助宝石 **1,172** 颗（含 1–40 级 Level Effect）、底材 **1,826** 件、瓦尔宝珠腐化附魔 **343** 条、工艺 **29** 件、机制词典 **897** 条、液化情感 **27** 种 + 涂油 **957** 条、天赋树 **5,592** 节点、升华 **27** 个。
+  - 新增英文自定义思考逻辑引导 `output/custom_logic.en.md`，并加入 `updater.py` 原地热更新保护名单。
+- **双语核心引擎与黑话严格隔离（`agent_demo.py` / `multi_agent.py` / `mcp_server.py`）**：
+  - `ModDatabase(lang="zh"|"en")` 按语言加载对应离线库；中文社区黑话映射仅在中文模式启用，英文模式自动旁路。
+  - 解耦底材数值解析、1–40 级技能排行、多路机制检索、词缀权重概率与大小写不敏感匹配；新增双语 `get_tools(lang)`、`build_system_prompt(lang=...)` 与 4 专家全英文 Prompt 及实时协作进度推送。
+  - `mcp_server.py` 支持 `--lang en` 或环境变量 `P2F_LANG=en`（默认跟随 `runtime_settings.json`），方便海外玩家接入 Claude Code / Cursor / Codex CLI。
+- **Web 工作台全局秒切（`web_ui.py` / `web_ui.html`）**：
+  - 后端维护按语言懒加载的 `DB_POOL` 与天赋树缓存，全 API 路由支持 `?lang=` / `lang` 与 `runtime_settings.json` 持久化。
+  - 顶栏新增 `中 / EN` 分段切换按钮，支持 `?lang=en` / `?tab=tree|skills` URL 直达；修复简洁/详细按钮切换、清空对话欢迎页回中文、默认对话标题及模型/设置/进度卡片动态提示的双语同步。
+- **英文主页与高清截图**：新增 [README_EN.md](README_EN.md) 与 4 张英文界面高清截图（多专家实战联动、天赋星图、技能标签云、设置中心），中英文 README 顶部互链。
+
+### 验证
+- `python3 data_health.py --quiet`：**0 error / 1 warn**
+- `python3 -m unittest discover -s tests -t .`：**206 / 206 全部通过** + 英文库全链路检索/黑话隔离/MCP 专项校验通过
+
 ## [0.2.2] - 2026-12-18
 
 **官方 Sign in with ChatGPT（OpenAI 订阅 OAuth）+ 统一上游 API 请求头**：支持符合条件的 ChatGPT Plus / Pro 订阅用户通过官方动态客户端注册 + PKCE 登录并调用公开 Responses API 推理；整合社区 PR #6 统一上游模型 API 请求头与错误体透出。

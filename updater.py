@@ -31,6 +31,7 @@ USER_PRESERVE_FILES = {
     "output/runtime_settings.json",
     "output/uniques/unique_tags.json",
     "output/custom_logic.md",
+    "output/custom_logic.en.md",
     "output/chatgpt_oauth.json",
 }
 

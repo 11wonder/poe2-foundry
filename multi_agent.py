@@ -15,6 +15,7 @@ import json
 from typing import Callable
 
 from agent_demo import (
+    CUSTOM_LOGIC_EN_PATH,
     CUSTOM_LOGIC_PATH,
     DOC_PATH,
     TOOLS,
@@ -24,7 +25,9 @@ from agent_demo import (
     context_budget,
     dispatch_tool,
     format_slang_prompt_block,
+    get_tools,
     load_runtime_settings,
+    normalize_lang,
     prepare_messages,
     shrink_messages_to_budget,
 )
@@ -51,16 +54,76 @@ EXPERT_META = {
 }
 
 
-def _read_custom_logic() -> str:
-    return CUSTOM_LOGIC_PATH.read_text(encoding="utf-8").strip() if CUSTOM_LOGIC_PATH.exists() else ""
+def _read_custom_logic(lang: str = "zh") -> str:
+    p = CUSTOM_LOGIC_EN_PATH if normalize_lang(lang) == "en" else CUSTOM_LOGIC_PATH
+    return p.read_text(encoding="utf-8").strip() if p.exists() else ""
 
 
 def _read_mod_doc() -> str:
     return DOC_PATH.read_text(encoding="utf-8").strip() if DOC_PATH.exists() else ""
 
 
-def build_expert_prompt(expert_key: str, concise: bool = True, for_multi: bool = False) -> str:
-    logic = _read_custom_logic()
+EXPERT_LABELS_EN = {
+    "mechanism": "Mechanics Specialist",
+    "gear": "Gear & Crafting Specialist",
+    "skill": "Skills & Supports Specialist",
+    "passive": "Passive Tree Specialist",
+}
+
+
+def build_expert_prompt(
+    expert_key: str,
+    concise: bool = True,
+    for_multi: bool = False,
+    lang: str = "zh",
+) -> str:
+    lg = normalize_lang(lang)
+    logic = _read_custom_logic(lg)
+    if lg == "en":
+        logic_block = f"\n\n## Custom Build & Crafting Guide\n{logic}\n" if logic else ""
+        brevity = (
+            "[STRICT BREVITY] Keep under 200 words: compact bullet list (exact item/skill name + key numbers). No filler or full item card dumps.\n"
+            if for_multi
+            else (
+                "[CONCISE] Lead with conclusions + compact table/bullets; never copy full item cards (the right-hand Atlas renders them automatically).\n"
+                if concise
+                else ""
+            )
+        )
+        common = (
+            "[CORE RULES] Answer strictly from local PoE2 database tool results; never fabricate numbers, formulas, item names, or skill names.\n"
+            "**NEVER mention, compare, or reference Path of Exile 1 (PoE1)**. If not found locally, say so plainly.\n"
+            "Never output Markdown image syntax (`![...](...)`).\n"
+            f"{brevity}"
+        )
+        if expert_key == "mechanism":
+            return (
+                "You are a Path of Exile 2 (PoE2) **Core Mechanics Specialist**.\n"
+                "Query the official PoE2 keyword dictionary (`search_keywords`) to explain formulas, conditions, limits, and interactions.\n"
+                f"{common}{logic_block}"
+            )
+        if expert_key == "gear":
+            return (
+                "You are a Path of Exile 2 (PoE2) **Gear & Crafting Specialist**.\n"
+                "Query PoE2 modifiers, base types (`search_bases`), Vaal Orb Corrupted Enchantments (`search_vaal_enchants`), crafting currencies/omens (`search_crafting`), Uniques, and roll probabilities (`calc_mod_probability`). "
+                "For stat stacking / conversion on gear, call `search_mechanism(..., scope='equipment')`. **Stay strictly on gear/crafting — do not ramble about unrelated skills.**\n"
+                f"{common}{logic_block}"
+            )
+        if expert_key == "skill":
+            return (
+                "You are a Path of Exile 2 (PoE2) **Skills & Supports Specialist**.\n"
+                "Query PoE2 Skill Gems, Support Gems, Spirit/Buff Gems, and Item Skills (including 1-40 Level Effect tables and Supported By). "
+                "Use `rank_skills_by_level` for highest multiplier/damage/mana comparisons, `search_mechanism(..., scope='skills')` for stat-scaling skills, and `get_skill_detail` for exact level tables.\n"
+                f"{common}{logic_block}"
+            )
+        if expert_key == "passive":
+            return (
+                "You are a Path of Exile 2 (PoE2) **Passive Tree & Routing Specialist**.\n"
+                "Query PoE2 passive nodes (`search_passives`), Ascendancies (`get_ascendancy`), Anoints (`search_anoints`), and exact BFS pathing (`shortest_passive_path`). Never estimate point costs manually.\n"
+                f"{common}{logic_block}"
+            )
+        raise ValueError(f"Unknown expert: {expert_key}")
+
     logic_block = f"\n\n## 用户自定义底层逻辑\n{logic}\n" if logic else ""
     brevity = (
         "【硬性精简要求】只输出 200 字以内的紧凑要点清单（装备/技能名 + 关键数值），不要写客套、背景或复述整张卡片。\n"
@@ -76,7 +139,7 @@ def build_expert_prompt(expert_key: str, concise: bool = True, for_multi: bool =
         "**严禁提及、对比、联想或引用《流放之路 1》（PoE1）的任何内容**（不要提“PoE1 延续/老暗金”等）；数据库未查到就直接说明未收录，绝不用外部记忆补全。\n"
         "禁止输出任何 Markdown 图片语法（`![...](...)`）。\n"
         f"{brevity}"
-        f"{format_slang_prompt_block()}"
+        f"{format_slang_prompt_block(lg)}"
     )
 
     if expert_key == "mechanism":
@@ -220,10 +283,13 @@ def run_expert(
     if max_steps is None:
         max_steps = rs["expert_max_steps"]
     context_window = rs["context_window"]
+    lang = getattr(db, "lang", "zh")
     meta = EXPERT_META[expert_key]
-    tools = [TOOLS_BY_NAME[n] for n in meta["tools"]]
+    label = EXPERT_LABELS_EN.get(expert_key, meta["label"]) if lang == "en" else meta["label"]
+    tools_map = {t["function"]["name"]: t for t in get_tools(lang)}
+    tools = [tools_map[n] for n in meta["tools"] if n in tools_map]
     messages, _dropped = prepare_messages(
-        build_expert_prompt(expert_key, concise=concise, for_multi=for_multi),
+        build_expert_prompt(expert_key, concise=concise, for_multi=for_multi, lang=lang),
         task_messages,
         context_window=context_window,
         reserve_tokens=rs["max_output_tokens"],
@@ -232,27 +298,30 @@ def run_expert(
     tool_skills = {}
     last_passive_path = None
     turn_budget = context_budget(context_window, rs["max_output_tokens"])
-    # 不设小额 max_tokens（deepseek-v4-pro 等推理模型的思考 token 计入 max_tokens，设小会导致正文为空）
     if on_progress:
-        on_progress(f"[{meta['label']}] 正在查库…")
+        on_progress(f"[{label}] Querying database..." if lang == "en" else f"[{label}] 正在查库…")
 
     for step in range(max_steps):
         if is_cancelled():
-            return {"expert": expert_key, "label": meta["label"], "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
+            return {"expert": expert_key, "label": label, "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
         tc_mode = "required" if (step == 0 and rs["require_tool_first"]) else "auto"
         messages = shrink_messages_to_budget(messages, turn_budget)
         data = call_chat_api(base_url, api_key, model, messages, tools, tool_choice=tc_mode)
         if is_cancelled():
-            return {"expert": expert_key, "label": meta["label"], "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
+            return {"expert": expert_key, "label": label, "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
         msg = data["choices"][0]["message"]
         messages.append(msg)
         tool_calls = msg.get("tool_calls")
         if not tool_calls:
             if on_progress:
-                on_progress(f"[{meta['label']}] ✓ 查库与整理完成（{len(tool_trace)} 次工具调用）")
+                on_progress(
+                    f"[{label}] ✓ Done ({len(tool_trace)} tool calls)"
+                    if lang == "en"
+                    else f"[{label}] ✓ 查库与整理完成（{len(tool_trace)} 次工具调用）"
+                )
             return {
                 "expert": expert_key,
-                "label": meta["label"],
+                "label": label,
                 "reply": msg.get("content", ""),
                 "tool_trace": tool_trace,
                 "tool_skills": tool_skills,
@@ -261,11 +330,15 @@ def run_expert(
             }
         for tc in tool_calls:
             if is_cancelled():
-                return {"expert": expert_key, "label": meta["label"], "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
+                return {"expert": expert_key, "label": label, "reply": "", "tool_trace": tool_trace, "tool_skills": {}, "passive_path": None, "cancelled": True}
             fn_name = tc["function"]["name"]
             fn_args = json.loads(tc["function"].get("arguments") or "{}")
             if on_progress:
-                on_progress(f"[{meta['label']}] 调用 {fn_name}…")
+                on_progress(
+                    f"[{label}] Calling {fn_name}..."
+                    if lang == "en"
+                    else f"[{label}] 调用 {fn_name}…"
+                )
             # 强制专家范围内锁定 search_mechanism 的 scope，彻底杜绝串台
             if fn_name == "search_mechanism":
                 if expert_key == "skill":
@@ -281,14 +354,20 @@ def run_expert(
             messages.append({
                 "role": "tool",
                 "tool_call_id": tc["id"],
-                "content": clip_tool_result(result_str, context_window, f"工具 {fn_name} 的结果"),
+                "content": clip_tool_result(
+                    result_str, context_window,
+                    f"Result of {fn_name}" if lang == "en" else f"工具 {fn_name} 的结果",
+                ),
             })
 
     return {
         "expert": expert_key,
-        "label": meta["label"],
+        "label": label,
         "reply": (
-            f"（{meta['label']}已达工具轮次上限 {max_steps}，这是本地轮次上限而不是 API 报错；"
+            f"({label} reached the local tool-step limit of {max_steps} — not an API error. "
+            "You can increase expert_max_steps in Settings -> Search & Agent Limits.)"
+            if lang == "en"
+            else f"（{label}已达工具轮次上限 {max_steps}，这是本地轮次上限而不是 API 报错；"
             "可在 设置中心 → 检索与返回上限 调大「多专家单人最大轮次」expert_max_steps。）"
         ),
         "tool_trace": tool_trace,
@@ -309,7 +388,7 @@ def local_route_query(user_messages: list) -> dict:
     q = (user_messages[-1]["content"] if user_messages else "").strip().lower()
 
     # 综合构筑关键词 -> 直接多专家
-    if any(k in q for k in ("bd", "构筑", "配装", "流派", "成型", "怎么玩", "完整方案", "一套")):
+    if any(k in q for k in ("bd", "构筑", "配装", "流派", "成型", "怎么玩", "完整方案", "一套", "build guide", "full build", "starter build", "endgame build")):
         return {
             "route": "multi",
             "experts": ["mechanism", "skill", "gear", "passive"],
@@ -319,16 +398,21 @@ def local_route_query(user_messages: list) -> dict:
 
     hit_skill = any(k in q for k in (
         "技能", "宝石", "辅助", "连线", "倍率", "点伤最高", "蓝耗", "精魂宝石", "supported", "大法师", "电球", "离子轰击", "狙击",
+        "skill", "gem", "support", "spirit gem", "mana cost", "level 20", "dps skill", "archmage",
     ))
     hit_passive = any(k in q for k in (
         "天赋", "基石", "核心天赋", "升华", "多少点", "最短路径", "连线点数", "涂油", "液化情感", "涂什么油",
+        "passive", "keystone", "notable", "ascendancy", "anoint", "liquid emotion", "shortest path", "tree",
     ))
     hit_gear = any(k in q for k in (
         "装备", "暗金", "传奇", "词缀", "词条", "前缀", "后缀", "权重", "概率", "洗练", "做装", "亵渎", "渎灵",
         "精华", "腐化", "法杖", "长杖", "法器", "头盔", "胸甲", "手套", "鞋子", "项链", "戒指", "腰带", "盾牌", "箭袋", "弓", "战弩",
+        "gear", "unique", "modifier", "mod", "prefix", "suffix", "weight", "probability", "craft", "desecrat", "essence", "vaal", "corrupt",
+        "wand", "staff", "focus", "helmet", "armour", "glove", "boot", "amulet", "ring", "belt", "shield", "quiver", "bow", "crossbow", "base",
     ))
     hit_mech = any(k in q for k in (
         "是什么", "机制", "公式", "多久", "上限", "怎么算", "原理", "什么意思", "定义", "区别", "近期", "偷取", "护甲", "曝露", "死亡凋零",
+        "mechanic", "formula", "how does", "what is", "definition", "difference between", "leech", "exposure", "withered", "presence",
     ))
 
     matched = []
@@ -374,9 +458,42 @@ def synthesize_reports(
     api_key: str,
     model: str,
     concise: bool = True,
+    lang: str = "zh",
 ) -> str:
     """主控汇总器：把多位专家的查库报告整合成一份清晰、无冲突、可落地的最终方案。"""
-    logic = _read_custom_logic()
+    lg = normalize_lang(lang)
+    logic = _read_custom_logic(lg)
+    if lg == "en":
+        reports_text = "\n\n".join(
+            f"### [{r['label']}] Report ({len(r.get('tool_trace') or [])} tool calls)\n{r['reply']}"
+            for r in expert_results
+            if r.get("reply")
+        )
+        reports_text = clip_tool_result(reports_text, label="Expert Reports")
+        latest_q = user_messages[-1]["content"] if user_messages else ""
+        brevity_rule = (
+            "4. **Concise**: Lead with conclusions and a tight checklist (<500 words). Never copy full item cards or filler.\n"
+            if concise
+            else "4. Well-structured, thorough build and crafting recommendations.\n"
+        )
+        synth_prompt = (
+            "You are the **Lead Architect** of a Path of Exile 2 (PoE2) multi-specialist system.\n"
+            "Synthesize the verified local-database reports below into a cohesive, conflict-free answer.\n"
+            "Rules:\n"
+            "1. Never invent numbers, item names, or skill names not present in the specialist reports; **NEVER mention or reference PoE1**.\n"
+            "2. Cross-check conflicts/thresholds (leech caps, mana costs, armour only mitigating physical, etc.).\n"
+            "3. Never output Markdown image syntax (`![...](...)`) — exact PoE2 item/skill names auto-link to the right-hand Atlas.\n"
+            f"{brevity_rule}"
+            + (f"\nReference custom guide:\n{logic}\n" if logic else "")
+        )
+        msgs = [
+            {"role": "system", "content": synth_prompt},
+            {"role": "user", "content": f"User question: {latest_q}\n\nSpecialist reports:\n\n{reports_text}"},
+        ]
+        data = call_chat_api(base_url, api_key, model, msgs, tools=None)
+        m = data["choices"][0]["message"]
+        return (m.get("content") or "").strip() or (m.get("reasoning_content") or "").strip() or "(Empty model response, please retry)"
+
     reports_text = "\n\n".join(
         f"### 【{r['label']}】报告（实际调用数据库工具 {len(r.get('tool_trace') or [])} 次）\n{r['reply']}"
         for r in expert_results
@@ -430,17 +547,20 @@ def run_multi_agent(
     if is_cancelled():
         return {"reply": "", "tool_trace": [], "tool_skills": [], "expert_trace": [], "cancelled": True}
 
+    lang = getattr(db, "lang", "zh")
+    is_en = (lang == "en")
+    lbl_of = lambda ek: (EXPERT_LABELS_EN.get(ek, EXPERT_META[ek]["label"]) if is_en else EXPERT_META[ek]["label"])
     expert_model = (fast_model or "").strip() or model
 
     if mode == "multi":
         plan = {
             "route": "multi",
             "experts": ["mechanism", "skill", "gear", "passive"],
-            "reason": "多专家深度构筑模式（4 专家并发协作）",
+            "reason": "Multi-specialist deep build mode (4 specialists in parallel)" if is_en else "多专家深度构筑模式（4 专家并发协作）",
             "tasks": {},
         }
         if on_progress:
-            on_progress("启动 4 位领域专家并发协作…")
+            on_progress("Launching 4 domain specialists in parallel..." if is_en else "启动 4 位领域专家并发协作…")
     else:
         plan = local_route_query(user_messages)
 
@@ -451,7 +571,7 @@ def run_multi_agent(
     if plan.get("route") == "single":
         exp_key = plan["expert"]
         if on_progress:
-            on_progress(f"直达【{EXPERT_META[exp_key]['label']}】…")
+            on_progress(f"Routing to [{lbl_of(exp_key)}]..." if is_en else f"直达【{lbl_of(exp_key)}】…")
         res = run_expert(
             db, exp_key, user_messages, base_url, api_key, model, is_cancelled,
             on_progress=on_progress, concise=concise, for_multi=False,
@@ -483,12 +603,17 @@ def run_multi_agent(
     tasks_map = plan.get("tasks") or {}
     latest_q = user_messages[-1]["content"] if user_messages else ""
     if on_progress:
-        names = " + ".join(EXPERT_META[ek]["label"] for ek in experts if ek in EXPERT_META)
-        on_progress(f"并发派发：{names}")
+        names = " + ".join(lbl_of(ek) for ek in experts if ek in EXPERT_META)
+        on_progress(f"Dispatching in parallel: {names}" if is_en else f"并发派发：{names}")
 
     def _run_one(ek: str):
         sub_task = tasks_map.get(ek) or latest_q
-        sub_msgs = user_messages[:-1] + [{"role": "user", "content": f"原问题：{latest_q}\n只回答你负责的领域，精简列出查库事实。"}]
+        sub_prompt = (
+            f"Original question: {latest_q}\nAnswer only within your assigned domain with concise, verified database facts."
+            if is_en
+            else f"原问题：{latest_q}\n只回答你负责的领域，精简列出查库事实。"
+        )
+        sub_msgs = user_messages[:-1] + [{"role": "user", "content": sub_prompt}]
         r = run_expert(
             db, ek, sub_msgs, base_url, api_key, expert_model, is_cancelled,
             on_progress=on_progress, concise=concise, for_multi=True,
@@ -527,8 +652,11 @@ def run_multi_agent(
         })
 
     if on_progress:
-        on_progress("主控构筑师正在汇总最终方案…")
-    final_reply = synthesize_reports(user_messages, ordered_results, base_url, api_key, model, concise=concise)
+        on_progress("Lead Architect synthesizing final answer..." if is_en else "主控构筑师正在汇总最终方案…")
+    final_reply = synthesize_reports(
+        user_messages, ordered_results, base_url, api_key, model,
+        concise=concise, lang=getattr(db, "lang", "zh"),
+    )
     return {
         "reply": final_reply,
         "tool_trace": merged_tools,
