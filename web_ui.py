@@ -449,9 +449,13 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(raw.decode("utf-8"))
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        path_only, _, query_str = self.path.partition("?")
+        query = urllib.parse.parse_qs(query_str)
+        db = DB
+
+        if path_only in ("/", "/index.html"):
             self._send_body(HTML_PATH.read_bytes(), "text/html; charset=utf-8")
-        elif self.path == "/api/config":
+        elif path_only == "/api/config":
             env_key = os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             self._send_json({
                 "version": get_local_version(),
@@ -459,56 +463,55 @@ class Handler(BaseHTTPRequestHandler):
                 "default_model": os.environ.get("MODEL", "deepseek-chat"),
                 "has_env_key": bool(env_key),
                 "stats": {
-                    "total_records": len(DB.mods),
-                    "category_count": len(DB.categories),
-                    "categories": DB.categories,
-                    "sources": DB.sources,
-                    "unique_count": len(DB.uniques),
-                    "unique_tabs": DB.unique_tabs,
-                    "unique_classes": DB.unique_classes,
-                    "unique_custom_tags": DB.all_custom_unique_tags(),
-                    "skill_count": len(DB.skills),
-                    "keyword_count": len(DB.keywords),
-                    "passive_count": len(DB.passive_valid_list),
-                    "anoint_count": len(DB.anoints),
-                    "base_count": len(DB.bases),
-                    "base_groups": DB.base_groups,
-                    "base_categories": DB.base_categories,
-                    "vaal_enchant_count": len(DB.vaal_enchants),
-                    "crafting_count": len(DB.crafting),
+                    "total_records": len(db.mods),
+                    "category_count": len(db.categories),
+                    "categories": db.categories,
+                    "sources": db.sources,
+                    "unique_count": len(db.uniques),
+                    "unique_tabs": db.unique_tabs,
+                    "unique_classes": db.unique_classes,
+                    "unique_custom_tags": db.all_custom_unique_tags(),
+                    "skill_count": len(db.skills),
+                    "keyword_count": len(db.keywords),
+                    "passive_count": len(db.passive_valid_list),
+                    "anoint_count": len(db.anoints),
+                    "base_count": len(db.bases),
+                    "base_groups": db.base_groups,
+                    "base_categories": db.base_categories,
+                    "vaal_enchant_count": len(db.vaal_enchants),
+                    "crafting_count": len(db.crafting),
                 },
                 "unique_index": [
                     {"name": u.get("name", ""), "slug": u.get("slug", ""), "item_class": u.get("item_class", "")}
-                    for u in DB.uniques
+                    for u in db.uniques
                     if u.get("name") and u.get("slug")
                 ],
                 "skill_index": [
                     {"name": s.get("name", ""), "slug": s.get("slug", ""), "category": s.get("category", "")}
-                    for s in DB.skills
+                    for s in db.skills
                     if s.get("name") and s.get("slug")
                 ],
                 "base_index": [
                     {"name": b.get("name", ""), "slug": b.get("slug", ""), "category": b.get("category", "")}
-                    for b in DB.bases
+                    for b in db.bases
                     if b.get("name") and len(b.get("name", "")) >= 3
                 ],
                 "passive_index": get_passive_index(),
             })
-        elif self.path.split("?", 1)[0] == "/api/hover_data":
+        elif path_only == "/api/hover_data":
             # 首屏只需要关键词（~0.5MB）；全量技能悬浮数据（~4MB）对当前 UI 无用，
             # 改为按需拉取：?scope=keywords|skills|all，或 ?scope=skill&slug=xxx 取单个。
-            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             scope = (query.get("scope", ["keywords"])[0] or "keywords").strip().lower()
             payload: dict = {}
 
             if scope in ("keywords", "all"):
                 payload["keywords"] = {
                     alias: {"name": kw["name"], "description": kw["description"]}
-                    for alias, kw in DB.keywords_by_alias.items()
+                    for alias, kw in db.keywords_by_alias.items()
                 }
             if scope in ("skills", "all"):
                 skills_map = {}
-                for s in DB.skills:
+                for s in db.skills:
                     icon_f = s.get("icon_file") or ""
                     item = dict(s)
                     item["icon_web_path"] = f"/skill-icons/{Path(icon_f).name}" if icon_f else ""
@@ -516,7 +519,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload["skills"] = skills_map
             if scope == "skill":
                 slug = (query.get("slug", [""])[0] or "").strip()
-                skill = DB.skills_by_slug.get(slug)
+                skill = db.skills_by_slug.get(slug)
                 if not skill:
                     self._send_json({"error": f"未找到技能: {slug}"}, 404)
                     return
@@ -541,9 +544,9 @@ class Handler(BaseHTTPRequestHandler):
             with PROGRESS_LOCK:
                 steps = list(REQUEST_PROGRESS.get(req_id, []))
             self._send_json({"steps": steps})
-        elif self.path == "/api/crafting":
+        elif path_only == "/api/crafting":
             items = []
-            for c in DB.crafting:
+            for c in db.crafting:
                 obj = dict(c)
                 img_f = c.get("image_file") or ""
                 if img_f and (CRAFTING_IMG_DIR / Path(img_f).name).exists():
@@ -551,7 +554,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     obj["icon_web_path"] = c.get("image_url") or ""
                 items.append(obj)
-            self._send_json({"total": len(items), "categories": DB.crafting_categories, "items": items})
+            self._send_json({"total": len(items), "categories": db.crafting_categories, "items": items})
         elif self.path.startswith("/crafting-images/"):
             fname = Path(urllib.parse.unquote(self.path[len("/crafting-images/"):])).name
             img_path = CRAFTING_IMG_DIR / fname
@@ -566,13 +569,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path == "/api/anoints":
+        elif path_only == "/api/anoints":
             emos = []
-            for e in DB.emotions:
+            for e in db.emotions:
                 obj = dict(e)
                 obj["icon_web_path"] = f"/emotion-images/{Path(e['icon_file']).name}" if e.get("icon_file") else ""
                 emos.append(obj)
-            self._send_json({"emotions": emos, "anoints": DB.anoints})
+            self._send_json({"emotions": emos, "anoints": db.anoints})
         elif self.path.startswith("/emotion-images/"):
             fname = Path(urllib.parse.unquote(self.path[len("/emotion-images/"):])).name
             img_path = EMO_IMG_DIR / fname
@@ -587,9 +590,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path == "/api/ascendancies":
+        elif path_only == "/api/ascendancies":
             items = []
-            for a in DB.ascendancies:
+            for a in db.ascendancies:
                 obj = dict(a)
                 obj["icon_web_path"] = f"/ascendancy-images/{Path(a['icon_file']).name}" if a.get("icon_file") else ""
                 obj["base_icon_web_path"] = f"/ascendancy-images/{Path(a['base_icon_file']).name}" if a.get("base_icon_file") else ""
@@ -610,7 +613,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path == "/api/passive_graph":
+        elif path_only == "/api/passive_graph":
             self._send_json(get_passive_payload())
         elif self.path == "/api/passive_atlas":
             # 图标/边框图集索引（Art 路径 → webp 裁切矩形），节流后与图一起进浏览器缓存
@@ -629,16 +632,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path.startswith("/api/unique/"):
-            slug = urllib.parse.unquote(self.path[len("/api/unique/"):]).strip("/")
-            item = DB.get_unique_by_slug(slug)
+        elif path_only.startswith("/api/unique/"):
+            slug = urllib.parse.unquote(path_only[len("/api/unique/"):]).strip("/")
+            item = db.get_unique_by_slug(slug)
             if not item:
                 self._send_json({"error": f"未找到暗金: {slug}"}, 404)
             else:
                 self._send_json(item)
-        elif self.path.startswith("/api/skill/"):
-            slug = urllib.parse.unquote(self.path[len("/api/skill/"):]).strip("/")
-            item = DB.get_skill_detail(slug)
+        elif path_only.startswith("/api/skill/"):
+            slug = urllib.parse.unquote(path_only[len("/api/skill/"):]).strip("/")
+            item = db.get_skill_detail(slug)
             if not item:
                 self._send_json({"error": f"未找到技能: {slug}"}, 404)
             else:
@@ -715,6 +718,9 @@ class Handler(BaseHTTPRequestHandler):
                 "content": content,
                 "path": str(CUSTOM_LOGIC_PATH),
             })
+        elif self.path == "/api/oauth/chatgpt/status":
+            from chatgpt_oauth import get_oauth_status
+            self._send_json(get_oauth_status())
         else:
             self.send_error(404)
 
@@ -725,7 +731,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": f"请求体解析失败: {e}"}, 400)
             return
 
+        db = DB
+
         if self.path == "/api/chat":
+            from chatgpt_oauth import SIWC_SENTINEL, is_logged_in
+
+            auth_mode = (body.get("auth_mode") or "").strip()
             api_key = (body.get("api_key") or "").strip() or os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             base_url = (body.get("base_url") or "").strip() or os.environ.get("BASE_URL", "https://api.deepseek.com/v1")
             model = (body.get("model") or "").strip() or os.environ.get("MODEL", "deepseek-chat")
@@ -734,7 +745,12 @@ class Handler(BaseHTTPRequestHandler):
             fast_model = (body.get("fast_model") or "").strip()
             concise = body.get("concise", True) is not False
             user_messages = body.get("messages") or []
-            if not api_key:
+            if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
+                if not is_logged_in():
+                    self._send_json({"error": "尚未登录 ChatGPT，请先在左下角「设置中心 → 模型与 API」点击 Sign in with ChatGPT 登录"}, 400)
+                    return
+                api_key = SIWC_SENTINEL
+            elif not api_key:
                 self._send_json({"error": "请先在左下角「⚙ API 设置」填入 API Key（或在 .env 中配置 API_KEY）"}, 400)
                 return
             t0 = time.time()
@@ -744,7 +760,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if mode in ("auto", "multi"):
                     res = run_multi_agent(
-                        DB,
+                        db,
                         user_messages,
                         base_url,
                         api_key,
@@ -769,6 +785,21 @@ class Handler(BaseHTTPRequestHandler):
                     with PROGRESS_LOCK:
                         REQUEST_PROGRESS.pop(request_id, None)
 
+        elif self.path == "/api/oauth/chatgpt/start":
+            from chatgpt_oauth import start_oauth_flow
+            try:
+                self._send_json(start_oauth_flow())
+            except Exception as e:
+                self._send_json({"error": f"启动 Sign in with ChatGPT 失败: {e}"}, 500)
+
+        elif self.path == "/api/oauth/chatgpt/logout":
+            from chatgpt_oauth import logout
+            try:
+                logout()
+                self._send_json({"ok": True})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
         elif self.path == "/api/chat_cancel":
             req_id = (body.get("request_id") or "").strip()
             if req_id:
@@ -776,8 +807,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"ok": True})
 
         elif self.path == "/api/models":
+            from chatgpt_oauth import SIWC_SENTINEL, list_siwc_models
+
+            auth_mode = (body.get("auth_mode") or "").strip()
             api_key = (body.get("api_key") or "").strip() or os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             base_url = (body.get("base_url") or "").strip() or os.environ.get("BASE_URL", "https://api.deepseek.com/v1")
+            if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
+                try:
+                    self._send_json({"models": list_siwc_models()})
+                except Exception as e:
+                    self._send_json({"error": f"拉取模型列表失败: {e}"}, 500)
+                return
             if not api_key:
                 self._send_json({"error": "请先填入 API Key 再拉取模型列表"}, 400)
                 return
@@ -806,7 +846,7 @@ class Handler(BaseHTTPRequestHandler):
                 min_num = float(min_num) if min_num not in (None, "") else None
                 max_ilvl = body.get("max_ilvl")
                 max_ilvl = int(max_ilvl) if max_ilvl not in (None, "") else None
-                res = DB.search_mods(
+                res = db.search_mods(
                     keywords=keywords,
                     category=(body.get("category") or "").strip() or None,
                     source=(body.get("source") or "").strip() or None,
@@ -823,7 +863,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 kw_str = (body.get("keywords") or "").strip()
                 keywords = [k for k in kw_str.split() if k] if kw_str else None
-                res = DB.search_uniques(
+                res = db.search_uniques(
                     keywords=keywords,
                     item_class=(body.get("item_class") or "").strip() or None,
                     tab=(body.get("tab") or "").strip() or None,
@@ -842,7 +882,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not start or not isinstance(targets, list) or not targets:
                     self._send_json({"error": "需要提供起点 start 和至少一个目标 targets"}, 400)
                     return
-                self._send_json(DB.shortest_passive_path(start, targets))
+                self._send_json(db.shortest_passive_path(start, targets))
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
 
@@ -850,7 +890,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 kw_str = (body.get("keywords") or "").strip()
                 keywords = [k for k in kw_str.split() if k] if kw_str else None
-                res = DB.search_skills(
+                res = db.search_skills(
                     keywords=keywords,
                     category=(body.get("category") or "").strip() or None,
                     gem_color=(body.get("gem_color") or "").strip() or None,
@@ -859,7 +899,7 @@ class Handler(BaseHTTPRequestHandler):
                     limit=0,  # 技能页一次铺完整个库，不再只给前 80 个
                 )
                 # 标签词表与出现次数保持全库口径，选中标签后筛选条不会跟着塌掉
-                res["facets"] = DB.skill_facets
+                res["facets"] = db.skill_facets
                 self._send_json(res)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
@@ -868,7 +908,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 kw_str = (body.get("keywords") or "").strip()
                 keywords = [k for k in kw_str.split() if k] if kw_str else None
-                res = DB.search_bases(
+                res = db.search_bases(
                     keywords=keywords,
                     group=(body.get("group") or "").strip() or None,
                     category=(body.get("category") or "").strip() or None,
@@ -890,7 +930,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 kw_str = (body.get("keywords") or "").strip()
                 keywords = [k for k in kw_str.split() if k] if kw_str else None
-                res = DB.search_vaal_enchants(
+                res = db.search_vaal_enchants(
                     category=(body.get("category") or "").strip() or None,
                     group=(body.get("group") or "").strip() or None,
                     keywords=keywords,
@@ -945,11 +985,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not slug or not isinstance(tags, list):
                     self._send_json({"error": "需要提供 slug 和 tags 列表"}, 400)
                     return
-                saved = DB.set_unique_tags(slug, tags)
+                saved = db.set_unique_tags(slug, tags)
                 self._send_json({
                     "slug": slug,
                     "tags": saved,
-                    "all_tags": DB.all_custom_unique_tags(),
+                    "all_tags": db.all_custom_unique_tags(),
                 })
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)

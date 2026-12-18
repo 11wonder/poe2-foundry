@@ -2,6 +2,24 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.2.2] - 2026-12-18
+
+**官方 Sign in with ChatGPT（OpenAI 订阅 OAuth）+ 统一上游 API 请求头**：支持符合条件的 ChatGPT Plus / Pro 订阅用户通过官方动态客户端注册 + PKCE 登录并调用公开 Responses API 推理；整合社区 PR #6 统一上游模型 API 请求头与错误体透出。
+
+### 新增功能与修复
+- **官方 Sign in with ChatGPT（`chatgpt_oauth.py`）**：
+  - 在「设置中心 → 模型与 API」新增 **Sign in with ChatGPT** 服务商选项，支持官方动态注册 OAuth Client ID + PKCE 授权登录，并通过公开 Responses API 进行推理，与现有 API Key 及本地 MCP Server 方案并存。
+  - 后端新增 `/api/oauth/chatgpt/status`、`/api/oauth/chatgpt/start`、`/api/oauth/chatgpt/logout` 接口，单 Agent 与多专家模式均完整支持 OAuth 推理与自动刷新 Token。
+  - 授权凭证仅存于本地 `output/chatgpt_oauth.json`，已加入 `.gitignore` 与 `updater.py` 热更新保留名单，不会被上传或覆盖。
+- **统一上游模型 API 请求头与错误透出（PR #6）**：
+  - 新增 `build_api_headers` 并统一 `call_chat_api`、多专家汇总与 `/api/models` 请求头，默认附带 `User-Agent: PoE2-Foundry/1.0`，支持通过环境变量 `EXTRA_HEADERS`（JSON 对象）自定义/覆盖请求头（修复部分网关/Cloudflare 403/1010 拦截）。
+  - `/api/models` 拉取模型列表失败时直接透出上游 `HTTP <code>` 与完整错误体。
+- **界面优化**：移除天赋树顶部旧版红色提示条。
+
+### 验证
+- `python3 data_health.py --quiet`：**0 error / 1 warn**
+- `python3 -m unittest discover -s tests -t .`：**206 / 206 全部通过**（含新增 `tests/test_chatgpt_oauth.py` 4 项与 `tests/test_api_headers.py` 7 项测试）
+
 ## [0.2.1] - 2026-12-15
 
 **编年史 1.0 全量数据对齐 + 苍白王谕亲和词缀池 + 本地零依赖 MCP Server**：词缀库扩充至编年史全部 81 分类，暗金/技能/底材同步至编年史最新 1.0 官方简中数据，新增本地 MCP Server 方便 Codex CLI / Claude Code / Cursor 直接挂载 P2F 离线库。

@@ -2161,6 +2161,18 @@ def call_chat_api(
         max_tokens = rs["max_output_tokens"] or None
     if timeout is None:
         timeout = rs["request_timeout_sec"]
+    from chatgpt_oauth import SIWC_SENTINEL, call_responses_api
+
+    if api_key == SIWC_SENTINEL:
+        return call_responses_api(
+            model=model,
+            messages=messages,
+            tools=tools,
+            tool_choice=tool_choice,
+            max_tokens=max_tokens,
+            temperature=temp,
+            timeout=timeout,
+        )
     payload = {
         "model": model,
         "messages": messages,

@@ -31,6 +31,7 @@ USER_PRESERVE_FILES = {
     "output/runtime_settings.json",
     "output/uniques/unique_tags.json",
     "output/custom_logic.md",
+    "output/chatgpt_oauth.json",
 }
 
 # 绝不触碰的目录前缀

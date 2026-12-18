@@ -406,11 +406,7 @@ def synthesize_reports(
     ]
     data = call_chat_api(base_url, api_key, model, msgs, tools=None)
     m = data["choices"][0]["message"]
-    return (
-        (m.get("content") or "").strip()
-        or (m.get("reasoning_content") or "").strip()
-        or "（模型返回空内容，请重试）"
-    )
+    return (m.get("content") or "").strip() or (m.get("reasoning_content") or "").strip() or "（模型返回空内容，请重试）"
 
 
 def run_multi_agent(

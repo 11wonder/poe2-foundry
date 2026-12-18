@@ -2,6 +2,7 @@
 .env
 .env.local
 .env.*.local
+output/chatgpt_oauth.json
 
 # Python
 __pycache__/
