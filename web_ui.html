@@ -591,6 +591,14 @@
   .image-preview-card img { width: 100%; height: 100%; object-fit: cover; }
   .image-preview-card button { position: absolute; top: 3px; right: 3px; width: 21px; height: 21px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(15,16,18,.85); color: white; cursor: pointer; line-height: 1; }
   .msg-images { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #vision-review { display:none; position:fixed; inset:0; z-index:110; background:rgba(8,10,12,.82); backdrop-filter:blur(4px); padding:4vh 4vw; align-items:center; justify-content:center; }
+  #vision-review.open { display:flex; }
+  .vision-card { width:min(900px,100%); max-height:92vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--gold-border); border-radius:12px; box-shadow:var(--shadow-elev); padding:20px; gap:12px; }
+  .vision-card h3 { margin:0; color:var(--gold-strong); }
+  .vision-card textarea { min-height:180px; flex:1; resize:vertical; font-family:var(--font-sans); line-height:1.7; }
+  .vision-preview-images { display:flex; gap:8px; overflow:auto; max-height:160px; }
+  .vision-preview-images img { max-width:150px; max-height:140px; object-fit:contain; border:1px solid var(--border); border-radius:6px; }
+  .vision-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
   .msg-image { max-width: min(300px, 70vw); max-height: 240px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; background: var(--bg-deep); cursor: zoom-in; }
   .composer.drag-over { outline: 1px solid var(--gold); background: var(--gold-dim); }
   @media (max-width: 560px) { .composer-wrap { padding: 9px 10px; } .composer { gap: 6px; } .composer-image-btn { padding: 0 8px; } .composer .btn-primary { padding: 0 12px; } }
@@ -735,6 +743,7 @@
         <input id="chat-image-input" class="composer-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple />
         <button class="btn composer-image-btn" id="chat-image-btn" type="button" title="附加图片（也可直接粘贴或拖入图片，最多 3 张）" onclick="document.getElementById('chat-image-input').click()">图片</button>
         <textarea id="chat-input" rows="1" placeholder="输入构筑问题，Enter 发送，Shift+Enter 换行；可粘贴或拖入图片…"></textarea>
+        <button class="btn" id="vision-preview-btn" type="button" style="display:none" onclick="previewVisionImages()" data-i18n="visionPreviewBtn">预览图像识别</button>
         <button class="btn btn-primary" id="send-btn" onclick="sendChat()">发送</button>
         <button class="btn btn-danger" id="stop-btn" style="display:none;height:42px;padding:0 16px" onclick="stopChat()">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg>
@@ -1434,6 +1443,8 @@
         <div id="models-status" style="font-size:11px;color:var(--muted);margin:-4px 0 8px"></div>
         <label data-i18n="fastModelLabel">快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）</label>
         <input id="cfg-fast-model" data-i18n-ph="fastModelPh" type="text" placeholder="留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）" style="margin-bottom:8px" />
+        <label style="display:block;margin-top:10px" data-i18n="visionModelLabel">图片解析模型（选填；留空复用主模型）</label>
+        <input id="cfg-vision-model" data-i18n-ph="visionModelPh" type="text" placeholder="例如 gpt-4o-mini / gpt-4.1-mini" style="margin-bottom:8px" />
         <div id="api-key-block">
           <label id="cfg-key-label">API Key（仅保存在本地浏览器）</label>
           <div style="display:flex;gap:6px;align-items:center">
@@ -1778,8 +1789,10 @@ const UI_I18N = {
     providersTitle: "服务商（每个服务商各自独立保存 API Key，切换不会串用）",
     mainModelLabel: "主模型 Model（下拉选择或下方自定义）", fetchModelsBtn: "↻ 拉取接口可用模型",
     mainModelPh: "deepseek-v4-pro（也可手动输入任意模型名）",
+    visionModelLabel: "图片解析模型 Vision Model（选填，留空使用当前模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreviewBtn: "预览图像识别", visionBusy: "独立视觉阶段识别中（只调用一次）…", visionReviewTitle: "请校对视觉识别文字", visionReviewHint: "请核对不确定的装备名、词缀与数值。确认后只把文字交给构筑专家。", visionUseText: "确认并分析文字", visionCancel: "取消并恢复图片", visionSaved: "图片已解析一次；构筑专家仅接收经确认的文本。", visionNoText: "请先填写要分析的问题。", visionUnknown: "图片解析会额外调用一次所选模型。", visionFailed: "图片识别未完成；原图已恢复。", visionParseError: "视觉解析失败", visionReviewPlaceholder: "识别文字会在这里显示并允许编辑…",
     fastModelLabel: "快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）",
     fastModelPh: "留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）",
+    visionModelLabel: "图片解析模型（选填；留空复用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "预览图片识别结果（不会发送给构筑专家）", visionPreviewBtn: "识别并预览", visionBusy: "视觉模型正在识别图片…", visionReviewTitle: "请校对识别结果", visionReviewHint: "可编辑装备、宝石或面板识别文字；确认后只把文字发送给 PoE2 Agent。", visionUseText: "确认文字并分析", visionTextOnly: "仅发送文字（跳过图片识别）", visionCancel: "取消并恢复图片", visionError: "图片识别失败", visionSaved: "图片已识别，原图不会重复发送给各个专家。", visionNoText: "请先填写要分析的问题。", visionUnknown: "视觉功能会额外调用所选模型一次；结果需核对。",
     ctxGroupTitle: "模型上下文与输出（本地预算，改完点底部「保存参数并关闭」立即生效）",
     ctxWindowLabel: "上下文窗口 context_window（tokens）", maxOutLabel: "单次最大输出 max_output_tokens（0 = 交给服务商）",
     reqTimeoutLabel: "请求超时 request_timeout_sec（秒）",
@@ -1905,8 +1918,10 @@ const UI_I18N = {
     providersTitle: "Providers (each provider stores its own API Key independently)",
     mainModelLabel: "Primary Model (select or type custom name)", fetchModelsBtn: "↻ Fetch Models",
     mainModelPh: "e.g. gpt-5.4 / deepseek-v4-pro (custom name supported)",
+    visionModelLabel: "Vision parser model (optional; blank uses the current model)", visionModelPh: "e.g. gpt-4o-mini / gpt-4.1-mini", visionPreviewBtn: "Preview image analysis", visionBusy: "Dedicated vision stage (one call)…", visionReviewTitle: "Review the vision result", visionReviewHint: "Verify uncertain item names, modifiers and values. Only confirmed text goes to build specialists.", visionUseText: "Confirm text and analyze", visionCancel: "Cancel and restore images", visionSaved: "Images were parsed once; specialists receive confirmed text only.", visionNoText: "Enter a question first.", visionUnknown: "Image parsing makes one additional call to the selected model.", visionFailed: "Image parsing failed; originals restored.", visionParseError: "Vision parse failed", visionReviewPlaceholder: "Recognized text appears here and can be edited…",
     fastModelLabel: "Fast Model (optional, speeds up multi-expert search; blank = use primary)",
     fastModelPh: "Leave blank to reuse primary model",
+    visionModelLabel: "Vision parser model (optional; blank uses the primary model)", visionModelPh: "e.g. gpt-4o-mini / gpt-4.1-mini", visionPreview: "Preview image analysis (not sent to the build specialists)", visionPreviewBtn: "Analyze and preview", visionBusy: "Vision model is analyzing the image…", visionReviewTitle: "Review the recognized text", visionReviewHint: "Edit the recognized gear, gems or stats. Confirming sends text only to the PoE2 agents.", visionUseText: "Confirm text and analyze", visionTextOnly: "Send typed text only", visionCancel: "Cancel and restore images", visionError: "Image analysis failed", visionSaved: "Image parsed once; originals are not resent to each specialist.", visionNoText: "Enter a question to analyze.", visionUnknown: "Image analysis makes one additional call to the selected model; review its output.",
     ctxGroupTitle: "Context & Output Budget (saved locally, takes effect immediately)",
     ctxWindowLabel: "Context Window (tokens)", maxOutLabel: "Max Output Tokens (0 = provider default)",
     reqTimeoutLabel: "Request Timeout (seconds)",
@@ -2032,8 +2047,10 @@ const UI_I18N = {
     providersTitle: "服務商（每個服務商各自獨立儲存 API Key，切換不會串用）",
     mainModelLabel: "主模型 Model（下拉選擇或下方自訂）", fetchModelsBtn: "↻ 拉取介面可用模型",
     mainModelPh: "deepseek-v4-pro（也可手動輸入任意模型名）",
+    visionModelLabel: "圖片解析模型（選填，留空使用目前模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreviewBtn: "預覽圖像辨識", visionBusy: "獨立視覺階段辨識中（只呼叫一次）…", visionReviewTitle: "請校對視覺辨識文字", visionReviewHint: "請核對不確定的裝備名稱、詞綴和數值。確認後僅把文字交給構築專家。", visionUseText: "確認並分析文字", visionCancel: "取消並恢復圖片", visionSaved: "圖片已解析一次；構築專家僅接收已確認的文字。", visionNoText: "請先輸入要分析的問題。", visionUnknown: "圖片解析會額外呼叫一次所選模型。", visionFailed: "圖片辨識失敗；原圖已恢復。", visionParseError: "視覺解析失敗", visionReviewPlaceholder: "辨識文字會在此顯示並允許編輯…",
     fastModelLabel: "快速模型 Fast Model（選填，多專家查庫提速用，留空則全部用主模型）",
     fastModelPh: "留空複用主模型",
+    visionModelLabel: "圖片解析模型（選填；留空沿用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "預覽圖片辨識結果（不會傳給構築專家）", visionPreviewBtn: "辨識並預覽", visionBusy: "視覺模型正在辨識圖片…", visionReviewTitle: "請校對辨識文字", visionReviewHint: "可編輯裝備、寶石或面板辨識文字；確認後只傳送文字給 PoE2 Agent。", visionUseText: "確認文字並分析", visionTextOnly: "僅傳送文字（略過圖片辨識）", visionCancel: "取消並恢復圖片", visionError: "圖片辨識失敗", visionSaved: "圖片已辨識，原圖不會重複傳給各位專家。", visionNoText: "請先輸入問題。", visionUnknown: "圖片辨識會額外呼叫一次所選模型；請檢查結果。",
     ctxGroupTitle: "模型上下文與輸出（本地預算，改完點底部「儲存參數並關閉」立即生效）",
     ctxWindowLabel: "上下文視窗 context_window（tokens）", maxOutLabel: "單次最大輸出 max_output_tokens（0 = 交給服務商）",
     reqTimeoutLabel: "請求逾時 request_timeout_sec（秒）",
@@ -2159,8 +2176,10 @@ const UI_I18N = {
     providersTitle: "공급자 (각 공급자별로 API Key가 독립 저장됩니다)",
     mainModelLabel: "기본 모델 Model (선택 또는 직접 입력)", fetchModelsBtn: "↻ 모델 목록 불러오기",
     mainModelPh: "예: gpt-5.4 / deepseek-v4-pro (직접 입력 가능)",
+    visionModelLabel: "이미지 분석 모델 (선택, 비우면 현재 모델 사용)", visionModelPh: "예: gpt-4o-mini / gpt-4.1-mini", visionPreviewBtn: "이미지 분석 미리보기", visionBusy: "전용 비전 단계 분석 중 (1회 호출)…", visionReviewTitle: "이미지 분석 결과 검토", visionReviewHint: "불확실한 아이템 이름, 옵션과 수치를 확인하세요. 승인 후 텍스트만 전문가에게 전달합니다.", visionUseText: "확인 후 텍스트 분석", visionCancel: "취소 및 이미지 복원", visionSaved: "이미지는 한 번만 분석하며 전문가에게 확인한 텍스트만 전송합니다.", visionNoText: "먼저 분석할 질문을 입력하세요.", visionUnknown: "이미지 분석은 선택한 모델을 한 번 추가 호출합니다.", visionFailed: "이미지 분석 실패. 원본 이미지를 복원했습니다.", visionParseError: "이미지 분석 실패", visionReviewPlaceholder: "분석한 텍스트가 여기에 표시되며 수정할 수 있습니다…",
     fastModelLabel: "빠른 모델 Fast Model (선택, 다중 전문가 가속용)",
     fastModelPh: "비워두면 기본 모델 사용",
+    visionModelLabel: "이미지 분석 모델 (선택, 비우면 기본 모델 사용)", visionModelPh: "예: gpt-4o-mini / gpt-4.1-mini", visionPreview: "이미지 분석 미리보기 (전문가에게는 전송되지 않음)", visionPreviewBtn: "분석 및 미리보기", visionBusy: "비전 모델이 이미지를 분석하는 중…", visionReviewTitle: "인식 결과 확인", visionReviewHint: "인식된 아이템/젬/스탯 텍스트를 수정할 수 있습니다. 확인 후 텍스트만 PoE2 전문가에게 전달합니다.", visionUseText: "확인 후 분석", visionTextOnly: "텍스트만 전송", visionCancel: "취소 및 이미지 복원", visionError: "이미지 분석 실패", visionSaved: "이미지는 한 번만 분석하며 전문가마다 원본을 다시 보내지 않습니다.", visionNoText: "분석할 질문을 먼저 입력하세요.", visionUnknown: "선택한 모델을 한 번 더 호출합니다. 결과를 확인하세요.",
     ctxGroupTitle: "컨텍스트 및 출력 예산 (로컬 설정, 저장 시 즉시 적용)",
     ctxWindowLabel: "컨텍스트 윈도우 (tokens)", maxOutLabel: "최대 출력 토큰 (0 = 공급자 기본값)",
     reqTimeoutLabel: "요청 시간 제한 (초)",
@@ -2267,6 +2286,8 @@ function applyUiI18n(lang) {
   const sendBtn = document.getElementById("send-btn");
   if (sendBtn && !isBusy) sendBtn.textContent = t.send;
   if (elInput) elInput.placeholder = t.inputPh;
+  const visionButton = document.getElementById('vision-preview-btn');
+  if (visionButton) visionButton.textContent = t.visionPreviewBtn;
   const imageButton = document.getElementById('chat-image-btn');
   imageButton.textContent = isEn ? 'Image' : '图片';
   imageButton.title = isEn ? 'Attach, paste or drop up to 3 images' : '选择、粘贴或拖入图片，最多 3 张';
@@ -2449,6 +2470,7 @@ let pendingChatImages = [];
 const MAX_CHAT_IMAGES = 3;
 const MAX_CHAT_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_CHAT_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+let visionReviewResolve = null;
 
 const WELCOME_HTML = document.getElementById("welcome").outerHTML;
 let UNIQUE_INDEX = [];     // [{name, slug, item_class}] sorted by name length desc
@@ -2474,6 +2496,7 @@ let CURRENT_DETAIL_ITEM = null;
 const elUrl = document.getElementById("cfg-base-url");
 const elModel = document.getElementById("cfg-model");
 const elFastModel = document.getElementById("cfg-fast-model");
+const elVisionModel = document.getElementById("cfg-vision-model");
 const elKey = document.getElementById("cfg-api-key");
 let CONCISE_MODE = localStorage.getItem("poe2_concise") !== "false";
 const elInput = document.getElementById("chat-input");
@@ -2978,6 +3001,7 @@ function saveCfg() {
   localStorage.setItem("poe2_base_url", elUrl.value);
   localStorage.setItem("poe2_model", elModel.value);
   localStorage.setItem("poe2_fast_model", elFastModel.value);
+  localStorage.setItem("poe2_vision_model", elVisionModel.value.trim());
   try { localStorage.setItem(LS_ACTIVE_PROVIDER, ACTIVE_PROVIDER); } catch (_) {}
   storeActiveKey();
   document.getElementById("model-badge").textContent = elModel.value || "";
@@ -2988,7 +3012,7 @@ function saveCfg() {
   renderProviderChips();
 }
 elUrl.addEventListener("input", onBaseUrlInput);
-[elModel, elFastModel, elKey].forEach(el => el.addEventListener("input", saveCfg));
+[elModel, elFastModel, elVisionModel, elKey].forEach(el => el.addEventListener("input", saveCfg));
 
 // 先渲染一次服务商按钮：即使 /api/config 拉取失败，设置面板里也不会空无一物
 renderProviderChips();
@@ -3513,6 +3537,7 @@ async function init() {
   elUrl.value = localStorage.getItem("poe2_base_url") || cfg.default_base_url;
   elModel.value = localStorage.getItem("poe2_model") || cfg.default_model;
   elFastModel.value = localStorage.getItem("poe2_fast_model") || "";
+  elVisionModel.value = localStorage.getItem("poe2_vision_model") || "";
 
   // 服务商与「各自独立」的 API Key：URL 命中哪个服务商就用它的槽位，否则落到手动槽位
   loadCustomProviders();
@@ -4927,6 +4952,8 @@ function renderPendingChatImages() {
   });
   const button = document.getElementById("chat-image-btn");
   if (button) button.disabled = pendingChatImages.length >= MAX_CHAT_IMAGES;
+  const previewButton=document.getElementById('vision-preview-btn');
+  if(previewButton){previewButton.style.display=pendingChatImages.length?'inline-block':'none';previewButton.disabled=loadingImages>0||isBusy}
 }
 
 async function loadChatImage(dataUrl) {
@@ -5025,6 +5052,62 @@ chatComposer.addEventListener("drop", event => {
   if (files.length) { event.preventDefault(); addChatImageFiles(files); }
 });
 
+function resolveVisionReview(value) {
+  const modal=document.getElementById('vision-review');modal.classList.remove('open');
+  document.removeEventListener('keydown',visionReviewEsc,true);
+  const resolve=visionReviewResolve;visionReviewResolve=null;if(resolve)resolve(value);
+}
+function visionReviewEsc(event){if(event.key==='Escape'&&visionReviewResolve){event.preventDefault();event.stopImmediatePropagation();resolveVisionReview(null)}}
+function askVisionReview(analysis,images){
+  const t=UI_I18N[ACTIVE_LANG]||UI_I18N.cn,modal=document.getElementById('vision-review'),editor=document.getElementById('vision-text'),pictures=document.getElementById('vision-images');
+  if(visionReviewResolve)resolveVisionReview(null);
+  document.getElementById('vision-title').textContent=t.visionReviewTitle;
+  document.getElementById('vision-hint').textContent=t.visionReviewHint;
+  editor.placeholder=t.visionReviewPlaceholder;
+  document.getElementById('vision-confirm').textContent=t.visionUseText;
+  document.getElementById('vision-text-only').textContent=t.visionTextOnly;
+  document.getElementById('vision-cancel').textContent=t.visionCancel;
+  pictures.replaceChildren();
+  for(const image of images){const img=document.createElement('img');img.src=image.previewUrl||image.dataUrl;img.alt=image.name||'';pictures.append(img)}
+  editor.value=analysis;modal.classList.add('open');
+  document.addEventListener('keydown',visionReviewEsc,true);editor.focus();
+  return new Promise(resolve=>{visionReviewResolve=resolve});
+}
+document.getElementById('vision-confirm').addEventListener('click',()=>{const value=document.getElementById('vision-text').value.trim();if(!value){document.getElementById('vision-text').focus();return}resolveVisionReview({text:value,images:document.querySelectorAll('#vision-images img').length})});
+document.getElementById('vision-text-only').addEventListener('click',()=>resolveVisionReview({text:document.getElementById('vision-text').value.trim(),images:0}));
+document.getElementById('vision-cancel').addEventListener('click',()=>resolveVisionReview(null));
+document.getElementById('vision-review').addEventListener('click',e=>{if(e.target.id==='vision-review')resolveVisionReview(null)});
+async function previewVisionImages(){
+  if(isBusy||loadingImages||!pendingChatImages.length)return;
+  const images=pendingChatImages.slice();
+  const question=elInput.value.trim();
+  const t=UI_I18N[ACTIVE_LANG]||UI_I18N.cn;
+  const previewButton=document.getElementById('vision-preview-btn');
+  previewButton.disabled=true;previewButton.textContent=t.visionBusy;
+  const provider=getProvider(ACTIVE_PROVIDER)||{};
+  try{
+    const response=await fetch('/api/vision/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      lang:ACTIVE_LANG,model:elModel.value.trim(),vision_model:elVisionModel.value.trim(),base_url:elUrl.value.trim(),
+      api_key:ACTIVE_PROVIDER==='chatgpt_oauth'?SIWC_SENTINEL:elKey.value.trim(),
+      auth_mode:ACTIVE_PROVIDER==='chatgpt_oauth'?'chatgpt_oauth':'api_key',
+      messages:[{role:'user',content:[{type:'text',text:question||'请分析图片中可见的 PoE2 构筑数据。'},...images.map(image=>({type:'image_url',image_url:{url:image.dataUrl}}))]}]
+    })});
+    const result=await response.json();if(!response.ok||result.error)throw Error(result.error||response.statusText);
+    const review=await askVisionReview(result.analysis,images);if(!review)return false;
+    if(review.images){for(let i=0;i<images.length;i++)if(pendingChatImages[i]?.dataUrl===images[i].dataUrl)pendingChatImages[i].visionText=review.text;}
+    else pendingChatImages=pendingChatImages.filter(image=>!images.some(old=>old.dataUrl===image.dataUrl));
+    const text=question?[question,review.text].filter(Boolean).join('\\n\\n'):review.text;
+    elInput.value=text;
+    renderPendingChatImages();
+    tellVisionToast(t.visionSaved);return true;
+  }catch(error){
+    appendMessage('error',t.visionFailed+': '+error.message,null,null,null,null,null,false);
+    pendingChatImages=images.concat(pendingChatImages.filter(image=>!images.some(old=>old.dataUrl===image.dataUrl))).slice(0,MAX_CHAT_IMAGES);
+    renderPendingChatImages();
+  }finally{previewButton.disabled=false;previewButton.textContent=t.visionPreviewBtn}
+}
+function tellVisionToast(text){const note=document.createElement('div');note.className='progress-card';note.textContent=text;elScroll.append(note);elScroll.scrollTop=elScroll.scrollHeight;setTimeout(()=>note.remove(),3500)}
+
 function setBusyUI(busy) {
   isBusy = busy;
   document.getElementById("send-btn").style.display = busy ? "none" : "inline-block";
@@ -5051,9 +5134,15 @@ async function sendChat() {
   const text = elInput.value.trim();
   if (isBusy || loadingImages || (!text && !pendingChatImages.length)) return;
   const images = pendingChatImages;
+  if(images.length&&!images.every(image=>image.visionText)){
+    const parsed=await previewVisionImages();
+    if(parsed===true) return sendChat();
+    return;
+  }
   pendingChatImages = [];
   renderPendingChatImages();
-  const userText = text || (ACTIVE_LANG === 'us' ? 'Analyze the attached images for PoE2.' : '请结合 PoE2 分析所附图片。');
+  const visionText = images.map(image=>image.visionText).filter(Boolean).join('\\n\\n');
+  const userText = text || visionText || (ACTIVE_LANG === 'us' ? 'Analyze the attached images for PoE2.' : '请结合 PoE2 分析所附图片。');
   setBusyUI(true);
   elInput.value = "";
 
@@ -5070,7 +5159,8 @@ async function sendChat() {
   if (images.length) entry.images = previews;
   if (conv) { conv.messages.push(entry); saveConversations(); }
   appendMessage('user',userText,null,null,null,null,null,false,null,previews);
-  const outgoing = {role:'user',content:images.length ? [{type:'text',text:userText},...images.map(image=>({type:'image_url',image_url:{url:image.dataUrl}}))] : userText};
+  const unparsedImages=images.filter(image=>!image.visionText);
+  const outgoing = {role:'user',content:unparsedImages.length ? [{type:'text',text:userText},...unparsedImages.map(image=>({type:'image_url',image_url:{url:image.dataUrl}}))] : userText};
   const requestMessages = [...chatHistory, outgoing];
   chatHistory.push({role:'user',content:userText});
   const ownerHistory = chatHistory;
@@ -6971,5 +7061,18 @@ function renderAnoints() {
 
 init();
 </script>
+<div id="vision-review" role="dialog" aria-modal="true" aria-labelledby="vision-title">
+  <section class="vision-card">
+    <h3 id="vision-title">请校对识别结果</h3>
+    <p id="vision-hint"></p>
+    <div class="vision-preview-images" id="vision-images"></div>
+    <textarea id="vision-text" spellcheck="false"></textarea>
+    <div class="vision-actions">
+      <button class="btn" type="button" id="vision-cancel"></button>
+      <button class="btn" type="button" id="vision-text-only"></button>
+      <button class="btn btn-primary" type="button" id="vision-confirm"></button>
+    </div>
+  </section>
+</div>
 </body>
 </html>

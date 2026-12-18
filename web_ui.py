@@ -478,6 +478,60 @@ def validate_chat_images(messages):
                 raise ValueError('图片超限 / Image limit: 3 per message, 5 MiB each, 12 MiB total')
 
 
+def parse_vision_request(body: dict, lang: str = 'zh') -> dict:
+    """Run a dedicated vision-only chat completion and return reviewable text."""
+    messages = body.get('messages')
+    if not isinstance(messages, list) or not messages:
+        raise ValueError('Missing messages')
+    validate_chat_images(messages)
+    vision_model = (body.get('vision_model') or '').strip()
+    model = vision_model or (body.get('model') or '').strip() or os.environ.get('MODEL', 'deepseek-chat')
+    api_key = (body.get('api_key') or '').strip() or os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
+    base_url = (body.get('base_url') or '').strip() or os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
+    prompt = (
+        'Analyze the supplied game build images. Transcribe visible item, skill, passive, and character-stat data accurately. Keep item modifier lines separate. Mark ambiguous or unreadable content with [uncertain]; never guess. Reply with concise, copyable text. Do not call tools.'
+        if lang == 'en' else
+        '分析所附的 PoE2 构筑图片。准确转录可见的装备、技能、天赋和角色属性。装备词缀逐行分开。模糊或看不清的地方标注【不确定】，不要猜测。用简洁、可复制的文字回复。不得调用工具。'
+    )
+    content = [{'type': 'text', 'text': prompt}]
+    for message in messages:
+        if message.get('role') == 'user':
+            parts = message.get('content')
+            if isinstance(parts, list):
+                content.extend(part for part in parts if isinstance(part, dict) and part.get('type') == 'image_url')
+    if not any(p.get('type') == 'image_url' for p in content):
+        raise ValueError('No images supplied')
+    rs = load_runtime_settings()
+    max_tokens = rs.get('max_output_tokens') or None
+    auth_mode = (body.get('auth_mode') or '').strip()
+    if auth_mode == 'chatgpt_oauth':
+        from chatgpt_oauth import SIWC_SENTINEL
+        if body.get('api_key') != SIWC_SENTINEL:
+            raise ValueError('Vision parsing through ChatGPT OAuth is not supported; choose a vision-capable API-key provider.')
+        if vision_model:
+            if not vision_model.startswith(('gpt-5.', 'o3', 'o4')):
+                raise ValueError('ChatGPT OAuth vision parsing requires a supported Responses vision model.')
+            model = vision_model
+        elif model.startswith(('gpt-5.','o3','o4')):
+            pass
+        else:
+            model = 'gpt-5.4'
+        response = call_chat_api(base_url, SIWC_SENTINEL, model, [{'role':'user','content':content}], tools=None,
+                                 temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
+    else:
+        if not api_key:
+            raise ValueError('Select a provider and enter its API key in Models & API settings.')
+        response = call_chat_api(base_url, api_key, model, [{'role':'user','content':content}], tools=None,
+                                 temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
+    message = response.get('choices', [{}])[0].get('message', {})
+    text = (message.get('content') or '').strip()
+    if not text:
+        text = (message.get('reasoning_content') or '').strip()
+    if not text:
+        raise RuntimeError('Vision model returned an empty response.')
+    return {'analysis': text, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else base_url, 'editable': True}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # A desktop shortcut launched by pythonw may have no stderr.
@@ -860,6 +914,16 @@ class Handler(BaseHTTPRequestHandler):
         req_lang = (body.get("lang") or (query.get("lang", [""])[0] or "")).strip() or None
         db = get_db(req_lang)
         lang = db.lang
+
+        if path_only == "/api/vision/parse":
+            try:
+                result = parse_vision_request(body, lang)
+                self._send_json(result)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except Exception as exc:
+                self._send_json({"error": f"Vision request failed: {exc}" if lang == "en" else f"视觉识别失败：{exc}"}, 502)
+            return
 
         if path_only == "/api/chat":
             from chatgpt_oauth import SIWC_SENTINEL, is_logged_in
