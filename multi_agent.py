@@ -379,13 +379,32 @@ def run_expert(
     }
 
 
+def _message_text(message: dict) -> str:
+    """提取普通或多模态用户消息中的文字。"""
+    content = (message or {}).get("content") or ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(str(part.get("text", "")) for part in content if isinstance(part, dict) and part.get("type") == "text").strip()
+    return str(content)
+
+
+def _text_with_images(text: str, original_message: dict) -> dict:
+    """改写多专家提示时保留 OpenAI 兼容图片内容。"""
+    content = (original_message or {}).get("content") or ""
+    images = [part for part in content if isinstance(part, dict) and part.get("type") == "image_url"] if isinstance(content, list) else []
+    if not images:
+        return {"role": "user", "content": text}
+    return {"role": "user", "content": [{"type": "text", "text": text}, *images]}
+
+
 def local_route_query(user_messages: list) -> dict:
     """
     0ms / 0-token 本地确定性路由（省去一次完整 LLM 路由调用，对任意模型通用）：
     - 单域问题直达对应 1 个专家
     - 综合 BD / 构筑 / 跨多域问题派发给命中的多个专家并发
     """
-    q = (user_messages[-1]["content"] if user_messages else "").strip().lower()
+    q = (_message_text(user_messages[-1]) if user_messages else "").strip().lower()
 
     # 综合构筑关键词 -> 直接多专家
     if any(k in q for k in ("bd", "构筑", "配装", "流派", "成型", "怎么玩", "完整方案", "一套", "build guide", "full build", "starter build", "endgame build")):
@@ -470,7 +489,7 @@ def synthesize_reports(
             if r.get("reply")
         )
         reports_text = clip_tool_result(reports_text, label="Expert Reports")
-        latest_q = user_messages[-1]["content"] if user_messages else ""
+        latest_q = _message_text(user_messages[-1]) if user_messages else ""
         brevity_rule = (
             "4. **Concise**: Lead with conclusions and a tight checklist (<500 words). Never copy full item cards or filler.\n"
             if concise
@@ -488,7 +507,7 @@ def synthesize_reports(
         )
         msgs = [
             {"role": "system", "content": synth_prompt},
-            {"role": "user", "content": f"User question: {latest_q}\n\nSpecialist reports:\n\n{reports_text}"},
+            _text_with_images(f"User question: {latest_q}\n\nSpecialist reports:\n\n{reports_text}", user_messages[-1] if user_messages else {}),
         ]
         data = call_chat_api(base_url, api_key, model, msgs, tools=None)
         m = data["choices"][0]["message"]
@@ -501,7 +520,7 @@ def synthesize_reports(
     )
     # 4 位专家各写一大段时也能撑爆窗口，汇总前统一按 context_window 裁一次
     reports_text = clip_tool_result(reports_text, label="专家报告")
-    latest_q = user_messages[-1]["content"] if user_messages else ""
+    latest_q = _message_text(user_messages[-1]) if user_messages else ""
     brevity_rule = (
         "4. **极致精简**：直接给结论与紧凑清单（每项 1 句话点明关键数值/作用），总字数控制在 500 字以内，不要抄写整张装备卡片，不要写废话和客套。\n"
         if concise
@@ -519,7 +538,7 @@ def synthesize_reports(
     )
     msgs = [
         {"role": "system", "content": synth_prompt},
-        {"role": "user", "content": f"用户问题：{latest_q}\n\n以下是各专家查库报告：\n\n{reports_text}"},
+        _text_with_images(f"用户问题：{latest_q}\n\n以下是各专家查库报告：\n\n{reports_text}", user_messages[-1] if user_messages else {}),
     ]
     data = call_chat_api(base_url, api_key, model, msgs, tools=None)
     m = data["choices"][0]["message"]
@@ -591,7 +610,7 @@ def run_multi_agent(
             "expert_trace": [{
                 "expert": exp_key,
                 "label": res["label"],
-                "task": user_messages[-1]["content"] if user_messages else "",
+                "task": _message_text(user_messages[-1]) if user_messages else "",
                 "tool_count": len(res["tool_trace"]),
                 "tools": res["tool_trace"],
                 "summary": res["reply"][:240],
@@ -601,7 +620,7 @@ def run_multi_agent(
     # --- 路径 B：多专家并行协作 + 主控汇总 ---
     experts = plan.get("experts") or ["mechanism", "skill", "gear"]
     tasks_map = plan.get("tasks") or {}
-    latest_q = user_messages[-1]["content"] if user_messages else ""
+    latest_q = _message_text(user_messages[-1]) if user_messages else ""
     if on_progress:
         names = " + ".join(lbl_of(ek) for ek in experts if ek in EXPERT_META)
         on_progress(f"Dispatching in parallel: {names}" if is_en else f"并发派发：{names}")
@@ -613,7 +632,7 @@ def run_multi_agent(
             if is_en
             else f"原问题：{latest_q}\n只回答你负责的领域，精简列出查库事实。"
         )
-        sub_msgs = user_messages[:-1] + [{"role": "user", "content": sub_prompt}]
+        sub_msgs = user_messages[:-1] + [_text_with_images(sub_prompt, user_messages[-1] if user_messages else {})]
         r = run_expert(
             db, ek, sub_msgs, base_url, api_key, expert_model, is_cancelled,
             on_progress=on_progress, concise=concise, for_multi=True,

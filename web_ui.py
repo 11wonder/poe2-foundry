@@ -447,6 +447,37 @@ def _accepts_gzip(accept_encoding: str) -> bool:
     return False
 
 
+def validate_chat_images(messages):
+    import base64
+    if not isinstance(messages, list):
+        raise ValueError('Invalid messages')
+    total = 0
+    for msg in messages:
+        if not isinstance(msg, dict):
+            raise ValueError('Invalid message')
+        parts = msg.get('content')
+        if not isinstance(parts, list):
+            continue
+        images = 0
+        for part in parts:
+            if not isinstance(part, dict):
+                raise ValueError('Invalid content')
+            if part.get('type') == 'text' and isinstance(part.get('text'), str):
+                continue
+            obj = part.get('image_url')
+            url = obj.get('url') if isinstance(obj, dict) else None
+            if part.get('type') != 'image_url' or msg.get('role') != 'user' or not isinstance(url, str):
+                raise ValueError('Invalid image content')
+            mime, _, data = url.partition(',')
+            if mime not in ('data:image/jpeg;base64','data:image/png;base64','data:image/webp;base64') or not data:
+                raise ValueError('只支持本地图片 / PNG, JPEG or WebP only')
+            size = len(base64.b64decode(data, validate=True))
+            images += 1
+            total += size
+            if images > 3 or size > 5*1024*1024 or total > 12*1024*1024:
+                raise ValueError('图片超限 / Image limit: 3 per message, 5 MiB each, 12 MiB total')
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # A desktop shortcut launched by pythonw may have no stderr.
@@ -486,6 +517,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if self.path.partition('?')[0] == '/api/chat' and length > 18 * 1024 * 1024:
+            raise ValueError('Chat request exceeds 18 MiB')
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
 
@@ -840,6 +873,11 @@ class Handler(BaseHTTPRequestHandler):
             fast_model = (body.get("fast_model") or "").strip()
             concise = body.get("concise", True) is not False
             user_messages = body.get("messages") or []
+            try:
+                validate_chat_images(user_messages)
+            except ValueError as exc:
+                self._send_json({'error': str(exc)}, 400)
+                return
             if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
                 if not is_logged_in():
                     err_msg = (

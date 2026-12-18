@@ -579,9 +579,21 @@
   .md img { max-height: 60px; max-width: 96px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-deep); padding: 3px; margin: 5px 0; display: block; object-fit: contain; }
 
   /* Chat Composer */
-  .composer { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--panel); display: flex; gap: 9px; align-items: flex-end; }
-  .composer textarea { resize: none; min-height: 42px; max-height: 132px; padding: 9px 12px; line-height: 1.5; }
+  .composer-wrap { border-top: 1px solid var(--border); padding: 10px 16px 12px; background: var(--panel); }
+  .composer { display: flex; gap: 9px; align-items: flex-end; min-width: 0; }
+  .composer textarea { resize: none; min-height: 42px; max-height: 132px; padding: 9px 12px; line-height: 1.5; flex: 1; min-width: 0; }
   .composer .btn-primary { height: 42px; padding: 0 18px; }
+  .composer-image-input { display: none; }
+  .composer-image-btn { height: 42px; padding: 0 12px; flex-shrink: 0; }
+  .image-preview-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 9px; }
+  .image-preview-strip:empty { display: none; }
+  .image-preview-card { position: relative; width: 68px; height: 68px; flex: 0 0 68px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-deep); overflow: hidden; }
+  .image-preview-card img { width: 100%; height: 100%; object-fit: cover; }
+  .image-preview-card button { position: absolute; top: 3px; right: 3px; width: 21px; height: 21px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(15,16,18,.85); color: white; cursor: pointer; line-height: 1; }
+  .msg-images { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .msg-image { max-width: min(300px, 70vw); max-height: 240px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; background: var(--bg-deep); cursor: zoom-in; }
+  .composer.drag-over { outline: 1px solid var(--gold); background: var(--gold-dim); }
+  @media (max-width: 560px) { .composer-wrap { padding: 9px 10px; } .composer { gap: 6px; } .composer-image-btn { padding: 0 8px; } .composer .btn-primary { padding: 0 12px; } }
 
   /* Harness-style Settings Center Modal */
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(11, 12, 14, 0.72); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
@@ -717,13 +729,18 @@
       </div>
     </div>
 
-    <div class="composer">
-      <textarea id="chat-input" rows="1" placeholder="输入构筑问题，Enter 发送，Shift+Enter 换行…"></textarea>
-      <button class="btn btn-primary" id="send-btn" onclick="sendChat()">发送</button>
-      <button class="btn btn-danger" id="stop-btn" style="display:none;height:42px;padding:0 16px" onclick="stopChat()">
+    <div class="composer-wrap">
+      <div class="image-preview-strip" id="image-preview-strip"></div>
+      <div class="composer" id="chat-composer">
+        <input id="chat-image-input" class="composer-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+        <button class="btn composer-image-btn" id="chat-image-btn" type="button" title="附加图片（也可直接粘贴或拖入图片，最多 3 张）" onclick="document.getElementById('chat-image-input').click()">图片</button>
+        <textarea id="chat-input" rows="1" placeholder="输入构筑问题，Enter 发送，Shift+Enter 换行；可粘贴或拖入图片…"></textarea>
+        <button class="btn btn-primary" id="send-btn" onclick="sendChat()">发送</button>
+        <button class="btn btn-danger" id="stop-btn" style="display:none;height:42px;padding:0 16px" onclick="stopChat()">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg>
-        停止
-      </button>
+          停止
+        </button>
+      </div>
     </div>
   </section>
 
@@ -2250,6 +2267,10 @@ function applyUiI18n(lang) {
   const sendBtn = document.getElementById("send-btn");
   if (sendBtn && !isBusy) sendBtn.textContent = t.send;
   if (elInput) elInput.placeholder = t.inputPh;
+  const imageButton = document.getElementById('chat-image-btn');
+  imageButton.textContent = isEn ? 'Image' : '图片';
+  imageButton.title = isEn ? 'Attach, paste or drop up to 3 images' : '选择、粘贴或拖入图片，最多 3 张';
+  document.getElementById('stop-btn').lastChild.textContent = isEn ? 'Stop' : '停止';
   Object.entries(t.tabs).forEach(([k, label]) => {
     const el = document.getElementById("tab-" + k);
     if (el) el.textContent = label;
@@ -2424,6 +2445,10 @@ let chatHistory = [];
 let isBusy = false;
 let currentAbortController = null;
 let currentRequestId = "";
+let pendingChatImages = [];
+const MAX_CHAT_IMAGES = 3;
+const MAX_CHAT_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_CHAT_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 const WELCOME_HTML = document.getElementById("welcome").outerHTML;
 let UNIQUE_INDEX = [];     // [{name, slug, item_class}] sorted by name length desc
@@ -3815,8 +3840,19 @@ async function loadVaalPanel() {
 /* ==================== 多对话管理（localStorage 持久化） ==================== */
 function saveConversations() {
   try {
-    // 最多保留最近 30 个对话，防止超出浏览器存储配额
-    const trimmed = conversations.slice(0, 30);
+    // 最多保留 30 个对话；每个对话只持久化最近 3 张低分辨率图片预览。
+    const trimmed = conversations.slice(0, 30).map(conv => {
+      let keepImages = 3;
+      const messages = [...conv.messages].reverse().map(message => {
+        const images = Array.isArray(message.images) ? message.images : [];
+        if (!images.length) return message;
+        if (keepImages <= 0) return { ...message, images: [] };
+        const kept = images.slice(0, keepImages);
+        keepImages -= kept.length;
+        return { ...message, images: kept };
+      }).reverse();
+      return { ...conv, messages };
+    });
     localStorage.setItem(CONV_STORAGE_KEY, JSON.stringify({ activeConvId, conversations: trimmed }));
   } catch (e) {}
 }
@@ -3854,6 +3890,7 @@ function displayConvTitle(rawTitle) {
 
 function createNewConversation() {
   if (isBusy) stopChat();
+  pendingChatImages=[]; renderPendingChatImages();
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
   const id = "conv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
   conversations.unshift({ id, title: t.defaultConvTitle, messages: [] });
@@ -3867,6 +3904,7 @@ function createNewConversation() {
 function switchConversation(id) {
   if (id === activeConvId) return;
   if (isBusy) stopChat();
+  pendingChatImages=[]; renderPendingChatImages();
   activeConvId = id;
   saveConversations();
   renderConvBar();
@@ -3890,6 +3928,7 @@ function deleteConversation(id, evt) {
 }
 
 function clearCurrentChat() {
+  pendingChatImages=[]; renderPendingChatImages();
   if (isBusy) stopChat();
   const conv = getActiveConv();
   if (!conv) return;
@@ -3957,7 +3996,7 @@ function renderActiveConvMessages() {
     if (m.role === "user" || m.role === "assistant") {
       chatHistory.push({ role: m.role, content: m.content });
     }
-    appendMessage(m.role, m.content, m.toolTrace, m.toolSkills, m.routeInfo, m.expertTrace, m.passivePath, false, m.elapsedSec);
+    appendMessage(m.role, m.content, m.toolTrace, m.toolSkills, m.routeInfo, m.expertTrace, m.passivePath, false, m.elapsedSec, m.images || []);
   }
   elScroll.scrollTop = elScroll.scrollHeight;
 }
@@ -4715,7 +4754,7 @@ function renderMarkdown(md, mentionedUniques, mentionedSkills, mentionedBases, m
   return linkifyEntitiesInHtml(html, mentionedUniques || [], mentionedSkills || [], mentionedBases || [], mentionedPassives || []);
 }
 
-function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null) {
+function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null, images = []) {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.remove();
 
@@ -4816,6 +4855,23 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   bubble.className = "bubble" + (role === "assistant" ? " md" : "");
   bubble.innerHTML = role === "assistant" ? renderMarkdown(content, mentioned, mentionedSkills, mentionedBases, mentionedPassives) : escHtml(content).replace(/\n/g, "<br/>");
   wrap.appendChild(bubble);
+  if (role === "user" && images.length) {
+    const gallery = document.createElement("div");
+    gallery.className = "msg-images";
+    for (const image of images) {
+      if (!image || !/^data:image\/(png|jpeg|webp);base64,/i.test((image.previewUrl || image.dataUrl) || "")) continue;
+      const img = document.createElement("img");
+      img.className = "msg-image";
+      img.src = (image.previewUrl || image.dataUrl);
+      img.alt = image.name || "用户上传图片";
+      img.title = `${image.name || "图片"}（点击放大）`;
+      img.addEventListener("click", () => { const modal=document.createElement("dialog"); const zoom=img.cloneNode(); zoom.style.cssText="max-width:85vw;max-height:80vh;cursor:zoom-out"; modal.append(zoom); modal.onclick=()=>modal.close(); modal.onclose=()=>modal.remove(); document.body.append(modal); modal.showModal(); });
+      gallery.appendChild(img);
+    }
+    if (gallery.childElementCount) wrap.appendChild(gallery);
+  }
+
+
 
   elScroll.appendChild(wrap);
   elScroll.scrollTop = elScroll.scrollHeight;
@@ -4850,6 +4906,125 @@ function selectLinkedChip(btn, type, slug, extra) {
 
 function askExample(text) { elInput.value = text; sendChat(); }
 
+function renderPendingChatImages() {
+  const strip = document.getElementById("image-preview-strip");
+  if (!strip) return;
+  strip.replaceChildren();
+  pendingChatImages.forEach((image, index) => {
+    const card = document.createElement("div");
+    card.className = "image-preview-card";
+    const preview = document.createElement("img");
+    preview.src = image.dataUrl;
+    preview.alt = image.name;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.title = `移除 ${image.name}`;
+    remove.setAttribute("aria-label", remove.title);
+    remove.textContent = "×";
+    remove.addEventListener("click", () => { pendingChatImages.splice(index, 1); renderPendingChatImages(); });
+    card.append(preview, remove);
+    strip.appendChild(card);
+  });
+  const button = document.getElementById("chat-image-btn");
+  if (button) button.disabled = pendingChatImages.length >= MAX_CHAT_IMAGES;
+}
+
+async function loadChatImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("无法读取图片"));
+    image.src = dataUrl;
+  });
+}
+
+async function compressChatImage(file, dataUrl) {
+  const source = await loadChatImage(dataUrl);
+  const scale = Math.min(1, 1800 / Math.max(source.naturalWidth, source.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const compressed = canvas.toDataURL("image/jpeg", 0.82);
+  if (compressed.length > 4_000_000) throw new Error("图片压缩后仍过大，请先缩小后重试");
+  return { name: file.name || "pasted-image.jpg", mediaType: "image/jpeg", dataUrl: compressed };
+}
+
+async function makeChatImagePreview(dataUrl) {
+  const source = await loadChatImage(dataUrl);
+  const scale = Math.min(1, 160 / Math.max(source.naturalWidth, source.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.68);
+}
+
+let loadingImages = 0;
+async function addChatImageFiles(fileList) {
+  const owner = activeConvId;
+  const queue = pendingChatImages;
+  loadingImages++;
+  document.getElementById('send-btn').disabled = true;
+  try {
+  for (const file of Array.from(fileList || [])) {
+    if (!file || !file.type.startsWith("image/")) continue;
+    if (!ALLOWED_CHAT_IMAGE_TYPES.has(file.type)) {
+      appendMessage("error", `图片“${file.name}”格式不支持，请使用 PNG、JPEG 或 WebP。`, null, null, null, null, null, false);
+      continue;
+    }
+    if (file.size > MAX_CHAT_IMAGE_BYTES) {
+      appendMessage("error", `图片“${file.name}”超过 5 MB，请先缩小后重试。`, null, null, null, null, null, false);
+      continue;
+    }
+    if (pendingChatImages.length >= MAX_CHAT_IMAGES) {
+      appendMessage("error", `每条消息最多附加 ${MAX_CHAT_IMAGES} 张图片。`, null, null, null, null, null, false);
+      break;
+    }
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("读取文件失败"));
+        reader.readAsDataURL(file);
+      });
+      const compressed = await compressChatImage(file, dataUrl);
+      const previewUrl = await makeChatImagePreview(compressed.dataUrl);
+      if (owner !== activeConvId || queue !== pendingChatImages) break;
+      if (queue.length < MAX_CHAT_IMAGES) queue.push({ ...compressed, previewUrl });
+    } catch (error) {
+      appendMessage("error", `处理图片“${file.name}”失败：${error.message}`, null, null, null, null, null, false);
+    }
+  }
+  } finally {
+    document.getElementById('send-btn').disabled = --loadingImages > 0;
+    renderPendingChatImages();
+  }
+}
+
+const chatImageInput = document.getElementById("chat-image-input");
+chatImageInput.addEventListener("change", async () => { await addChatImageFiles(chatImageInput.files); chatImageInput.value = ""; });
+elInput.addEventListener("paste", event => {
+  const files = Array.from(event.clipboardData?.items || []).map(item => item.getAsFile()).filter(Boolean);
+  if (files.length) { event.preventDefault(); addChatImageFiles(files); }
+});
+const chatComposer = document.getElementById("chat-composer");
+chatComposer.addEventListener("dragover", event => {
+  if (Array.from(event.dataTransfer?.items || []).some(item => item.kind === "file" && item.type.startsWith("image/"))) {
+    event.preventDefault();
+    chatComposer.classList.add("drag-over");
+  }
+});
+chatComposer.addEventListener("dragleave", event => { if (!chatComposer.contains(event.relatedTarget)) chatComposer.classList.remove("drag-over"); });
+chatComposer.addEventListener("drop", event => {
+  chatComposer.classList.remove("drag-over");
+  const files = Array.from(event.dataTransfer?.files || []).filter(file => file.type.startsWith("image/"));
+  if (files.length) { event.preventDefault(); addChatImageFiles(files); }
+});
+
 function setBusyUI(busy) {
   isBusy = busy;
   document.getElementById("send-btn").style.display = busy ? "none" : "inline-block";
@@ -4874,7 +5049,11 @@ function stopChat() {
 
 async function sendChat() {
   const text = elInput.value.trim();
-  if (!text || isBusy) return;
+  if (isBusy || loadingImages || (!text && !pendingChatImages.length)) return;
+  const images = pendingChatImages;
+  pendingChatImages = [];
+  renderPendingChatImages();
+  const userText = text || (ACTIVE_LANG === 'us' ? 'Analyze the attached images for PoE2.' : '请结合 PoE2 分析所附图片。');
   setBusyUI(true);
   elInput.value = "";
 
@@ -4883,16 +5062,26 @@ async function sendChat() {
 
   const conv = getActiveConv();
   if (conv && !conv.messages.length && !conv.customTitle) {
-    conv.title = text.slice(0, 14) + (text.length > 14 ? "…" : "");
+    conv.title = userText.slice(0, 14) + (userText.length > 14 ? "…" : "");
     renderConvBar();
   }
-  if (conv) {
-    conv.messages.push({ role: "user", content: text });
-    saveConversations();
+  const previews = images.map(({name,previewUrl})=>({name,previewUrl}));
+  const entry = {role:'user', content:userText};
+  if (images.length) entry.images = previews;
+  if (conv) { conv.messages.push(entry); saveConversations(); }
+  appendMessage('user',userText,null,null,null,null,null,false,null,previews);
+  const outgoing = {role:'user',content:images.length ? [{type:'text',text:userText},...images.map(image=>({type:'image_url',image_url:{url:image.dataUrl}}))] : userText};
+  const requestMessages = [...chatHistory, outgoing];
+  chatHistory.push({role:'user',content:userText});
+  const ownerHistory = chatHistory;
+  function restoreDraft() {
+    if (conv && conv.messages.at(-1) === entry) {conv.messages.pop();saveConversations()}
+    if (ownerHistory !== chatHistory) return;
+    chatHistory.pop();
+    if (!elInput.value) elInput.value=text;
+    pendingChatImages=images.concat(pendingChatImages).slice(0,MAX_CHAT_IMAGES);
+    renderPendingChatImages();
   }
-
-  appendMessage("user", text);
-  chatHistory.push({ role: "user", content: text });
 
   // 实时计时器 + 简化进度卡片
   const loadingEl = document.createElement("div");
@@ -4943,7 +5132,7 @@ async function sendChat() {
       signal: currentAbortController.signal,
       body: JSON.stringify({
         lang: ACTIVE_LANG,
-        messages: chatHistory,
+        messages: requestMessages,
         base_url: elUrl.value.trim(),
         api_key: ACTIVE_PROVIDER === "chatgpt_oauth" ? SIWC_SENTINEL : elKey.value.trim(),
         auth_mode: ACTIVE_PROVIDER === "chatgpt_oauth" ? "chatgpt_oauth" : "api_key",
@@ -4957,15 +5146,14 @@ async function sendChat() {
     const data = await resp.json();
     stopTimers();
     loadingEl.remove();
+    if (ownerHistory !== chatHistory) { restoreDraft(); return; }
     const isEn = ACTIVE_LANG === "us";
     if (data.cancelled) {
       appendMessage("error", isEn ? "Response stopped by user." : "已手动停止本次回答。", null, null, null, null, null, false);
-      chatHistory.pop();
-      if (conv) { conv.messages.pop(); saveConversations(); }
+      restoreDraft();
     } else if (!resp.ok || data.error) {
       appendMessage("error", (isEn ? "Request failed: " : "请求失败：") + (data.error || resp.statusText), null, null, null, null, null, false);
-      chatHistory.pop();
-      if (conv) { conv.messages.pop(); saveConversations(); }
+      restoreDraft();
     } else {
       const elapsedSec = data.elapsed_sec ?? Number(((Date.now() - startMs) / 1000).toFixed(1));
       chatHistory.push({ role: "assistant", content: data.reply });
@@ -4987,14 +5175,14 @@ async function sendChat() {
   } catch (err) {
     stopTimers();
     loadingEl.remove();
+    if (ownerHistory !== chatHistory) { restoreDraft(); return; }
     const isEn = ACTIVE_LANG === "us";
     if (err.name === "AbortError") {
       appendMessage("error", isEn ? "Response stopped by user." : "已手动停止本次回答。", null, null, null, null, null, false);
     } else {
       appendMessage("error", (isEn ? "Network error: " : "网络错误：") + err.message, null, null, null, null, null, false);
     }
-    chatHistory.pop();
-    if (conv) { conv.messages.pop(); saveConversations(); }
+    restoreDraft();
   } finally {
     stopTimers();
     currentAbortController = null;
