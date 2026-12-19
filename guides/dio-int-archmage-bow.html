@@ -1094,16 +1094,13 @@
     <aside class="diptych-aside">
       <div class="diptych-num">05 / PASSIVE ATLAS</div>
       <h2>天赋星图</h2>
-      <p class="diptych-lead">支持滚轮缩放与拖拽平移，中央内圈嵌入角色升华盘，可按第一套、第二套与分叉对比一键切换。</p>
+      <p class="diptych-lead">支持滚轮缩放与拖拽平移，中央内圈嵌入古灵使徒斗士升华盘，点击任意节点或右侧大点标签可快速聚焦查看。</p>
     </aside>
     <div class="diptych-main">
       <div class="tree-shell">
         <div class="tree-toolbar">
           <div class="tree-modes" id="tree-modes">
-            <button class="tbtn active" data-mode="all">全览模式</button>
-            <button class="tbtn m-s1" data-mode="set1">第一套激活</button>
-            <button class="tbtn m-s2" data-mode="set2">第二套激活</button>
-            <button class="tbtn" data-mode="diff">双套分叉对比</button>
+            <button class="tbtn active" data-mode="all">主天赋全览</button>
             <button class="tbtn m-asc" data-mode="asc">升华专视图</button>
           </div>
           <div class="tree-tools-r">
@@ -1126,8 +1123,6 @@
             <canvas id="tree-canvas" width="930" height="800" style="width: 744px; height: 640px;"></canvas>
             <div class="canvas-hud">
               <button class="hud-btn" onclick="fitView('allocated')">全局居中</button>
-              <button class="hud-btn" onclick="fitView('set1')" style="color:var(--set1)">聚焦第一套</button>
-              <button class="hud-btn" onclick="fitView('set2')" style="color:var(--set2)">聚焦第二套</button>
               <button class="hud-btn" onclick="fitView('asc')" style="color:var(--asc)">聚焦中央升华盘</button>
               <button class="hud-btn" onclick="zoomBy(1.25)">＋</button>
               <button class="hud-btn" onclick="zoomBy(0.8)">－</button>
@@ -1526,9 +1521,7 @@ const NEAR_ALLOC = new Set(ALL_ALLOC);
 for (const [a, b] of EDGES) { if (ALL_ALLOC.has(a)) NEAR_ALLOC.add(b); if (ALL_ALLOC.has(b)) NEAR_ALLOC.add(a); }
 
 document.getElementById("tree-legend").innerHTML = `
-  <span class="leg-item"><span class="dot" style="background:#e8b86d"></span>共用主干 (${SET_SHARED.size}点)</span>
-  <span class="leg-item"><span class="dot" style="background:#ff7b72"></span>${esc(TD.set1Label)} (${SET_1.size}点)</span>
-  <span class="leg-item"><span class="dot" style="background:#3ee8a4"></span>${esc(TD.set2Label)} (${SET_2.size}点)</span>
+  <span class="leg-item"><span class="dot" style="background:#e8b86d"></span>主天赋树 (${SET_SHARED.size}点)</span>
   <span class="leg-item"><span class="dot" style="background:#c8a2ff"></span>${esc(TD.ascLabel)} (${SET_ASC.size}点)</span>`;
 
 const TS = { mode: "all", showBg: true, search: "", searchHits: new Set(), scale: 0.045, ox: 0, oy: 0, hoverId: null, selectedId: null, dragging: false, dragX: 0, dragY: 0, iconsReady: false, imgIcons: new Image(), imgFrames: new Image(), raf: 0 };
@@ -1636,6 +1629,7 @@ function fitView(which) {
   const ids = which === "set1" ? [...SET_1] : which === "set2" ? [...SET_2] : which === "asc" ? [ASC_START_ID, ...SET_ASC] : [START_ID, ...SET_SHARED, ...SET_1, ...SET_2];
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const id of ids) { const n = NODES[id]; if (!n) continue; if (n.x < minX) minX = n.x; if (n.x > maxX) maxX = n.x; if (n.y < minY) minY = n.y; if (n.y > maxY) maxY = n.y; }
+  if (!isFinite(minX)) { minX = -3000; maxX = 3000; minY = -3000; maxY = 3000; }
   const w = cvWrap.clientWidth || 800, h = 640, pad = 70;
   TS.scale = Math.min((w - pad * 2) / Math.max(400, maxX - minX), (h - pad * 2) / Math.max(400, maxY - minY), 0.22);
   TS.ox = w / 2 - ((minX + maxX) / 2) * TS.scale; TS.oy = h / 2 - ((minY + maxY) / 2) * TS.scale; reqRender();
@@ -1670,7 +1664,7 @@ function renderTreeSide() {
   const s2Nb = [...SET_2].filter(id => NODES[id] && NODES[id].nb);
   const shNb = [...SET_SHARED].filter(id => NODES[id] && NODES[id].nb);
   const sel = TS.selectedId && NODES[TS.selectedId] ? (() => { const n = NODES[TS.selectedId], rm = roleMeta(nodeRole(n.id)); return `<div class="side-card"><h4 style="color:${rm.color}">${esc(n.n)}</h4><div style="font-size:11.5px;color:var(--color-muted);margin-bottom:6px">${esc(rm.label)} · #${esc(n.id)}</div>${(n.s || []).map(s => `<div style="font-size:12px;color:var(--mod-exp)">• ${esc(s)}</div>`).join("")}</div>`; })() : "";
-  document.getElementById("tree-side").innerHTML = `${sel}<div class="side-card"><h4>基石 &amp; 珠宝槽</h4><div class="node-list">${mk(ks, "p-ks")}${mk(jw, "p-jw")}</div></div><div class="side-card"><h4 style="color:var(--asc)">升华大点</h4><div class="node-list">${mk(ascNb, "p-asc")}</div></div><div class="side-card"><h4 style="color:var(--set1)">第一套大点</h4><div class="node-list">${mk(s1Nb, "p-s1")}</div></div><div class="side-card"><h4 style="color:var(--set2)">第二套大点</h4><div class="node-list">${mk(s2Nb, "p-s2")}</div></div><div class="side-card"><h4>共用核心大点</h4><div class="node-list">${mk(shNb, "")}</div></div>`;
+  document.getElementById("tree-side").innerHTML = `${sel}<div class="side-card"><h4>基石 &amp; 珠宝槽</h4><div class="node-list">${mk(ks, "p-ks")}${mk(jw, "p-jw")}</div></div><div class="side-card"><h4 style="color:var(--asc)">升华大点</h4><div class="node-list">${mk(ascNb, "p-asc")}</div></div><div class="side-card"><h4>核心大点</h4><div class="node-list">${mk(shNb, "")}</div></div>`;
 }
 
 /* Active Nav Highlight on Scroll */
