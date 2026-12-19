@@ -448,7 +448,12 @@ def _accepts_gzip(accept_encoding: str) -> bool:
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
-        sys.stderr.write(f"[WebUI] {self.address_string()} - {fmt % args}\n")
+        # A desktop shortcut launched by pythonw may have no stderr.
+        if sys.stderr is not None:
+            try:
+                sys.stderr.write(f"[WebUI] {self.address_string()} - {fmt % args}\n")
+            except (OSError, ValueError):
+                pass
 
     def _send_body(
         self,
