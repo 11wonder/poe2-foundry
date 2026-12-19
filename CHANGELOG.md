@@ -2,6 +2,20 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.2.3] - 2026-12-19
+
+**修复 Windows 桌面快捷方式无控制台（`pythonw.exe`）启动时的 HTTP 空响应问题（PR #7）**
+
+### 问题修复
+- **无控制台访问日志容错（`web_ui.py`，感谢 [@signseven](https://github.com/signseven) 提交 PR #7）**：
+  - 修复在 Windows 上双击桌面启动快捷方式（优先使用 `pythonw.exe`，此时 `sys.stderr` 为 `None`）后，服务虽正常监听端口，但处理 HTTP 请求时 `BaseHTTPRequestHandler.send_response()` 先行调用 `Handler.log_message()` 写入 `sys.stderr` 抛出 `AttributeError` 导致浏览器收到 `ERR_EMPTY_RESPONSE` 的问题。
+  - 当 `sys.stderr` 不存在、已关闭或发生 I/O 错误时安全跳过访问日志，不再中断 HTTP 响应；正常终端启动仍保留完整请求日志。
+- **新增回归测试（`tests/test_windowless_logging.py`）**：
+  - 覆盖 `sys.stderr` 为 `None`、已关闭流和可用流三种场景，确保响应头正常写出且可用时保留日志输出。
+
+### 验证
+- `python -m unittest discover -s tests -t .`：**207 / 207 全部通过**
+
 ## [0.2.2] - 2026-12-18
 
 **全局中英双语切换（Global EN / 中文 Switch）+ 全量英文离线库 + 英文 MCP Server & README_EN + 官方 Sign in with ChatGPT（OAuth）**：海外与英文环境玩家开箱即用，顶部一键无刷新切换全英文界面、英文图鉴/天赋树、英文单/多专家 AI 推理与英文 MCP 服务，且中文黑话映射在英文模式下自动旁路；同时支持符合条件的 ChatGPT Plus / Pro 订阅用户通过官方 OAuth 登录调用公开 Responses API，并整合社区 PR #6 统一上游模型 API 请求头。
