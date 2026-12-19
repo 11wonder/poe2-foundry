@@ -478,7 +478,26 @@ def validate_chat_images(messages):
                 raise ValueError('图片超限 / Image limit: 3 per message, 5 MiB each, 12 MiB total')
 
 
-def parse_vision_request(body: dict, lang: str = 'zh') -> dict:
+def build_vision_request(body: dict, lang: str = 'zh'):
+    from vision_protocols import VisionRequest, build_anthropic_messages, build_openai_chat, build_openai_responses, extract_text
+    # The UI currently selects OpenAI-compatible providers; protocol can be
+    # explicitly chosen by an adapter or future provider metadata.
+    protocol = (body.get('vision_protocol') or 'openai-chat').strip().lower()
+    images = []
+    for message in body.get('messages') or []:
+        if message.get('role') == 'user' and isinstance(message.get('content'), list):
+            images.extend(part.get('image_url', {}).get('url') for part in message['content'] if part.get('type') == 'image_url')
+    request = VisionRequest(prompt=(body.get('vision_prompt') or ''), image_urls=tuple(x for x in images if x), model=(body.get('vision_model') or body.get('model') or '').strip(), max_tokens=(load_runtime_settings().get('max_output_tokens') or None))
+    if protocol == 'openai-chat':
+        return {'protocol': protocol, 'payload': build_openai_chat(request)}
+    if protocol == 'openai-responses':
+        return {'protocol': protocol, 'payload': build_openai_responses(request)}
+    if protocol == 'anthropic-messages':
+        payload, headers = build_anthropic_messages(request)
+        return {'protocol': protocol, 'payload': payload, 'headers': headers}
+    raise ValueError(f'unsupported vision protocol: {protocol}')
+
+def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     """Run a dedicated vision-only chat completion and return reviewable text."""
     messages = body.get('messages')
     if not isinstance(messages, list) or not messages:
@@ -917,7 +936,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path_only == "/api/vision/parse":
             try:
-                result = parse_vision_request(body, lang)
+                result = parse_vision_request_live(body, lang)
                 self._send_json(result)
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
