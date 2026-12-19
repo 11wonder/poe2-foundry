@@ -421,6 +421,25 @@ const BUILDS = [
       { k: "闪避 / 偏转", v: "63% / 59%", cls: "m-cool" },
       { k: "双套天赋", v: "124 + 13 / 13", cls: "" }
     ]
+  },
+  {
+    id: "heihuayishujia-stormweaver",
+    title: "彗星落 · 风暴编织者",
+    sourceLabel: "WeGame 角色分享",
+    character: "黑化艺术家",
+    level: 92,
+    ascendancy: "风暴编织者",
+    league: "PoE2 1.0 · 瓦尔克拉斯征服者",
+    href: "guides/heihuayishujia-stormweaver.html",
+    wegame: "https://www.wegame.com.cn/helper/poe2/#/share/Mb3PtbK2PDwwM_dd8iwXlKkOfal7UDQ2TFnR3wy1XFsdqy2OV0BW9O5X-h_Eh5N0",
+    tags: ["风暴编织者", "彗星落", "双武器套"],
+    summary: "直读 WeGame 角色分享档案：主力技能「彗星落」面板 12.92M DPS，配合「冰霜新星」6.66M DPS 与「撕裂大地」4.31M DPS；全身 18 件装备（含 3 传奇、3 珠宝与嵌合之器范围），双武器套各 23 点专属天赋。",
+    metrics: [
+      { k: "彗星落面板", v: "12.92M DPS", cls: "m-accent" },
+      { k: "冰霜新星", v: "6.66M DPS", cls: "m-cool" },
+      { k: "撕裂大地", v: "4.31M DPS", cls: "m-ok" },
+      { k: "双套天赋", v: "115 + 23 / 23", cls: "" }
+    ]
   }
 ];
 
@@ -518,12 +537,20 @@ function stepShot(delta) {
 
 function renderBuilds() {
   const el = document.getElementById("build-list");
-  el.innerHTML = BUILDS.map(b => `
+  el.innerHTML = BUILDS.map(b => {
+    const metaHead = b.author
+      ? `UP主：<a class="ext-bili" href="${b.authorUrl || 'https://space.bilibili.com/454947479'}" target="_blank" rel="noopener">${b.author}</a>`
+      : `来源：<span>${b.sourceLabel || '角色档案'}</span>`;
+    const links = [];
+    if (b.bilibili) links.push(`<a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>`);
+    if (b.ninja) links.push(`<a class="ext-ninja" href="${b.ninja}" target="_blank" rel="noopener">poe.ninja 原页 ↗</a>`);
+    if (b.wegame) links.push(`<a class="ext-ninja" href="${b.wegame}" target="_blank" rel="noopener">WeGame 角色页 ↗</a>`);
+    return `
     <article class="build-item">
       <div class="build-top">
         <div>
           <h3 class="build-title">${b.title}</h3>
-          <div class="build-meta">UP主：<a class="ext-bili" href="${b.authorUrl || 'https://space.bilibili.com/454947479'}" target="_blank" rel="noopener">${b.author || '最好的迪奥'}</a> · 角色：${b.character} · Lv.${b.level} · ${b.league}</div>
+          <div class="build-meta">${metaHead} · 角色：${b.character} · Lv.${b.level} · ${b.league}</div>
         </div>
         <a class="btn-primary" href="${b.href}">打开交互式文档 →</a>
       </div>
@@ -532,13 +559,10 @@ function renderBuilds() {
         ${b.metrics.map(m => `<div><div class="bm-k">${m.k}</div><div class="bm-v ${m.cls}">${m.v}</div></div>`).join("")}
       </div>
       <div class="build-tags" style="justify-content:flex-end">
-        <div class="build-ext-links">
-          ${b.bilibili ? `<a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>` : ""}
-          ${b.ninja ? `<a class="ext-ninja" href="${b.ninja}" target="_blank" rel="noopener">poe.ninja 原页 ↗</a>` : ""}
-        </div>
+        <div class="build-ext-links">${links.join("")}</div>
       </div>
-    </article>
-  `).join("");
+    </article>`;
+  }).join("");
 }
 
 renderBuilds();
