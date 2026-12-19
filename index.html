@@ -339,6 +339,27 @@ a:hover { text-decoration: underline; }
 
 const BUILDS = [
   {
+    id: "dio-int-archmage-bow",
+    title: "智慧五吃大法师电弓 · 古灵使徒斗士",
+    author: "最好的迪奥",
+    authorUrl: "https://space.bilibili.com/454947479",
+    character: "DIO",
+    level: 94,
+    ascendancy: "古灵使徒斗士",
+    league: "PoE2 1.0 · Conquerors of Wraeclast",
+    href: "guides/dio-int-archmage-bow.html",
+    ninja: "",
+    bilibili: "",
+    tags: ["古灵使徒", "智慧五吃", "攻击大法师"],
+    summary: "围绕 646 智慧与 4,420 魔力构筑「智慧五吃」闭环：智行之手点伤 ×（秘能强化＋邪眼之冠法转攻 INC）×（奇术引弦攻击系大法师额外闪电）形成立方指数级输出；生存端依靠冬鸮智慧转闪避（13,060 闪避）＋血肉玄炉心灵升华（MoM）撑起 29,715 EHP。",
+    metrics: [
+      { k: "核心智慧 / 魔力", v: "646 智 / 4,420 蓝", cls: "m-accent" },
+      { k: "有效血池", v: "29,715 EHP", cls: "m-ok" },
+      { k: "闪避 / 移速", v: "13,060 / 194%", cls: "m-cool" },
+      { k: "主力面板", v: "闪电箭 71.9k DPS", cls: "" }
+    ]
+  },
+  {
     id: "dio-eviscerate",
     title: "剔骨 · 佣兵古灵使徒斗士",
     author: "最好的迪奥",
@@ -512,8 +533,8 @@ function renderBuilds() {
       </div>
       <div class="build-tags" style="justify-content:flex-end">
         <div class="build-ext-links">
-          <a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>
-          <a class="ext-ninja" href="${b.ninja}" target="_blank" rel="noopener">poe.ninja 原页 ↗</a>
+          ${b.bilibili ? `<a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>` : ""}
+          ${b.ninja ? `<a class="ext-ninja" href="${b.ninja}" target="_blank" rel="noopener">poe.ninja 原页 ↗</a>` : ""}
         </div>
       </div>
     </article>
