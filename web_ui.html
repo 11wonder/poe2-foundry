@@ -5058,7 +5058,48 @@ function resolveVisionReview(value) {
   const resolve=visionReviewResolve;visionReviewResolve=null;if(resolve)resolve(value);
 }
 function visionReviewEsc(event){if(event.key==='Escape'&&visionReviewResolve){event.preventDefault();event.stopImmediatePropagation();resolveVisionReview(null)}}
-function askVisionReview(analysis,images){
+let visionReviewData=null,visionReviewSync=false;
+function visionMakeInput(label,value,field,placeholder=''){
+  const wrap=document.createElement('label');wrap.className='vision-affix-field';
+  const title=document.createElement('span');title.textContent=label;
+  const input=document.createElement('input');input.type='text';input.value=typeof value==='string'?value:'';input.dataset.field=field;input.placeholder=placeholder;
+  wrap.append(title,input);return wrap;
+}
+function visionRenderAffixes(){
+  const host=document.getElementById('vision-affixes');host.replaceChildren();
+  const rows=visionReviewData?.affixes||[];
+  const types=(visionReviewData?.images||[]).map(x=>x.image_type).filter(Boolean);
+  const nonEquipment=types.length && !types.includes('equipment');
+  if(nonEquipment){const empty=document.createElement('p');empty.className='vision-empty';empty.textContent='这组图片是 '+types.join('、')+'，不适用装备词缀校对表。请在下方校对通用转录。';host.append(empty);return;}
+  if(!rows.length){const empty=document.createElement('p');empty.className='vision-empty';empty.textContent='没有逐条装备词缀记录。下方可编辑完整识别文字。';host.append(empty);return;}
+  const header=document.createElement('div');header.className='vision-affix-row head';
+  for(const label of ['词缀原文','分区','右侧原标签','颜色']){const el=document.createElement('span');el.textContent=label;header.append(el)}host.append(header);
+  rows.forEach((row,index)=>{
+    const card=document.createElement('div');card.className='vision-affix-row data';card.dataset.index=String(index);
+    const add=(field,value,placeholder,cls)=>{const input=document.createElement('input');input.type='text';input.value=typeof value==='string'?value:'';input.dataset.field=field;input.placeholder=placeholder;input.setAttribute('aria-label',field);input.className=cls||'';card.append(input)};
+    add('text',row.text,'词缀文字','vision-affix-text');
+    add('section_label',row.section_label||row.section||'unknown','固定 / 前缀 / 后缀 / unknown','vision-affix-section');
+    add('right_label',row.right_label,'unknown','vision-affix-label');
+    add('observed_color',row.observed_color,'unknown','vision-affix-color');
+    host.append(card);
+  });
+}
+function visionSyncStructured(){
+  if(!visionReviewData)return;
+  visionReviewData.affixes=Array.from(document.querySelectorAll('#vision-affixes .vision-affix-row.data'),card=>{
+    const index=Number(card.dataset.index),row={...(visionReviewData.affixes[index]||{})};
+    card.querySelectorAll('[data-field]').forEach(input=>{row[input.dataset.field]=input.value});
+    const match=(row.right_label||'').match(/^T(\d+)$/i);row.tier=match?row.right_label:null;row.section_label=row.section_label||'unknown';return row;
+  });
+  visionReviewSync=true;document.getElementById('vision-structured').value=JSON.stringify(visionReviewData,null,2);visionReviewSync=false;
+}
+function visionLoadStructured(){
+  try{const data=JSON.parse(document.getElementById('vision-structured').value);if(!data||typeof data!=='object')return;visionReviewData=data;visionRenderAffixes();document.getElementById('vision-metadata').textContent=(data.skills?.length?'技能：'+data.skills.join('、')+'　':'')+(data.warnings?.length?'需复核：'+data.warnings.join('；'):'');}catch{}
+}
+document.getElementById('vision-affixes').addEventListener('input',visionSyncStructured);
+document.getElementById('vision-affixes').addEventListener('change',visionSyncStructured);
+document.getElementById('vision-structured').addEventListener('input',()=>{if(!visionReviewSync)visionLoadStructured()});
+function askVisionReview(analysis,images,structured){
   const t=UI_I18N[ACTIVE_LANG]||UI_I18N.cn,modal=document.getElementById('vision-review'),editor=document.getElementById('vision-text'),pictures=document.getElementById('vision-images');
   if(visionReviewResolve)resolveVisionReview(null);
   document.getElementById('vision-title').textContent=t.visionReviewTitle;
@@ -5069,7 +5110,14 @@ function askVisionReview(analysis,images){
   document.getElementById('vision-cancel').textContent=t.visionCancel;
   pictures.replaceChildren();
   for(const image of images){const img=document.createElement('img');img.src=image.previewUrl||image.dataUrl;img.alt=image.name||'';pictures.append(img)}
-  editor.value=analysis;modal.classList.add('open');
+  editor.value=analysis;
+  visionReviewData=structured||{affixes:[],skills:[],warnings:['未返回结构化证据；请人工核对所有标签、颜色和来源。']};
+  document.getElementById('vision-structured').value=JSON.stringify(visionReviewData,null,2);
+  visionRenderAffixes();visionLoadStructured();
+  document.getElementById('vision-structured-wrap').open=false;
+  const types=(structured?.images||[]).map(x=>x.image_type).filter(Boolean);
+  document.getElementById('vision-metadata').textContent=types.length?'图片类型：'+types.join('、')+(structured?.view_mode==='detailed'?'；详情图已读取分区和右侧标签。':'；未见的分区和标签保留为 unknown。'):'';
+  modal.classList.add('open');
   document.addEventListener('keydown',visionReviewEsc,true);editor.focus();
   return new Promise(resolve=>{visionReviewResolve=resolve});
 }

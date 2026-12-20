@@ -508,9 +508,9 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     api_key = (body.get('api_key') or '').strip() or os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
     base_url = (body.get('base_url') or '').strip() or os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
     prompt = (
-        'Analyze the supplied game build images. Transcribe visible item, skill, passive, and character-stat data accurately. Keep item modifier lines separate. Mark ambiguous or unreadable content with [uncertain]; never guess. Reply with concise, copyable text. Do not call tools.'
+        'Analyze each supplied image independently. First classify image_type as equipment, character_stats, skills, passive_tree, inventory, other, or unknown. Only equipment images may have affixes. For equipment also classify view_mode as compact or detailed: compact is the normal tooltip without Alt detail rows; detailed has left Fixed/Prefix/Suffix labels and/or right tier labels. Return ONLY JSON: {"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"readable transcription for this image","affixes":[{"text":"visible line","section":"fixed|prefix|suffix|unknown","section_label":"exact left label or unknown","right_label":"exact raw label or unknown","raw_marker":"exact marker or empty","observed_color":"exact color or unknown","source":"exact source marker or unknown","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"combined readable transcription","warnings":[]}. Non-equipment images must have affixes:[] and must not be forced into equipment fields. Copy labels character-for-character and never infer them from game knowledge. Do not call tools.'
         if lang == 'en' else
-        '分析所附的 PoE2 构筑图片。准确转录可见的装备、技能、天赋和角色属性。装备词缀逐行分开。模糊或看不清的地方标注【不确定】，不要猜测。用简洁、可复制的文字回复。不得调用工具。'
+        '分别分析每张图片。先判断 image_type：equipment（装备）、character_stats（属性面板）、skills（技能面板）、passive_tree（天赋树）、inventory（背包）、other 或 unknown。只有 equipment 才允许有 affixes，其他类型必须返回 affixes:[]，不能套用装备词缀格式。装备图再判断 view_mode：普通简介图为 compact；按住 Alt 后出现左侧“固定/前缀/后缀”和右侧 T 阶的详情图为 detailed。只返回 JSON：{"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"该图可读转录","affixes":[{"text":"可见词缀","section":"fixed|prefix|suffix|unknown","section_label":"左侧原始分区标签","right_label":"右侧原始标签，例如 T1、T5、CoW；逐字保留","raw_marker":"原始标记","observed_color":"原始颜色","source":"原始来源","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"合并可读转录","warnings":[]}。普通简介图看不到分区和 T 阶时写 unknown；不能根据数值猜测。颜色、标记和来源只能依据像素中实际显示的内容。不得调用工具。'
     )
     content = [{'type': 'text', 'text': prompt}]
     for message in messages:
@@ -548,7 +548,62 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
         text = (message.get('reasoning_content') or '').strip()
     if not text:
         raise RuntimeError('Vision model returned an empty response.')
-    return {'analysis': text, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else base_url, 'editable': True}
+    structured = normalize_vision_result(text)
+    return {'analysis': structured['text'], 'structured': structured, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else protocol, 'editable': True}
+
+
+def normalize_vision_result(raw: str) -> dict:
+    candidate = raw.strip()
+    if candidate.startswith('```'):
+        candidate = candidate.split('\n', 1)[1] if '\n' in candidate else candidate
+        candidate = candidate.rsplit('```', 1)[0].strip()
+    try:
+        data = json.loads(candidate)
+    except (json.JSONDecodeError, TypeError):
+        return {'text': raw.strip(), 'affixes': [], 'skills': [], 'warnings': ['模型未返回结构化 JSON；T 阶和颜色未确认。']}
+    if not isinstance(data, dict):
+        return {'text': raw.strip(), 'affixes': [], 'skills': [], 'warnings': ['结构化结果不是对象。']}
+    def clean_row(item):
+        if not isinstance(item, dict) or not isinstance(item.get('text'), str):
+            return None
+        raw_label = item.get('right_label', item.get('tier', 'unknown'))
+        row = {k: item.get(k) for k in ('text', 'section', 'section_label', 'right_label', 'raw_marker', 'observed_color', 'source', 'fixed_value', 'confidence')}
+        row['right_label'] = raw_label if isinstance(raw_label, str) and raw_label else 'unknown'
+        row['raw_marker'] = row['raw_marker'] if isinstance(row['raw_marker'], str) else ''
+        row['observed_color'] = row['observed_color'] if isinstance(row['observed_color'], str) and row['observed_color'] else 'unknown'
+        row['source'] = row['source'] if isinstance(row['source'], str) and row['source'] else 'unknown'
+        row['tier'] = row['right_label'] if row['right_label'].upper().startswith('T') and row['right_label'][1:].isdigit() else None
+        row['fixed_value'] = row['fixed_value'] if isinstance(row['fixed_value'], bool) else None
+        row['confidence'] = row['confidence'] if row['confidence'] in {'high', 'medium', 'low'} else 'low'
+        return row
+    rows = []
+    for item in data.get('affixes', []) if isinstance(data.get('affixes'), list) else []:
+        row = clean_row(item)
+        if row: rows.append(row)
+    raw_images = data.get('images') if isinstance(data.get('images'), list) else [data]
+    images = []
+    for idx, image in enumerate(raw_images):
+        if not isinstance(image, dict):
+            continue
+        image_type = image.get('image_type') if image.get('image_type') in {'equipment','character_stats','skills','passive_tree','inventory','other','unknown'} else ('equipment' if image.get('affixes') else 'unknown')
+        mode = image.get('view_mode') if image.get('view_mode') in {'compact', 'detailed'} else 'unknown'
+        image_rows = []
+        source_rows = image.get('affixes', []) if image_type == 'equipment' else []
+        for row in source_rows:
+            cleaned = clean_row(row)
+            if cleaned: image_rows.append(cleaned)
+        image['index'] = image.get('index', idx)
+        image['image_type'] = image_type
+        image['view_mode'] = mode
+        image['affixes'] = image_rows
+        image['text'] = image.get('text') if isinstance(image.get('text'), str) else ''
+        images.append(image)
+    rows = [row for image in images if image['image_type'] == 'equipment' for row in image.get('affixes', [])]
+    for row in rows:
+        section = row.get('section')
+        row['section'] = section if isinstance(section, str) and section else 'unknown'
+        row['section_label'] = row.get('section_label') if isinstance(row.get('section_label'), str) and row.get('section_label') else 'unknown'
+    return {'view_mode': data.get('view_mode', 'unknown'), 'image_type': data.get('image_type', 'unknown'), 'images': images, 'text': data.get('text') if isinstance(data.get('text'), str) else '\n'.join(x['text'] for x in images if x['text']) or raw.strip(), 'affixes': rows, 'skills': data.get('skills', []) if isinstance(data.get('skills'), list) else [], 'warnings': [x for x in data.get('warnings', []) if isinstance(x, str)][:20]}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -8,6 +8,41 @@ from web_ui import parse_vision_request_live, validate_chat_images
 
 
 class ImageChatTests(unittest.TestCase):
+    def test_raw_right_labels_are_preserved_without_enum_compression(self):
+        result = normalize_vision_result('{"text":"mods","affixes":[{"text":"+3 spell","right_label":"T5","raw_marker":"","observed_color":"blue","source":"explicit","fixed_value":false,"confidence":"high"},{"text":"fixed","right_label":"CoW","raw_marker":"CoW","observed_color":"gold","source":"corrupted","fixed_value":true}]}')
+        self.assertEqual(result['affixes'][0]['right_label'], 'T5')
+        self.assertEqual(result['affixes'][0]['tier'], 'T5')
+        self.assertEqual(result['affixes'][1]['right_label'], 'CoW')
+        self.assertIsNone(result['affixes'][1]['tier'])
+        self.assertEqual(result['affixes'][1]['raw_marker'], 'CoW')
+
+    def test_legacy_tier_payload_is_not_lost(self):
+        result = normalize_vision_result('{"text":"x","affixes":[{"text":"x","tier":"T9","display_color":"blue"}]}')
+        self.assertEqual(result['affixes'][0]['right_label'], 'T9')
+        self.assertEqual(result['affixes'][0]['tier'], 'T9')
+
+    def test_compact_and_detailed_view_keep_section_labels(self):
+        compact = normalize_vision_result('{"view_mode":"compact","text":"brief","affixes":[{"text":"+38 damage"}]}')
+        detailed = normalize_vision_result('{"view_mode":"detailed","text":"alt","affixes":[{"text":"+38 damage","section":"prefix","section_label":"前缀","right_label":"T2"},{"text":"Corrupted","section":"fixed","section_label":"固定","right_label":"CoW"}]}')
+        self.assertEqual(compact['view_mode'], 'compact')
+        self.assertEqual(compact['affixes'][0]['section'], 'unknown')
+        self.assertEqual(detailed['view_mode'], 'detailed')
+        self.assertEqual(detailed['affixes'][0]['section_label'], '前缀')
+        self.assertEqual(detailed['affixes'][1]['section_label'], '固定')
+        self.assertEqual(detailed['affixes'][1]['right_label'], 'CoW')
+
+    def test_non_equipment_panels_never_create_equipment_affixes(self):
+        stats = normalize_vision_result('{"images":[{"index":0,"image_type":"character_stats","view_mode":"unknown","text":"生命 1725；火焰抗性 74%","affixes":[{"text":"must discard"}]}]}')
+        mixed = normalize_vision_result('{"images":[{"index":0,"image_type":"character_stats","text":"Life 1725","affixes":[]},{"index":1,"image_type":"equipment","view_mode":"detailed","text":"wand","affixes":[{"text":"+3 spell","right_label":"T1"}]}]}')
+        self.assertEqual(stats['affixes'], [])
+        self.assertEqual(stats['images'][0]['affixes'], [])
+        self.assertEqual(mixed['affixes'][0]['right_label'], 'T1')
+        self.assertEqual(mixed['images'][0]['image_type'], 'character_stats')
+
+    def test_plain_text_results_remain_editable(self):
+        result = normalize_vision_result('Helmet: Vivid Halo\nT1 Fire Resist')
+        self.assertIn('T1 Fire Resist', result['text'])
+        self.assertEqual(result['affixes'], [])
     def test_image_across_adapters(self):
         url = 'data:image/png;base64,AA=='
         image = {'type': 'image_url', 'image_url': {'url': url}}
