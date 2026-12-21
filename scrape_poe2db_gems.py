@@ -25,6 +25,8 @@ BASE = "https://poe2db.tw"
 PAGE_URL = BASE + "/cn/Gem"
 ROOT = Path(__file__).resolve().parent
 CACHE_PAGE = ROOT / "cache" / "Gem.html"
+CACHE_SUPPORT_GEMS = ROOT / "cache" / "Support_Gems.html"
+CACHE_LINEAGE_SUPPORTS = ROOT / "cache" / "Lineage_Supports.html"
 HOVER_CACHE = ROOT / "cache" / "hover"
 
 SKILLS_DIR = ROOT / "output" / "skills"
@@ -242,15 +244,49 @@ def parse_gem_hover(entry: dict, raw: str) -> dict:
     )
 
 
+def _extract_tab_slugs(page_html: str, tab_id: str) -> set[str]:
+    parts = re.split(
+        r'<div[^>]*class="tab-pane[^"]*"[^>]*id="([^"]+)"[^>]*>|<div[^>]*id="([^"]+)"[^>]*class="tab-pane[^"]*"[^>]*>',
+        page_html,
+    )
+    for i in range(1, len(parts), 3):
+        tid = parts[i] or parts[i + 1]
+        if tid == tab_id:
+            body = parts[i + 2] if i + 2 < len(parts) else ""
+            return {
+                s for s in re.findall(r'href="/cn/([^"]+)"', body)
+                if not s.startswith("DNT")
+            }
+    return set()
+
+
+def load_obtainable_support_slugs() -> set[str]:
+    """从编年史 Support_Gems（未切割 1-5 阶）与 Lineage_Supports（血脉辅助）获取当前版本可获取的辅助宝石白名单，剔除已删除/绝版辅助（如流血 I/II/III）。"""
+    slugs: set[str] = {"Supporting_Fire"}  # 升华技能「倾泻火力！」专属联动辅助
+    if CACHE_SUPPORT_GEMS.exists():
+        sg_html = CACHE_SUPPORT_GEMS.read_text(encoding="utf-8", errors="replace")
+        slugs |= _extract_tab_slugs(sg_html, "SupportGems所有宝石")
+    if CACHE_LINEAGE_SUPPORTS.exists():
+        ls_html = CACHE_LINEAGE_SUPPORTS.read_text(encoding="utf-8", errors="replace")
+        slugs |= _extract_tab_slugs(ls_html, "血脉辅助宝石")
+        slugs |= _extract_tab_slugs(ls_html, "LineageSupportsRef")
+    return slugs
+
+
 def cmd_fetch():
     CACHE_PAGE.parent.mkdir(parents=True, exist_ok=True)
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
 
-    if not CACHE_PAGE.exists() or CACHE_PAGE.stat().st_size < 100000:
-        print(f"下载宝石总页: {PAGE_URL}")
-        req = urllib.request.Request(PAGE_URL, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            CACHE_PAGE.write_bytes(r.read())
+    for url, dest, label in [
+        (PAGE_URL, CACHE_PAGE, "宝石总页"),
+        (BASE + "/cn/Support_Gems", CACHE_SUPPORT_GEMS, "辅助宝石分阶页"),
+        (BASE + "/cn/Lineage_Supports", CACHE_LINEAGE_SUPPORTS, "血脉辅助页"),
+    ]:
+        if not dest.exists() or dest.stat().st_size < 10000:
+            print(f"下载{label}: {url}")
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                dest.write_bytes(r.read())
 
     page_html = CACHE_PAGE.read_text(encoding="utf-8")
     entries = parse_gem_list(page_html)
@@ -325,18 +361,44 @@ def cmd_build():
                 old = json.loads(ln)
                 previous[old.get("slug", "")] = old
 
+    obtainable_supports = load_obtainable_support_slugs()
+    has_support_filter = len(obtainable_supports) > 50
+
     merged: OrderedDict[str, dict] = OrderedDict()
+    dropped_supports: list[str] = []
+    dropped_names: set[str] = set()
     kept = 0
     for e in entries:
         hp = hover_cache_path(e["hover_url"])
         raw = hp.read_text(encoding="utf-8", errors="replace") if hp.exists() else ""
         gem = apply_overlay(parse_gem_hover(e, raw))
+        if has_support_filter and gem.get("category") == "辅助宝石" and gem["slug"] not in obtainable_supports:
+            dropped_supports.append(f"{gem['name']}({gem['slug']})")
+            dropped_names.add(gem["name"])
+            continue
         prev = previous.get(gem["slug"]) or {}
         for key in ENRICH_KEYS:
             if key in prev:
                 gem[key] = prev[key]
                 kept += 1
         merged[gem["slug"]] = gem
+    if dropped_supports:
+        print(f"已剔除 {len(dropped_supports)} 个已删除/不可获取的旧版辅助宝石（如 {', '.join(dropped_supports[:6])}）")
+        # 同步清理主动技能中的推荐辅助 / supported_by 引用
+        dropped_slugs = {s.split("(")[-1].rstrip(")") for s in dropped_supports}
+        for g in merged.values():
+            if isinstance(g.get("recommended_supports"), list):
+                g["recommended_supports"] = [
+                    r for r in g["recommended_supports"]
+                    if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
+                    or (isinstance(r, str) and r not in dropped_names)
+                ]
+            if isinstance(g.get("supported_by"), list):
+                g["supported_by"] = [
+                    r for r in g["supported_by"]
+                    if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
+                    or (isinstance(r, str) and r not in dropped_names)
+                ]
     if kept:
         print(f"已继承 {len([1 for v in previous.values() if any(k in v for k in ENRICH_KEYS)])} 个条目的增强字段")
 

@@ -73,7 +73,6 @@
 | 符文师匠羽饰鞋履 | Runemastered Feathered Sandals | 40 | 能量护盾: 33；符文结界: 42 | - |
 | 符文师匠蜥鳞靴 | Runemastered Lizardscale Boots | 40 | 闪避值: 99；符文结界: 42 | - |
 | 符文师匠镶边胫甲 | Runemastered Trimmed Greaves | 40 | 护甲: 79；符文结界: 71 | 移动速度提高 5% |
-| 符文师匠镶钉长靴 | Runemastered Studded Boots | 40 | 闪避值: 113；符文结界: 28 | - |
 | 卷钢胫甲 | Reefsteel Greaves | 45 | 护甲: 174 | - |
 | 坚铁胫甲 | Plated Greaves | 45 | 护甲: 174 | - |
 | 士兵战靴 | Soldiering Sabatons | 45 | 护甲: 96；闪避值: 86 | - |
@@ -92,6 +91,7 @@
 | 远行者便鞋 | Wayfarer Shoes | 45 | 闪避值: 86；能量护盾: 28 | - |
 | 钢缘便鞋 | Steelpoint Shoes | 45 | 闪避值: 86；能量护盾: 28 | - |
 | 麻布鞋履 | Flax Sandals | 45 | 能量护盾: 51 | - |
+| 符文师匠镶钉长靴 | Runemastered Studded Boots | 48 | 闪避值: 133；符文结界: 33 | - |
 | 手镯鞋履 | Bangled Sandals | 51 | 能量护盾: 56 | - |
 | 滑布长靴 | Sleek Boots | 51 | 闪避值: 177 | - |
 | 狮心胫甲 | Lionheart Greaves | 51 | 护甲: 195 | - |

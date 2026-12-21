@@ -628,6 +628,7 @@ def build_crafting(force: bool = False) -> None:
             col_items, col_limit, col_effect = tds[0], tds[1], tds[2]
             restriction = clean_inline(col_limit)
             summary_effect = clean_inline(col_effect)
+            row_orb_names: list[str] = []
             for am in re.finditer(
                 r'<a[^>]*class="([^"]*)"[^>]*data-hover="([^"]*)"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
                 col_items,
@@ -636,7 +637,10 @@ def build_crafting(force: bool = False) -> None:
                 cls, hover_url, href, inner = am.group(1), am.group(2), am.group(3), am.group(4)
                 slug = href.split("/")[-1].strip()
                 name = clean_inline(inner)
-                if not name or not slug or slug in seen_slugs:
+                if not name or not slug:
+                    continue
+                row_orb_names.append(name)
+                if slug in seen_slugs:
                     continue
                 seen_slugs.add(slug)
                 img_m = re.search(r'<img[^>]+src="([^"]+)"', inner)
@@ -657,6 +661,72 @@ def build_crafting(force: bool = False) -> None:
                     "explicit_mods": [],
                     "description": "",
                 })
+
+            # Paired crafting omens in remaining columns
+            paired_with = " / ".join(row_orb_names[:3])
+            rest_cols_html = " ".join(tds[2:])
+            for am in re.finditer(
+                r'<a[^>]*class="([^"]*)"[^>]*data-hover="([^"]*)"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+                rest_cols_html,
+                flags=re.S,
+            ):
+                cls, hover_url, href, inner = am.group(1), am.group(2), am.group(3), am.group(4)
+                slug = href.split("/")[-1].strip()
+                name = clean_inline(inner)
+                if not name or not slug or slug in seen_slugs:
+                    continue
+                seen_slugs.add(slug)
+                img_m = re.search(r'<img[^>]+src="([^"]+)"', inner)
+                img_url = img_m.group(1).strip() if img_m else ""
+                is_omen = "Omen" in cls or "Omen" in name or "Omen" in slug
+                items.append({
+                    "name": name,
+                    "name_en": name,
+                    "slug": slug,
+                    "category": "Crafting Omens" if is_omen else cur_cat,
+                    "restriction": f"Used with {paired_with}" if paired_with else restriction,
+                    "summary_effect": f"{cur_cat} omen (used with {paired_with})" if paired_with else summary_effect,
+                    "item_class": cls.strip(),
+                    "url": f"{BASE_US}/{slug}",
+                    "hover_url": html_lib.unescape(hover_url),
+                    "image_url": img_url,
+                    "image_file": zh_img_map.get(slug, ""),
+                    "properties": [],
+                    "explicit_mods": [],
+                    "description": "",
+                })
+
+        # Fallback: omens or crafting items listed outside tables (e.g. <ul><li>)
+        for am in re.finditer(
+            r'<a[^>]*class="([^"]*)"[^>]*data-hover="([^"]*)"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+            part,
+            flags=re.S,
+        ):
+            cls, hover_url, href, inner = am.group(1), am.group(2), am.group(3), am.group(4)
+            slug = href.split("/")[-1].strip()
+            name = clean_inline(inner)
+            if not name or not slug or slug in seen_slugs:
+                continue
+            seen_slugs.add(slug)
+            img_m = re.search(r'<img[^>]+src="([^"]+)"', inner)
+            img_url = img_m.group(1).strip() if img_m else ""
+            is_omen = "Omen" in cls or "Omen" in name or "Omen" in slug
+            items.append({
+                "name": name,
+                "name_en": name,
+                "slug": slug,
+                "category": "Crafting Omens" if is_omen else cur_cat,
+                "restriction": f"Paired with {cur_cat}",
+                "summary_effect": f"{cur_cat} crafting omen",
+                "item_class": cls.strip(),
+                "url": f"{BASE_US}/{slug}",
+                "hover_url": html_lib.unescape(hover_url),
+                "image_url": img_url,
+                "image_file": zh_img_map.get(slug, ""),
+                "properties": [],
+                "explicit_mods": [],
+                "description": "",
+            })
             # Also capture omens / extra links in td[3] if present
             if len(tds) >= 4:
                 for am in re.finditer(
@@ -1215,6 +1285,26 @@ def build_skills(force: bool = False) -> None:
     page_html = http_get_cached(f"{BASE_US}/Gem", CACHE / "Gem.html", force=force)
     tabs = split_tabs(page_html)
 
+    # Obtainable support gem whitelist (Tier 1-5 Uncut Support Gems + Lineage Supports)
+    obtainable_supports: set[str] = {"Supporting_Fire"}
+    try:
+        sg_html = http_get_cached(f"{BASE_US}/Support_Gems", CACHE / "Support_Gems.html", force=force)
+        sg_tabs = split_tabs(sg_html)
+        obtainable_supports |= {
+            s for s in re.findall(r'href="/us/([^"]+)"', sg_tabs.get("SupportGemsAllGems", ""))
+            if not s.startswith("DNT")
+        }
+        ls_html = http_get_cached(f"{BASE_US}/Lineage_Supports", CACHE / "Lineage_Supports.html", force=force)
+        ls_tabs = split_tabs(ls_html)
+        for tid in ("LineageSupportGems", "LineageSupportsRef"):
+            obtainable_supports |= {
+                s for s in re.findall(r'href="/us/([^"]+)"', ls_tabs.get(tid, ""))
+                if not s.startswith("DNT")
+            }
+    except Exception as exc:
+        print(f"  [warn] failed to fetch obtainable support whitelist: {exc}")
+    has_support_filter = len(obtainable_supports) > 50
+
     zh_icon_map: dict[str, str] = {}
     zh_s_path = OUT_ZH / "skills" / "poe2_skills.jsonl"
     if zh_s_path.exists():
@@ -1347,6 +1437,33 @@ def build_skills(force: bool = False) -> None:
             done += 1
             if done % 200 == 0 or done == len(entry_list):
                 print(f"    skills progress: {done}/{len(entry_list)}", flush=True)
+
+    if has_support_filter:
+        dropped_slugs: set[str] = set()
+        dropped_names: set[str] = set()
+        kept_skills: list[dict] = []
+        for s in skills:
+            if s.get("category") == "Support Gem" and s.get("slug") not in obtainable_supports:
+                dropped_slugs.add(s["slug"])
+                dropped_names.add(s.get("name", ""))
+            else:
+                kept_skills.append(s)
+        if dropped_slugs:
+            print(f"  -> filtered out {len(dropped_slugs)} removed/unobtainable support gems (e.g. Bleed I/II/III)")
+            for s in kept_skills:
+                if isinstance(s.get("recommended_supports"), list):
+                    s["recommended_supports"] = [
+                        r for r in s["recommended_supports"]
+                        if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
+                        or (isinstance(r, str) and r not in dropped_names)
+                    ]
+                if isinstance(s.get("supported_by"), list):
+                    s["supported_by"] = [
+                        r for r in s["supported_by"]
+                        if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
+                        or (isinstance(r, str) and r not in dropped_names)
+                    ]
+        skills = kept_skills
 
     # Alternate qualities (Advanced Thaumaturgy)
     try:

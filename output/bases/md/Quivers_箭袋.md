@@ -12,6 +12,6 @@
 | 淬毒箭袋 | Toxic Quiver | 39 | - | 你造成的中毒强度提高 (15—25)% |
 | 锯齿箭袋 | Serrated Quiver | 44 | - | 攻击击中时有 (15—20)% 的几率造成瘫痪 |
 | 精工箭袋 | Primed Quiver | 51 | - | 攻击速度提高 (7—10)% |
-| 穿射箭袋 | Penetrating Quiver | 54 | - | 100% 的几率穿透一个敌人 |
+| 穿射箭袋 | Penetrating Quiver | 54 | - | 穿透目标的溢出几率 +100% |
 | 飞矢箭袋 | Volant Quiver | 58 | - | 箭矢速度提高 (20—30)% |
 | 贯心箭袋 | Visceral Quiver | 61 | - | 攻击暴击率提高 (20—30)% |

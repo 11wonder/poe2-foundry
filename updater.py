@@ -14,6 +14,7 @@ import shutil
 import stat
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -23,6 +24,9 @@ ROOT = Path(__file__).resolve().parent
 VERSION_FILE = ROOT / "VERSION"
 GITHUB_REPO = "11wonder/poe2-foundry"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+LATEST_RELEASE_WEB = f"https://github.com/{GITHUB_REPO}/releases/latest"
+RAW_VERSION_URL = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/VERSION"
+MIRROR_PREFIX = "https://ghfast.top/"
 
 # 原地更新时默认保护的用户个人文件（若本地已存在则绝不覆盖）
 USER_PRESERVE_FILES = {
@@ -57,29 +61,53 @@ def parse_version(v: str) -> tuple[int, ...]:
     return tuple(nums) if nums else (0,)
 
 
-def check_for_update(timeout: int = 12) -> dict:
-    """检查 GitHub 最新 Release 版本。"""
-    current = get_local_version()
-    try:
-        req = urllib.request.Request(LATEST_RELEASE_API, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        return {
-            "ok": False,
-            "current_version": current,
-            "error": f"GitHub API HTTP {e.code}（可能触发限流，请稍后再试）",
-        }
-    except Exception as e:
-        return {
-            "ok": False,
-            "current_version": current,
-            "error": f"无法连接 GitHub（{e}）",
-        }
+def _build_api_headers() -> dict[str, str]:
+    headers = dict(HEADERS)
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def _build_update_payload(
+    current: str,
+    tag: str,
+    download_url: str,
+    asset_name: str,
+    asset_size: int = 0,
+    release_name: str = "",
+    release_notes: str = "",
+    release_url: str = "",
+    published_at: str = "",
+    source: str = "github_api",
+) -> dict:
+    clean_tag = (tag or "").strip()
+    latest = clean_tag.lstrip("vV") or current
+    norm_tag = clean_tag or f"v{latest}"
+    return {
+        "ok": True,
+        "current_version": current,
+        "latest_version": latest,
+        "tag_name": norm_tag,
+        "has_update": parse_version(latest) > parse_version(current),
+        "release_name": release_name or norm_tag,
+        "release_notes": (release_notes or "").strip(),
+        "release_url": release_url or f"https://github.com/{GITHUB_REPO}/releases/tag/{norm_tag}",
+        "download_url": download_url,
+        "asset_name": asset_name,
+        "asset_size": asset_size,
+        "published_at": published_at,
+        "source": source,
+    }
+
+
+def _fetch_from_github_api(current: str, timeout: int) -> dict:
+    req = urllib.request.Request(LATEST_RELEASE_API, headers=_build_api_headers())
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
 
     tag = (data.get("tag_name") or "").strip()
     latest = tag.lstrip("vV") or current
-    has_update = parse_version(latest) > parse_version(current)
 
     # 优先选择挂载的 all-in-one.zip 附件，其次回退 GitHub 自动生成的 zipball
     download_url = ""
@@ -96,20 +124,111 @@ def check_for_update(timeout: int = 12) -> dict:
         download_url = data.get("zipball_url") or ""
         asset_name = f"poe2-foundry-{tag or latest}.zip"
 
-    return {
-        "ok": True,
-        "current_version": current,
-        "latest_version": latest,
-        "tag_name": tag or f"v{latest}",
-        "has_update": has_update,
-        "release_name": data.get("name") or tag or f"v{latest}",
-        "release_notes": (data.get("body") or "").strip(),
-        "release_url": data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases",
-        "download_url": download_url,
-        "asset_name": asset_name,
-        "asset_size": asset_size,
-        "published_at": data.get("published_at") or "",
-    }
+    return _build_update_payload(
+        current=current,
+        tag=tag,
+        download_url=download_url,
+        asset_name=asset_name,
+        asset_size=asset_size,
+        release_name=data.get("name") or tag or f"v{latest}",
+        release_notes=data.get("body") or "",
+        release_url=data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases",
+        published_at=data.get("published_at") or "",
+        source="github_api",
+    )
+
+
+def _fetch_from_web_redirect(current: str, timeout: int) -> dict:
+    """绕过 api.github.com 限流：通过 github.com/releases/latest 重定向与 expanded_assets 获取最新版本。"""
+    web_headers = {"User-Agent": "PoE2-Foundry-Updater/1.0"}
+    req = urllib.request.Request(LATEST_RELEASE_WEB, headers=web_headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        final_url = resp.geturl() or ""
+
+    m = re.search(r"/releases/tag/([^/?#]+)", final_url)
+    if not m:
+        raise RuntimeError(f"无法从重定向地址解析版本标签：{final_url}")
+    tag = urllib.parse.unquote(m.group(1)).strip()
+
+    download_url = ""
+    asset_name = ""
+    # 尝试从 expanded_assets 页面找到官方挂载的 .zip 整合包
+    try:
+        assets_url = f"https://github.com/{GITHUB_REPO}/releases/expanded_assets/{urllib.parse.quote(tag)}"
+        areq = urllib.request.Request(assets_url, headers=web_headers)
+        with urllib.request.urlopen(areq, timeout=timeout) as aresp:
+            html = aresp.read().decode("utf-8", errors="ignore")
+        am = re.search(r'href="(/' + re.escape(GITHUB_REPO) + r'/releases/download/[^"]+\.zip)"', html, re.IGNORECASE)
+        if am:
+            rel_href = am.group(1)
+            download_url = f"https://github.com{rel_href}"
+            asset_name = urllib.parse.unquote(rel_href.rsplit("/", 1)[-1])
+    except Exception:
+        pass
+
+    if not download_url:
+        download_url = f"https://github.com/{GITHUB_REPO}/archive/refs/tags/{urllib.parse.quote(tag)}.zip"
+        asset_name = f"poe2-foundry-{tag}.zip"
+
+    return _build_update_payload(
+        current=current,
+        tag=tag,
+        download_url=download_url,
+        asset_name=asset_name,
+        release_name=tag,
+        release_url=f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}",
+        source="github_web",
+    )
+
+
+def _fetch_from_mirror_version(current: str, timeout: int) -> dict:
+    """国内网络兜底：通过加速镜像读取仓库 VERSION 文件并指向 tag 归档包。"""
+    mirror_url = f"{MIRROR_PREFIX}{RAW_VERSION_URL}"
+    req = urllib.request.Request(mirror_url, headers={"User-Agent": "PoE2-Foundry-Updater/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw_ver = resp.read().decode("utf-8", errors="ignore").strip()
+    if not raw_ver or not re.search(r"\d+\.\d+", raw_ver):
+        raise RuntimeError(f"镜像返回的 VERSION 内容无效：{raw_ver!r}")
+    latest = raw_ver.lstrip("vV")
+    tag = f"v{latest}"
+    download_url = f"https://github.com/{GITHUB_REPO}/archive/refs/tags/{tag}.zip"
+    return _build_update_payload(
+        current=current,
+        tag=tag,
+        download_url=download_url,
+        asset_name=f"poe2-foundry-{tag}.zip",
+        release_name=tag,
+        release_url=f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}",
+        source="mirror_version",
+    )
+
+
+def check_for_update(timeout: int = 12) -> dict:
+    """检查 GitHub 最新 Release 版本（API 限流或失败时自动回退网页重定向与镜像兜底）。"""
+    current = get_local_version()
+    api_err = ""
+    try:
+        return _fetch_from_github_api(current, timeout)
+    except urllib.error.HTTPError as e:
+        api_err = f"GitHub API HTTP {e.code}"
+    except Exception as e:
+        api_err = str(e)
+
+    # API 失败（如共享代理触发 HTTP 403 限流）时，自动回退免限流的网页重定向渠道
+    try:
+        return _fetch_from_web_redirect(current, timeout)
+    except Exception:
+        pass
+
+    # 若直连 github.com 也不可达，继续尝试国内镜像读取 VERSION
+    try:
+        return _fetch_from_mirror_version(current, timeout)
+    except Exception as e3:
+        return {
+            "ok": False,
+            "current_version": current,
+            "error": f"{api_err}，且备用通道检查失败（{e3}），请稍后重试或前往 GitHub Releases 手动更新",
+        }
 
 
 def _download_with_fallback(

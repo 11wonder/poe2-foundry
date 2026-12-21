@@ -9,7 +9,7 @@
 | 坚固战弩 | Sturdy Crossbow | 10 | 物理伤害: 11-25；暴击率: 5%；每秒攻击次数: 1.45；装填时间: 0.75 | - |
 | 浸漆战弩 | Varnished Crossbow | 16 | 物理伤害: 9-28；暴击率: 5%；每秒攻击次数: 1.6；装填时间: 0.6 | 额外装填一支弩箭 |
 | 双联战弩 | Dyad Crossbow | 20 | 物理伤害: 10-39；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 0.8；Throw Time: 0.75 Sec；Detonation Type: Proximity | 雨技能额外发射 1 个投射物 |
-| 合金战弩 | Alloy Crossbow | 26 | 物理伤害: 13-45；暴击率: 5%；每秒攻击次数: 1.65；装填时间: 0.7；Throw Time: 0.80 Sec；Detonation Type: Proximity | 移动时使用技能的移动速度惩罚降低 (10—15)% |
+| 合金战弩 | Alloy Crossbow | 26 | 物理伤害: 13-45；暴击率: 5%；每秒攻击次数: 1.65；装填时间: 0.7；Throw Time: 0.80 Sec；Detonation Type: Proximity | 移动时使用技能的移动速度惩罚降低 (15—10)% |
 | 轰炸战弩 | Bombard Crossbow | 33 | 物理伤害: 12-55；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 0.75；Throw Time: 0.80 Sec；Detonation Type: Manual | 榴弹技能发射 1 个额外投射物 |
 | 构造战弩 | Construct Crossbow | 38 | 物理伤害: 16-63；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 1；Throw Time: 0.80 Sec；Detonation Type: Proximity | 冷却回复速度提高 (15—25)% |
 | 符文坚固战弩 | Runeforged Sturdy Crossbow | 38 | 物理伤害: 4.5-40.65；闪电伤害: 25.5-230.35；暴击率: 5%；每秒攻击次数: 1.5；装填时间: 0.75 | local weapon implicit hidden added maximum lightning damage [67]；local weapon implicit hidden % base damage is lightning [85] |
@@ -25,7 +25,7 @@
 | 重装战弩 | Cumbrous Crossbow | 54 | 物理伤害: 23-90；暴击率: 5%；每秒攻击次数: 1.5；装填时间: 0.9；Throw Time: 0.80 Sec；Detonation Type: Manual | +1 个弩炮图腾上限 |
 | 符文师匠紧弦战弩 | Runemastered Tense Crossbow | 55 | 物理伤害: 57-105；暴击率: 5%；每秒攻击次数: 1.6；装填时间: 0.6 | 弩箭速度提高 (20—30)% |
 | 符文轰炸战弩 | Runeforged Bombard Crossbow | 55 | 物理伤害: 20-94；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 0.75 | 榴弹技能发射 1 个额外投射物 |
-| 机巧战弩 | Dedalian Crossbow | 57 | 物理伤害: 23-93；暴击率: 7%；每秒攻击次数: 1.3；装填时间: 0.85；Throw Time: 0.80 Sec；Detonation Type: Proximity | 瞄准射击 |
+| 机巧战弩 | Dedalian Crossbow | 57 | 物理伤害: 23-93；暴击率: 7%；每秒攻击次数: 1.3；装填时间: 0.85；Throw Time: 0.80 Sec；Detonation Type: Proximity | 精准射击 |
 | 轰鸣战弩 | Cannonade Crossbow | 59 | 物理伤害: 19-90；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 0.75 | 榴弹技能发射 1 个额外投射物 |
 | 玄奥战弩 | Esoteric Crossbow | 61 | 物理伤害: 29-87；暴击率: 5%；每秒攻击次数: 1.45；装填时间: 0.95；Throw Time: 0.80 Sec；Detonation Type: Manual | 融合技能有 (15—20)% 的几率使投射物数量翻倍 |
 | 刺骨战弩 | Bleak Crossbow | 62 | 物理伤害: 24-95；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 1 | 额外装填一支弩箭 |
@@ -35,7 +35,7 @@
 | 弯曲战弩 | Flexed Crossbow | 67 | 物理伤害: 24-111；暴击率: 5%；每秒攻击次数: 1.6；装填时间: 0.85 | 弩箭速度提高 (20—30)% |
 | 粗壮战弩 | Stout Crossbow | 67 | 物理伤害: 30-121；暴击率: 5%；每秒攻击次数: 1.45；装填时间: 0.75 | - |
 | 雕饰战弩 | Engraved Crossbow | 70 | 物理伤害: 30-90；暴击率: 5%；每秒攻击次数: 1.6；装填时间: 0.6 | 额外装填一支弩箭 |
-| 精工战弩 | Intricate Crossbow | 73 | 物理伤害: 29-101；暴击率: 5%；每秒攻击次数: 1.65；装填时间: 0.7 | 移动时使用技能的移动速度惩罚降低 (10—15)% |
+| 精工战弩 | Intricate Crossbow | 73 | 物理伤害: 29-101；暴击率: 5%；每秒攻击次数: 1.65；装填时间: 0.7 | 移动时使用技能的移动速度惩罚降低 (15—10)% |
 | 苍凉战弩 | Desolate Crossbow | 75 | 物理伤害: 28-113；暴击率: 5%；每秒攻击次数: 1.55；装填时间: 1 | 冷却回复速度提高 (15—25)% |
 | 炼狱战弩 | Infernal Crossbow | 77 | 物理伤害: 18.85-106.6；火焰伤害: 10.15-57.4；暴击率: 5%；每秒攻击次数: 1.5；装填时间: 0.85 | 点燃持续时间总增 20% local weapon implicit hidden % base damage is fire [35] |
 | 典雅战弩 | Elegant Crossbow | 78 | 物理伤害: 24-111；暴击率: 8.5%；每秒攻击次数: 1.55；装填时间: 0.85 | 弩箭穿透 1 个额外目标 |
