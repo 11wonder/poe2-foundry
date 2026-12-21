@@ -268,6 +268,7 @@ a:hover { text-decoration: underline; }
 .ext-ninja:hover { color: var(--color-accent); }
 
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="70b87fe9-6f65-4c8b-aed8-21f1685bde9a"></script>
 </head>
 <body>
 <header class="nav-sticky">
@@ -588,6 +589,35 @@ function renderBuilds() {
 }
 
 renderBuilds();
+</script>
+<script data-p2f-analytics="umami-events">
+(function(){
+  function track(ev, data){
+    try { if (window.umami && typeof window.umami.track === 'function') window.umami.track(ev, data); } catch(e){}
+  }
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('a, button, [data-slot], [data-tab], .bd-card, .filter-btn, .tab-btn') : null;
+    if (!el) return;
+    var page = location.pathname || '/';
+    var label = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (el.tagName === 'A') {
+      var href = el.getAttribute('href') || '';
+      if (href.indexOf('guides/') !== -1) {
+        track('open-bd-guide', { guide: href.replace(/^.*guides\//, ''), label: label, from: page });
+      } else if (/^https?:\/\//i.test(href) && href.indexOf(location.host) === -1) {
+        var host = '';
+        try { host = new URL(href).host; } catch(err){}
+        track('click-outbound', { host: host, label: label, href: href.slice(0, 120), page: page });
+      } else if (href.charAt(0) === '#') {
+        track('click-nav', { target: href, label: label, page: page });
+      }
+    } else if (el.hasAttribute('data-slot')) {
+      track('click-gear-slot', { slot: el.getAttribute('data-slot'), label: label, page: page });
+    } else if (el.tagName === 'BUTTON' || el.classList.contains('filter-btn') || el.classList.contains('tab-btn')) {
+      if (label) track('click-ui', { label: label, page: page });
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
