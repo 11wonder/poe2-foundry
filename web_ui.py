@@ -203,6 +203,7 @@ def get_passive_payload(lang: str | None = None) -> dict:
             "meta": db.passive_meta,
             "class_starts": db.passive_class_starts,
             "class_groups": db.passive_class_groups,
+            "class_options": db.passive_class_options,
             "ascendancy_starts": db.passive_ascendancy_starts,
             "points": db.passive_points,
             "constants": db.passive_constants,

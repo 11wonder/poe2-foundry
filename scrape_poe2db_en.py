@@ -244,10 +244,90 @@ def build_tree_and_ascendancies() -> None:
 
     en_asc_starts = {strip_cn_paren(k): v for k, v in zh_graph.get("ascendancy_starts", {}).items()}
 
+    # Build pure-English class_options (12 classes + class-specific starting node overrides)
+    ggg_overrides = ggg.get("skillOverrides") or {}
+    atlas_path = OUT_ZH / "passive_tree" / "poe2_passive_atlas.json"
+    atlas_index = (json.loads(atlas_path.read_text(encoding="utf-8")).get("index") or {}) if atlas_path.exists() else {}
+    ggg_classes_by_name = {c.get("name", ""): c for c in (ggg.get("classes") or [])}
+    en_class_options = []
+    for opt in zh_graph.get("class_options", []):
+        ckey = opt.get("key") or strip_cn_paren(opt.get("name", ""))
+        raw_c = ggg_classes_by_name.get(ckey) or {}
+        op_raw = raw_c.get("overridePairs") or {}
+        en_overrides: dict[str, dict] = {}
+        if isinstance(op_raw, dict):
+            for nid_str, ov_id in op_raw.items():
+                ov = ggg_overrides.get(str(ov_id))
+                if not isinstance(ov, dict):
+                    continue
+                ov_name = clean_ggg_brackets(str(ov.get("name") or "")).strip()
+                ov_stats = [clean_ggg_brackets(str(st)).strip() for st in (ov.get("stats") or []) if str(st).strip()]
+                zh_ov_ref = (opt.get("overrides") or {}).get(str(nid_str)) or {}
+                i_idx = zh_ov_ref.get("i", -1)
+                if i_idx < 0:
+                    art = (ov.get("icon") or "").strip().lower().replace("\\", "/")
+                    if art.endswith(".dds"):
+                        art = art[:-4] + ".png"
+                    i_idx = atlas_index.get(art, -1)
+                base_raw = ggg_nodes.get(str(nid_str)) or {}
+                is_nb = bool(ov.get("isNotable")) or bool(base_raw.get("isNotable"))
+                ov_entry: dict[str, Any] = {
+                    "n": ov_name,
+                    "s": ov_stats,
+                    "t": "Notable" if is_nb else "Small",
+                }
+                if i_idx >= 0:
+                    ov_entry["i"] = i_idx
+                if is_nb:
+                    ov_entry["nb"] = 1
+                en_overrides[str(nid_str)] = ov_entry
+
+        en_opt = {
+            "key": ckey,
+            "name": ckey,
+            "start": opt["start"],
+            "ascendancies": [
+                {
+                    "id": a["id"],
+                    "name": strip_cn_paren(a["name"]),
+                    "start": a["start"],
+                }
+                for a in opt.get("ascendancies", [])
+            ],
+            "overrides": en_overrides,
+        }
+        en_class_options.append(en_opt)
+
+        # Attach pure-English class_variants onto en_nodes for AI search & pathing
+        for nid_str, ov in en_overrides.items():
+            base_n = en_nodes.get(nid_str)
+            if not base_n:
+                continue
+            if ov.get("n") != base_n.get("name") or ov.get("s") != base_n.get("stats"):
+                cv = base_n.setdefault("class_variants", [])
+                cv.append({
+                    "class_key": ckey,
+                    "class_name": ckey,
+                    "name": ov["n"],
+                    "stats": ov["s"],
+                    "node_type": ov.get("t") or base_n.get("node_type", "Small"),
+                })
+
+    # Clean any Chinese class_variants inherited from zh_graph on nodes without EN variants
+    for en_n in en_nodes.values():
+        if "class_variants" in en_n:
+            en_n["class_variants"] = [
+                v for v in en_n["class_variants"]
+                if not re.search(r"[\u4e00-\u9fff]", str(v.get("name", "")))
+            ]
+            if not en_n["class_variants"]:
+                en_n.pop("class_variants", None)
+
     en_graph = {
         "meta": dict(zh_graph.get("meta", {}), lang="en"),
         "class_starts": en_class_starts,
         "class_groups": en_class_groups,
+        "class_options": en_class_options,
         "ascendancy_starts": en_asc_starts,
         "points": zh_graph.get("points", {}),
         "constants": zh_graph.get("constants", {}),

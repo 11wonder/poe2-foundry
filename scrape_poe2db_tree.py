@@ -509,6 +509,154 @@ def build_atlas(raw: dict, version: str = DEFAULT_VERSION) -> dict:
     }
 
 
+def _load_t2s_converter():
+    """加载本地繁转简词典（t2s_phrases.json + t2s_chars.json），用于把 poe2db 繁体 skillOverrides 转为简中。"""
+    phrases_path = OUT_DIR / "t2s_phrases.json"
+    chars_path = OUT_DIR / "t2s_chars.json"
+    phrases: list[tuple[str, str]] = []
+    char_map: dict[str, str] = {}
+    if phrases_path.exists():
+        try:
+            raw_p = json.loads(phrases_path.read_text(encoding="utf-8"))
+            if isinstance(raw_p, dict):
+                phrases = sorted(raw_p.items(), key=lambda kv: -len(kv[0]))
+        except Exception:
+            pass
+    if chars_path.exists():
+        try:
+            raw_c = json.loads(chars_path.read_text(encoding="utf-8"))
+            if isinstance(raw_c, dict):
+                char_map = {str(k): str(v) for k, v in raw_c.items() if len(str(k)) == 1 and len(str(v)) == 1}
+        except Exception:
+            pass
+    trans = str.maketrans(char_map) if char_map else None
+
+    def convert(text: str) -> str:
+        s = text or ""
+        for k, v in phrases:
+            if k in s:
+                s = s.replace(k, v)
+        if trans:
+            s = s.translate(trans)
+        return s
+
+    return convert
+
+
+def build_class_options(
+    raw: dict,
+    icon_index: dict[str, int],
+    class_en_to_cn: dict[str, str] | None = None,
+    asc_en_to_cn: dict[str, str] | None = None,
+    translate: bool = False,
+    en_to_cn: dict[str, str] | None = None,
+    stat_tpl_map: dict[str, str] | None = None,
+) -> list[dict]:
+    """构建全部 12 个独立职业选项（含各自升华列表与专属出门节点覆盖 overrides），解决共享出生点职业（如暗影 vs 武僧）出门天赋差异。"""
+    nodes = raw.get("nodes") or {}
+    skill_overrides = raw.get("skillOverrides") or {}
+    tw_overrides: dict = {}
+    tw_path = OUT_DIR / "raw_tree_tw_1.0.json"
+    if translate and tw_path.exists():
+        try:
+            tw_overrides = (json.loads(tw_path.read_text(encoding="utf-8")) or {}).get("skillOverrides") or {}
+        except Exception:
+            tw_overrides = {}
+    t2s = _load_t2s_converter() if translate else (lambda s: s)
+
+    start_by_idx: dict[int, str] = {}
+    asc_start_by_name: dict[str, str] = {}
+    for nid, n in nodes.items():
+        csi = n.get("classStartIndex")
+        if csi is not None:
+            idxs = csi if isinstance(csi, list) else [csi]
+            for idx in idxs:
+                start_by_idx.setdefault(int(idx), str(nid))
+        asc_key = n.get("ascendancyName") or n.get("ascendancyId") or ""
+        if n.get("isAscendancyStart") and asc_key:
+            asc_start_by_name[asc_key] = str(nid)
+
+    class_map = class_en_to_cn or {}
+    asc_map = asc_en_to_cn or {}
+    en_map = en_to_cn or {}
+    tpl_map = stat_tpl_map or {}
+
+    options: list[dict] = []
+    for idx, c in enumerate(raw.get("classes") or []):
+        start = start_by_idx.get(idx, "")
+        if not start:
+            continue
+        raw_cname = c.get("name") or ""
+        disp_cname = _format_bilingual(raw_cname, class_map.get(raw_cname, "")) if translate and class_map else raw_cname
+        ascs: list[dict] = []
+        seen_a: set[str] = set()
+        for a in c.get("ascendancies") or []:
+            raw_aname = a.get("name") or ""
+            if not raw_aname:
+                continue
+            aname = _format_bilingual(raw_aname, asc_map.get(raw_aname, "")) if translate and asc_map else raw_aname
+            if not aname or aname in seen_a:
+                continue
+            seen_a.add(aname)
+            ascs.append({
+                "id": a.get("id") or "",
+                "name": aname,
+                "start": asc_start_by_name.get(a.get("id") or "", ""),
+            })
+
+        op_raw = c.get("overridePairs") or {}
+        overrides_out: dict[str, dict] = {}
+        if isinstance(op_raw, dict):
+            for nid_str, ov_id in op_raw.items():
+                ov_key = str(ov_id)
+                ov_en = skill_overrides.get(ov_key)
+                if not isinstance(ov_en, dict):
+                    continue
+                raw_n = clean_stat(ov_en.get("name") or "")
+                raw_s = [cs for cs in (clean_stat(st) for st in (ov_en.get("stats") or []) if st) if cs]
+                if translate:
+                    ov_tw = tw_overrides.get(ov_key) if isinstance(tw_overrides, dict) else None
+                    if isinstance(ov_tw, dict) and ov_tw.get("name"):
+                        cn_n = t2s(clean_stat(ov_tw.get("name") or ""))
+                        name_final = _format_bilingual(raw_n, cn_n) if raw_n else cn_n
+                    else:
+                        cn_n = en_map.get(raw_n, "")
+                        name_final = _format_bilingual(raw_n, cn_n) if raw_n else cn_n
+                    if isinstance(ov_tw, dict) and ov_tw.get("stats"):
+                        stats_final = [t2s(clean_stat(st)) for st in ov_tw.get("stats") or [] if st]
+                    else:
+                        stats_final = [translate_stat_line(st, tpl_map)[0] for st in raw_s]
+                else:
+                    name_final = raw_n
+                    stats_final = raw_s
+
+                art = icon_art_path(ov_en.get("icon") or "")
+                i_idx = icon_index.get(art, -1)
+                base_raw = nodes.get(str(nid_str)) or {}
+                is_nb = bool(ov_en.get("isNotable")) or bool(base_raw.get("isNotable"))
+                ov_entry: dict = {
+                    "n": name_final,
+                    "s": stats_final,
+                }
+                if i_idx >= 0:
+                    ov_entry["i"] = i_idx
+                if is_nb:
+                    ov_entry["nb"] = 1
+                    ov_entry["t"] = "核心天赋"
+                else:
+                    ov_entry["t"] = "小天赋"
+                overrides_out[str(nid_str)] = ov_entry
+
+        options.append({
+            "key": raw_cname,
+            "name": disp_cname,
+            "start": start,
+            "ascendancies": ascs,
+            "overrides": overrides_out,
+        })
+    return options
+
+
 def build_class_groups(
     raw: dict,
     class_en_to_cn: dict[str, str] | None = None,
@@ -798,6 +946,30 @@ def main(argv: list[str] | None = None):
         class_en_to_cn=class_en_to_cn if translate else None,
         asc_en_to_cn=asc_en_to_cn_dict if translate else None,
     )
+    class_options = build_class_options(
+        raw,
+        icon_index=icon_index,
+        class_en_to_cn=class_en_to_cn if translate else None,
+        asc_en_to_cn=asc_en_to_cn_dict if translate else None,
+        translate=translate,
+        en_to_cn=en_to_cn if translate else None,
+        stat_tpl_map=stat_tpl_map if translate else None,
+    )
+    # 将有实质差异的职业专属出门覆盖写回节点 class_variants，便于 AI 查库与路径解析
+    for opt in class_options:
+        for nid_str, ov in (opt.get("overrides") or {}).items():
+            base_n = graph_nodes.get(nid_str)
+            if not base_n:
+                continue
+            if ov.get("n") != base_n.get("name") or ov.get("s") != base_n.get("stats"):
+                cv = base_n.setdefault("class_variants", [])
+                cv.append({
+                    "class_key": opt["key"],
+                    "class_name": opt["name"],
+                    "name": ov["n"],
+                    "stats": ov["s"],
+                    "node_type": ov.get("t") or base_n.get("node_type", "小天赋"),
+                })
     ascendancy_starts = {
         a["name"]: a["start"]
         for g in class_groups for a in g["ascendancies"] if a.get("start")
@@ -827,6 +999,7 @@ def main(argv: list[str] | None = None):
         "meta": meta,
         "class_starts": class_starts,
         "class_groups": class_groups,
+        "class_options": class_options,
         "ascendancy_starts": ascendancy_starts,
         "points": {
             "total": int(points.get("totalPoints", 123) or 123),

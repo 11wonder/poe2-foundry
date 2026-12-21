@@ -2,6 +2,22 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.2.5] - 2026-12-21
+
+**天赋树全 12 职业独立切换与职业专属出门天赋覆盖（`overridePairs` / `skillOverrides`）**：修复共享同一出生点的职业（如暗影刺客 vs 僧侣、女巫 vs 女术者、战士 vs 野蛮人、游侠 vs 女猎手、决斗者 vs 佣兵、德鲁伊 vs 圣堂武僧）出门区域天赋差异未区分的问题，中英文前端画布与 AI 查库全面同步生效。
+
+### 新增功能与修复
+- **中英文职业专属出门天赋数据构建（`scrape_poe2db_tree.py` / `scrape_poe2db_en.py`）**：
+  - 完整解析官方 `raw_tree_ggg.json` 的 `classes[].overridePairs` 与 324 条 `skillOverrides`，并结合繁中 `raw_tree_tw_1.0.json`（繁转简）生成全部 **12 个独立职业** 的 `class_options`（含各自专属升华列表、出门覆盖节点的名称/词条/核心大点标记与图集图标索引）以及节点 `class_variants`。
+- **交互式天赋树按职业实时切换（`web_ui.py` / `web_ui.html`）**：
+  - 职业选择器由 6 组混排升级为全部 **12 个独立职业**；切换职业时自动过滤对应升华，并实时替换画布出门区域全部专属节点（例如暗影的 `Paralysed in Fear(恐惧瘫痪)` / `From the Shadows(来自暗影)` / `Assassinate(暗杀)` 与僧侣的 `Essence of the Mountain(山地精华)` / `Mystic Stance(秘术姿态)` / `Crashing Wave(震波)`），完整兼容旧版构筑缓存。
+- **AI 天赋检索与路径规划增强（`agent_demo.py`）**：
+  - `search_passives` 与 `shortest_passive_path` 现可同步检索和解析全部职业专属出门天赋，并在返回结果中标注 `class_exclusive`。
+
+### 验证
+- `python3 data_health.py --quiet`：**0 error / 1 warn**
+- `python3 -m unittest discover -s tests -t .`：**212 / 212 全部通过**
+
 ## [0.2.4] - 2026-12-21
 
 **全板块中英双语编年史精准核对同步（剔除已删除辅助宝石 + 补全暗金/关键词/工艺预兆）+ 在线更新防限流三级兜底**

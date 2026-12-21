@@ -520,6 +520,7 @@ class ModDatabase:
             # 前端规划器需要的图元信息：职业组/升华起点/点数/轨道常量/分组圆心
             self.passive_meta: dict = pg.get("meta", {})
             self.passive_class_groups: list[dict] = pg.get("class_groups", [])
+            self.passive_class_options: list[dict] = pg.get("class_options", [])
             self.passive_ascendancy_starts: dict[str, str] = pg.get("ascendancy_starts", {})
             self.passive_points: dict = pg.get("points", {})
             self.passive_constants: dict = pg.get("constants", {})
@@ -530,6 +531,7 @@ class ModDatabase:
             self.passive_valid_list = []
             self.passive_meta = {}
             self.passive_class_groups = []
+            self.passive_class_options = []
             self.passive_ascendancy_starts = {}
             self.passive_points = {}
             self.passive_constants = {}
@@ -877,33 +879,65 @@ class ModDatabase:
     ) -> dict:
         """检索天赋树节点（基石/核心/小天赋/升华/珠宝插槽），重要大点优先排前。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
-        type_rank = {"基石天赋": 5, "核心天赋": 4, "升华天赋": 3, "珠宝插槽": 2, "专精": 1, "小天赋": 0}
+        type_rank = {
+            "基石天赋": 5, "Keystone": 5,
+            "核心天赋": 4, "Notable": 4,
+            "升华天赋": 3, "Ascendancy": 3, "Ascendancy Notable": 3,
+            "珠宝插槽": 2, "Jewel Socket": 2,
+            "专精": 1,
+            "小天赋": 0, "Small": 0,
+        }
         hits = []
         for n in self.passive_valid_list:
+            # 1) 基础节点匹配
+            base_ok = True
             if node_type and node_type != n.get("node_type"):
-                continue
+                base_ok = False
             if ascendancy and ascendancy not in (n.get("ascendancy") or ""):
-                continue
-            lines = [n.get("name", ""), n.get("ascendancy", ""), n.get("node_type", "")] + (n.get("stats") or [])
-            blob = " ".join(lines).lower()
-            if kws and not all(k in blob for k in kws):
-                continue
-            same_line = sum(1 for ln in lines if kws and all(k in ln.lower() for k in kws))
-            score = (10 if same_line > 0 else 0) + type_rank.get(n.get("node_type", ""), 0)
-            anoint = self.anoints_by_name.get(n["name"])
-            row = {
-                "id": n["id"],
-                "name": n["name"],
-                "node_type": n["node_type"],
-                "ascendancy": n.get("ascendancy", ""),
-                "stats": n.get("stats") or [],
-                "x": n.get("x"),
-                "y": n.get("y"),
-            }
-            if anoint:
-                row["anoint_recipe"] = anoint["recipe_str"]
-                row["anoint_only"] = anoint.get("anoint_only", False)
-            hits.append((score, row))
+                base_ok = False
+            if base_ok:
+                lines = [n.get("name", ""), n.get("ascendancy", ""), n.get("node_type", "")] + (n.get("stats") or [])
+                blob = " ".join(lines).lower()
+                if not kws or all(k in blob for k in kws):
+                    same_line = sum(1 for ln in lines if kws and all(k in ln.lower() for k in kws))
+                    score = (10 if same_line > 0 else 0) + type_rank.get(n.get("node_type", ""), 0)
+                    anoint = self.anoints_by_name.get(n["name"])
+                    row = {
+                        "id": n["id"],
+                        "name": n["name"],
+                        "node_type": n["node_type"],
+                        "ascendancy": n.get("ascendancy", ""),
+                        "stats": n.get("stats") or [],
+                        "x": n.get("x"),
+                        "y": n.get("y"),
+                    }
+                    if anoint:
+                        row["anoint_recipe"] = anoint["recipe_str"]
+                        row["anoint_only"] = anoint.get("anoint_only", False)
+                    hits.append((score, row))
+
+            # 2) 职业专属出门覆盖节点匹配（如暗影「来自暗影 / 恐惧瘫痪」vs 武僧「秘术姿态 / 山地精华」）
+            if not ascendancy and n.get("class_variants"):
+                for cv in n["class_variants"]:
+                    cv_type = cv.get("node_type") or n.get("node_type", "")
+                    if node_type and node_type != cv_type:
+                        continue
+                    cv_lines = [cv.get("name", ""), cv.get("class_name", ""), cv_type] + (cv.get("stats") or [])
+                    cv_blob = " ".join(cv_lines).lower()
+                    if kws and not all(k in cv_blob for k in kws):
+                        continue
+                    same_line = sum(1 for ln in cv_lines if kws and all(k in ln.lower() for k in kws))
+                    score = (10 if same_line > 0 else 0) + type_rank.get(cv_type, 0)
+                    hits.append((score, {
+                        "id": n["id"],
+                        "name": cv["name"],
+                        "node_type": cv_type,
+                        "ascendancy": "",
+                        "class_exclusive": cv.get("class_name") or cv.get("class_key", ""),
+                        "stats": cv.get("stats") or [],
+                        "x": n.get("x"),
+                        "y": n.get("y"),
+                    }))
         hits.sort(key=lambda x: (-x[0], x[1]["name"]))
         return {
             "matched_count": len(hits),
@@ -926,11 +960,24 @@ class ModDatabase:
         if exact:
             exact.sort(key=lambda n: -priority.get(n.get("node_type", ""), 0))
             return exact[0]["id"]
+        # 职业专属出门覆盖节点精确匹配
+        ref_low = ref.lower()
+        for n in self.passive_valid_list:
+            for cv in (n.get("class_variants") or []):
+                cvn = cv.get("name") or ""
+                if cvn == ref or cvn.lower() == ref_low:
+                    return n["id"]
         # 模糊包含匹配
         fuzzy = [n for n in self.passive_valid_list if ref in (n.get("name") or "")]
         if fuzzy:
             fuzzy.sort(key=lambda n: (-priority.get(n.get("node_type", ""), 0), len(n.get("name", ""))))
             return fuzzy[0]["id"]
+        # 职业专属出门覆盖节点模糊匹配
+        for n in self.passive_valid_list:
+            for cv in (n.get("class_variants") or []):
+                cvn = cv.get("name") or ""
+                if ref_low in cvn.lower():
+                    return n["id"]
         return None
 
     def shortest_passive_path(self, start: str, targets: list[str]) -> dict:

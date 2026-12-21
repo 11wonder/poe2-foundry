@@ -4562,6 +4562,16 @@ async function ensureTreeLoaded() {
     TREE.edges = graph.edges || [];
     TREE.classStarts = graph.class_starts || {};
     TREE.classGroups = (graph.class_groups || []).filter(g => g.start && TREE.nodes[g.start]);
+    TREE.classOptions = (graph.class_options || []).filter(o => o.start && TREE.nodes[o.start]);
+    TREE.baseNodes = {};
+    for (const opt of TREE.classOptions) {
+      for (const nid of Object.keys(opt.overrides || {})) {
+        const bn = TREE.nodes[nid];
+        if (bn && !TREE.baseNodes[nid]) {
+          TREE.baseNodes[nid] = { n: bn.n, s: bn.s, i: bn.i, nb: bn.nb, t: bn.t };
+        }
+      }
+    }
     TREE.ascStarts = graph.ascendancy_starts || {};
     TREE.points = {
       total: (graph.points && graph.points.total) || 123,
@@ -4583,8 +4593,13 @@ async function ensureTreeLoaded() {
     initTreeEvents();
     resizeTreeCanvas();
     if (!restoreTreeBuild()) {
-      const preferred = TREE.classGroups.find(g => g.names.some(n => n.includes("魔巫"))) || TREE.classGroups[0];
-      if (preferred) setTreeClass(preferred.start, false);
+      if (TREE.classOptions.length) {
+        const preferred = TREE.classOptions.find(o => o.key === "Sorceress" || o.name.includes("魔巫") || o.name.includes("女术者")) || TREE.classOptions[0];
+        if (preferred) setTreeClass(preferred.key, false);
+      } else {
+        const preferred = TREE.classGroups.find(g => g.names.some(n => n.includes("魔巫"))) || TREE.classGroups[0];
+        if (preferred) setTreeClass(preferred.start, false);
+      }
     }
     resetTreeView();
     renderTreeHud();
@@ -4614,9 +4629,39 @@ function loadTreeAtlas(atlas) {
   track(TREE.imgFrames, images.frames || "");
 }
 
+function applyTreeClassOverrides(classKey) {
+  // 先恢复所有可覆盖节点为默认基础节点
+  for (const [nid, base] of Object.entries(TREE.baseNodes || {})) {
+    const node = TREE.nodes[nid];
+    if (!node) continue;
+    node.n = base.n;
+    node.s = base.s;
+    node.i = base.i;
+    node.t = base.t;
+    if (base.nb) node.nb = base.nb; else delete node.nb;
+  }
+  const opt = (TREE.classOptions || []).find(o => o.key === classKey);
+  if (!opt || !opt.overrides) return;
+  for (const [nid, ov] of Object.entries(opt.overrides)) {
+    const node = TREE.nodes[nid];
+    if (!node) continue;
+    if (ov.n !== undefined) node.n = ov.n;
+    if (ov.s !== undefined) node.s = ov.s;
+    if (ov.i !== undefined && ov.i >= 0) node.i = ov.i;
+    if (ov.t !== undefined) node.t = ov.t;
+    if (ov.nb) node.nb = 1; else delete node.nb;
+  }
+}
+
 function buildTreeClassSelect() {
   const sel = treeEl("tree-class-sel");
   if (!sel) return;
+  if (TREE.classOptions && TREE.classOptions.length) {
+    sel.innerHTML = TREE.classOptions.map(o =>
+      `<option value="${escAttr(o.key)}">${escHtml(o.name || o.key)}</option>`
+    ).join("");
+    return;
+  }
   sel.innerHTML = TREE.classGroups.map(g => {
     const label = g.names.filter(Boolean).join(" / ") || ("起点 " + g.start);
     return `<option value="${escAttr(g.start)}">${escHtml(label)}</option>`;
@@ -4626,8 +4671,9 @@ function buildTreeClassSelect() {
 function buildTreeAscSelect() {
   const sel = treeEl("tree-asc-sel");
   if (!sel) return;
+  const opt = (TREE.classOptions || []).find(o => o.key === TREE.classOptionKey);
   const group = TREE.classGroups.find(g => g.start === TREE.startId);
-  const asc = (group && group.ascendancies) || [];
+  const asc = (opt && opt.ascendancies) || (group && group.ascendancies) || [];
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
   sel.innerHTML = `<option value="">${escHtml(t.noAscLabel)}</option>` + asc
     .filter(a => a.start && TREE.nodes[a.start])
@@ -4636,12 +4682,17 @@ function buildTreeAscSelect() {
   sel.value = TREE.ascKey || "";
 }
 
-function setTreeClass(startId, notify) {
+function setTreeClass(classKeyOrStartId, notify) {
+  const opt = (TREE.classOptions || []).find(o => o.key === classKeyOrStartId)
+    || (TREE.classOptions || []).find(o => o.start === classKeyOrStartId);
+  const startId = opt ? opt.start : classKeyOrStartId;
   const group = TREE.classGroups.find(g => g.start === startId);
-  if (!group) return;
+  if (!opt && !group) return;
   const hadPoints = treeSpent("main") > 0 || treeSpent("asc") > 0;
   TREE.startId = startId;
-  TREE.classKey = group.names[0] || "";
+  TREE.classOptionKey = opt ? opt.key : "";
+  TREE.classKey = opt ? (opt.name || opt.key) : (group.names[0] || "");
+  if (opt) applyTreeClassOverrides(opt.key);
   TREE.alloc = new Set([startId]);
   TREE.ascKey = "";
   TREE.ascStartId = "";
@@ -4657,8 +4708,8 @@ function setTreeClass(startId, notify) {
   if (input) input.value = "";
   buildTreeAscSelect();
   const sel = treeEl("tree-class-sel");
-  if (sel) sel.value = startId;
-  if (notify && hadPoints) treeToast("已切换职业，加点已重置");
+  if (sel) sel.value = opt ? opt.key : startId;
+  if (notify && hadPoints) treeToast(ACTIVE_LANG === "en" ? "Class switched, passives reset" : "已切换职业，加点已重置");
   treeOnBuildChanged();
 }
 
@@ -4670,8 +4721,9 @@ function onTreeClassChange() {
 }
 
 function setTreeAsc(name, silent) {
+  const opt = (TREE.classOptions || []).find(o => o.key === TREE.classOptionKey);
   const group = TREE.classGroups.find(g => g.start === TREE.startId);
-  const list = (group && group.ascendancies) || [];
+  const list = (opt && opt.ascendancies) || (group && group.ascendancies) || [];
   const item = list.find(a => a.name === name && a.start && TREE.nodes[a.start]);
   TREE.ascKey = item ? item.name : "";
   TREE.ascStartId = item ? item.start : "";
@@ -5706,12 +5758,14 @@ function renderTreeSide() {
 
 /* ---------- 构筑导入导出 ---------- */
 function treeBuildData() {
+  const opt = (TREE.classOptions || []).find(o => o.key === TREE.classOptionKey);
   const group = TREE.classGroups.find(g => g.start === TREE.startId);
   return {
     app: "poe2-foundry",
     kind: "passive-build",
     version: 1,
-    class: group ? group.names.join(" / ") : "",
+    class: opt ? (opt.name || opt.key) : (group ? group.names.join(" / ") : ""),
+    class_key: TREE.classOptionKey || "",
     class_start: TREE.startId,
     ascendancy: TREE.ascKey,
     ascendancy_start: TREE.ascStartId,
@@ -5727,16 +5781,23 @@ function saveTreeBuild() {
 
 function applyTreeBuild(data) {
   if (!data || typeof data !== "object") return false;
-  let startId = data.class_start;
+  let opt = data.class_key ? (TREE.classOptions || []).find(o => o.key === data.class_key) : null;
+  if (!opt && data.class) {
+    opt = (TREE.classOptions || []).find(o => o.name === data.class || o.key === data.class);
+  }
+  let startId = (opt && opt.start) || data.class_start;
   if (!startId || !TREE.nodes[startId]) {
     const byName = TREE.classGroups.find(g => (g.names || []).includes(data.class));
     startId = byName ? byName.start : "";
   }
   if (!startId || !TREE.nodes[startId]) return false;
+  if (!opt) opt = (TREE.classOptions || []).find(o => o.start === startId) || null;
   const group = TREE.classGroups.find(g => g.start === startId);
-  if (!group) return false;
+  if (!opt && !group) return false;
   TREE.startId = startId;
-  TREE.classKey = group.names[0] || "";
+  TREE.classOptionKey = opt ? opt.key : "";
+  TREE.classKey = opt ? (opt.name || opt.key) : (group.names[0] || "");
+  if (opt) applyTreeClassOverrides(opt.key);
   TREE.alloc = new Set([startId]);
   for (const id of data.passives || []) {
     const n = TREE.nodes[id];
@@ -5747,6 +5808,8 @@ function applyTreeBuild(data) {
   TREE.ascAlloc = new Set();
   TREE.anointId = data.anoint && TREE.nodes[data.anoint] ? data.anoint : "";
   buildTreeAscSelect();
+  const sel = treeEl("tree-class-sel");
+  if (sel) sel.value = opt ? opt.key : startId;
   const ascName = data.ascendancy || "";
   if (ascName) {
     const item = (group.ascendancies || []).find(a => a.name === ascName && a.start && TREE.nodes[a.start]);
