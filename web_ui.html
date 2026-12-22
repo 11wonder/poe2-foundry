@@ -595,6 +595,10 @@
   .msg-images { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   #vision-review { display:none; position:fixed; inset:0; z-index:110; background:rgba(8,10,12,.88); backdrop-filter:blur(4px); padding:2vh 3vw; align-items:center; justify-content:center; }
   #vision-review.open { display:flex; }
+  .vision-settings { margin:8px 0 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-deep); }
+  .vision-settings > summary { padding:9px 11px; color:var(--text); font-size:12px; font-weight:600; cursor:pointer; }
+  .vision-settings[open] > summary { border-bottom:1px solid var(--border); color:var(--gold-strong); }
+  .vision-settings-body { padding:10px 11px 2px; }
   .vision-card { width:min(1000px,100%); height:96vh; max-height:96vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--gold-border); border-radius:12px; box-shadow:var(--shadow-elev); padding:16px 20px; gap:8px; overflow:hidden; }
   .vision-card h3 { margin:0; color:var(--gold-strong); }
   .vision-card > #vision-text { flex:1 1 auto; min-height:240px; max-height:none; resize:vertical; font-family:var(--font-sans); line-height:1.7; }
@@ -1466,10 +1470,15 @@
         <div id="models-status" style="font-size:11px;color:var(--muted);margin:-4px 0 8px"></div>
         <label data-i18n="fastModelLabel">快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）</label>
         <input id="cfg-fast-model" data-i18n-ph="fastModelPh" type="text" placeholder="留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）" style="margin-bottom:8px" />
-        <label style="display:block;margin-top:10px" data-i18n="visionModelLabel">图片解析模型（选填；留空复用主模型）</label>
-        <input id="cfg-vision-model" data-i18n-ph="visionModelPh" type="text" placeholder="例如 gpt-4o-mini / gpt-4.1-mini" style="margin-bottom:8px" />
-        <label id="vision-protocol-label" for="cfg-vision-protocol">视觉协议</label>
-        <select id="cfg-vision-protocol" style="margin-bottom:10px"><option value="openai-chat">OpenAI Chat Completions</option><option value="openai-responses">OpenAI Responses</option><option value="anthropic-messages">Anthropic Messages (Claude)</option></select>
+        <details class="vision-settings">
+          <summary data-i18n="visionSettingsTitle">图片识别设置（可选）</summary>
+          <div class="vision-settings-body">
+            <label style="display:block" data-i18n="visionModelLabel">图片解析模型（选填；留空复用主模型）</label>
+            <input id="cfg-vision-model" data-i18n-ph="visionModelPh" type="text" placeholder="例如 gpt-4o-mini / gpt-4.1-mini" style="margin-bottom:8px" />
+            <label id="vision-protocol-label" for="cfg-vision-protocol">视觉协议</label>
+            <select id="cfg-vision-protocol" style="margin-bottom:10px"><option value="openai-chat">OpenAI Chat Completions</option><option value="openai-responses">OpenAI Responses</option><option value="anthropic-messages">Anthropic Messages (Claude)</option></select>
+          </div>
+        </details>
         <div id="api-key-block">
           <label id="cfg-key-label">API Key（仅保存在本地浏览器）</label>
           <div style="display:flex;gap:6px;align-items:center">
@@ -1839,7 +1848,7 @@ const UI_I18N = {
     mainModelPh: "deepseek-v4-pro（也可手动输入任意模型名）",
     fastModelLabel: "快速模型 Fast Model（选填，多专家查库提速用，留空则全部用主模型）",
     fastModelPh: "留空复用主模型（如 deepseek-flash / gpt-4o-mini / qwen-turbo）",
-    visionModelLabel: "图片解析模型（选填；留空复用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "预览图片识别结果（不会发送给构筑专家）", visionPreviewBtn: "识别并预览", visionBusy: "视觉模型正在识别图片…", visionReviewTitle: "请校对识别结果", visionReviewHint: "可编辑装备、宝石或面板识别文字；确认后只把文字发送给 PoE2 Agent。", visionUseText: "确认文字并分析", visionTextOnly: "仅发送文字（跳过图片识别）", visionCancel: "取消并恢复图片", visionError: "图片识别失败", visionSaved: "图片已识别，原图不会重复发送给各个专家。", visionNoText: "请先填写要分析的问题。", visionUnknown: "视觉功能会额外调用所选模型一次；结果需核对。",
+    visionSettingsTitle: "图片识别设置（可选）", visionModelLabel: "图片解析模型（选填；留空复用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "预览图片识别结果（不会发送给构筑专家）", visionPreviewBtn: "识别并预览", visionBusy: "视觉模型正在识别图片…", visionReviewTitle: "请校对识别结果", visionReviewHint: "可编辑装备、宝石或面板识别文字；确认后只把文字发送给 PoE2 Agent。", visionUseText: "确认文字并分析", visionTextOnly: "仅发送文字（跳过图片识别）", visionCancel: "取消并恢复图片", visionError: "图片识别失败", visionSaved: "图片已识别，原图不会重复发送给各个专家。", visionNoText: "请先填写要分析的问题。", visionUnknown: "视觉功能会额外调用所选模型一次；结果需核对。",
     ctxGroupTitle: "模型上下文与输出（本地预算，改完点底部「保存参数并关闭」立即生效）",
     ctxWindowLabel: "上下文窗口 context_window（tokens）", maxOutLabel: "单次最大输出 max_output_tokens（0 = 交给服务商）",
     reqTimeoutLabel: "请求超时 request_timeout_sec（秒）",
@@ -1967,7 +1976,7 @@ const UI_I18N = {
     mainModelPh: "e.g. gpt-5.4 / deepseek-v4-pro (custom name supported)",
     fastModelLabel: "Fast Model (optional, speeds up multi-expert search; blank = use primary)",
     fastModelPh: "Leave blank to reuse primary model",
-    visionModelLabel: "Vision parser model (optional; blank uses the primary model)", visionModelPh: "e.g. gpt-4o-mini / gpt-4.1-mini", visionPreview: "Preview image analysis (not sent to the build specialists)", visionPreviewBtn: "Analyze and preview", visionBusy: "Vision model is analyzing the image…", visionReviewTitle: "Review the recognized text", visionReviewHint: "Edit the recognized gear, gems or stats. Confirming sends text only to the PoE2 agents.", visionUseText: "Confirm text and analyze", visionTextOnly: "Send typed text only", visionCancel: "Cancel and restore images", visionError: "Image analysis failed", visionSaved: "Image parsed once; originals are not resent to each specialist.", visionNoText: "Enter a question to analyze.", visionUnknown: "Image analysis makes one additional call to the selected model; review its output.",
+    visionSettingsTitle: "Image recognition settings (optional)", visionModelLabel: "Vision parser model (optional; blank uses the primary model)", visionModelPh: "e.g. gpt-4o-mini / gpt-4.1-mini", visionPreview: "Preview image analysis (not sent to the build specialists)", visionPreviewBtn: "Analyze and preview", visionBusy: "Vision model is analyzing the image…", visionReviewTitle: "Review the recognized text", visionReviewHint: "Edit the recognized gear, gems or stats. Confirming sends text only to the PoE2 agents.", visionUseText: "Confirm text and analyze", visionTextOnly: "Send typed text only", visionCancel: "Cancel and restore images", visionError: "Image analysis failed", visionSaved: "Image parsed once; originals are not resent to each specialist.", visionNoText: "Enter a question to analyze.", visionUnknown: "Image analysis makes one additional call to the selected model; review its output.",
     ctxGroupTitle: "Context & Output Budget (saved locally, takes effect immediately)",
     ctxWindowLabel: "Context Window (tokens)", maxOutLabel: "Max Output Tokens (0 = provider default)",
     reqTimeoutLabel: "Request Timeout (seconds)",
@@ -2095,7 +2104,7 @@ const UI_I18N = {
     mainModelPh: "deepseek-v4-pro（也可手動輸入任意模型名）",
     fastModelLabel: "快速模型 Fast Model（選填，多專家查庫提速用，留空則全部用主模型）",
     fastModelPh: "留空複用主模型",
-    visionModelLabel: "圖片解析模型（選填；留空沿用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "預覽圖片辨識結果（不會傳給構築專家）", visionPreviewBtn: "辨識並預覽", visionBusy: "視覺模型正在辨識圖片…", visionReviewTitle: "請校對辨識文字", visionReviewHint: "可編輯裝備、寶石或面板辨識文字；確認後只傳送文字給 PoE2 Agent。", visionUseText: "確認文字並分析", visionTextOnly: "僅傳送文字（略過圖片辨識）", visionCancel: "取消並恢復圖片", visionError: "圖片辨識失敗", visionSaved: "圖片已辨識，原圖不會重複傳給各位專家。", visionNoText: "請先輸入問題。", visionUnknown: "圖片辨識會額外呼叫一次所選模型；請檢查結果。",
+    visionSettingsTitle: "圖片辨識設定（選填）", visionModelLabel: "圖片解析模型（選填；留空沿用主模型）", visionModelPh: "例如 gpt-4o-mini / gpt-4.1-mini", visionPreview: "預覽圖片辨識結果（不會傳給構築專家）", visionPreviewBtn: "辨識並預覽", visionBusy: "視覺模型正在辨識圖片…", visionReviewTitle: "請校對辨識文字", visionReviewHint: "可編輯裝備、寶石或面板辨識文字；確認後只傳送文字給 PoE2 Agent。", visionUseText: "確認文字並分析", visionTextOnly: "僅傳送文字（略過圖片辨識）", visionCancel: "取消並恢復圖片", visionError: "圖片辨識失敗", visionSaved: "圖片已辨識，原圖不會重複傳給各位專家。", visionNoText: "請先輸入問題。", visionUnknown: "圖片辨識會額外呼叫一次所選模型；請檢查結果。",
     ctxGroupTitle: "模型上下文與輸出（本地預算，改完點底部「儲存參數並關閉」立即生效）",
     ctxWindowLabel: "上下文視窗 context_window（tokens）", maxOutLabel: "單次最大輸出 max_output_tokens（0 = 交給服務商）",
     reqTimeoutLabel: "請求逾時 request_timeout_sec（秒）",
@@ -2223,7 +2232,7 @@ const UI_I18N = {
     mainModelPh: "예: gpt-5.4 / deepseek-v4-pro (직접 입력 가능)",
     fastModelLabel: "빠른 모델 Fast Model (선택, 다중 전문가 가속용)",
     fastModelPh: "비워두면 기본 모델 사용",
-    visionModelLabel: "이미지 분석 모델 (선택, 비우면 기본 모델 사용)", visionModelPh: "예: gpt-4o-mini / gpt-4.1-mini", visionPreview: "이미지 분석 미리보기 (전문가에게는 전송되지 않음)", visionPreviewBtn: "분석 및 미리보기", visionBusy: "비전 모델이 이미지를 분석하는 중…", visionReviewTitle: "인식 결과 확인", visionReviewHint: "인식된 아이템/젬/스탯 텍스트를 수정할 수 있습니다. 확인 후 텍스트만 PoE2 전문가에게 전달합니다.", visionUseText: "확인 후 분석", visionTextOnly: "텍스트만 전송", visionCancel: "취소 및 이미지 복원", visionError: "이미지 분석 실패", visionSaved: "이미지는 한 번만 분석하며 전문가마다 원본을 다시 보내지 않습니다.", visionNoText: "분석할 질문을 먼저 입력하세요.", visionUnknown: "선택한 모델을 한 번 더 호출합니다. 결과를 확인하세요.",
+    visionSettingsTitle: "이미지 인식 설정 (선택)", visionModelLabel: "이미지 분석 모델 (선택, 비우면 기본 모델 사용)", visionModelPh: "예: gpt-4o-mini / gpt-4.1-mini", visionPreview: "이미지 분석 미리보기 (전문가에게는 전송되지 않음)", visionPreviewBtn: "분석 및 미리보기", visionBusy: "비전 모델이 이미지를 분석하는 중…", visionReviewTitle: "인식 결과 확인", visionReviewHint: "인식된 아이템/젬/스탯 텍스트를 수정할 수 있습니다. 확인 후 텍스트만 PoE2 전문가에게 전달합니다.", visionUseText: "확인 후 분석", visionTextOnly: "텍스트만 전송", visionCancel: "취소 및 이미지 복원", visionError: "이미지 분석 실패", visionSaved: "이미지는 한 번만 분석하며 전문가마다 원본을 다시 보내지 않습니다.", visionNoText: "분석할 질문을 먼저 입력하세요.", visionUnknown: "선택한 모델을 한 번 더 호출합니다. 결과를 확인하세요.",
     ctxGroupTitle: "컨텍스트 및 출력 예산 (로컬 설정, 저장 시 즉시 적용)",
     ctxWindowLabel: "컨텍스트 윈도우 (tokens)", maxOutLabel: "최대 출력 토큰 (0 = 공급자 기본값)",
     reqTimeoutLabel: "요청 시간 제한 (초)",
