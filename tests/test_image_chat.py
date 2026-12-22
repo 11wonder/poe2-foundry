@@ -84,16 +84,16 @@ class ImageChatTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_vision_request_live({'messages': [{'role':'user','content':[{'type':'image_url','image_url':{'url':'https://invalid/x'}}]}]})
 
-    def test_oauth_uses_supported_responses_model_and_rejects_custom_provider(self):
+    def test_oauth_preserves_selected_model_and_rejects_other_protocols(self):
         from chatgpt_oauth import SIWC_SENTINEL
         body = {'auth_mode':'chatgpt_oauth','api_key':SIWC_SENTINEL,'model':'gpt-4o-mini','messages':[{'role':'user','content':[{'type':'image_url','image_url':{'url':'data:image/png;base64,AA=='}}]}]}
         captured=[]
         with patch('web_ui.load_runtime_settings', return_value={'max_output_tokens':1000,'request_timeout_sec':10}), patch('web_ui.call_chat_api', side_effect=lambda *a,**k:(captured.append((a,k)) or {'choices':[{'message':{'content':'ok'}}]})):
             result=parse_vision_request_live(body,'zh')
         self.assertEqual(captured[0][0][1],SIWC_SENTINEL)
-        self.assertEqual(captured[0][0][2],'gpt-5.4')
+        self.assertEqual(captured[0][0][2],'gpt-4o-mini')
         self.assertEqual(result['provider'],'chatgpt_oauth')
-        body['vision_model']='unverified-vision'
+        body['vision_protocol']='anthropic-messages'
         with patch('web_ui.load_runtime_settings', return_value={'max_output_tokens':1000,'request_timeout_sec':10}), patch('web_ui.call_chat_api') as called:
             with self.assertRaisesRegex(ValueError,'ChatGPT OAuth'):
                 parse_vision_request_live(body,'zh')

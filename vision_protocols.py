@@ -1,12 +1,15 @@
 """Pure request/response adapters for one-pass vision parsing.
 
-No network calls live here. The transport layer can send the returned payload.
+Only send_vision performs transport, to the explicitly selected provider.
 All adapters preserve the same canonical image block: data:image/*;base64,...
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+import json
+import urllib.parse
+import urllib.request
 
 
 @dataclass(frozen=True)
@@ -85,4 +88,31 @@ def extract_text(protocol: str, response: dict[str, Any]) -> str:
     raise ValueError(f"unknown vision protocol: {protocol}")
 
 
-__all__ = ["VisionRequest", "build_openai_chat", "build_openai_responses", "build_anthropic_messages", "extract_text"]
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def send_vision(protocol, request, base_url, api_key, timeout):
+    """One non-streaming image request, no tools, no credential-bearing redirects."""
+    parsed = urllib.parse.urlsplit(base_url)
+    if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
+            or not (parsed.scheme == 'https' or (parsed.scheme == 'http' and parsed.hostname in ('localhost','127.0.0.1','::1')))):
+        raise ValueError('Use an HTTPS or loopback vision API base URL')
+    base = base_url.rstrip('/')
+    if not parsed.path.strip('/'):
+        base += '/v1'
+    if protocol == 'anthropic-messages':
+        data, headers = build_anthropic_messages(request)
+        headers['x-api-key'] = api_key
+        url = base + '/messages'
+    elif protocol == 'openai-responses':
+        data = build_openai_responses(request)
+        headers = {'Authorization': 'Bearer ' + api_key, 'Content-Type': 'application/json'}
+        url = base + '/responses'
+    else:
+        raise ValueError('Unknown vision protocol')
+    headers['User-Agent'] = 'PoE2-Foundry/1.0'
+    req = urllib.request.Request(url, data=json.dumps(data).encode('utf8'), headers=headers)
+    with urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout) as response:
+        return json.loads(response.read(2 * 1024 * 1024))

@@ -478,25 +478,6 @@ def validate_chat_images(messages):
                 raise ValueError('图片超限 / Image limit: 3 per message, 5 MiB each, 12 MiB total')
 
 
-def build_vision_request(body: dict, lang: str = 'zh'):
-    from vision_protocols import VisionRequest, build_anthropic_messages, build_openai_chat, build_openai_responses, extract_text
-    # The UI currently selects OpenAI-compatible providers; protocol can be
-    # explicitly chosen by an adapter or future provider metadata.
-    protocol = (body.get('vision_protocol') or 'openai-chat').strip().lower()
-    images = []
-    for message in body.get('messages') or []:
-        if message.get('role') == 'user' and isinstance(message.get('content'), list):
-            images.extend(part.get('image_url', {}).get('url') for part in message['content'] if part.get('type') == 'image_url')
-    request = VisionRequest(prompt=(body.get('vision_prompt') or ''), image_urls=tuple(x for x in images if x), model=(body.get('vision_model') or body.get('model') or '').strip(), max_tokens=(load_runtime_settings().get('max_output_tokens') or None))
-    if protocol == 'openai-chat':
-        return {'protocol': protocol, 'payload': build_openai_chat(request)}
-    if protocol == 'openai-responses':
-        return {'protocol': protocol, 'payload': build_openai_responses(request)}
-    if protocol == 'anthropic-messages':
-        payload, headers = build_anthropic_messages(request)
-        return {'protocol': protocol, 'payload': payload, 'headers': headers}
-    raise ValueError(f'unsupported vision protocol: {protocol}')
-
 def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     """Run a dedicated vision-only chat completion and return reviewable text."""
     messages = body.get('messages')
@@ -508,9 +489,9 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     api_key = (body.get('api_key') or '').strip() or os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
     base_url = (body.get('base_url') or '').strip() or os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
     prompt = (
-        'Analyze each supplied image independently. First classify image_type as equipment, character_stats, skills, passive_tree, inventory, other, or unknown. Only equipment images may have affixes. For equipment also classify view_mode as compact or detailed: compact is the normal tooltip without Alt detail rows; detailed has left Fixed/Prefix/Suffix labels and/or right tier labels. Return ONLY JSON: {"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"readable transcription for this image","affixes":[{"text":"visible line","section":"fixed|prefix|suffix|unknown","section_label":"exact left label or unknown","right_label":"exact raw label or unknown","raw_marker":"exact marker or empty","observed_color":"exact color or unknown","source":"exact source marker or unknown","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"combined readable transcription","warnings":[]}. Non-equipment images must have affixes:[] and must not be forced into equipment fields. Copy labels character-for-character and never infer them from game knowledge. Do not call tools.'
+        'Analyze each supplied image independently. First classify image_type as equipment, character_stats, skills, passive_tree, inventory, other, or unknown. Only equipment images may have affixes. For equipment images, the per-image text field contains only item name, base, level, requirements and granted-skill summary; never repeat modifier lines there. Put every visible modifier in affixes. Non-equipment images use a complete readable transcription in text and affixes: []. Classify equipment view_mode as compact or detailed. Return ONLY JSON: {"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"equipment heading only, otherwise full transcription","affixes":[{"text":"visible line","section":"fixed|prefix|suffix|unknown","section_label":"exact left label or unknown","right_label":"exact raw label or unknown","raw_marker":"exact marker or empty","observed_color":"exact color or unknown","source":"exact source marker or unknown","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"combined transcription; equipment modifiers appear only once","warnings":[]}. Copy labels character-for-character and never infer them from game knowledge. Do not call tools.'
         if lang == 'en' else
-        '分别分析每张图片。先判断 image_type：equipment（装备）、character_stats（属性面板）、skills（技能面板）、passive_tree（天赋树）、inventory（背包）、other 或 unknown。只有 equipment 才允许有 affixes，其他类型必须返回 affixes:[]，不能套用装备词缀格式。装备图再判断 view_mode：普通简介图为 compact；按住 Alt 后出现左侧“固定/前缀/后缀”和右侧 T 阶的详情图为 detailed。只返回 JSON：{"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"该图可读转录","affixes":[{"text":"可见词缀","section":"fixed|prefix|suffix|unknown","section_label":"左侧原始分区标签","right_label":"右侧原始标签，例如 T1、T5、CoW；逐字保留","raw_marker":"原始标记","observed_color":"原始颜色","source":"原始来源","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"合并可读转录","warnings":[]}。普通简介图看不到分区和 T 阶时写 unknown；不能根据数值猜测。颜色、标记和来源只能依据像素中实际显示的内容。不得调用工具。'
+        '分别分析每张图片。先判断 image_type：equipment（装备）、character_stats（属性面板）、skills（技能面板）、passive_tree（天赋树）、inventory（背包）、other 或 unknown。只有 equipment 才允许有 affixes。装备图的单图 text 只写名称、底材、等级、需求和装备赋予技能，不能重复词缀；每条词缀放在 affixes。非装备图的 text 才是完整转录，affixes 必须为空。只返回 JSON：{"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"装备概要（不含词缀）或非装备图完整转录","affixes":[{"text":"可见词缀","section":"fixed|prefix|suffix|unknown","section_label":"左侧原始分区标签","right_label":"右侧原始标签，逐字保留","raw_marker":"原始标记","observed_color":"原始颜色","source":"原始来源","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"合并转录；装备词缀只出现一次","warnings":[]}。普通简介图看不到的分区和 T 阶写 unknown；不能猜测。不得调用工具。'
     )
     content = [{'type': 'text', 'text': prompt}]
     for message in messages:
@@ -523,34 +504,52 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     rs = load_runtime_settings()
     max_tokens = rs.get('max_output_tokens') or None
     auth_mode = (body.get('auth_mode') or '').strip()
-    protocol = (body.get('vision_protocol') or 'openai-chat').strip().lower()
+    from vision_protocols import VisionRequest, extract_text, send_vision
+    protocol = body.get('vision_protocol') or 'openai-chat'
+    if not body.get('api_key') and base_url.rstrip('/') != os.environ.get('BASE_URL', 'https://api.deepseek.com/v1').rstrip('/'):
+        raise ValueError('Supply the key for the selected provider')
+    if len(content) > 4:
+        raise ValueError('Maximum 3 images per request')
     if auth_mode == 'chatgpt_oauth':
         from chatgpt_oauth import SIWC_SENTINEL
         if body.get('api_key') != SIWC_SENTINEL:
             raise ValueError('Vision parsing through ChatGPT OAuth is not supported; choose a vision-capable API-key provider.')
-        if vision_model:
-            if not vision_model.startswith(('gpt-5.', 'o3', 'o4')):
-                raise ValueError('ChatGPT OAuth vision parsing requires a supported Responses vision model.')
-            model = vision_model
-        elif model.startswith(('gpt-5.','o3','o4')):
-            pass
-        else:
-            model = 'gpt-5.4'
+        if protocol not in ('openai-chat', 'openai-responses'):
+            raise ValueError('ChatGPT OAuth uses OpenAI Responses only.')
         response = call_chat_api(base_url, SIWC_SENTINEL, model, [{'role':'user','content':content}], tools=None,
                                  temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
     else:
         if not api_key:
             raise ValueError('Select a provider and enter its API key in Models & API settings.')
-        response = call_chat_api(base_url, api_key, model, [{'role':'user','content':content}], tools=None,
-                                 temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
-    message = response.get('choices', [{}])[0].get('message', {})
-    text = (message.get('content') or '').strip()
-    if not text:
-        text = (message.get('reasoning_content') or '').strip()
+        if protocol != 'openai-chat':
+            request = VisionRequest(prompt, tuple(x['image_url']['url'] for x in content[1:]), model, max_tokens=max_tokens)
+            response = send_vision(protocol, request, base_url, api_key, rs['request_timeout_sec'])
+        else:
+            response = call_chat_api(base_url, api_key, model, [{'role':'user','content':content}], tools=None,
+                                     temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
+    text = extract_text('openai-chat' if auth_mode=='chatgpt_oauth' else protocol, response).strip()
     if not text:
         raise RuntimeError('Vision model returned an empty response.')
     structured = normalize_vision_result(text)
     return {'analysis': structured['text'], 'structured': structured, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else protocol, 'editable': True}
+
+
+def match_vision_affixes(structured: dict, lang: str = 'zh') -> dict:
+    """Add local mod candidates to equipment rows without changing OCR evidence."""
+    db = get_db(lang)
+    for image in structured.get('images', []) if isinstance(structured, dict) else []:
+        if image.get('image_type') != 'equipment':
+            continue
+        for row in image.get('affixes', []):
+            text = row.get('text', '').strip()
+            if not text:
+                continue
+            try:
+                result = db.search_mods(keywords=[text], limit=5)
+                row['local_candidates'] = result.get('results', result.get('items', []))[:5]
+            except Exception:
+                row['local_candidates'] = []
+    return structured
 
 
 def normalize_vision_result(raw: str) -> dict:
@@ -646,7 +645,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
-        if self.path.partition('?')[0] == '/api/chat' and length > 18 * 1024 * 1024:
+        if self.path.partition('?')[0] in ('/api/chat', '/api/vision/parse') and length > 18 * 1024 * 1024:
             raise ValueError('Chat request exceeds 18 MiB')
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
@@ -978,6 +977,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.path.partition('?')[0] == '/api/vision/parse':
+            origin = self.headers.get('Origin')
+            allowed = {f'http://{host}:{self.server.server_port}' for host in ('127.0.0.1','localhost')}
+            if (origin and origin not in allowed) or self.headers.get_content_type() != 'application/json':
+                return self._send_json({'error':'Local requests only'}, 403)
         try:
             body = self._read_json()
         except Exception as e:
@@ -993,11 +997,12 @@ class Handler(BaseHTTPRequestHandler):
         if path_only == "/api/vision/parse":
             try:
                 result = parse_vision_request_live(body, lang)
+                result['structured'] = match_vision_affixes(result.get('structured') or {}, lang)
                 self._send_json(result)
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
-            except Exception as exc:
-                self._send_json({"error": f"Vision request failed: {exc}" if lang == "en" else f"视觉识别失败：{exc}"}, 502)
+            except Exception:
+                self._send_json({"error": "Check vision protocol, model, permissions and endpoint." if lang == "en" else "请检查视觉协议、模型、权限和服务商地址。"}, 502)
             return
 
         if path_only == "/api/chat":
@@ -1014,7 +1019,7 @@ class Handler(BaseHTTPRequestHandler):
             user_messages = body.get("messages") or []
             try:
                 validate_chat_images(user_messages)
-            except ValueError as exc:
+            except (TypeError, ValueError, AttributeError) as exc:
                 self._send_json({'error': str(exc)}, 400)
                 return
             if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
