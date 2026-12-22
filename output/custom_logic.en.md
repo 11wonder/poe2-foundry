@@ -54,3 +54,8 @@ When searching "stack X for offense/defense" (e.g., Life / Mana / Energy Shield 
 - **Base Selection**: When recommending bases for rare crafting, call `search_bases` with `sort_by` (`phys_dps`, `armour`, `evasion`, `es`, `ward`, `crit`, `aps`, `block`, `spirit`) to identify top bases and special implicits or granted skills.
 - **Vaal Orb Corrupted Enchantments**: For any item or jewel slot — **whether Normal, Magic, Rare, or Unique** — corrupting with a Vaal Orb draws from that slot's Corrupted Enchantment pool (e.g., Bows can roll `+1 additional Arrow`, Wands/Staves can roll `+1 to Level of all Fire/Cold/Lightning/Chaos/Physical Spell Skills`).
 - Whenever the user asks what a Vaal Orb can corrupt onto a slot/unique/weapon, **always call `search_vaal_enchants`** to inspect the full pool for that slot.
+
+## 6. Socketable Hard Limits (Legacy & Bonded Rules)
+- **Legacy Socketables are limited to 1 per character**: All Legacy socketables (e.g., Legacy of Mjölner, Legacy of Ezomyte Peak) have a strict **limit of 1**. Never stack multiple copies across dual-wielded weapons or multi-socket gear when calculating gem levels, AoE, or stat caps.
+- **Bonded modifiers are exclusive to the Shaman ascendancy**: `Bonded` extra modifiers on socketables **only take effect for the Shaman ascendancy**. Never count Bonded lines when theorycrafting or calculating stats for any other class/ascendancy.
+

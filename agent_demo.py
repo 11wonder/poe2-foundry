@@ -37,6 +37,8 @@ ANOINTS_PATH = ROOT / "output" / "liquid_emotions" / "poe2_anoints.jsonl"
 BASES_PATH = ROOT / "output" / "bases" / "poe2_bases.jsonl"
 VAAL_ENCHANTS_PATH = ROOT / "output" / "bases" / "poe2_vaal_enchants.jsonl"
 CRAFTING_PATH = ROOT / "output" / "crafting" / "poe2_crafting.jsonl"
+MONSTER_MODS_PATH = ROOT / "output" / "monsters" / "poe2_monster_mods.jsonl"
+BOSSES_PATH = ROOT / "output" / "bosses" / "poe2_bosses.jsonl"
 CUSTOM_LOGIC_PATH = ROOT / "output" / "custom_logic.md"
 CUSTOM_LOGIC_EN_PATH = ROOT / "output" / "custom_logic.en.md"
 SETTINGS_PATH = ROOT / "output" / "runtime_settings.json"
@@ -70,6 +72,12 @@ def get_data_paths(lang: str = "zh") -> dict[str, Path]:
         "bases": base / "bases" / "poe2_bases.jsonl",
         "vaal_enchants": base / "bases" / "poe2_vaal_enchants.jsonl",
         "crafting": base / "crafting" / "poe2_crafting.jsonl",
+        "monster_mods": base / "monsters" / "poe2_monster_mods.jsonl",
+        "bosses": base / "bosses" / "poe2_bosses.jsonl",
+        "atlas_tree": base / "atlas" / "poe2_atlas_tree.jsonl",
+        "monster_stats": base / "monsters" / "poe2_monster_stats.jsonl",
+        "spectres": base / "monsters" / "poe2_spectres.jsonl",
+        "catalysts": base / "crafting" / "poe2_catalysts.jsonl",
         "custom_logic": CUSTOM_LOGIC_EN_PATH if lg == "en" else CUSTOM_LOGIC_PATH,
     }
 
@@ -550,6 +558,15 @@ class ModDatabase:
         self.vaal_categories = list(dict.fromkeys(v["category"] for v in self.vaal_enchants if v.get("category")))
         self.crafting = self._load_jsonl(paths["crafting"])
         self.crafting_categories = list(dict.fromkeys(c["category"] for c in self.crafting if c.get("category")))
+        self.monster_mods = self._load_jsonl(paths["monster_mods"])
+        self.monster_mod_types = list(dict.fromkeys(m["mod_type"] for m in self.monster_mods if m.get("mod_type")))
+        self.bosses = self._load_jsonl(paths["bosses"])
+        self.boss_categories = list(dict.fromkeys(b["category"] for b in self.bosses if b.get("category")))
+        self.socketables = self._build_socketables_index()
+        self.atlas_tree = self._load_jsonl(paths["atlas_tree"])
+        self.monster_stats = self._load_jsonl(paths["monster_stats"])
+        self.spectres = self._load_jsonl(paths["spectres"])
+        self.catalysts = self._load_jsonl(paths["catalysts"])
 
     @staticmethod
     def _load_jsonl(path: Path) -> list[dict]:
@@ -619,6 +636,15 @@ class ModDatabase:
             "vaal_categories": self.vaal_categories,
             "total_crafting": len(self.crafting),
             "crafting_categories": self.crafting_categories,
+            "total_monster_mods": len(self.monster_mods),
+            "monster_mod_types": self.monster_mod_types,
+            "total_bosses": len(self.bosses),
+            "boss_categories": self.boss_categories,
+            "total_socketables": len(self.socketables),
+            "total_atlas_passives": len(self.atlas_tree),
+            "total_monster_stats": len(self.monster_stats),
+            "total_spectres": len(self.spectres),
+            "total_catalysts": len(self.catalysts),
         }
 
     @staticmethod
@@ -755,6 +781,259 @@ class ModDatabase:
             "matched_count": total,
             "truncated": total > limit,
             "note": "同部位底子无论普通/魔法/稀有/暗金品质，瓦尔宝珠腐化出附魔时均从对应部位池抽取。",
+            "items": matched[:limit],
+        }
+
+    def search_monster_mods(
+        self,
+        keywords: list[str] | None = None,
+        mod_type: str | None = None,
+        min_level: int | None = None,
+        max_level: int | None = None,
+        limit: int = 60,
+    ) -> dict:
+        """检索 PoE2 全部 591 条怪物词缀（魔法/稀有/罪恶枷锁/精华/迷雾/传奇怪物词缀等）。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        t_filter = (mod_type or "").strip().lower()
+        matched = []
+        for m in self.monster_mods:
+            if t_filter and t_filter not in (m.get("mod_type") or "").lower():
+                continue
+            lvl = m.get("level") or 0
+            if min_level is not None and lvl < min_level:
+                continue
+            if max_level is not None and lvl > max_level:
+                continue
+            if kws:
+                hay = " ".join([
+                    m.get("mod_type", ""),
+                    m.get("name", ""),
+                    m.get("text", ""),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(m)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "types": self.monster_mod_types,
+            "items": matched[:limit],
+        }
+
+    def _build_socketables_index(self) -> list[dict]:
+        """从全量词缀库聚合独立增幅器图鉴（符文 / 灵魂核心 / 雕像 + 命定 Bonded 词缀）。"""
+        by_name: dict[str, dict] = {}
+        for m in self.mods:
+            sk = m.get("source_key")
+            if sk not in ("socketable", "bonded"):
+                continue
+            name = (m.get("name") or "").strip()
+            if not name:
+                continue
+            entry = by_name.setdefault(name, {
+                "name": name,
+                "effects": [],
+                "bonded_effects": [],
+                "_seen_eff": set(),
+                "_seen_bond": set(),
+            })
+            cat = m.get("category") or ""
+            grp = m.get("category_group") or ""
+            txt = m.get("text") or ""
+            key = (grp, txt)
+            if sk == "socketable":
+                if key not in entry["_seen_eff"]:
+                    entry["_seen_eff"].add(key)
+                    entry["effects"].append({"group": grp, "categories": [cat], "text": txt})
+                else:
+                    for e in entry["effects"]:
+                        if e["group"] == grp and e["text"] == txt and cat not in e["categories"]:
+                            e["categories"].append(cat)
+                            break
+            else:
+                if key not in entry["_seen_bond"]:
+                    entry["_seen_bond"].add(key)
+                    entry["bonded_effects"].append({"group": grp, "categories": [cat], "text": txt})
+                else:
+                    for e in entry["bonded_effects"]:
+                        if e["group"] == grp and e["text"] == txt and cat not in e["categories"]:
+                            e["categories"].append(cat)
+                            break
+        out = []
+        for entry in by_name.values():
+            entry.pop("_seen_eff", None)
+            entry.pop("_seen_bond", None)
+            out.append(entry)
+        out.sort(key=lambda x: x["name"])
+        return out
+
+    def search_socketables(
+        self,
+        keywords: list[str] | None = None,
+        slot: str | None = None,
+        only_bonded: bool = False,
+        limit: int = 40,
+    ) -> dict:
+        """反查符文、灵魂核心、雕像等增幅器在不同部位的效果与命定（Bonded）词缀。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        s_filter = (slot or "").strip().lower()
+        matched = []
+        for it in self.socketables:
+            if only_bonded and not it.get("bonded_effects"):
+                continue
+            effs = it.get("effects") or []
+            bonds = it.get("bonded_effects") or []
+            if s_filter:
+                all_slots = " ".join(
+                    [e["group"] + " " + " ".join(e["categories"]) for e in effs + bonds]
+                ).lower()
+                if s_filter not in all_slots:
+                    continue
+            if kws:
+                hay = " ".join([
+                    it["name"],
+                    " ".join(e["group"] + " " + " ".join(e["categories"]) + " " + e["text"] for e in effs),
+                    " ".join(e["group"] + " " + " ".join(e["categories"]) + " " + e["text"] for e in bonds),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(it)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def search_bosses(
+        self,
+        keywords: list[str] | None = None,
+        category: str | None = None,
+        limit: int = 30,
+    ) -> dict:
+        """检索终局 Boss 专属掉落表，支持按 Boss 名查掉落或按暗金/血统辅助名反查出处 Boss。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        c_filter = (category or "").strip().lower()
+        matched = []
+        for b in self.bosses:
+            if c_filter and c_filter not in (b.get("category") or "").lower():
+                continue
+            if kws:
+                hay = " ".join([
+                    b.get("name", ""),
+                    b.get("english_name", ""),
+                    b.get("category", ""),
+                    " ".join(
+                        f"{d.get('name', '')} {d.get('base_type', '')} {d.get('item_class', '')}"
+                        for d in (b.get("drops") or [])
+                    ),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(b)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "categories": self.boss_categories,
+            "items": matched[:limit],
+        }
+
+    def search_atlas_passives(
+        self,
+        keywords: list[str] | None = None,
+        node_type: str | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 1.0 异界天赋树节点（裂隙/迷雾/驱灵/秘藏/深渊/神庙/Boss等刷图策略天赋）。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        nt = (node_type or "").strip().lower()
+        matched = []
+        for n in self.atlas_tree:
+            if nt and nt not in (n.get("node_type") or "").lower():
+                continue
+            if kws:
+                hay = " ".join([n.get("name", ""), n.get("node_type", ""), " ".join(n.get("stats") or [])]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(n)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def get_monster_stats(
+        self,
+        level: int | None = None,
+        min_level: int | None = None,
+        max_level: int | None = None,
+    ) -> dict:
+        """查询 1–100 级怪物基础面板表（伤害/闪避/命中/生命/护甲/经验值/召唤物生命/召唤物伤害）。"""
+        matched = []
+        for row in self.monster_stats:
+            lv = row.get("level") or 0
+            if level is not None and lv != level:
+                continue
+            if min_level is not None and lv < min_level:
+                continue
+            if max_level is not None and lv > max_level:
+                continue
+            matched.append(row)
+        return {"matched_count": len(matched), "items": matched}
+
+    def search_spectres(
+        self,
+        keywords: list[str] | None = None,
+        only_spectre: bool = False,
+        only_tame: bool = False,
+        limit: int = 50,
+    ) -> dict:
+        """检索可束缚灵体与可驯服野兽列表（名称、伤害%、生命%、灵体精魂消耗、驯服精魂保留%）。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        matched = []
+        for s in self.spectres:
+            if only_spectre and not s.get("spectre_spirit"):
+                continue
+            if only_tame and not s.get("tame_spirit"):
+                continue
+            if kws:
+                hay = " ".join([
+                    s.get("name", ""),
+                    s.get("slug", ""),
+                    s.get("spectre_spirit", ""),
+                    s.get("tame_spirit", ""),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(s)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def search_catalysts(
+        self,
+        keywords: list[str] | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 催化剂及其对应的戒指/项链词缀强化标签。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        matched = []
+        for c in self.catalysts:
+            if kws:
+                hay = " ".join([c.get("name", ""), c.get("target_tag", ""), c.get("description", "")]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(c)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
             "items": matched[:limit],
         }
 
@@ -1114,6 +1393,7 @@ class ModDatabase:
             "explicit_mods": u.get("explicit_mods") or [],
             "cultivated_mods": u.get("cultivated_mods") or [],
             "affinity_mods": u.get("affinity_mods") or [],
+            "exclusive_mods": u.get("exclusive_mods") or [],
             "flavour_text": u.get("flavour_text", ""),
             "granted_skills": granted,
             "keywords_used": u.get("keywords_used") or [],
@@ -1200,6 +1480,9 @@ class ModDatabase:
                 " ".join(s.get("properties") or []),
                 " ".join(s.get("explicit_mods") or []),
                 " ".join(s.get("quality_mods") or []),
+                " ".join(s.get("secondary_quality_mods") or []),
+                s.get("drop_source") or "",
+                " ".join(s.get("from_sources") or []),
             ]).lower()
             if kws and not all(k in blob for k in kws):
                 continue
@@ -1257,6 +1540,7 @@ class ModDatabase:
             "tags": s.get("tags", ""),
             "description": desc,
             "explicit_mods": (s.get("explicit_mods") or [])[:3],
+            "secondary_quality_mods": s.get("secondary_quality_mods") or [],
             "icon_web_path": self._skill_icon_web_path(s),
         }
 
@@ -1462,6 +1746,7 @@ class ModDatabase:
                     + (u.get("explicit_mods") or [])
                     + (u.get("cultivated_mods") or [])
                     + (u.get("affinity_mods") or [])
+                    + (u.get("exclusive_mods") or [])
                 )
                 matched_types = []
                 matched_lines = []
@@ -1636,6 +1921,7 @@ class ModDatabase:
                 + (u.get("explicit_mods") or [])
                 + (u.get("cultivated_mods") or [])
                 + (u.get("affinity_mods") or [])
+                + (u.get("exclusive_mods") or [])
             )
             blob = " ".join(lines).lower()
             if kws_lower and not all(kw in blob for kw in kws_lower):
@@ -2236,6 +2522,147 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "search_monster_mods",
+            "description": "查询 PoE2 全部 591 条怪物词缀（Monster Mods：罪恶枷锁前后缀、传奇怪物词缀、精华、惊悸迷雾、猎魔、魔符、责难、菌潮等），可用于查稀有/魔法怪词条效果、猎首可偷词缀与减伤/增伤机制。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表，如 ['额外投射物']、['光环']、['免疫']、['护甲']、['速度']",
+                    },
+                    "mod_type": {
+                        "type": "string",
+                        "description": "怪物词缀类型筛选（支持模糊匹配），如 '罪恶枷锁 前缀'、'罪恶枷锁 后缀'、'传奇'、'精华'、'惊悸迷雾'、'猎魔'",
+                    },
+                    "min_level": {"type": "integer", "description": "最低等级要求"},
+                    "max_level": {"type": "integer", "description": "最高等级要求"},
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 60"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_bosses",
+            "description": "查询 PoE2 全部 24 位终局 Boss（阿兹里、灰烬/神圣仲裁官、薛斯、迷雾之王、卡西斯、欧罗什、扎洛卡、试炼使者、库勒马克之躯等）的专属掉落表。支持按 Boss 名查掉落，或按暗金/血统辅助名反查由哪个 Boss 掉落。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表（Boss 名或掉落物品名），如 ['灰烬仲裁官']、['抗衡黑暗']、['无生之辱']、['阿兹里']",
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "终局玩法分类，如 '异界终局'、'裂隙'、'驱灵仪式'、'惊悸迷雾'、'先祖秘藏'、'丝克玛试炼'、'混沌试炼'、'深渊'",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 30"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_socketables",
+            "description": "增幅器独立反查图鉴：按符文、灵魂核心、雕像名称或效果关键词，一次性查清该增幅器镶嵌在武器、护甲、头盔、手套、鞋子、盾牌等各部位的属性与命定（Bonded）词缀。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "增幅器名或效果关键词，如 ['巨熊雕像']、['灵魂核心']、['效果区域']、['精魂']、['物理伤害']",
+                    },
+                    "slot": {
+                        "type": "string",
+                        "description": "按装备部位/大类筛选，如 '头盔'、'胸甲'、'单手武器'、'双手武器'、'盾牌'",
+                    },
+                    "only_bonded": {"type": "boolean", "description": "为 true 时仅返回带有命定（Bonded）额外词缀的增幅器"},
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_atlas_passives",
+            "description": "查询 PoE2 1.0 异界天赋树（Atlas Passive Tree，共 273+ 节点），覆盖裂隙、迷雾、驱灵仪式、先祖秘藏、深渊、神庙、引路石与 Boss 刷图策略天赋。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表，如 ['裂隙']、['驱灵']、['迷雾']、['稀有度']、['引路石']",
+                    },
+                    "node_type": {"type": "string", "description": "节点类型：'基石天赋'、'核心天赋'、'小天赋'"},
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_monster_stats",
+            "description": "查询 PoE2 1–100 级怪物基础面板表（基础伤害、闪避、命中、生命、护甲、经验值、召唤物生命与伤害），用于查 80–84 级终局怪物面板与 DPS/破甲估算。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "level": {"type": "integer", "description": "精确怪物等级（1–100），如 82"},
+                    "min_level": {"type": "integer", "description": "起始等级，如 80"},
+                    "max_level": {"type": "integer", "description": "结束等级，如 84"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_spectres",
+            "description": "查询 PoE2 可束缚灵体与可驯服野兽怪物库（共 262 种），含伤害%、生命%、灵体精魂消耗与驯服野兽精魂保留百分比。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "怪物名称或关键词",
+                    },
+                    "only_spectre": {"type": "boolean", "description": "为 true 时仅返回可作为灵体的怪物"},
+                    "only_tame": {"type": "boolean", "description": "为 true 时仅返回可驯服野兽的怪物"},
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 50"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_catalysts",
+            "description": "查询 PoE2 全部 26 种催化剂（Catalysts）及其对应的戒指/项链品质强化词缀标签（如生命、魔力、攻击、速度、抗性、属性等）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "催化剂名或词缀标签，如 ['生命']、['速度']、['火焰']、['属性']",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_crafting",
             "description": "查询 PoE2 常规做装工艺物品（共 55 件：提升稀有度通货、强化/移除词缀通货、亵渎骨头以及 27 种做装预兆如左旋/右旋/同质化/消减/强效剥离预兆等），用于设计精准做装步骤。",
             "parameters": {
@@ -2399,6 +2826,13 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "shortest_passive_path": "Compute shortest BFS path and passive point cost from a class start (e.g. 'Ranger', 'Deadeye', 'Witch') to target passive node names or IDs.",
         "search_bases": "Search PoE2 base item types with sorting by req_level, phys_dps, armour, evasion, es, ward, crit, aps, block, or spirit.",
         "search_vaal_enchants": "Search PoE2 Vaal Orb Corrupted Enchantment pools for any equipment or jewel category.",
+        "search_monster_mods": "Search all 591 PoE2 Monster Modifiers (Archnemesis Prefix/Suffix, Unique, Essence, Delirium, Bestiary, Torment, etc.) by keywords, mod_type, or level.",
+        "search_bosses": "Search all 24 PoE2 Pinnacle Bosses and their exclusive Unique / Lineage Support drop pools, or reverse-lookup which boss drops an item.",
+        "search_socketables": "Search the standalone PoE2 Socketables (Runes, Soul Cores, Idols) catalog across all item slots including Bonded effects.",
+        "search_atlas_passives": "Search PoE2 1.0 Atlas Passive Skill Tree nodes (Breach, Ritual, Delirium, Expedition, Abyss, Waystones, Bosses).",
+        "get_monster_stats": "Look up PoE2 1-100 base Monster Stats (damage, evasion, accuracy, life, armour, xp, minion life/damage).",
+        "search_spectres": "Search PoE2 Bind Spectre / Tame Beast monster catalog with damage%, life%, and Spirit cost.",
+        "search_catalysts": "Search all 26 PoE2 Catalysts and the ring/amulet modifier tags they enhance.",
         "search_crafting": "Search PoE2 Crafting currencies, Omens, and Desecration bones by keywords or category.",
         "search_keywords": "Look up official PoE2 game mechanic keyword definitions (e.g., Withered, Exposure, Presence, Surrounded, Blind, Energy Shield).",
     }
@@ -2449,7 +2883,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
             "Guidelines:\n"
             "1. **Stay strictly within user scope**: if the user asks only about skills, query and answer only skills/supports (`scope='skills'`); if only about gear, query and answer only gear/uniques (`scope='equipment'`).\n"
             "2. For stat stacking / conversion / gain-as-extra mechanic questions, prioritize `search_mechanism` first.\n"
-            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints` for tree/ascendancies/anoints.\n"
+            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_monster_mods` for Monster Modifiers, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints` for tree/ascendancies/anoints.\n"
             "4. **Never output Markdown image syntax (`![...](...)`)** — the right panel auto-links exact PoE2 item and skill names to interactive cards.\n"
             f"{style_rule}"
             f"{logic_block}\n"
@@ -2478,7 +2912,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
         "回答原则：\n"
         "1. **严格紧扣用户提问范围**：用户只问「技能」时，只查只答技能/精神增益/辅助宝石（调用 `search_mechanism` 时传 `scope='skills'`），不要主动列出装备和暗金；用户只问「装备」时，只查只答装备与暗金（传 `scope='equipment'`），不要主动扯无关技能。\n"
         "2. 当用户问「堆叠某属性换取输出/防御」「A 转化/缩放成 B」类机制问题时，必须优先调用 `search_mechanism` 一次性拿全确定性清单，不得遗漏重点命中项。\n"
-        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
+        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查怪物词缀（金怪/蓝怪/精华/迷雾/猎首偷词条）用 search_monster_mods，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
         "4. **禁止在回复中输出任何 Markdown 图片语法（`![...](...)`）**——右侧图鉴面板会自动联动展示高清装备/技能卡片和图标，正文只需写准确的中文装备名/技能名即可（前端会自动把名称渲染成可点击跳转链接）。\n"
         f"{style_rule}"
         f"{format_slang_prompt_block(lg)}"
@@ -2523,6 +2957,20 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         }
     elif name == "search_vaal_enchants":
         res = db.search_vaal_enchants(**args)
+    elif name == "search_monster_mods":
+        res = db.search_monster_mods(**args)
+    elif name == "search_bosses":
+        res = db.search_bosses(**args)
+    elif name == "search_socketables":
+        res = db.search_socketables(**args)
+    elif name == "search_atlas_passives":
+        res = db.search_atlas_passives(**args)
+    elif name == "get_monster_stats":
+        res = db.get_monster_stats(**args)
+    elif name == "search_spectres":
+        res = db.search_spectres(**args)
+    elif name == "search_catalysts":
+        res = db.search_catalysts(**args)
     elif name == "search_crafting":
         res = db.search_crafting(**args)
         compact_c = []
@@ -2557,6 +3005,8 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
                 row["cultivated_mods"] = it["cultivated_mods"]
             if it.get("affinity_mods"):
                 row["affinity_mods"] = it["affinity_mods"]
+            if it.get("exclusive_mods"):
+                row["exclusive_mods"] = it["exclusive_mods"]
             if it.get("custom_tags"):
                 row["custom_tags"] = it["custom_tags"]
             compact_items.append(row)
@@ -2584,6 +3034,8 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
                 "description": it.get("description"),
                 "explicit_mods": it.get("explicit_mods"),
                 "quality_mods": it.get("quality_mods"),
+                "secondary_quality_mods": it.get("secondary_quality_mods") or [],
+                "drop_source": it.get("drop_source") or "",
                 "supported_by_count": len(it.get("supported_by") or []),
                 "supported_gems_count": len(it.get("supported_gems") or []),
             })
@@ -2605,6 +3057,8 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
                 "description": det.get("description"),
                 "explicit_mods": det.get("explicit_mods"),
                 "quality_mods": det.get("quality_mods"),
+                "secondary_quality_mods": det.get("secondary_quality_mods") or [],
+                "drop_source": det.get("drop_source") or "",
                 "from_sources": det.get("from_sources"),
                 "recommended_supports": det.get("recommended_supports"),
                 "level_effect": det.get("level_effect"),

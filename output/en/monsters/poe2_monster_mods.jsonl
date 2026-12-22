@@ -1,0 +1,591 @@
+{"mod_type": "Unique", "level": 1, "name": "Plated", "text": "30% additional Physical Damage Reduction", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Additional Projectiles", "text": "Skills fire 4 additional Projectiles", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 10, "name": "Additional Projectiles", "text": "Skills fire 4 additional Projectiles", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Breaks Armour", "text": "Break Armour equal to 1000% of Physical Damage dealt", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Breaks Armour", "text": "Break Armour equal to 1000% of Physical Damage dealt", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Aspect of the Hellion", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Erupting Winds", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Blood Geyser", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Incendiary Mite", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Putrid Flight", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Churning Claws", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Spectral Swipe", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Saqawine Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Fertile Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Farric Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Craicic Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Spectral Stampede", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Deep One's Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 20, "name": "Fenumal Presence", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Winter Bloom", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Hadal Dive", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Crimson Flock", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Tiger Prey", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Crushing Claws", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Raven Caller", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Vile Hatchery", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Satyr Storm", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Unstable Swarm", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Bestiary", "level": 1, "name": "Infested Earth", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Always Bleeds", "text": "Inflict Bleeding on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 16, "name": "Always Bleeds", "text": "Inflict Bleeding on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Increased Stun Threshold", "text": "Cannot be Stunned", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Increased Stun Threshold", "text": "Cannot be Stunned", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Chaos Damage", "text": "Gain 40% of Damage as Extra Chaos Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Chaos Damage", "text": "Gain 40% of Damage as Extra Chaos Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 8, "name": "of Exile", "text": "+40% to Chaos Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Chaos Resistant", "text": "+50% to Chaos Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Chaos Resistant", "text": "+50% to Chaos Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Cold Damage", "text": "Gain 40% of Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Cold Damage", "text": "Gain 40% of Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Frost", "text": "Gain 25% of Physical Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Cold Resistant", "text": "+10% to Maximum Cold Resistance / +50% to Cold Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Cold Resistant", "text": "+10% to Maximum Cold Resistance / +50% to Cold Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Crits", "text": "300% increased Critical Hit Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 12, "name": "Extra Crits", "text": "300% increased Critical Hit Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "maven map boss buffed [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Reshaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shaped", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "[DNT-UNUSED] [Disabled]", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Spirit Of The Abyss", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Shimmering", "text": "100% increased maximum Energy Shield", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Hysteria", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Shrieking Essence of Anger", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Breach", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Abyss", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Insanity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Horror", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Delirium", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Hysteria", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Opulence", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Opulence", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Opulence", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Opulence", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Alacrity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Alacrity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Alacrity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Alacrity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Grounding", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Grounding", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Grounding", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Grounding", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Thawing", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Thawing", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Thawing", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Thawing", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Insulation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Insulation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Insulation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Insulation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Seeking", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Seeking", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Seeking", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Seeking", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Infinite", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Sorcery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Battle", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ruin", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Abrasion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Enhancement", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Mind", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Body", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Haste", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Electricity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Flames", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Infinite", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Sorcery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Battle", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ruin", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Abrasion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Enhancement", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Mind", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Body", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Haste", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Electricity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Flames", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Infinite", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Sorcery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Battle", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ruin", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Abrasion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Enhancement", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Mind", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Body", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Haste", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Electricity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Flames", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Infinite", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Sorcery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Battle", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ruin", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Abrasion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Enhancement", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Mind", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Body", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Haste", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Electricity", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of Flames", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Evasive", "text": "40% increased Evasion Rating", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Adaptive Rune} {Resist the Elements}", "text": "+5% to all Maximum Elemental Resistances / 30% increased Elemental Resistances", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Adaptive Rune} {{{Monsters gain:}}} {Adaptation}", "text": "Adapt 1 times to the highest Elemental Damage Type of each Hit you take / 30% less Damage taken of each Elemental Damage Type per matching Adaptation / adaptation duration ms [4000] / base max adaptations [1] / double adaptation effect [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Adaptive Rune} {{{Monsters gain:}}} {Adaptation}", "text": "Adapt 1 times to the highest Elemental Damage Type of each Hit you take / 30% less Damage taken of each Elemental Damage Type per matching Adaptation / adaptation duration ms [4000] / base max adaptations [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Arcane Rune} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}", "text": "base maximum life % to gain as total energy shield [30]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Arcane Rune} {{{Monsters gain:}}} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}", "text": "base maximum life % to gain as total energy shield [60]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Arcane Rune} {{{Monsters gain:}}} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}", "text": "base maximum life % to gain as total energy shield [30]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bloodletting Rune} {Life Leech} {Cannot have Life Leeched from}", "text": "Leech 190% of Physical Attack Damage as Life / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bloodletting Rune} {{{Monsters gain:}}} {Life Leech} {Cannot have Life Leeched from} {Inflicts Corrupted Blood on Hit}", "text": "Leech 260% of Physical Attack Damage as Life / Hits Inflict Corrupted Blood equal to 40% of Damage / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bloodletting Rune} {{{Monsters gain:}}} {Life Leech} {Cannot have Life Leeched from} {Inflicts Corrupted Blood on Hit}", "text": "Leech 190% of Physical Attack Damage as Life / Hits Inflict Corrupted Blood equal to 40% of Damage / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bond Rune} {{{Monsters gain:}}} {Rare Monsters may transfer a Mod on death} {{{Remnant gains:}}} {Increased chance to spawn Rare Monsters} {Rare Monsters have more Monster Modifiers}", "text": "chance % to transfer rare mod and heal rare monster within 80 units on death [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bond Rune} {{{Monsters gain:}}} {Rare Monsters may transfer a Mod on death} {{{Remnant gains:}}} {Increased chance to spawn Rare Monsters} {Rare Monsters have more Monster Modifiers}", "text": "chance % to transfer rare mod and heal rare monster within 80 units on death [25]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Celestial Rune} {{{Monsters gain:}}} {Chance for a Fire Explosion on Death} {Chance for a Cold Explosion on Death} {Chance for a Lightning Explosion on Death}", "text": "dummy expedition rune celestial [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Celestial Rune} {{{Monsters gain:}}} {Chance for a Fire Explosion on Death} {Chance for a Cold Explosion on Death} {Chance for a Lightning Explosion on Death}", "text": "dummy expedition rune celestial [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cold Rune} {Extra Cold Damage}", "text": "Gain 15% of Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cold Rune} {{{Monsters gain:}}} {Extra Cold Damage}", "text": "Gain 20% of Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cold Rune} {{{Monsters gain:}}} {Extra Cold Damage}", "text": "Gain 10% of Damage as Extra Cold Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cyclonic Rune} {{{Monsters gain:}}} {Chance to inflict Exposure on Hit} {Armour Break on Hit} {Wither on Hit}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cyclonic Rune} {{{Monsters gain:}}} {Chance to inflict Exposure on Hit} {Armour Break on Hit} {Wither on Hit}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Death Rune} {Become Death}", "text": "Culling Strike / 100% increased Culling Strike Threshold / You have Unholy Might", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Death Rune} {{{Monsters gain:}}} {Slain Monsters may merge into stronger Monsters}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Death Rune} {{{Monsters gain:}}} {Slain Monsters may merge into stronger Monsters}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Earth Rune} {{{Remnant gains:}}} {Conjures Earthly Spires}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Earth Rune} {{{Remnant gains:}}} {Conjures Earthly Spires}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Electrocuting Rune} {Extra Lightning Damage} {Lightning Damage Electrocutes}", "text": "Gain 10% of Damage as Extra Lightning Damage / Lightning damage from Hits Contributes to Electrocution Buildup / active skill electrocutes as though dealt damage +% final [-15] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Electrocuting Rune} {{{Monsters gain:}}} {Extra Lightning Damage} {Lightning Damage Electrocutes} {Shocked Ground Trails}", "text": "Gain 20% of Damage as Extra Lightning Damage / Lightning damage from Hits Contributes to Electrocution Buildup / active skill electrocutes as though dealt damage +% final [-15] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Electrocuting Rune} {{{Monsters gain:}}} {Extra Lightning Damage} {Lightning Damage Electrocutes} {Shocked Ground Trails}", "text": "Gain 10% of Damage as Extra Lightning Damage / Lightning damage from Hits Contributes to Electrocution Buildup / active skill electrocutes as though dealt damage +% final [-50] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Fire Rune} {Extra Fire Damage}", "text": "Gain 15% of Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Fire Rune} {{{Monsters gain:}}} {Extra Fire Damage}", "text": "Gain 20% of Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Fire Rune} {{{Monsters gain:}}} {Extra Fire Damage}", "text": "Gain 10% of Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Volcanic Rune} {Extra Fire Damage} {All Damage can Ignite}", "text": "Gain 15% of Damage as Extra Fire Damage / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Volcanic Rune} {{{Monsters gain:}}} {Extra Fire Damage} {All Damage can Ignite} {Ignited Ground Trails}", "text": "Gain 30% of Damage as Extra Fire Damage / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Volcanic Rune} {{{Monsters gain:}}} {Extra Fire Damage} {All Damage can Ignite} {Ignited Ground Trails}", "text": "Gain 15% of Damage as Extra Fire Damage / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Life Rune} {{{Monsters gain:}}} {Shared Life}", "text": "60% reduced Life Regeneration rate / monster difficulty tankiness +% [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Life Rune} {{{Monsters gain:}}} {Shared Life}", "text": "80% reduced Life Regeneration rate / monster difficulty tankiness +% [25]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Lightning Rune} {Extra Lightning Damage}", "text": "Gain 15% of Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Lightning Rune} {{{Monsters gain:}}} {Extra Lightning Damage}", "text": "Gain 20% of Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Lightning Rune} {{{Monsters gain:}}} {Extra Lightning Damage}", "text": "Gain 10% of Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Momentum Rune} {Increased Movement Speed} {Reduced Slow Potency on You}", "text": "50% less Slowing Potency of Debuffs on me / 15% increased Movement Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Momentum Rune} {{{Monsters gain:}}} {Increased Movement Speed} {Movement Speed Cannot be Slowed below base}", "text": "50% less Slowing Potency of Debuffs on me / 30% increased Movement Speed / Movement Speed cannot be modified to below base value", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Momentum Rune} {{{Monsters gain:}}} {Increased Movement Speed} {Movement Speed Cannot be Slowed below base}", "text": "50% less Slowing Potency of Debuffs on me / 15% increased Movement Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Moon Rune} {{{Remnant gains:}}} {Conjures moon beams}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Moon Rune} {{{Remnant gains:}}} {Conjures moon beams}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Oath Rune} {{{Monsters gain:}}} {May spawn a Monster that summons Allies}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Oath Rune} {{{Monsters gain:}}} {May spawn a Monster that summons Allies}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Opulent Rune} {{{Monsters gain:}}} {Increased Monster Rarity}", "text": "has opulent rune mod [1] / has opulent rune mod with power [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Opulent Rune} {{{Monsters gain:}}} {Increased Monster Rarity}", "text": "has opulent rune mod [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Power Rune} {Empowered}", "text": "20% increased Movement Speed / 20% increased Skill Speed / Gain 20% of Damage as Extra Damage of a random Element / Runic Ward recovery can Overflow maximum Runic Ward / all damage can chill ignite shock [1] / maximum life % to gain as total ward [20]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Power Rune} {{{Runes gain:}}} {Empowered}", "text": "dummy expedition rune power [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Prismatic Rune} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}", "text": "+15% to all Elemental Resistances / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Prismatic Rune} {{{Monsters gain:}}} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}", "text": "Gain 20% of Damage as Extra Damage of a random Element / +30% to all Elemental Resistances / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Prismatic Rune} {{{Monsters gain:}}} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}", "text": "+15% to all Elemental Resistances / All Damage from Hits Contributes to Flammability and Ignite Magnitudes / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Protective Rune} {Greatly increased Ward Regeneration}", "text": "+100 to maximum Runic Ward / base ward regeneration per minute % [60]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Protective Rune} {{{Monsters gain:}}} {Periodically gain Verisium Proximity Shields}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Protective Rune} {{{Monsters gain:}}} {Periodically gain Verisium Proximity Shields}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Rage Rune} {{{Monsters gain:}}} {Periodically Enrage}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Rage Rune} {{{Monsters gain:}}} {Periodically Enrage}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Rebirth Rune} {{{Monsters gain:}}} {Chance to Rebirth on death}", "text": "dummy expedition rune rebirth [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Rebirth Rune} {{{Monsters gain:}}} {Chance to Rebirth on death}", "text": "dummy expedition rune rebirth [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Sky Rune} {{{Remnant gains:}}} {Conjures Elemental Tornados}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Sky Rune} {{{Remnant gains:}}} {Conjures Elemental Tornados}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Soul Rune} {Increased Mana} {Mana protects Life} {Damage on full Mana}", "text": "20% increased maximum Mana / 50% increased Mana Regeneration Rate / 20% of Damage is taken from Mana before Life / damage +% on full mana [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Soul Rune} {{{Monsters gain:}}} {Union of Souls}", "text": "monster has expedition2 remnant union of souls [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Soul Rune} {{{Monsters gain:}}} {Union of Souls}", "text": "monster has expedition2 remnant union of souls [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Stone Rune} {Increased Defences} {Cannot be Light Stunned}", "text": "60% increased Global Armour, Evasion and Energy Shield / Cannot be Light Stunned", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Stone Rune} {{{Monsters gain:}}} {Armoured} {Increased Stun Threshold} {Earthly Prison}", "text": "200% increased Stun Threshold / monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Stone Rune} {{{Monsters gain:}}} {Armoured} {Increased Stun Threshold} {Earthly Prison}", "text": "100% increased Stun Threshold / monster additional strength ratio % for armour [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Tempest Rune} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}", "text": "60% chance to Avoid being Chilled / 60% chance to Avoid being Shocked / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Tempest Rune} {{{Monsters gain:}}} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}", "text": "Cannot be Chilled / Cannot be Shocked / 60% chance to Avoid being Chilled / 60% chance to Avoid being Shocked / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance / active skill chill as though damage +% final [100] / active skill shock chance +% final [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Tempest Rune} {{{Monsters gain:}}} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}", "text": "60% chance to Avoid being Chilled / 60% chance to Avoid being Shocked / All Damage from Hits Contributes to Chill Magnitude / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Tidal Rune} {{{Remnant gains:}}} {Conjures Tidal Waves}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Tidal Rune} {{{Remnant gains:}}} {Conjures Tidal Waves}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Time Rune} {{{Monsters gain:}}} {Slain Monsters may respawn as a higher Rarity}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Time Rune} {{{Monsters gain:}}} {Slain Monsters may respawn as a higher Rarity}", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Toxic Rune} {Chance to Poison on Hit} {All Damage from Hits Contributes to Poison Magnitude}", "text": "All Damage from Hits Contributes to Poison Magnitude / 35% chance to Poison on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Toxic Rune} {{{Monsters gain:}}} {Chance to Poison on Hit} {Chance for Toxic Volatiles on death} {All Damage from Hits Contributes to Poison Magnitude}", "text": "All Damage from Hits Contributes to Poison Magnitude / 70% chance to Poison on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Toxic Rune} {{{Monsters gain:}}} {Chance to Poison on Hit} {Chance for Toxic Volatiles on death} {All Damage from Hits Contributes to Poison Magnitude}", "text": "All Damage from Hits Contributes to Poison Magnitude / 35% chance to Poison on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Vision Rune} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}", "text": "Curse Reflection / reflect chills % chance [50] / reflect shocks % chance [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Vision Rune} {{{Monsters gain:}}} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}", "text": "Curse Reflection / reflect chills % chance [60] / reflect shocks % chance [60]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Vision Rune} {{{Monsters gain:}}} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}", "text": "Curse Reflection / reflect chills % chance [20] / reflect shocks % chance [20]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Ward Rune} {Protected by Runic Ward}", "text": "maximum life % to gain as total ward [35]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Ward Rune} {{{Monsters gain:}}} {Protected by Runic Ward}", "text": "80% reduced Runic Ward Regeneration Rate / damage +% while on ward [40] / maximum life % to gain as total ward [70] / movement velocity +% while on ward [30] / skill speed +% while on ward [30]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Ward Rune} {{{Monsters gain:}}} {Protected by Runic Ward}", "text": "80% reduced Runic Ward Regeneration Rate / damage +% while on ward [20] / maximum life % to gain as total ward [35] / movement velocity +% while on ward [15] / skill speed +% while on ward [15]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Wisdom Rune} {{{Monsters gain:}}} {Increased Experience}", "text": "monster slain experience +% [200]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Wisdom Rune} {{{Monsters gain:}}} {Increased Experience}", "text": "monster slain experience +% [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Fire Damage", "text": "Gain 40% of Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Fire Damage", "text": "Gain 40% of Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Flames", "text": "Gain 25% of Physical Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Fire Resistant", "text": "+10% to Maximum Fire Resistance / +50% to Fire Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Fire Resistant", "text": "+10% to Maximum Fire Resistance / +50% to Fire Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "All Damage Chills", "text": "All Damage from Hits Contributes to Chill Magnitude / Chills from your Hits always reduce Action Speed by at least 10%", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 12, "name": "All Damage Chills", "text": "All Damage from Hits Contributes to Chill Magnitude / Chills from your Hits always reduce Action Speed by at least 10%", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "All Damage Ignites", "text": "Hits always Ignite / All Damage from Hits Contributes to Flammability and Ignite Magnitudes", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 12, "name": "All Damage Ignites", "text": "Hits always Ignite / All Damage from Hits Contributes to Flammability and Ignite Magnitudes", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 18, "name": "All Damage Impales", "text": "Cannot Extract Impale / Hits Impale 1 times", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 18, "name": "All Damage Impales", "text": "Cannot Extract Impale / Hits Impale 1 times", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Precise", "text": "40% increased Accuracy Rating", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Accurate", "text": "200% increased Accuracy Rating", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Accurate", "text": "200% increased Accuracy Rating", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Fervor", "text": "40% increased Attack Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Expertise", "text": "40% increased Cast Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Energy Shield", "text": "base maximum life % to gain as total energy shield [25]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Energy Shield", "text": "base maximum life % to gain as total energy shield [25]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Evasive", "text": "monster additional dexterity ratio % for evasion [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Evasive", "text": "monster additional dexterity ratio % for evasion [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Increased Life", "text": "50% increased maximum Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Armoured", "text": "monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Armoured", "text": "monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Hasted", "text": "30% increased Movement Speed / 30% increased Attack and Cast Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 7, "name": "Hasted", "text": "30% increased Movement Speed / 30% increased Attack and Cast Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 40, "name": "of the Lamprey", "text": "Leech 100% of Physical Attack Damage as Life", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 8, "name": "Sanguine", "text": "Regenerate 0.67% of maximum Life per second", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Regenerates Life", "text": "Regenerate 2% of maximum Life per second", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 65, "name": "Regenerates Life", "text": "Regenerate 2% of maximum Life per second", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Lightning Resistant", "text": "+10% to Maximum Lightning Resistance / +50% to Lightning Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Lightning Resistant", "text": "+10% to Maximum Lightning Resistance / +50% to Lightning Resistance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Lightning Damage", "text": "Gain 40% of Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Extra Lightning Damage", "text": "Gain 40% of Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Voltage", "text": "Gain 25% of Physical Damage as Extra Lightning Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Mark of Cannibalism", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Massive", "text": "25% increased maximum Life / 20% increased Character Size", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Crystalline Barrier", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Crystalline Barrier", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Diluting Touch", "text": "affliction monster debuff flask charges gained +% on hit [-9] / affliction monster debuff flask effect +% on hit [-9]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Eroding Touch", "text": "affliction monster debuff damage taken +% on hit [6]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Paralysing Touch", "text": "affliction monster debuff action speed +% on hit [-6]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Wasting Touch", "text": "affliction monster debuff energy shield recovery rate +% on hit [-9] / affliction monster debuff life recovery rate +% on hit [-9]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Skyfire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Gang", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Pack", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Grip", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Chase", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Blast", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Stalker", "text": "base monster will be deleted on death [1] / cannot die [1] / delete on death [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Putrify Dead", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Shatter Dead", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Spawn Dead", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Bones", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Vengeful Soul", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Crushing Terror", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Winter Whorl", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Banishing Flame", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Cascading Storm", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Spatial Distortion", "text": "corpse cannot be destroyed [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Isolation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Suffering", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Fear", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Despair", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Disgust", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Envy", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Paranoia", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Greed", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Guilt", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Ire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Crushing Leap", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Burrowing Blade", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Jagged Swell", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Scatter Storm", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Bolt Cross", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Shockbomb", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Ring of Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Scorched Earth", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Conflagrating Path", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Icicle Wreath", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Frozen Flume", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Glaciator", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Isolation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Suffering", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Fear", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Despair", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Disgust", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Envy", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Paranoia", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Greed", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Guilt", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Ire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Crushing Leap", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Burrowing Blade", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Jagged Swell", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Scatter Storm", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Bolt Cross", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Shockbomb", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Ring of Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Scorched Earth", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Conflagrating Path", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Icicle Wreath", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Frozen Flume", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Delirium", "level": 1, "name": "Glaciator", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Elemental Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Physical Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 4, "name": "Slow Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 12, "name": "Cannot Die Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Accuracy and Crits Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Accuracy and Crits Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 4, "name": "Accuracy and Crits Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 12, "name": "Energy Shield Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 8, "name": "Life Regen Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 8, "name": "Large Physical Damage Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 4, "name": "Medium Physical Damage Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 40, "name": "Elemental Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 40, "name": "Physical Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bone Armour", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bone Armour", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Avarice's Grasp", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Avarice's Grasp", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bramble Volatiles", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bramble Volatiles", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Steadfast", "text": "Cannot be Stunned", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Deadly", "text": "300% increased Critical Hit Chance / 65% increased Critical Damage Bonus", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Savage", "text": "25% increased Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Resonating Relic", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Resonating Relic", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Prefix", "level": 1, "name": "Elite", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Prefix", "level": 1, "name": "Veteran", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Spectral Cannons", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Spectral Cannons", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Power", "text": "50% chance to gain a Power Charge on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Frenzy", "text": "50% chance to gain a Frenzy Charge on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Endurance", "text": "50% chance to gain an Endurance Charge on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Anger", "text": "gain frenzy charge for each quarter life removed [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Vengeful", "text": "monster grants frenzy charges to allies within distance on death [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 23, "name": "Hexproof", "text": "Hexproof", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 1, "name": "of Hexproof", "text": "Hexproof", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 1, "name": "of Hexproof", "text": "Hexproof", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Infestation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Infestation", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Covered in Ivory", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Covered in Ivory", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Shards of Jade", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Shards of Jade", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Damage Taken From Minions First", "text": "damage removed from pack minions before life or es % [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 7, "name": "Damage Taken From Minions First", "text": "damage removed from pack minions before life or es % [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 1, "name": "of Chaining", "text": "Skills Chain +2 times / Projectiles have 50% chance to be able to Chain when colliding with terrain", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 10, "name": "of Chaining", "text": "Skills Chain +2 times / Projectiles have 50% chance to be able to Chain when colliding with terrain", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Increased Area of Effect", "text": "100% more Area of Effect", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 10, "name": "Increased Area of Effect", "text": "100% more Area of Effect", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 1, "name": "of Congealment", "text": "energy shield leeched from -permyriad [6000] / life leeched from -permyriad [6000] / mana leeched from -permyriad [4000]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 14, "name": "of Congealment", "text": "energy shield leeched from -permyriad [6000] / life leeched from -permyriad [6000] / mana leeched from -permyriad [4000]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Explodes Nearby Corpses", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Explodes Nearby Corpses", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Conjures Elemental Hazards", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Conjures Elemental Hazards", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Unique", "level": 1, "name": "Volatile Crystals", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Unique", "level": 16, "name": "Volatile Crystals", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Prefix", "level": 1, "name": "TBD", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / retaliation godmode ghost duration ms [10000]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Prefix", "level": 10, "name": "TBD", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / retaliation godmode ghost duration ms [10000]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Meteoric Demise", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Meteoric Demise", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodically unleashes Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bombardier", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soulflame Geysers", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soulflame Geysers", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Conjures Flamewalls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Conjures Flamewalls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Enraged", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Enraged", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Enraged", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodically Enrages", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Periodically Enrages", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "is gigantic [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 18, "name": "Vined", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bubonic Trail", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bubonic Trail", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Trail of Lightning", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 4, "name": "Trail of Lightning", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Trail of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 4, "name": "Trail of Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Trail of Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 4, "name": "Trail of Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Unique", "level": 1, "name": "Shocked Ground on Death", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodically unleashes Lightning", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 4, "name": "Periodically unleashes Lightning", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Unique", "level": 1, "name": "Chilled Ground on Death", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodically unleashes Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 4, "name": "Periodically unleashes Ice", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Unique", "level": 1, "name": "Burning Ground on Death", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Burning Ground on Death", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 4, "name": "Periodically unleashes Fire", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "hits against you have culling strike [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "hits against you have decimating strike [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Conjures Ice Prisons", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Conjures Ice Prisons", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Kulemak's Desecration", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Kulemak's Desecration", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Unstable Revenants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lightning Mirages When Hit", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Lightning Mirages When Hit", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lightning Mirage When Hit", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lightning Mirage When Hit", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Magma Barrier", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Magma Barrier", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lithomantic Runes", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lithomantic Runes", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Elemental Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Elemental Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Lightning Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Lightning Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Cold Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Cold Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Fire Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Fire Explosions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 10, "name": "Crit Resistant", "text": "Hits against you have 80% reduced Critical Damage Bonus", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 10, "name": "Crit Resistant", "text": "Hits against you have 80% reduced Critical Damage Bonus", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 1, "name": "of Far Shot", "text": "Projectiles gain Damage as they travel farther, dealing up / to 60% increased Damage with Hits to targets", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Suffix", "level": 10, "name": "of Far Shot", "text": "Projectiles gain Damage as they travel farther, dealing up / to 60% increased Damage with Hits to targets", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Amanamu's Void", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Amanamu's Void", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Kurgal's Last Gasp", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Kurgal's Last Gasp", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowered Reviving Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Empowered Reviving Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Reviving Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 7, "name": "Reviving Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Shade Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Shade Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Dark Wings", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Dark Wings", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Shroud Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Shroud Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Shroud Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Shroud Walker", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / monster raises after death [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Ulaman's Legion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Ulaman's Legion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soul Eater", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soul Eater", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Lifestealer Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soul Siphoner", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Soul Siphoner", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 40, "name": "Resists Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 4, "name": "Speed Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Siphons Flask Charges", "text": "Flasks gain -0.05 charges per Second", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Siphons Flask Charges", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Heals Allies and Suppresses Foe Recovery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Heals Allies and Suppresses Foe Recovery", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Siphons Mana and Deals Lightning Damage", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Siphons Mana and Deals Lightning Damage", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Siphons Mana and Deals Lightning Damage", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 10, "name": "Siphons Mana and Deals Lightning Damage", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowered Periodic Invulnerability Aura", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Empowered Periodic Invulnerability Aura", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Periodic Invulnerability Aura", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 7, "name": "Periodic Invulnerability Aura", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 14, "name": "Prevents Recovery Above 50%", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Hinder Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 5, "name": "Hinder Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Temporal Bubble", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Temporal Bubble", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 5, "name": "Temporal Bubble", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Elemental Resistance Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Elemental Resistance Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Energy Shield Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Energy Shield Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Energy Shield Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Haste Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Haste Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 10, "name": "Haste Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Extra Physical Damage Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 10, "name": "Extra Physical Damage Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Eruption of Souls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Eruption of Souls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Conjures Lightning Storms", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Conjures Lightning Storms", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Powerful Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 7, "name": "Powerful Minions", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Stun Resistant", "text": "250% increased Stun Threshold", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Stun Resistant", "text": "250% increased Stun Threshold", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Splitting", "text": "Skills fire 2 additional Projectiles", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Prefix", "level": 16, "name": "Ethereal", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Undying Will", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Undying Will", "text": "ignore cannot be damaged by enemies [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Proximal Tangibility", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Proximal Tangibility", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 8, "name": "of Elemental Resistance", "text": "+40% to all Elemental Resistances", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Dominated by Sirus", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "[DNT-UNUSED] Smoke Clone", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "[DNT-UNUSED] Smoke Clone", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Echoes", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Echoes", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Watchers", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Watchers", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Adept", "text": "40% increased Spell Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Test of Virtue", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Test of Virtue", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowering Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowering Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Souls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Souls", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowering Volatile Crag", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 45, "name": "Empowering Volatile Crag", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Crag", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 16, "name": "Volatile Crag", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "of Wealth", "text": "display monster wealth mod [1] / monster dropped item quantity +% [2000] / monster dropped item rarity +% [2000]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Swift", "text": "50% increased Movement Speed", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Blinding Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Blinding Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Bloodbound to Romira", "text": "15% increased Attack and Cast Speed / 30% increased Damage with Hits against Enemies that are on Low Life / 20% of Spell Damage Leeched as Life / base life leech from any attack damage permyriad [2000] / opening strikes inflict up to permyriad target maximum life as corrupted blood [15]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Blight", "level": 1, "name": "Blighted", "text": "spawn monster on death variation [18]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Blight", "level": 1, "name": "Blighted", "text": "spawn monster on death variation [17]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Blight", "level": 1, "name": "Blighted", "text": "spawn monster on death variation [16]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Blight", "level": 1, "name": "Blighted", "text": "spawn monster on death variation [15]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Blight", "level": 1, "name": "Blighted", "text": "spawn monster on death variation [14]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": "Camouflaged Predator", "text": "avoid damage % [25] / disable light [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Prevents Recovery Above 50%", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Bond Rune} {Steal Mods from Rare monsters}", "text": "gain 1 rare monster mods on kill for 20 seconds % [100]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Cyclonic Rune} {Armour Break on Hit} {Chance to inflict Exposure on Hit} {Chance to Wither on Hit}", "text": "Hits Break 100 Armour / 10% chance to inflict Withered for 4 seconds on Hit / inflict exposure on hit % chance [10]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Life Rune} {Increased Life} {Life Regeneration}", "text": "15% increased maximum Life / 15% increased Life Regeneration rate", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Opulent Rune} {Increased Rarity}", "text": "80% increased Rarity of Items found", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Time Rune} {Increased Cooldown Recovery Rate}", "text": "50% increased Cooldown Recovery Rate", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Unique", "level": 1, "name": ">{Wisdom Rune} {Increased Experience}", "text": "50% increased Experience gain", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Always Poisons", "text": "Poison on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 10, "name": "Always Poisons", "text": "Poison on Hit", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Change of the Chrysalis", "text": "all items drop as gold [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Trickery of the Web", "text": "drop no gold [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Gluttony of the Beast", "text": "monster slain experience +% [200]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Decay of the Husk", "text": "monster no experience [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Bounty of the Hunt", "text": "monster double dropped item quantity [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Runt of the Litter", "text": "monster half dropped item quantity [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Pelts of the Wild", "text": "dropped items are converted to equipment [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Transformation of the Cocoon", "text": "dropped items are converted to currency based on rarity [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Alpha of the Pack", "text": "monster drop additional unique items [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Hunger of the Stalker", "text": "You cannot increase the Rarity of Items found", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Scent of the Prey", "text": "always take critical strikes [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Torment", "level": 1, "name": "Fang of the Predator", "text": "always crit [1]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "All Damage Shocks", "text": "Hits always Shock / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 12, "name": "All Damage Shocks", "text": "Hits always Shock / All Damage from Hits Contributes to Shock Chance", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Slow Resistant", "text": "50% less Slowing Potency of Debuffs on me", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 7, "name": "Slow Resistant", "text": "50% less Slowing Potency of Debuffs on me", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Stuns", "text": "100% increased Stun Buildup", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Suffix", "level": 1, "name": "Stuns", "text": "100% increased Stun Buildup", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Greatwolf Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Longtooth Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Avian Twins Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Avian Twins Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Avian Twins Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Three Rat Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Fangjaw Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Monkey Twins Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Monkey Paw Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Rotfeather Talisman", "text": "20% increased Damage / 20% increased Character Size / 20% reduced Damage taken", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Splitnewt Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Hexclaw Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Wereclaw Talisman", "text": "Gain 35% of Physical Damage as Extra Cold Damage / 10% additional Physical Damage Reduction", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Spinefuse Talisman", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Clutching Talisman", "text": "Poison on Hit / monsters only old bad add % of total maximum life to base maximum energy shield [10]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Primal Skull Talisman", "text": "35% increased Movement Speed / Gain 35% of Physical Damage as Extra Fire Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Talisman", "level": 1, "name": "Three Hands Talisman", "text": "Gain 30% of Physical Damage as Extra Damage of a random Element / 50% chance to Freeze / 50% chance to Shock / base chance to ignite % [50]", "url": "https://poe2db.tw/us/Monster#MonsterMods"}

@@ -151,6 +151,7 @@ class ToolTests(unittest.TestCase):
                 + (item.get("explicit_mods") or [])
                 + (item.get("cultivated_mods") or [])
                 + (item.get("affinity_mods") or [])
+                + (item.get("exclusive_mods") or [])
             )
             self.assertTrue(
                 any(all(kw in ln for kw in keywords) for ln in lines),

@@ -352,6 +352,10 @@ def _write_markdown(items: list[dict]) -> None:
                 lines.append(f"- **亲和词缀池（Affinities Mods · {len(it['affinity_mods'])} 条）**：")
                 for m in it["affinity_mods"]:
                     lines.append(f"  - {m}")
+            if it.get("exclusive_mods"):
+                lines.append(f"- **专属词缀池（Exclusive Mods · {len(it['exclusive_mods'])} 条）**：")
+                for m in it["exclusive_mods"]:
+                    lines.append(f"  - {m}")
             lines.append("")
         (MD_DIR / f"{tab}.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -479,7 +483,7 @@ def cmd_build(use_patch: bool = False):
     for it in items:
         old = old_by_slug.get(it["slug"])
         if old:
-            for k in ("english_name", "flavour_text", "detailed_properties", "granted_skills", "keywords_used", "affinity_mods"):
+            for k in ("english_name", "flavour_text", "detailed_properties", "granted_skills", "keywords_used", "affinity_mods", "exclusive_mods"):
                 if k in old and k not in it:
                     it[k] = old[k]
 

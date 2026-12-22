@@ -525,6 +525,13 @@ class Handler(BaseHTTPRequestHandler):
                     "base_categories": db.base_categories,
                     "vaal_enchant_count": len(db.vaal_enchants),
                     "crafting_count": len(db.crafting),
+                    "monster_mod_count": len(db.monster_mods),
+                    "boss_count": len(db.bosses),
+                    "socketable_count": len(db.socketables),
+                    "atlas_count": len(db.atlas_tree),
+                    "monster_stat_count": len(db.monster_stats),
+                    "spectre_count": len(db.spectres),
+                    "catalyst_count": len(db.catalysts),
                 },
                 "unique_index": [
                     {"name": u.get("name", ""), "slug": u.get("slug", ""), "item_class": u.get("item_class", "")}
@@ -600,6 +607,43 @@ class Handler(BaseHTTPRequestHandler):
                     obj["icon_web_path"] = c.get("image_url") or ""
                 items.append(obj)
             self._send_json({"total": len(items), "categories": db.crafting_categories, "items": items})
+        elif path_only == "/api/monster_mods":
+            self._send_json({
+                "total": len(db.monster_mods),
+                "types": db.monster_mod_types,
+                "items": db.monster_mods,
+            })
+        elif path_only == "/api/bosses":
+            self._send_json({
+                "total": len(db.bosses),
+                "categories": db.boss_categories,
+                "items": db.bosses,
+            })
+        elif path_only == "/api/socketables":
+            self._send_json({
+                "total": len(db.socketables),
+                "items": db.socketables,
+            })
+        elif path_only == "/api/atlas_tree":
+            self._send_json({
+                "total": len(db.atlas_tree),
+                "items": db.atlas_tree,
+            })
+        elif path_only == "/api/monster_stats":
+            self._send_json({
+                "total": len(db.monster_stats),
+                "items": db.monster_stats,
+            })
+        elif path_only == "/api/spectres":
+            self._send_json({
+                "total": len(db.spectres),
+                "items": db.spectres,
+            })
+        elif path_only == "/api/catalysts":
+            self._send_json({
+                "total": len(db.catalysts),
+                "items": db.catalysts,
+            })
         elif self.path.startswith("/crafting-images/"):
             fname = Path(urllib.parse.unquote(self.path[len("/crafting-images/"):])).name
             img_path = CRAFTING_IMG_DIR / fname
@@ -1004,6 +1048,19 @@ class Handler(BaseHTTPRequestHandler):
                     group=(body.get("group") or "").strip() or None,
                     keywords=keywords,
                     limit=120,
+                )
+                self._send_json(res)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif self.path == "/api/search_monster_mods":
+            try:
+                kw_str = (body.get("keywords") or "").strip()
+                keywords = [k for k in kw_str.split() if k] if kw_str else None
+                res = db.search_monster_mods(
+                    keywords=keywords,
+                    mod_type=(body.get("mod_type") or "").strip() or None,
+                    limit=int(body.get("limit") or 120),
                 )
                 self._send_json(res)
             except Exception as e:

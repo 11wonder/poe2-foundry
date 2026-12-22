@@ -744,6 +744,7 @@
           <button class="nav-tab" id="tab-tree" onclick="switchLeftTab('tree')">天赋树</button>
           <button class="nav-tab" id="tab-asc" onclick="switchLeftTab('asc')">升华</button>
           <button class="nav-tab" id="tab-anoint" onclick="switchLeftTab('anoint')">涂油</button>
+          <button class="nav-tab" id="tab-monsters" onclick="switchLeftTab('monsters')">其他</button>
           <button class="nav-tab" id="tab-logic" onclick="switchLeftTab('logic')">逻辑</button>
         </div>
         <button class="nav-scroll-btn" id="nav-next" onclick="scrollNavTabs(1)" title="向右滑动分类">
@@ -958,6 +959,222 @@
             </thead>
             <tbody id="cr-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.9 怪物词条 / 终局 Boss / 增幅器图鉴 -->
+    <div class="left-view" id="view-monsters">
+      <div class="search-wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn btn-primary" id="msub-mods" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('mods')" data-i18n="mSubMods">怪物词条 (591)</button>
+          <button class="btn" id="msub-bosses" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('bosses')" data-i18n="mSubBosses">终局 Boss 掉落 (24)</button>
+          <button class="btn" id="msub-socketables" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('socketables')" data-i18n="mSubSock">增幅器图鉴</button>
+          <button class="btn" id="msub-atlas" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('atlas')" data-i18n="mSubAtlas">异界天赋</button>
+          <button class="btn" id="msub-spectres" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('spectres')" data-i18n="mSubSpectres">灵体 / 野兽</button>
+          <button class="btn" id="msub-mstats" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('mstats')" data-i18n="mSubMstats">怪物面板 (1-100)</button>
+          <button class="btn" id="msub-catalysts" style="padding:4px 10px;font-size:12px" onclick="switchMonsterSub('catalysts')" data-i18n="mSubCat">催化剂 (26)</button>
+        </div>
+
+        <div id="mpane-mods" style="display:flex;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+            <div>
+              <label data-i18n="mmKwLabel">关键词（词条名 / 效果，支持空格多词）</label>
+              <input id="mm-kw" data-i18n-ph="mmKwPh" placeholder="如：额外投射物、护甲、光环、速度、免疫、暴击…" oninput="renderMonsterMods()" />
+            </div>
+            <div>
+              <label data-i18n="mmTypeLabel">词条类型</label>
+              <select id="mm-type" onchange="renderMonsterMods()">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderMonsterMods()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="mm-meta" data-i18n="mmLoading">加载怪物词条中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="width:128px;white-space:nowrap" data-i18n="thMmType">类型</th>
+                  <th style="width:56px;white-space:nowrap" data-i18n="thLevel">等级</th>
+                  <th style="min-width:130px;white-space:nowrap" data-i18n="thMmName">名称</th>
+                  <th style="white-space:nowrap" data-i18n="thMmText">怪物词条效果</th>
+                </tr>
+              </thead>
+              <tbody id="mm-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-bosses" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+            <div>
+              <label data-i18n="mbKwLabel">关键词（Boss 名 / 掉落暗金或血统辅助名）</label>
+              <input id="mb-kw" data-i18n-ph="mbKwPh" placeholder="如：灰烬仲裁官、阿兹里、抗衡黑暗、无生之辱、薛斯…" oninput="renderBosses()" />
+            </div>
+            <div>
+              <label data-i18n="mbCatLabel">玩法分类</label>
+              <select id="mb-cat" onchange="renderBosses()">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderBosses()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="mb-meta" data-i18n="mbLoading">加载终局 Boss 掉落表中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="min-width:150px;white-space:nowrap" data-i18n="thMbName">终局 Boss</th>
+                  <th style="width:92px;white-space:nowrap" data-i18n="thMbCat">玩法</th>
+                  <th style="white-space:nowrap" data-i18n="thMbDrops">专属掉落（点击暗金名可直达图鉴）</th>
+                </tr>
+              </thead>
+              <tbody id="mb-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-socketables" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+            <div>
+              <label data-i18n="msKwLabel">关键词（符文 / 灵魂核心 / 雕像名或效果）</label>
+              <input id="ms-kw" data-i18n-ph="msKwPh" placeholder="如：巨熊雕像、灵魂核心、效果区域、精魂、物理伤害…" oninput="renderSocketables()" />
+            </div>
+            <div>
+              <label data-i18n="msFilterLabel">筛选</label>
+              <select id="ms-bonded" onchange="renderSocketables()">
+                <option value="" data-i18n="msAllOpt">全部增幅器</option>
+                <option value="1" data-i18n="msBondedOpt">仅看含命定（Bonded）词缀</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderSocketables()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="ms-meta" data-i18n="msLoading">加载增幅器图鉴中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="min-width:155px;white-space:nowrap" data-i18n="thMsName">增幅器名称</th>
+                  <th style="white-space:nowrap" data-i18n="thMsEff">各部位效果 / 命定（Bonded）词缀</th>
+                </tr>
+              </thead>
+              <tbody id="ms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-atlas" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+            <div>
+              <label data-i18n="maKwLabel">关键词（异界天赋名 / 玩法 / 词条）</label>
+              <input id="ma-kw" data-i18n-ph="maKwPh" placeholder="如：裂隙、驱灵、迷雾、稀有度、引路石、Boss…" oninput="renderAtlasTree()" />
+            </div>
+            <div>
+              <label data-i18n="maTypeLabel">节点类型</label>
+              <select id="ma-type" onchange="renderAtlasTree()">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderAtlasTree()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="ma-meta" data-i18n="maLoading">加载异界天赋树中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="width:92px;white-space:nowrap" data-i18n="thMmType">类型</th>
+                  <th style="min-width:140px;white-space:nowrap" data-i18n="thMmName">名称</th>
+                  <th style="white-space:nowrap" data-i18n="thMaStats">异界天赋效果</th>
+                </tr>
+              </thead>
+              <tbody id="ma-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-spectres" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+            <div>
+              <label data-i18n="mspKwLabel">关键词（怪物名 / 精魂消耗）</label>
+              <input id="msp-kw" data-i18n-ph="mspKwPh" placeholder="如：巨兽、野猪、蜘蛛、15%…" oninput="renderSpectres()" />
+            </div>
+            <div>
+              <label data-i18n="msFilterLabel">筛选</label>
+              <select id="msp-filter" onchange="renderSpectres()">
+                <option value="" data-i18n="allOpt">全部</option>
+                <option value="spectre" data-i18n="mspOnlySp">仅看可束缚灵体</option>
+                <option value="tame" data-i18n="mspOnlyTame">仅看可驯服野兽</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderSpectres()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="msp-meta" data-i18n="mspLoading">加载灵体/野兽库中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="min-width:155px;white-space:nowrap" data-i18n="thMmName">名称</th>
+                  <th style="width:72px;white-space:nowrap" data-i18n="thMspDmg">伤害%</th>
+                  <th style="width:72px;white-space:nowrap" data-i18n="thMspLife">生命%</th>
+                  <th style="width:95px;white-space:nowrap" data-i18n="thMspSp">灵体精魂</th>
+                  <th style="width:95px;white-space:nowrap" data-i18n="thMspTame">驯服保留</th>
+                </tr>
+              </thead>
+              <tbody id="msp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-mstats" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.5fr auto">
+            <div>
+              <label data-i18n="mstKwLabel">等级筛选（单个等级如 82，或区间如 80-84）</label>
+              <input id="mst-kw" data-i18n-ph="mstKwPh" placeholder="如：82 或 80-84（留空看 1-100 级）" oninput="renderMonsterStats()" />
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderMonsterStats()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="mst-meta" data-i18n="mstLoading">加载怪物基础面板中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="width:52px;white-space:nowrap" data-i18n="thLevel">等级</th>
+                  <th style="white-space:nowrap" data-i18n="thMstDmg">伤害</th>
+                  <th style="white-space:nowrap" data-i18n="thMstEva">闪避</th>
+                  <th style="white-space:nowrap" data-i18n="thMstAcc">命中</th>
+                  <th style="white-space:nowrap" data-i18n="thMstLife">生命</th>
+                  <th style="white-space:nowrap" data-i18n="thMstArm">护甲</th>
+                  <th style="white-space:nowrap" data-i18n="thMstMinLife">召唤物生命</th>
+                  <th style="white-space:nowrap" data-i18n="thMstMinDmg">召唤物伤害</th>
+                </tr>
+              </thead>
+              <tbody id="mst-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="mpane-catalysts" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
+          <div class="filters" style="grid-template-columns: 1.8fr auto">
+            <div>
+              <label data-i18n="mcKwLabel">关键词（催化剂名 / 强化词缀标签）</label>
+              <input id="mc-kw" data-i18n-ph="mcKwPh" placeholder="如：生命、魔力、火焰、攻击、速度、属性…" oninput="renderCatalysts()" />
+            </div>
+            <button class="btn btn-primary" style="height:33px" onclick="renderCatalysts()" data-i18n="filterBtn">筛选</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)" id="mc-meta" data-i18n="mcLoading">加载催化剂中…</div>
+          <div class="results-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th style="min-width:140px;white-space:nowrap" data-i18n="thMmName">名称</th>
+                  <th style="min-width:110px;white-space:nowrap" data-i18n="thMcTag">强化词缀标签</th>
+                  <th style="white-space:nowrap" data-i18n="thOfficialDesc">官方效果与说明</th>
+                </tr>
+              </thead>
+              <tbody id="mc-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -1478,7 +1695,19 @@ const UI_I18N = {
     concise: "简洁", detailed: "详细", clear: "清空",
     newConv: "新建对话", defaultConvTitle: "新对话", settingsBtn: "设置中心",
     send: "发送", inputPh: "输入 PoE2 问题…（Enter 发送，Shift+Enter 换行）",
-    tabs: { uniques: "暗金", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", anoint: "涂油", logic: "逻辑" },
+    tabs: { uniques: "暗金", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", anoint: "涂油", monsters: "其他", logic: "逻辑" },
+    mSubMods: "怪物词条 (591)", mSubBosses: "终局 Boss 掉落 (24)", mSubSock: "增幅器图鉴",
+    mmKwLabel: "关键词（词条名 / 效果，支持空格多词）", mmKwPh: "如：额外投射物、护甲、光环、速度、免疫、暴击…", mmTypeLabel: "词条类型", mmLoading: "加载怪物词条中…",
+    thMmType: "类型", thMmName: "名称", thMmText: "怪物词条效果", mmMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条怪物词缀`,
+    mbKwLabel: "关键词（Boss 名 / 掉落暗金或血统辅助名）", mbKwPh: "如：灰烬仲裁官、阿兹里、抗衡黑暗、无生之辱、薛斯…", mbCatLabel: "玩法分类", mbLoading: "加载终局 Boss 掉落表中…",
+    thMbName: "终局 Boss", thMbCat: "玩法", thMbDrops: "专属掉落（点击暗金名可直达图鉴）", mbMetaFmt: (f, tot) => `显示 ${f} / ${tot} 位终局 Boss`,
+    msKwLabel: "关键词（符文 / 灵魂核心 / 雕像名或效果）", msKwPh: "如：巨熊雕像、灵魂核心、效果区域、精魂、物理伤害…", msFilterLabel: "筛选", msAllOpt: "全部增幅器", msBondedOpt: "仅看含命定（Bonded）词缀", msLoading: "加载增幅器图鉴中…",
+    thMsName: "增幅器名称", thMsEff: "各部位效果 / 命定（Bonded）词缀", msMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种增幅器`, bondedPrefix: "命定", secQualityLabel: "古灵进阶奇术额外品质：", dropSourceLabel: "血统辅助掉落出处：",
+    mSubAtlas: "异界天赋", mSubSpectres: "灵体 / 野兽", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化剂 (26)",
+    maKwLabel: "关键词（异界天赋名 / 玩法 / 词条）", maKwPh: "如：裂隙、驱灵、迷雾、稀有度、引路石、Boss…", maTypeLabel: "节点类型", maLoading: "加载异界天赋树中…", thMaStats: "异界天赋效果", maMetaFmt: (f, tot) => `显示 ${f} / ${tot} 个异界天赋节点`,
+    mspKwLabel: "关键词（怪物名 / 精魂消耗）", mspKwPh: "如：巨兽、野猪、蜘蛛、15%…", mspOnlySp: "仅看可束缚灵体", mspOnlyTame: "仅看可驯服野兽", mspLoading: "加载灵体/野兽库中…", thMspDmg: "伤害%", thMspLife: "生命%", thMspSp: "灵体精魂", thMspTame: "驯服保留", mspMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种怪物`,
+    mstKwLabel: "等级筛选（单个等级如 82，或区间如 80-84）", mstKwPh: "如：82 或 80-84（留空看 1-100 级）", mstLoading: "加载怪物基础面板中…", thMstDmg: "伤害", thMstEva: "闪避", thMstAcc: "命中", thMstLife: "生命", thMstArm: "护甲", thMstMinLife: "召唤物生命", thMstMinDmg: "召唤物伤害", mstMetaFmt: (f, tot) => `显示 ${f} / ${tot} 级怪物基础面板`,
+    mcKwLabel: "关键词（催化剂名 / 强化词缀标签）", mcKwPh: "如：生命、魔力、火焰、攻击、速度、属性…", mcLoading: "加载催化剂中…", thMcTag: "强化词缀标签", mcMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种催化剂`,
     welcomeTitle: "装备图鉴与构筑推演工作台",
     welcomeDesc: "左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的暗金、技能宝石与天赋路线将自动联动右侧图鉴与交互式天赋规划器。",
     examples: [
@@ -1593,7 +1822,19 @@ const UI_I18N = {
     concise: "Concise", detailed: "Detailed", clear: "Clear",
     newConv: "New Chat", defaultConvTitle: "New Chat", settingsBtn: "Settings",
     send: "Send", inputPh: "Ask about PoE2… (Enter to send, Shift+Enter for newline)",
-    tabs: { uniques: "Uniques", mods: "Mods", bases: "Bases", craft: "Crafting", skills: "Skills", tree: "Passive Tree", asc: "Ascendancy", anoint: "Anoints", logic: "Logic" },
+    tabs: { uniques: "Uniques", mods: "Mods", bases: "Bases", craft: "Crafting", skills: "Skills", tree: "Passive Tree", asc: "Ascendancy", anoint: "Anoints", monsters: "Other", logic: "Logic" },
+    mSubMods: "Monster Mods (591)", mSubBosses: "Pinnacle Boss Drops (24)", mSubSock: "Socketables Atlas",
+    mmKwLabel: "Keywords (name / effect, space-separated)", mmKwPh: "e.g. Projectiles, Armour, Aura, Speed, Area…", mmTypeLabel: "Mod Type", mmLoading: "Loading monster mods…",
+    thMmType: "Type", thMmName: "Name", thMmText: "Monster Modifier Effect", mmMetaFmt: (f, tot) => `Showing ${f} / ${tot} monster mods`,
+    mbKwLabel: "Keywords (Boss / Unique or Lineage Support drop)", mbKwPh: "e.g. Arbiter, Atziri, Against the Darkness, Xesht…", mbCatLabel: "Content", mbLoading: "Loading Pinnacle Boss drops…",
+    thMbName: "Pinnacle Boss", thMbCat: "Content", thMbDrops: "Exclusive Drops (click item to view)", mbMetaFmt: (f, tot) => `Showing ${f} / ${tot} Pinnacle Bosses`,
+    msKwLabel: "Keywords (Rune / Soul Core / Idol or effect)", msKwPh: "e.g. Bear Idol, Soul Core, Area of Effect, Spirit…", msFilterLabel: "Filter", msAllOpt: "All Socketables", msBondedOpt: "Bonded effects only", msLoading: "Loading socketables…",
+    thMsName: "Socketable", thMsEff: "Slot Effects / Bonded Modifiers", msMetaFmt: (f, tot) => `Showing ${f} / ${tot} socketables`, bondedPrefix: "Bonded", secQualityLabel: "Gemling Advanced Thaumaturgy Quality: ", dropSourceLabel: "Lineage Support Drop Source: ",
+    mSubAtlas: "Atlas Tree", mSubSpectres: "Spectres / Beasts", mSubMstats: "Monster Stats (1-100)", mSubCat: "Catalysts (26)",
+    maKwLabel: "Keywords (Atlas passive name / mechanic / stat)", maKwPh: "e.g. Breach, Ritual, Delirium, Rarity, Waystone, Boss…", maTypeLabel: "Node Type", maLoading: "Loading Atlas Passive Tree…", thMaStats: "Atlas Passive Effects", maMetaFmt: (f, tot) => `Showing ${f} / ${tot} Atlas passives`,
+    mspKwLabel: "Keywords (monster name / spirit cost)", mspKwPh: "e.g. Boar, Spider, Gorilla, 15%…", mspOnlySp: "Bind Spectre only", mspOnlyTame: "Tame Beast only", mspLoading: "Loading Spectres / Beasts…", thMspDmg: "Dmg%", thMspLife: "Life%", thMspSp: "Spectre Spirit", thMspTame: "Tame Spirit", mspMetaFmt: (f, tot) => `Showing ${f} / ${tot} monsters`,
+    mstKwLabel: "Level filter (single e.g. 82, or range e.g. 80-84)", mstKwPh: "e.g. 82 or 80-84 (blank = all 1-100)", mstLoading: "Loading Monster Stats…", thMstDmg: "Damage", thMstEva: "Evasion", thMstAcc: "Accuracy", thMstLife: "Life", thMstArm: "Armour", thMstMinLife: "Minion Life", thMstMinDmg: "Minion Dmg", mstMetaFmt: (f, tot) => `Showing ${f} / ${tot} monster levels`,
+    mcKwLabel: "Keywords (Catalyst name / enhanced modifier tag)", mcKwPh: "e.g. Life, Mana, Fire, Attack, Speed, Attribute…", mcLoading: "Loading Catalysts…", thMcTag: "Enhanced Tag", mcMetaFmt: (f, tot) => `Showing ${f} / ${tot} catalysts`,
     welcomeTitle: "PoE2 Compendium & Build Workbench",
     welcomeDesc: "Manage build chats on the left, query the local PoE2 database in the center, and jump directly to linked uniques, skill gems, and passive paths on the right.",
     examples: [
@@ -1708,7 +1949,19 @@ const UI_I18N = {
     concise: "精簡", detailed: "詳細", clear: "清空",
     newConv: "新建對話", defaultConvTitle: "新對話", settingsBtn: "設定中心",
     send: "發送", inputPh: "輸入 PoE2 問題…（Enter 發送，Shift+Enter 換行）",
-    tabs: { uniques: "傳奇", mods: "詞綴", bases: "底材", craft: "工藝", skills: "技能", tree: "天賦樹", asc: "昇華", anoint: "塗油", logic: "邏輯" },
+    tabs: { uniques: "傳奇", mods: "詞綴", bases: "底材", craft: "工藝", skills: "技能", tree: "天賦樹", asc: "昇華", anoint: "塗油", monsters: "其他", logic: "邏輯" },
+    mSubMods: "怪物詞條 (591)", mSubBosses: "終局 Boss 掉落 (24)", mSubSock: "增幅器圖鑑",
+    mmKwLabel: "關鍵詞（詞條名 / 效果）", mmKwPh: "如：額外投射物、護甲、光環、速度…", mmTypeLabel: "詞條類型", mmLoading: "載入怪物詞條中…",
+    thMmType: "類型", thMmName: "名稱", thMmText: "怪物詞條效果", mmMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條怪物詞綴`,
+    mbKwLabel: "關鍵詞（Boss 名 / 掉落傳奇）", mbKwPh: "如：灰燼仲裁官、阿茲里、抗衡黑暗…", mbCatLabel: "玩法分類", mbLoading: "載入終局 Boss 掉落中…",
+    thMbName: "終局 Boss", thMbCat: "玩法", thMbDrops: "專屬掉落（點擊可直達圖鑑）", mbMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 位終局 Boss`,
+    msKwLabel: "關鍵詞（符文 / 靈魂核心 / 雕像）", msKwPh: "如：巨熊雕像、靈魂核心、效果區域…", msFilterLabel: "篩選", msAllOpt: "全部增幅器", msBondedOpt: "僅看含命定詞綴", msLoading: "載入增幅器圖鑑中…",
+    thMsName: "增幅器名稱", thMsEff: "各部位效果 / 命定詞綴", msMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種增幅器`, bondedPrefix: "命定", secQualityLabel: "古靈進階奇術額外品質：", dropSourceLabel: "血統輔助掉落出處：",
+    mSubAtlas: "異界天賦", mSubSpectres: "靈體 / 野獸", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化劑 (26)",
+    maKwLabel: "關鍵詞（異界天賦名 / 詞條）", maKwPh: "如：裂隙、驅靈、迷霧、稀有度…", maTypeLabel: "節點類型", maLoading: "載入異界天賦樹中…", thMaStats: "異界天賦效果", maMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 個異界天賦`,
+    mspKwLabel: "關鍵詞（怪物名 / 精魂）", mspKwPh: "如：巨獸、野豬、15%…", mspOnlySp: "僅看可束縛靈體", mspOnlyTame: "僅看可馴服野獸", mspLoading: "載入靈體庫中…", thMspDmg: "傷害%", thMspLife: "生命%", thMspSp: "靈體精魂", thMspTame: "馴服保留", mspMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種怪物`,
+    mstKwLabel: "等級篩選（如 82 或 80-84）", mstKwPh: "如：82 或 80-84", mstLoading: "載入怪物面板中…", thMstDmg: "傷害", thMstEva: "閃避", thMstAcc: "命中", thMstLife: "生命", thMstArm: "護甲", thMstMinLife: "召喚物生命", thMstMinDmg: "召喚物傷害", mstMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 級怪物面板`,
+    mcKwLabel: "關鍵詞（催化劑 / 標籤）", mcKwPh: "如：生命、魔力、火焰、速度…", mcLoading: "載入催化劑中…", thMcTag: "強化詞綴標籤", mcMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種催化劑`,
     welcomeTitle: "裝備圖鑑與構築推演工作台",
     welcomeDesc: "左側管理多組構築對話，中間向 AI 發起精確查庫與機制推演；回覆中提及的傳奇、技能寶石與天賦路線將自動聯動右側圖鑑與互動式天賦規劃器。",
     examples: [
@@ -1823,7 +2076,19 @@ const UI_I18N = {
     concise: "간결", detailed: "상세", clear: "비우기",
     newConv: "새 대화", defaultConvTitle: "새 대화", settingsBtn: "설정",
     send: "전송", inputPh: "PoE2 질문을 입력하세요… (Enter 전송, Shift+Enter 줄바꿈)",
-    tabs: { uniques: "고유", mods: "모드", bases: "베이스", craft: "제작", skills: "스킬", tree: "패시브 트리", asc: "전직", anoint: "성유", logic: "로직" },
+    tabs: { uniques: "고유", mods: "모드", bases: "베이스", craft: "제작", skills: "스킬", tree: "패시브 트리", asc: "전직", anoint: "성유", monsters: "기타", logic: "로직" },
+    mSubMods: "몬스터 모드 (591)", mSubBosses: "최종 보스 드롭 (24)", mSubSock: "소켓 아이템 도감",
+    mmKwLabel: "키워드 (이름 / 효과)", mmKwPh: "예: 투사체, 방어도, 오라, 속도…", mmTypeLabel: "유형", mmLoading: "몬스터 모드 로딩 중…",
+    thMmType: "유형", thMmName: "이름", thMmText: "몬스터 모드 효과", mmMetaFmt: (f, tot) => `${f} / ${tot}개 몬스터 모드 표시`,
+    mbKwLabel: "키워드 (보스 / 드롭 고유)", mbKwPh: "예: 중재자, 아지리, 세슈트…", mbCatLabel: "콘텐츠", mbLoading: "보스 드롭 로딩 중…",
+    thMbName: "최종 보스", thMbCat: "콘텐츠", thMbDrops: "전용 드롭", mbMetaFmt: (f, tot) => `${f} / ${tot}명 보스 표시`,
+    msKwLabel: "키워드 (룬 / 영혼 핵 / 우상)", msKwPh: "예: 우상, 영혼 핵, 효과 범위…", msFilterLabel: "필터", msAllOpt: "전체 소켓 아이템", msBondedOpt: "결속(Bonded) 효과만", msLoading: "소켓 도감 로딩 중…",
+    thMsName: "이름", thMsEff: "부위별 효과 / 결속 모드", msMetaFmt: (f, tot) => `${f} / ${tot}개 소켓 아이템 표시`, bondedPrefix: "결속", secQualityLabel: "젬링 고급 마법 추가 퀄리티: ", dropSourceLabel: "혈통 보조 드롭 출처: ",
+    mSubAtlas: "아틀라스 트리", mSubSpectres: "망령 / 야수", mSubMstats: "몬스터 스탯 (1-100)", mSubCat: "기폭제 (26)",
+    maKwLabel: "키워드 (아틀라스 패시브)", maKwPh: "예: 균열, 의식, 환영, 희귀도…", maTypeLabel: "노드 유형", maLoading: "아틀라스 트리 로딩 중…", thMaStats: "아틀라스 효과", maMetaFmt: (f, tot) => `${f} / ${tot}개 표시`,
+    mspKwLabel: "키워드 (몬스터 이름 / 정신력)", mspKwPh: "예: 야수, 15%…", mspOnlySp: "망령만 보기", mspOnlyTame: "야수 길들이기만", mspLoading: "망령/야수 로딩 중…", thMspDmg: "피해%", thMspLife: "생명력%", thMspSp: "망령 정신력", thMspTame: "길들이기", mspMetaFmt: (f, tot) => `${f} / ${tot}종 표시`,
+    mstKwLabel: "레벨 필터 (예: 82 또는 80-84)", mstKwPh: "예: 82 또는 80-84", mstLoading: "몬스터 스탯 로딩 중…", thMstDmg: "피해", thMstEva: "회피", thMstAcc: "정확도", thMstLife: "생명력", thMstArm: "방어도", thMstMinLife: "소환수 생명력", thMstMinDmg: "소환수 피해", mstMetaFmt: (f, tot) => `${f} / ${tot}레벨 표시`,
+    mcKwLabel: "키워드 (기폭제 / 태그)", mcKwPh: "예: 생명력, 마나, 화염, 속도…", mcLoading: "기폭제 로딩 중…", thMcTag: "강화 태그", mcMetaFmt: (f, tot) => `${f} / ${tot}종 표시`,
     welcomeTitle: "PoE2 도감 및 빌드 워크벤치",
     welcomeDesc: "왼쪽에서 빌드 대화를 관리하고, 가운데에서 로컬 PoE2 DB를 조회하며, 답변에 언급된 고유 아이템·스킬 젬·패시브 경로를 오른쪽 도감과 바로 연동합니다.",
     examples: [
@@ -2019,7 +2284,7 @@ function applyUiI18n(lang) {
   setText("u-cult-label", t.uCultLabel);
   const uKw = document.getElementById("u-kw");
   if (uKw) uKw.placeholder = t.uKwPh;
-  ["u-tab", "u-cls", "u-tag", "s-cat", "s-src", "s-type", "b-group", "b-cat", "cr-cat", "sk-cat", "sk-col"].forEach(id => {
+  ["u-tab", "u-cls", "u-tag", "s-cat", "s-src", "s-type", "b-group", "b-cat", "cr-cat", "sk-cat", "sk-col", "mm-type", "mb-cat", "ma-type"].forEach(id => {
     const sel = document.getElementById(id);
     if (sel && sel.options.length && sel.options[0].value === "") {
       sel.options[0].textContent = t.allOpt;
@@ -2103,11 +2368,18 @@ async function switchGlobalLang(lang) {
   // 清空语言相关的前端缓存与旧列表，避免切回语言时残留上一语种卡片
   HOVER_KEYWORDS = {};
   CRAFT_LIST = null;
+  MONSTER_MODS_LIST = null;
+  BOSSES_LIST = null;
+  SOCKETABLES_LIST = null;
+  ATLAS_LIST = null;
+  SPECTRES_LIST = null;
+  MSTATS_LIST = null;
+  CATALYSTS_LIST = null;
   if (typeof TREE !== "undefined") { TREE.loaded = false; TREE.loading = false; }
   if (typeof ASC_LIST !== "undefined") ASC_LIST = [];
   if (typeof ANOINT_DATA !== "undefined") ANOINT_DATA = { loaded: false, emotions: [], anoints: [] };
   if (typeof SKILL_FACETS !== "undefined") SKILL_FACETS = [];
-  ["u-grid", "b-tbody", "s-tbody", "sk-grid", "asc-grid", "an-tbody", "cr-tbody"].forEach(id => {
+  ["u-grid", "b-tbody", "s-tbody", "sk-grid", "asc-grid", "an-tbody", "cr-tbody", "mm-tbody", "mb-tbody", "ms-tbody", "ma-tbody", "msp-tbody", "mst-tbody", "mc-tbody"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = "";
   });
@@ -2133,6 +2405,7 @@ async function switchGlobalLang(lang) {
   else if (tid === "tree" && typeof ensureTreeLoaded === "function") ensureTreeLoaded();
   else if (tid === "asc" && typeof ensureAscLoaded === "function") ensureAscLoaded();
   else if (tid === "anoint" && typeof ensureAnointsLoaded === "function") ensureAnointsLoaded();
+  else if (tid === "monsters") switchMonsterSub(ACTIVE_MONSTER_SUB || "mods");
   else if (tid === "logic" && typeof loadCustomLogic === "function") loadCustomLogic();
 }
 
@@ -2824,7 +3097,7 @@ function updateNavScrollBtns() {
 })();
 
 function switchLeftTab(tab) {
-  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "logic"].forEach(t => {
+  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "monsters", "logic"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("active", tab === t);
     document.getElementById("view-" + t).classList.toggle("active", tab === t);
   });
@@ -2845,10 +3118,254 @@ function switchLeftTab(tab) {
   if (tab === "tree") ensureTreeLoaded();
   if (tab === "asc") ensureAscLoaded();
   if (tab === "anoint") ensureAnointsLoaded();
+  if (tab === "monsters") ensureMonsterModsLoaded();
   if (tab === "logic") loadCustomLogic();
 }
 
 let CRAFT_LIST = null;
+let MONSTER_MODS_LIST = null;
+let BOSSES_LIST = null;
+let SOCKETABLES_LIST = null;
+let ATLAS_LIST = null;
+let SPECTRES_LIST = null;
+let MSTATS_LIST = null;
+let CATALYSTS_LIST = null;
+let ACTIVE_MONSTER_SUB = "mods";
+function switchMonsterSub(sub) {
+  ACTIVE_MONSTER_SUB = sub;
+  ["mods", "bosses", "socketables", "atlas", "spectres", "mstats", "catalysts"].forEach(k => {
+    const btn = document.getElementById("msub-" + k);
+    const pane = document.getElementById("mpane-" + k);
+    if (btn) btn.className = k === sub ? "btn btn-primary" : "btn";
+    if (pane) pane.style.display = k === sub ? "flex" : "none";
+  });
+  if (sub === "mods") ensureMonsterModsLoaded();
+  if (sub === "bosses") ensureBossesLoaded();
+  if (sub === "socketables") ensureSocketablesLoaded();
+  if (sub === "atlas") ensureAtlasLoaded();
+  if (sub === "spectres") ensureSpectresLoaded();
+  if (sub === "mstats") ensureMstatsLoaded();
+  if (sub === "catalysts") ensureCatalystsLoaded();
+}
+async function ensureAtlasLoaded() {
+  if (ATLAS_LIST !== null) { renderAtlasTree(); return; }
+  const res = await fetch(apiUrl("/api/atlas_tree")).then(r => r.json());
+  ATLAS_LIST = res.items || [];
+  const types = [...new Set(ATLAS_LIST.map(x => x.node_type).filter(Boolean))];
+  const sel = document.getElementById("ma-type");
+  if (sel && types.length) {
+    const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+    sel.innerHTML = `<option value="">${escHtml(t.allOpt)}</option>` + types.map(tp => `<option value="${escAttr(tp)}">${escHtml(tp)}</option>`).join("");
+  }
+  renderAtlasTree();
+}
+function renderAtlasTree() {
+  if (!ATLAS_LIST) return;
+  const kw = (document.getElementById("ma-kw").value || "").trim().toLowerCase();
+  const ntype = document.getElementById("ma-type").value;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = ATLAS_LIST.filter(n => {
+    if (ntype && n.node_type !== ntype) return false;
+    if (kws.length) {
+      const hay = [n.name, n.node_type, ...(n.stats || [])].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("ma-meta").textContent = t.maMetaFmt(filtered.length, ATLAS_LIST.length);
+  document.getElementById("ma-tbody").innerHTML = filtered.map(n => `<tr>
+    <td><span class="tag-pill">${escHtml(n.node_type)}</span></td>
+    <td style="font-weight:600;color:var(--gold-strong)">${escHtml(n.name)}</td>
+    <td style="color:var(--mod-blue);line-height:1.5">${(n.stats || []).map(s => `<div>${escHtml(s)}</div>`).join("")}</td>
+  </tr>`).join("");
+}
+async function ensureSpectresLoaded() {
+  if (SPECTRES_LIST !== null) { renderSpectres(); return; }
+  const res = await fetch(apiUrl("/api/spectres")).then(r => r.json());
+  SPECTRES_LIST = res.items || [];
+  renderSpectres();
+}
+function renderSpectres() {
+  if (!SPECTRES_LIST) return;
+  const kw = (document.getElementById("msp-kw").value || "").trim().toLowerCase();
+  const flt = document.getElementById("msp-filter").value;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = SPECTRES_LIST.filter(s => {
+    if (flt === "spectre" && !s.spectre_spirit) return false;
+    if (flt === "tame" && !s.tame_spirit) return false;
+    if (kws.length) {
+      const hay = [s.name, s.slug, s.spectre_spirit, s.tame_spirit].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("msp-meta").textContent = t.mspMetaFmt(filtered.length, SPECTRES_LIST.length);
+  document.getElementById("msp-tbody").innerHTML = filtered.map(s => `<tr>
+    <td style="font-weight:600;color:var(--gold-strong)">${escHtml(s.name)}</td>
+    <td style="font-family:var(--font-mono)">${escHtml(s.damage_pct || "-")}</td>
+    <td style="font-family:var(--font-mono)">${escHtml(s.life_pct || "-")}</td>
+    <td style="color:#5ab3ac;font-family:var(--font-mono)">${escHtml(s.spectre_spirit || "—")}</td>
+    <td style="color:var(--gold);font-family:var(--font-mono)">${escHtml(s.tame_spirit || "—")}</td>
+  </tr>`).join("");
+}
+async function ensureMstatsLoaded() {
+  if (MSTATS_LIST !== null) { renderMonsterStats(); return; }
+  const res = await fetch(apiUrl("/api/monster_stats")).then(r => r.json());
+  MSTATS_LIST = res.items || [];
+  renderMonsterStats();
+}
+function renderMonsterStats() {
+  if (!MSTATS_LIST) return;
+  const raw = (document.getElementById("mst-kw").value || "").trim();
+  let filtered = MSTATS_LIST;
+  const rangeM = raw.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
+  if (rangeM) {
+    const lo = parseInt(rangeM[1], 10), hi = parseInt(rangeM[2], 10);
+    filtered = MSTATS_LIST.filter(r => r.level >= lo && r.level <= hi);
+  } else if (/^\d+$/.test(raw)) {
+    const lv = parseInt(raw, 10);
+    filtered = MSTATS_LIST.filter(r => r.level === lv);
+  }
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("mst-meta").textContent = t.mstMetaFmt(filtered.length, MSTATS_LIST.length);
+  document.getElementById("mst-tbody").innerHTML = filtered.map(r => `<tr style="font-family:var(--font-mono);font-size:12px">
+    <td style="font-weight:600;color:var(--gold-strong)">${r.level}</td>
+    <td>${escHtml(r.damage)}</td>
+    <td>${escHtml(r.evasion)}</td>
+    <td>${escHtml(r.accuracy)}</td>
+    <td style="color:#e57373">${escHtml(r.life)}</td>
+    <td style="color:#ffb74d">${escHtml(r.armour)}</td>
+    <td style="color:#5ab3ac">${escHtml(r.minion_life)}</td>
+    <td style="color:#5ab3ac">${escHtml(r.minion_damage)}</td>
+  </tr>`).join("");
+}
+async function ensureCatalystsLoaded() {
+  if (CATALYSTS_LIST !== null) { renderCatalysts(); return; }
+  const res = await fetch(apiUrl("/api/catalysts")).then(r => r.json());
+  CATALYSTS_LIST = res.items || [];
+  renderCatalysts();
+}
+function renderCatalysts() {
+  if (!CATALYSTS_LIST) return;
+  const kw = (document.getElementById("mc-kw").value || "").trim().toLowerCase();
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = CATALYSTS_LIST.filter(c => {
+    if (!kws.length) return true;
+    const hay = [c.name, c.target_tag, c.description].join(" ").toLowerCase();
+    return kws.every(k => hay.includes(k));
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("mc-meta").textContent = t.mcMetaFmt(filtered.length, CATALYSTS_LIST.length);
+  document.getElementById("mc-tbody").innerHTML = filtered.map(c => `<tr>
+    <td style="font-weight:600;color:var(--gold-strong)">${escHtml(c.name)}</td>
+    <td><span class="tag-pill" style="color:var(--gold-strong);border-color:var(--gold-border)">${escHtml(c.target_tag || "-")}</span></td>
+    <td style="color:var(--mod-blue);line-height:1.5">${escHtml(c.description || "")}</td>
+  </tr>`).join("");
+}
+async function ensureBossesLoaded() {
+  if (BOSSES_LIST !== null) { renderBosses(); return; }
+  const res = await fetch(apiUrl("/api/bosses")).then(r => r.json());
+  BOSSES_LIST = res.items || [];
+  const catSel = document.getElementById("mb-cat");
+  if (catSel && Array.isArray(res.categories) && res.categories.length) {
+    const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+    catSel.innerHTML = `<option value="">${escHtml(t.allOpt)}</option>` +
+      res.categories.map(c => `<option value="${escAttr(c)}">${escHtml(c)}</option>`).join("");
+  }
+  renderBosses();
+}
+function renderBosses() {
+  if (!BOSSES_LIST) return;
+  const kw = (document.getElementById("mb-kw").value || "").trim().toLowerCase();
+  const cat = document.getElementById("mb-cat").value;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = BOSSES_LIST.filter(b => {
+    if (cat && b.category !== cat) return false;
+    if (kws.length) {
+      const hay = [b.name, b.english_name, b.category, ...(b.drops || []).map(d => `${d.name} ${d.base_type} ${d.item_class}`)].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("mb-meta").textContent = t.mbMetaFmt(filtered.length, BOSSES_LIST.length);
+  document.getElementById("mb-tbody").innerHTML = filtered.map(b => {
+    const dropsHtml = (b.drops || []).length
+      ? b.drops.map(d => `<span class="tag-pill" style="cursor:pointer;color:var(--gold-strong);border-color:var(--gold-border)" onclick="openUniqueByName('${escAttr(d.name)}')">${escHtml(d.name)}${d.base_type ? ` (${escHtml(d.base_type)})` : ""}</span>`).join(" ")
+      : `<span style="color:var(--muted)">—</span>`;
+    return `<tr>
+      <td><div style="font-weight:600;color:var(--gold-strong)">${escHtml(b.name)}</div><div style="font-size:11px;color:var(--muted)">${escHtml(b.english_name || "")}</div></td>
+      <td><span class="tag-pill">${escHtml(b.category || "-")}</span></td>
+      <td style="line-height:1.8">${dropsHtml}</td>
+    </tr>`;
+  }).join("");
+}
+async function ensureSocketablesLoaded() {
+  if (SOCKETABLES_LIST !== null) { renderSocketables(); return; }
+  const res = await fetch(apiUrl("/api/socketables")).then(r => r.json());
+  SOCKETABLES_LIST = res.items || [];
+  renderSocketables();
+}
+function renderSocketables() {
+  if (!SOCKETABLES_LIST) return;
+  const kw = (document.getElementById("ms-kw").value || "").trim().toLowerCase();
+  const onlyBonded = document.getElementById("ms-bonded").value === "1";
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = SOCKETABLES_LIST.filter(it => {
+    if (onlyBonded && !(it.bonded_effects || []).length) return false;
+    if (kws.length) {
+      const hay = [it.name, ...(it.effects || []).map(e => `${e.group} ${(e.categories||[]).join(" ")} ${e.text}`), ...(it.bonded_effects || []).map(e => `${e.group} ${(e.categories||[]).join(" ")} ${e.text}`)].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("ms-meta").textContent = t.msMetaFmt(filtered.length, SOCKETABLES_LIST.length);
+  document.getElementById("ms-tbody").innerHTML = filtered.map(it => {
+    const effs = (it.effects || []).map(e => `<div style="margin-bottom:3px"><span class="tag-pill">${escHtml(e.group)}</span> <span style="color:var(--mod-blue)">${escHtml(e.text)}</span></div>`).join("");
+    const bonds = (it.bonded_effects || []).map(e => `<div style="margin-bottom:3px"><span class="tag-pill" style="color:var(--gold-strong);border-color:var(--gold-border)">${escHtml(t.bondedPrefix)} · ${escHtml(e.group)}</span> <span style="color:var(--gold)">${escHtml(e.text)}</span></div>`).join("");
+    return `<tr>
+      <td style="font-weight:600;color:var(--gold-strong)">${escHtml(it.name)}</td>
+      <td style="line-height:1.5">${effs}${bonds}</td>
+    </tr>`;
+  }).join("");
+}
+async function ensureMonsterModsLoaded() {
+  if (MONSTER_MODS_LIST !== null) { renderMonsterMods(); return; }
+  const res = await fetch(apiUrl("/api/monster_mods")).then(r => r.json());
+  MONSTER_MODS_LIST = res.items || [];
+  const typeSel = document.getElementById("mm-type");
+  if (typeSel && Array.isArray(res.types) && res.types.length) {
+    const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+    typeSel.innerHTML = `<option value="">${escHtml(t.allOpt)}</option>` +
+      res.types.map(tp => `<option value="${escAttr(tp)}">${escHtml(tp)}</option>`).join("");
+  }
+  renderMonsterMods();
+}
+function renderMonsterMods() {
+  if (!MONSTER_MODS_LIST) return;
+  const kw = (document.getElementById("mm-kw").value || "").trim().toLowerCase();
+  const mtype = document.getElementById("mm-type").value;
+  const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
+  const filtered = MONSTER_MODS_LIST.filter(m => {
+    if (mtype && m.mod_type !== mtype) return false;
+    if (kws.length) {
+      const hay = [m.mod_type, m.name, m.text, String(m.level || "")].join(" ").toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  document.getElementById("mm-meta").textContent = t.mmMetaFmt(filtered.length, MONSTER_MODS_LIST.length);
+  document.getElementById("mm-tbody").innerHTML = filtered.map(m => `<tr>
+    <td><span class="tag-pill">${escHtml(m.mod_type || "-")}</span></td>
+    <td style="color:var(--muted);font-family:var(--font-mono)">${escHtml(String(m.level ?? ""))}</td>
+    <td style="font-weight:600;color:var(--gold-strong)">${escHtml(m.name || "-")}</td>
+    <td style="color:var(--mod-blue);line-height:1.5">${escHtml(m.text || "")}</td>
+  </tr>`).join("");
+}
 async function ensureCraftingLoaded() {
   if (CRAFT_LIST !== null) { renderCrafting(); return; }
   const res = await fetch(apiUrl("/api/crafting")).then(r => r.json());
@@ -3549,6 +4066,7 @@ async function openUniqueDetail(slug) {
         ${u.corrupted ? `<div class="poe-corrupted">${escHtml(t.corruptedBadge)}</div>` : ""}
         ${(u.cultivated_mods || []).length ? `<div class="poe-cult-box"><div class="poe-cult-title">Cultivated</div>${u.cultivated_mods.map(m => `<div class="poe-cult-mod">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("")}</div>` : ""}
         ${(u.affinity_mods || []).length ? `<div class="poe-cult-box"><div class="poe-cult-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Affinities Mods (${u.affinity_mods.length})</span><input type="text" placeholder="Filter…" style="width:150px;padding:2px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px" oninput="const q=this.value.trim().toLowerCase();this.closest('.poe-cult-box').querySelectorAll('.poe-aff-mod').forEach(el=>{el.style.display=!q||el.textContent.toLowerCase().includes(q)?'':'none'})" /></div><div style="max-height:360px;overflow-y:auto;margin-top:6px;text-align:left">${u.affinity_mods.map(m => `<div class="poe-cult-mod poe-aff-mod" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;line-height:1.45">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("")}</div></div>` : ""}
+        ${(u.exclusive_mods || []).length ? `<div class="poe-cult-box"><div class="poe-cult-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Exclusive Mods (${u.exclusive_mods.length})</span><input type="text" placeholder="Filter…" style="width:150px;padding:2px 6px;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px" oninput="const q=this.value.trim().toLowerCase();this.closest('.poe-cult-box').querySelectorAll('.poe-exc-mod').forEach(el=>{el.style.display=!q||el.textContent.toLowerCase().includes(q)?'':'none'})" /></div><div style="max-height:360px;overflow-y:auto;margin-top:6px;text-align:left">${u.exclusive_mods.map(m => `<div class="poe-cult-mod poe-exc-mod" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;line-height:1.45">${highlightModLine(m, u.keywords_used, u.granted_skills)}</div>`).join("")}</div></div>` : ""}
         ${u.flavour_text ? `<div class="poe-sep"></div><div class="poe-flavour">${escHtml(u.flavour_text).replace(/\n/g, "<br/>")}</div>` : ""}
         ${u.english_name ? `<div class="poe-eng">${escHtml(u.english_name)}</div>` : ""}
       </div>
@@ -3726,6 +4244,8 @@ async function openSkillDetail(slug) {
         ${sk.description ? `<div style="color:#96d4a8;font-style:italic;padding-top:6px;border-top:1px solid #22303c">${escHtml(sk.description).replace(/\n/g, "<br/>")}</div>` : ""}
         ${(sk.explicit_mods || []).length ? `<div style="color:#8b9dff;padding-top:6px;border-top:1px solid #22303c">${sk.explicit_mods.map(m => "• " + escHtml(m)).join("<br/>")}</div>` : ""}
         ${(sk.quality_mods || []).length ? `<div style="color:var(--gold);padding-top:6px;border-top:1px solid #22303c"><strong>${escHtml(t.qualityLabel)}</strong>${sk.quality_mods.map(m => escHtml(m)).join(" / ")}</div>` : ""}
+        ${(sk.secondary_quality_mods || []).length ? `<div style="color:#5ab3ac;padding-top:6px;border-top:1px solid #22303c"><strong>${escHtml(t.secQualityLabel)}</strong>${sk.secondary_quality_mods.map(m => escHtml(m)).join(" / ")}</div>` : ""}
+        ${sk.drop_source ? `<div style="color:var(--gold-strong);padding-top:6px;border-top:1px solid #22303c"><strong>${escHtml(t.dropSourceLabel)}</strong>${escHtml(sk.drop_source)}</div>` : ""}
         ${(sk.alternate_qualities || []).length ? sk.alternate_qualities.map(q => `<div style="color:#b99bff;padding-top:6px;border-top:1px solid #22303c"><strong>${escHtml(q.quality)}：</strong>${(q.effects || []).map(m => escHtml(m)).join(" / ")}</div>`).join("") : ""}
       </div>
     </div>

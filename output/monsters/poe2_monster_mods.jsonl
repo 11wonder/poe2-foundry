@@ -1,0 +1,591 @@
+{"mod_type": "传奇", "level": 1, "name": "镀金的", "text": "30% 额外物理伤害减免", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外投射物", "text": "技能会发射 4 枚额外投射物", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 10, "name": "额外投射物", "text": "技能会发射 4 枚额外投射物", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "粉碎护甲", "text": "粉碎护甲，相当于造成物理伤害的 1000%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "粉碎护甲", "text": "粉碎护甲，相当于造成物理伤害的 1000%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "地狱犬之势", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "喷发之羽", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "玫红喷泉", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "煽动之螨", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "腐灭之翔", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "搅动之爪", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "幽魂猛击", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "苍空之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "丰沃之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "大地之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "深海之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "幽魂蜂拥", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "水渊之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 20, "name": "暗夜之灵", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "冬之绽放", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "无底之渊", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "玫红群落", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "虎之狩猎", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "碾碎之爪", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "血乌之鸣", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "恶劣腐化", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "急行风暴", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "狂暴蜂群", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "猎魔", "level": 1, "name": "虫疫之地", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "必定流血", "text": "击中施加流血", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 16, "name": "必定流血", "text": "击中施加流血", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "提高晕眩阈值", "text": "免疫晕眩", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "提高晕眩阈值", "text": "免疫晕眩", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外混沌伤害", "text": "获得等同于40%伤害的额外混沌伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外混沌伤害", "text": "获得等同于40%伤害的额外混沌伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 8, "name": "流亡之", "text": "混沌抗性 +40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "混沌抗性", "text": "混沌抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "混沌抗性", "text": "混沌抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外冰霜伤害", "text": "获得等同于40%伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外冰霜伤害", "text": "获得等同于40%伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "冰霜之", "text": "获得等同于25%物理伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "冰霜抗性", "text": "+10% 冰霜抗性上限 / 冰霜抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "冰霜抗性", "text": "+10% 冰霜抗性上限 / 冰霜抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外暴击", "text": "暴击率提高 300%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 12, "name": "额外暴击", "text": "暴击率提高 300%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "maven map boss buffed [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "裂界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "塑界", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "[DNT-UNUSED] [Disabled]", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "深渊之灵", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "闪闪发光的", "text": "能量护盾上限提高 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "浮夸精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "愤怒之尖啸精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "裂隙精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "深渊精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "错乱精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "极恐精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "谵妄精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "浮夸精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "丰裕精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "丰裕精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "丰裕精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "丰裕精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "迅捷精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "迅捷精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "迅捷精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "迅捷精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "接地精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "接地精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "接地精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "接地精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "熔解精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "熔解精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "熔解精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "熔解精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "绝缘精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "绝缘精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "绝缘精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "绝缘精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "寻觅精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "寻觅精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "寻觅精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "寻觅精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "永恒精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "魔法精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "激战精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "摧灭精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "磨蚀精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "强化精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "心灵精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "身躯精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "急速精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "电光精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "冰霜精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "烈焰精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "永恒精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "魔法精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "激战精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "摧灭精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "磨蚀精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "强化精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "心灵精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "身躯精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "急速精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "电光精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "冰霜精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "烈焰精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "永恒精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "魔法精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "激战精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "摧灭精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "磨蚀精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "强化精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "心灵精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "身躯精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "急速精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "电光精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "冰霜精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "烈焰精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "永恒精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "魔法精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "激战精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "摧灭精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "磨蚀精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "强化精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "心灵精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "身躯精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "急速精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "电光精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "冰霜精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "烈焰精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "闪避的", "text": "闪避值提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{自适应符文} {抵御元素}", "text": "+5% 元素抗性上限 / 元素抗性提高 30%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{自适应符文} {{{怪物获得：}}} {适应}", "text": "每次受到击中时，你会适应击中伤害最高的元素伤害类型 1 次 / 每层匹配的适应使受到的每种元素伤害类型总降 30% / adaptation duration ms [4000] / base max adaptations [1] / double adaptation effect [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{自适应符文} {{{怪物获得：}}} {适应}", "text": "每次受到击中时，你会适应击中伤害最高的元素伤害类型 1 次 / 每层匹配的适应使受到的每种元素伤害类型总降 30% / adaptation duration ms [4000] / base max adaptations [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{奥术符文} {额外能量护盾} {能量护盾耗尽时，触发昏厥新星}", "text": "base maximum life % to gain as total energy shield [30]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{奥术符文} {{{怪物获得：}}} {额外能量护盾} {能量护盾耗尽时，触发昏厥新星}", "text": "base maximum life % to gain as total energy shield [60]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{奥术符文} {{{怪物获得：}}} {额外能量护盾} {能量护盾耗尽时，触发昏厥新星}", "text": "base maximum life % to gain as total energy shield [30]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{放血符文} {生命吸取} {生命无法被吸取}", "text": "物理攻击伤害的 190% 转化为生命偷取 / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{放血符文} {{{怪物获得：}}} {生命吸取} {生命无法被吸取} {击中施加腐化之血}", "text": "物理攻击伤害的 260% 转化为生命偷取 / 击中时施加等同于伤害 40% 的腐化之血 / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{放血符文} {{{怪物获得：}}} {生命吸取} {生命无法被吸取} {击中施加腐化之血}", "text": "物理攻击伤害的 190% 转化为生命偷取 / 击中时施加等同于伤害 40% 的腐化之血 / base cannot have energy shield leeched from [1] / base cannot have life leeched from [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{团结符文} {{{怪物获得：}}} {稀有怪物死亡时会转移一条词缀} {{{残片获得：}}} {稀有怪物生成几率提高} {稀有怪物拥有更多怪物词缀}", "text": "chance % to transfer rare mod and heal rare monster within 80 units on death [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{团结符文} {{{怪物获得：}}} {稀有怪物死亡时会转移一条词缀} {{{残片获得：}}} {稀有怪物生成几率提高} {稀有怪物拥有更多怪物词缀}", "text": "chance % to transfer rare mod and heal rare monster within 80 units on death [25]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{天界符文} {{{怪物获得：}}} {死亡时几率爆炸，造成火焰伤害} {死亡时几率爆炸，造成冰霜伤害} {死亡时几率爆炸，造成闪电伤害}", "text": "dummy expedition rune celestial [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{天界符文} {{{怪物获得：}}} {死亡时几率爆炸，造成火焰伤害} {死亡时几率爆炸，造成冰霜伤害} {死亡时几率爆炸，造成闪电伤害}", "text": "dummy expedition rune celestial [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{冰霜符文} {额外冰霜伤害}", "text": "获得等同于15%伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{冰霜符文} {{{怪物获得：}}} {额外冰霜伤害}", "text": "获得等同于20%伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{冰霜符文} {{{怪物获得：}}} {额外冰霜伤害}", "text": "获得等同于10%伤害的额外冰霜伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{旋风符文} {{{怪物获得：}}} {击中几率施加曝露} {击中施加护甲粉碎} {击中施加死亡凋零}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{旋风符文} {{{怪物获得：}}} {击中几率施加曝露} {击中施加护甲粉碎} {击中施加死亡凋零}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{死亡符文} {化身死亡}", "text": "终结 / 终结阈值提高 100% / 你拥有不洁之力", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{死亡符文} {{{怪物获得：}}} {被击败的怪物偶尔会融合成更强的怪物}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{死亡符文} {{{怪物获得：}}} {被击败的怪物偶尔会融合成更强的怪物}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{大地符文} {{{残片获得：}}} {召唤大地尖塔}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{大地符文} {{{残片获得：}}} {召唤大地尖塔}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{触电符文} {额外闪电伤害} {闪电伤害可施加触电}", "text": "获得等同于10%伤害的额外闪电伤害 / 击中造成的闪电伤害作用于触电积蓄 / active skill electrocutes as though dealt damage +% final [-15] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{触电符文} {{{怪物获得：}}} {额外闪电伤害} {闪电伤害可施加触电} {留下感电地面}", "text": "获得等同于20%伤害的额外闪电伤害 / 击中造成的闪电伤害作用于触电积蓄 / active skill electrocutes as though dealt damage +% final [-15] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{触电符文} {{{怪物获得：}}} {额外闪电伤害} {闪电伤害可施加触电} {留下感电地面}", "text": "获得等同于10%伤害的额外闪电伤害 / 击中造成的闪电伤害作用于触电积蓄 / active skill electrocutes as though dealt damage +% final [-50] / dummy expedition rune electrocuting [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{烈焰符文} {额外火焰伤害}", "text": "获得等同于15%伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{烈焰符文} {{{怪物获得：}}} {额外火焰伤害}", "text": "获得等同于20%伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{烈焰符文} {{{怪物获得：}}} {额外火焰伤害}", "text": "获得等同于10%伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{火山符文} {额外火焰伤害} {所有伤害均可施加点燃}", "text": "获得等同于15%伤害的额外火焰伤害 / 击中造成的所有伤害作用于易燃和点燃强度 / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{火山符文} {{{怪物获得：}}} {额外火焰伤害} {所有伤害均可施加点燃} {留下点燃地面}", "text": "获得等同于30%伤害的额外火焰伤害 / 击中造成的所有伤害作用于易燃和点燃强度 / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{火山符文} {{{怪物获得：}}} {额外火焰伤害} {所有伤害均可施加点燃} {留下点燃地面}", "text": "获得等同于15%伤害的额外火焰伤害 / 击中造成的所有伤害作用于易燃和点燃强度 / dummy expedition rune gasp [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{生命符文} {{{怪物获得：}}} {共享生命}", "text": "生命再生率降低 60% / monster difficulty tankiness +% [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{生命符文} {{{怪物获得：}}} {共享生命}", "text": "生命再生率降低 80% / monster difficulty tankiness +% [25]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{雷霆符文} {额外闪电伤害}", "text": "获得等同于15%伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{雷霆符文} {{{怪物获得：}}} {额外闪电伤害}", "text": "获得等同于20%伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{雷霆符文} {{{怪物获得：}}} {额外闪电伤害}", "text": "获得等同于10%伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{动能符文} {移动速度提高} {你受到的减速效能降低}", "text": "自身受到的异常状态的减速强度总降 50% / 移动速度提高 15%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{动能符文} {{{怪物获得：}}} {移动速度提高} {移动速度无法被减缓至基础值以下}", "text": "自身受到的异常状态的减速强度总降 50% / 移动速度提高 30% / 你的移动速度加成不会让你减速至基础速度以下", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{动能符文} {{{怪物获得：}}} {移动速度提高} {移动速度无法被减缓至基础值以下}", "text": "自身受到的异常状态的减速强度总降 50% / 移动速度提高 15%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{暗月符文} {{{残片获得：}}} {召唤月光束}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{暗月符文} {{{残片获得：}}} {召唤月光束}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{誓约符文} {{{怪物获得：}}} {一只召唤友军的怪物}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{誓约符文} {{{怪物获得：}}} {会生成一只召唤友军的怪物}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{丰收符文} {{{怪物获得：}}} {怪物稀有度提高}", "text": "has opulent rune mod [1] / has opulent rune mod with power [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{丰收符文} {{{怪物获得：}}} {怪物稀有度提高}", "text": "has opulent rune mod [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{力量符文} {被强化}", "text": "移动速度提高 20% / 技能速度提高 20% / 获得等同于20%伤害的额外1个随机元素伤害 / 符文结界回复可溢出符文结界上限 / all damage can chill ignite shock [1] / maximum life % to gain as total ward [20]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{力量符文} {{{符文获得：}}} {被强化}", "text": "dummy expedition rune power [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{棱镜符文} {所有伤害均可施加感电} {所有伤害均可施加冰缓} {所有伤害均可施加点燃} {元素抗性提高}", "text": "所有元素抗性 +15% / 击中造成的所有伤害作用于易燃和点燃强度 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{棱镜符文} {{{怪物获得：}}} {所有伤害均可施加感电} {所有伤害均可施加冰缓} {所有伤害均可施加点燃} {元素抗性提高}", "text": "获得等同于20%伤害的额外1个随机元素伤害 / 所有元素抗性 +30% / 击中造成的所有伤害作用于易燃和点燃强度 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{棱镜符文} {{{怪物获得：}}} {所有伤害均可施加感电} {所有伤害均可施加冰缓} {所有伤害均可施加点燃} {元素抗性提高}", "text": "所有元素抗性 +15% / 击中造成的所有伤害作用于易燃和点燃强度 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{防护符文} {符文结界再生大幅提高}", "text": "+100 符文结界上限 / base ward regeneration per minute % [60]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{防护符文} {{{怪物获得：}}} {怪物周期性获得维金相位护罩}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{防护符文} {{{怪物获得：}}} {怪物周期性获得维金相位护罩}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{怒火符文} {{{怪物获得：}}} {怪物周期性狂暴}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{怒火符文} {{{怪物获得：}}} {怪物周期性狂暴}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{重生符文} {{{怪物获得：}}} {死亡时几率复活}", "text": "dummy expedition rune rebirth [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{重生符文} {{{怪物获得：}}} {死亡时几率复活}", "text": "dummy expedition rune rebirth [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{天空符文} {{{残片获得：}}} {召唤元素龙卷风}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{天空符文} {{{残片获得：}}} {召唤元素龙卷风}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{灵魂符文} {魔力提高} {魔力保护生命} {魔力全满时获得伤害加成}", "text": "魔力上限提高 20% / 魔力再生率提高 50% / 20% 的伤害优先从魔力扣除 / damage +% on full mana [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{灵魂符文} {{{怪物获得：}}} {聚魂}", "text": "monster has expedition2 remnant union of souls [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{灵魂符文} {{{怪物获得：}}} {聚魂}", "text": "monster has expedition2 remnant union of souls [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{磐石符文} {防御提高} {无法被轻度晕眩}", "text": "全局护甲，闪避与能量护盾提高 60% / 无法被轻度晕眩", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{磐石符文} {{{怪物获得：}}} {重甲} {晕眩阈值提高} {大地囚笼}", "text": "晕眩阈值提高 200% / monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{磐石符文} {{{怪物获得：}}} {重甲} {晕眩阈值提高} {大地囚笼}", "text": "晕眩阈值提高 100% / monster additional strength ratio % for armour [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{风暴符文} {无法被感电或冰缓} {所有伤害均作用于感电几率和冰缓强度}", "text": "60% 几率避免被冰缓 / 60% 几率避免被感电 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{风暴符文} {{{怪物获得：}}} {无法被感电或冰缓} {所有伤害均作用于感电和冰缓几率强度}", "text": "无法被冰缓 / 无法被感电 / 60% 几率避免被冰缓 / 60% 几率避免被感电 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率 / active skill chill as though damage +% final [100] / active skill shock chance +% final [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{风暴符文} {{{怪物获得：}}} {无法被感电或冰缓} {所有伤害均作用于感电和冰缓几率强度}", "text": "60% 几率避免被冰缓 / 60% 几率避免被感电 / 击中造成的所有伤害作用于冰缓强度 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{潮汐符文} {{{残片获得：}}} {召唤潮汐之力}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{潮汐符文} {{{残片获得：}}} {召唤潮汐之力}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{时间符文} {{{怪物获得：}}} {被击败的怪物偶尔会以更高稀有度重生}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{时间符文} {{{怪物获得：}}} {被击败的怪物偶尔会以更高稀有度重生}", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{剧毒符文} {击中时有几率施加中毒} {来自击中的所有伤害均作用于中毒强度}", "text": "击中造成的所有伤害作用于中毒强度 / 击中时有 35% 的几率使目标中毒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{剧毒符文} {{{怪物获得：}}} {击中几率施加中毒} {死亡时几率释放毒性挥发物} {来自击中的所有伤害均可作用于中毒强度}", "text": "击中造成的所有伤害作用于中毒强度 / 击中时有 70% 的几率使目标中毒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{剧毒符文} {{{怪物获得：}}} {击中几率施加中毒} {死亡时几率释放毒性挥发物} {来自击中的所有伤害均可作用于中毒强度}", "text": "击中造成的所有伤害作用于中毒强度 / 击中时有 35% 的几率使目标中毒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{幻象符文} {反射诅咒} {有几率反射感电} {有几率反射冰缓}", "text": "诅咒反射 / reflect chills % chance [50] / reflect shocks % chance [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{幻象符文} {{{怪物获得：}}} {反射诅咒} {反射感电} {反射冰缓}", "text": "诅咒反射 / reflect chills % chance [60] / reflect shocks % chance [60]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{幻象符文} {{{怪物获得：}}} {反射诅咒} {反射感电} {反射冰缓}", "text": "诅咒反射 / reflect chills % chance [20] / reflect shocks % chance [20]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{结界符文} {受符文结界保护}", "text": "maximum life % to gain as total ward [35]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{结界符文} {{{怪物获得：}}} {受符文结界保护}", "text": "符文结界再生率降低 80% / damage +% while on ward [40] / maximum life % to gain as total ward [70] / movement velocity +% while on ward [30] / skill speed +% while on ward [30]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{结界符文} {{{怪物获得：}}} {受符文结界保护}", "text": "符文结界再生率降低 80% / damage +% while on ward [20] / maximum life % to gain as total ward [35] / movement velocity +% while on ward [15] / skill speed +% while on ward [15]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{智慧符文} {{{怪物获得：}}} {获得的经验值提高}", "text": "monster slain experience +% [200]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{智慧符文} {{{怪物获得：}}} {获得的经验值提高}", "text": "monster slain experience +% [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外火焰伤害", "text": "获得等同于40%伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外火焰伤害", "text": "获得等同于40%伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "烈焰之", "text": "获得等同于25%物理伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "火焰抗性", "text": "+10% 火焰抗性上限 / 火焰抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "火焰抗性", "text": "+10% 火焰抗性上限 / 火焰抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "所有伤害造成冰缓", "text": "击中造成的所有伤害作用于冰缓强度 / 你击中造成的冰缓效果总能使行动速度降低至少 10%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 12, "name": "所有伤害造成冰缓", "text": "击中造成的所有伤害作用于冰缓强度 / 你击中造成的冰缓效果总能使行动速度降低至少 10%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "所有伤害造成点燃", "text": "你的击中始终具有点燃效果 / 击中造成的所有伤害作用于易燃和点燃强度", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 12, "name": "所有伤害造成点燃", "text": "你的击中始终具有点燃效果 / 击中造成的所有伤害作用于易燃和点燃强度", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 18, "name": "所有伤害造成穿刺", "text": "无法提取穿刺 / 击中时造成 1 次穿刺", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 18, "name": "所有伤害造成穿刺", "text": "无法提取穿刺 / 击中时造成 1 次穿刺", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "精确的", "text": "命中值提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "精准", "text": "命中值提高 200%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "精准", "text": "命中值提高 200%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "热情之", "text": "攻击速度提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "有经验之", "text": "施法速度提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外能量护盾", "text": "base maximum life % to gain as total energy shield [25]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外能量护盾", "text": "base maximum life % to gain as total energy shield [25]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "闪避", "text": "monster additional dexterity ratio % for evasion [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "闪避", "text": "monster additional dexterity ratio % for evasion [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "生命提高", "text": "生命上限提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "重甲", "text": "monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "重甲", "text": "monster additional strength ratio % for armour [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "迅捷", "text": "移动速度提高 30% / 攻击和施法速度提高 30%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 7, "name": "迅捷", "text": "移动速度提高 30% / 攻击和施法速度提高 30%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 40, "name": "七鳃鳗之", "text": "物理攻击伤害的 100% 转化为生命偷取", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 8, "name": "乐观的", "text": "生命每秒再生 0.67%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "生命再生", "text": "生命每秒再生 2%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 65, "name": "生命再生", "text": "生命每秒再生 2%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "闪电抗性", "text": "+10%闪电抗性上限 / 闪电抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "闪电抗性", "text": "+10%闪电抗性上限 / 闪电抗性 +50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外闪电伤害", "text": "获得等同于40%伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "额外闪电伤害", "text": "获得等同于40%伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "伏特之", "text": "获得等同于25%物理伤害的额外闪电伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "食人符印", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "巨大的", "text": "生命上限提高 25% / 角色体型提高 20%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "水晶屏障", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "水晶屏障", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "瓦解之触", "text": "affliction monster debuff flask charges gained +% on hit [-9] / affliction monster debuff flask effect +% on hit [-9]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "侵蚀之触", "text": "affliction monster debuff damage taken +% on hit [6]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "瘫痪之触", "text": "affliction monster debuff action speed +% on hit [-6]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "废败之触", "text": "affliction monster debuff energy shield recovery rate +% on hit [-9] / affliction monster debuff life recovery rate +% on hit [-9]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇火雨", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇之群", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇集群", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇之扼", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇追逐", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇爆发", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇跟踪者", "text": "base monster will be deleted on death [1] / cannot die [1] / delete on death [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "亡者腐化", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "粉碎亡者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "亡者再起", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇之骨", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "复仇之魂", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "毁坏之怖", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "寒冬螺旋", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "放逐烈焰", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "地刺风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "空间扭曲", "text": "corpse cannot be destroyed [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "孤独", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "痛苦", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "恐惧", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "绝望", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "憎恶", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "嫉妒", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "偏执", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "贪婪", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "内疚", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "愤怒", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "毁坏之跃", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "埋葬之匕", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "崎岖膨胀", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "散列风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "交叉飞箭", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "震慑轰炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "火焰之环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "炽炎之地", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "燃爆之径", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "寒冰之圈", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "冻结冰流", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "冰川", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "孤独", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "痛苦", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "恐惧", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "绝望", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "憎恶", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "嫉妒", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "偏执", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "贪婪", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "内疚", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "愤怒", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "毁坏之跃", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "埋葬之匕", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "崎岖膨胀", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "散列风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "交叉飞箭", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "震慑轰炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "火焰之环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "炽炎之地", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "燃爆之径", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "寒冰之圈", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "冻结冰流", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "惊悸迷雾", "level": 1, "name": "冰川", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "元素反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "物理反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 4, "name": "缓速光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 12, "name": "不死光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "精准暴击光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "精准暴击光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 4, "name": "精准暴击光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 12, "name": "能量护盾光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 8, "name": "生命回复光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 8, "name": "高级物理增伤光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 4, "name": "中级物理增伤光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 40, "name": "元素反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 40, "name": "物理反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "骸骨护甲", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "骸骨护甲", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "贪婪之握", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "贪婪之握", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "易爆荆棘", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "易爆荆棘", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "坚韧的", "text": "免疫晕眩", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "危险的", "text": "暴击率提高 300% / 暴击伤害加成提高 65%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "野蛮人的", "text": "伤害提高 25%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "共鸣遗物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "共鸣遗物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "前缀", "level": 1, "name": "精英的", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "前缀", "level": 1, "name": "老兵的", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "灵体大炮", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "灵体大炮", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "暴击之", "text": "击中时有 50% 的几率获得暴击球", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "狂怒之", "text": "击中时有 50% 的几率获得狂怒球", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "耐久之", "text": "击中时有 50% 的几率获得耐力球", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "愤怒之", "text": "gain frenzy charge for each quarter life removed [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "复仇的", "text": "monster grants frenzy charges to allies within distance on death [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 23, "name": "诅咒免疫的", "text": "无咒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 1, "name": "诅咒免疫之", "text": "无咒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 1, "name": "诅咒免疫之", "text": "无咒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "感染", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "感染", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "象牙覆身", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "象牙覆身", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "青玉碎片", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "青玉碎片", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "怪物仆从优先受到伤害", "text": "damage removed from pack minions before life or es % [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 7, "name": "怪物仆从优先受到伤害", "text": "damage removed from pack minions before life or es % [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 1, "name": "连锁之", "text": "技能可以连锁弹射 +2 次 / 投射物击中地形有 50% 的几率产生连锁效果", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 10, "name": "连锁之", "text": "技能可以连锁弹射 +2 次 / 投射物击中地形有 50% 的几率产生连锁效果", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "效果区域扩大", "text": "效果区域总增 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 10, "name": "效果区域扩大", "text": "效果区域总增 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 1, "name": "凝血之", "text": "energy shield leeched from -permyriad [6000] / life leeched from -permyriad [6000] / mana leeched from -permyriad [4000]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 14, "name": "凝血之", "text": "energy shield leeched from -permyriad [6000] / life leeched from -permyriad [6000] / mana leeched from -permyriad [4000]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "引爆周围灵柩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "引爆周围的灵柩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "召唤元素危害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "召唤元素危害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 传奇", "level": 1, "name": "无常水晶", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 传奇", "level": 16, "name": "无常水晶", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "前缀", "level": 1, "name": "待定", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / retaliation godmode ghost duration ms [10000]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "前缀", "level": 10, "name": "待定", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / retaliation godmode ghost duration ms [10000]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "流星殒灭", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "流星殒灭", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性释放火焰", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "投弹手", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "魂焰喷泉", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "魂焰喷泉", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "召唤烈焰之墙", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "召唤烈焰之墙", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "狂暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "狂暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "狂暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性狂暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "周期性狂暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "is gigantic [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 18, "name": "藤蔓缠绕的", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "鼠疫之源", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "鼠疫之源", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "闪电之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 4, "name": "闪电之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "冰霜之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 4, "name": "冰霜之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "火焰之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 4, "name": "火焰之路", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 传奇", "level": 1, "name": "被击败时留下感电地面", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性释放闪电", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 4, "name": "周期性释放闪电", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 传奇", "level": 1, "name": "被击败时留下冰缓地面", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性释放寒冰", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 4, "name": "周期性释放寒冰", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 传奇", "level": 1, "name": "被击败时留下燃烧地面", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "被击败时留下燃烧地面", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 4, "name": "周期性释放火焰", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "hits against you have culling strike [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "hits against you have decimating strike [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "召唤冰牢", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "召唤冰牢", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "库勒马克的亵渎", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "库勒马克的亵渎", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "不稳定的亡魂", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "被击中时施放多个闪电幻象", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "被击中时施放多个闪电幻象", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "被击中时施放闪电幻象", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "被击中时施放闪电幻象", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "岩浆屏障", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "岩浆屏障", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "石术符文", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "石术符文", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性元素爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性元素爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性闪电爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性闪电爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性冰霜爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性冰霜爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性火焰爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性火焰爆炸", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 10, "name": "暴击抗性", "text": "对你的击中的暴击伤害加成降低 80%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 10, "name": "暴击抗性", "text": "对你的击中的暴击伤害加成降低 80%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 1, "name": "狙击之", "text": "投射物的伤害随着飞行距离提升， / 击中目标时最多提高 60%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "后缀", "level": 10, "name": "狙击之", "text": "投射物的伤害随着飞行距离提升， / 击中目标时最多提高 60%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "阿曼娜姆的虚空", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "阿曼娜姆的虚空", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "古加尔的亡命之息", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "古加尔的亡命之息", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化复活怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "强化复活怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "复活怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 7, "name": "复活怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "暗影行者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "暗影行者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "黑暗之翼", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "黑暗之翼", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "迷雾之体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "迷雾之体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "迷雾之体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "迷雾之体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "cannot be dominated [1] / corpse cannot be destroyed [1] / monster raises after death [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "乌拉曼的军团", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "乌拉曼的军团", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "噬魂者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "噬魂者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "窃命者光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "吸魂者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "吸魂者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 40, "name": "抗性光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 4, "name": "速度光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "抽取药剂充能", "text": "药剂每秒获得 -0.05 次充能", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "抽取药剂充能", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "治疗友军并压制敌方回复", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "治疗友军并压制敌方回复", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "抽取魔力并造成闪电伤害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "抽取魔力并造成闪电伤害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "抽取魔力并造成闪电伤害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 10, "name": "抽取魔力并造成闪电伤害", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化周期性无敌光环", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "强化周期性无敌光环", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "周期性无敌光环", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 7, "name": "周期性无敌光环", "text": "monster allies cannot take damage pulse owner [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 14, "name": "不能恢复超过 50%", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "缓速光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 5, "name": "缓速光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "时空泡泡", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "时空泡泡", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 5, "name": "时空泡泡", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "元素抗性光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "元素抗性光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "能量护盾光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "能量护盾光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "能量护盾光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "迅捷光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "迅捷光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 10, "name": "迅捷光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "额外物理伤害光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 10, "name": "额外物理伤害光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "灵魂爆发", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "灵魂爆发", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "召唤闪电风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "召唤闪电风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强力怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 7, "name": "强力怪物仆从", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "晕眩抗性", "text": "晕眩阈值提高 250%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "晕眩抗性", "text": "晕眩阈值提高 250%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "分裂的", "text": "技能会发射 2 枚额外投射物", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "前缀", "level": 16, "name": "空灵的", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "不朽意志", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "不朽意志", "text": "ignore cannot be damaged by enemies [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "近距实体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "近距实体", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 8, "name": "元素抵抗之", "text": "所有元素抗性 +40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "被希鲁斯控制", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "敬请期待", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "敬请期待", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "回响", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "回响", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "守望者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "守望者", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "内行的", "text": "法术伤害提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "美德考验", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "美德考验", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常之魂", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常之魂", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化无常碎岩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 45, "name": "强化无常碎岩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常碎岩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 16, "name": "无常碎岩", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "财富之", "text": "display monster wealth mod [1] / monster dropped item quantity +% [2000] / monster dropped item rarity +% [2000]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "迅速的", "text": "移动速度提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "致盲光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "致盲光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "罗米拉血誓者", "text": "攻击和施法速度提高 15% / 击中低血的敌人时，伤害提高 30% / 法术伤害的 20% 转化为生命偷取 / base life leech from any attack damage permyriad [2000] / opening strikes inflict up to permyriad target maximum life as corrupted blood [15]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "菌潮", "level": 1, "name": "菌潮的", "text": "spawn monster on death variation [18]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "菌潮", "level": 1, "name": "菌潮的", "text": "spawn monster on death variation [17]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "菌潮", "level": 1, "name": "菌潮的", "text": "spawn monster on death variation [16]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "菌潮", "level": 1, "name": "菌潮的", "text": "spawn monster on death variation [15]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "菌潮", "level": 1, "name": "菌潮的", "text": "spawn monster on death variation [14]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": "隐匿掠食者", "text": "avoid damage % [25] / disable light [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "不能恢复超过 50%", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{团结符文} {窃取稀有怪物的词缀}", "text": "gain 1 rare monster mods on kill for 20 seconds % [100]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{旋风符文} {击中时施加护甲粉碎} {击中时有几率施加曝露} {击中时有几率施加死亡凋零}", "text": "击中粉碎 100 护甲 / 击中时有 10% 的几率造成 4 秒的死亡凋零 / inflict exposure on hit % chance [10]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{生命符文} {生命提高} {生命回复}", "text": "生命上限提高 15% / 生命再生率提高 15%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{丰收符文} {物品稀有度提高}", "text": "物品稀有度提高 80%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{时间符文} {冷却回复速度提高}", "text": "冷却回复速度提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "传奇", "level": 1, "name": ">{智慧符文} {获得的经验值提高}", "text": "获得的经验值提高 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "必定中毒", "text": "击中时使目标中毒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 10, "name": "必定中毒", "text": "击中时使目标中毒", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "虫蛹变化", "text": "all items drop as gold [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "蛛网诡计", "text": "drop no gold [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "野兽贪食", "text": "monster slain experience +% [200]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "躯壳腐朽", "text": "monster no experience [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "狩猎赏金", "text": "monster double dropped item quantity [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "幼兽精华", "text": "monster half dropped item quantity [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "野兽毛皮", "text": "dropped items are converted to equipment [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "茧之变形", "text": "dropped items are converted to currency based on rarity [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "狼群首领", "text": "monster drop additional unique items [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "潜猎者之饥渴", "text": "你无法提高物品稀有度", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "猎物之嗅", "text": "always take critical strikes [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "责难", "level": 1, "name": "掠食者之牙", "text": "always crit [1]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "所有伤害造成感电", "text": "你的击中始终具有感电效果 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 12, "name": "所有伤害造成感电", "text": "你的击中始终具有感电效果 / 击中造成的所有伤害作用于感电几率", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "减速抗性", "text": "自身受到的异常状态的减速强度总降 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 7, "name": "减速抗性", "text": "自身受到的异常状态的减速强度总降 50%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "晕眩", "text": "晕眩积蓄值提高 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 后缀", "level": 1, "name": "晕眩", "text": "晕眩积蓄值提高 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "狼王魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "长牙魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "双子魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "双子魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "双子魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "三鼠魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "齿鲨魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "双猴魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "猴掌魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "死羽魔符", "text": "伤害提高 20% / 角色体型提高 20% / 承受伤害降低 20%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "断螈魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "幻爪魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "亡爪魔符", "text": "获得等同于35%物理伤害的额外冰霜伤害 / 10% 额外物理伤害减免", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "潜能魔符", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "咒箍魔符", "text": "击中时使目标中毒 / monsters only old bad add % of total maximum life to base maximum energy shield [10]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "皇骨魔符", "text": "移动速度提高 35% / 获得等同于35%物理伤害的额外火焰伤害", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "魔符", "level": 1, "name": "三手魔符", "text": "获得等同于30%物理伤害的额外1个随机元素伤害 / 有 50% 的几率造成冻结状态 / 闪电伤害击中时有 50% 的几率使敌人受到感电效果影响 / base chance to ignite % [50]", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}

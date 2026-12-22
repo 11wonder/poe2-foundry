@@ -2,6 +2,27 @@
 
 本文档记录 **P2F（PoE2 Foundry）** 的每次功能迭代与数据更新。
 
+## [0.2.6] - 2026-12-22
+
+**终局百科大扩展（Boss / 怪物词缀 / 怪物成长属性 / 灵体 / 异界天赋 / 催化剂 / 镶嵌物）**：一次性补齐 7 组中英双语终局离线数据库、对应 AI / MCP 工具与 Web 工作台交互式图鉴面板，并新增多份编年史抓取脚本。
+
+### 新增数据与工具（中英双语同步）
+- **7 组新增离线数据库与抓取脚本**：
+  - **终局 Boss（`output/bosses/`、`scrape_poe2db_bosses.py`）**：中/英各 **24** 位终局 Boss 数据与 Markdown 索引。
+  - **怪物词缀与属性成长（`output/monsters/`、`scrape_poe2db_monster_mods.py`）**：中/英各 **591** 条怪物词缀 + **100** 级怪物基础属性成长表（`poe2_monster_stats.jsonl`）。
+  - **灵体库（`output/monsters/poe2_spectres.jsonl`）**：中/英各 **262** 种可召唤灵体数据。
+  - **异界天赋树（`output/atlas/`）**：中文 **273** / 英文 **274** 个异界天赋节点。
+  - **催化剂（`output/crafting/poe2_catalysts.jsonl`）**：中/英各 **26** 种饰品催化剂。
+  - **进阶奇术与 P1 扩展抓取器**：新增 `scrape_poe2db_advanced_thaumaturgy.py` 与 `scrape_poe2db_p1_pack.py`；补充新技能图标（`Feasting_Blade.webp`、`Reflection.webp`）并更新暗金图鉴。
+- **7 个新增 AI & MCP 检索工具（`agent_demo.py` / `multi_agent.py` / `mcp_server.py`）**：
+  - 新增 `search_bosses`、`search_monster_mods`、`get_monster_stats`、`search_spectres`、`search_atlas_passives`、`search_catalysts`、`search_socketables`，单 Agent、多专家协作与本地 MCP Server 全面支持；同步更新 `output/custom_logic.md` 与 `output/custom_logic.en.md` 引导。
+- **Web 图鉴工作台升级（`web_ui.py` / `web_ui.html`）**：
+  - 后端新增对应查询路由，前端图鉴新增终局 Boss、怪物词缀、灵体、异界天赋、催化剂等交互式浏览与检索面板，支持中英双语切换。
+
+### 验证
+- `python3 data_health.py --quiet`：**0 error / 1 warn**
+- `python3 -m unittest discover -s tests -t .`：**212 / 212 全部通过**（含 `tests/test_mcp_server.py`、`tests/test_tools.py`、`tests/test_dispatch_settings.py` 新增回归覆盖）
+
 ## [0.2.5] - 2026-12-21
 
 **天赋树全 12 职业独立切换与职业专属出门天赋覆盖（`overridePairs` / `skillOverrides`）**：修复共享同一出生点的职业（如暗影刺客 vs 僧侣、女巫 vs 女术者、战士 vs 野蛮人、游侠 vs 女猎手、决斗者 vs 佣兵、德鲁伊 vs 圣堂武僧）出门区域天赋差异未区分的问题，中英文前端画布与 AI 查库全面同步生效。

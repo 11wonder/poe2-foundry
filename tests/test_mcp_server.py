@@ -75,6 +75,78 @@ class McpServerTests(unittest.TestCase):
         self.assertGreaterEqual(data["matched_count"], 1)
         self.assertEqual(len(data["items"][0]["affinity_mods"]), 97)
 
+        r3 = self.srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 51,
+            "method": "tools/call",
+            "params": {"name": "search_uniques", "arguments": {"keywords": ["库勒马克之握"]}},
+        })
+        self.assertFalse(r3["result"]["isError"])
+        data3 = json.loads(r3["result"]["content"][0]["text"])
+        self.assertGreaterEqual(data3["matched_count"], 1)
+        self.assertEqual(len(data3["items"][0]["exclusive_mods"]), 92)
+
+        r4 = self.srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 52,
+            "method": "tools/call",
+            "params": {"name": "search_monster_mods", "arguments": {"keywords": ["额外投射物"]}},
+        })
+        self.assertFalse(r4["result"]["isError"])
+        data4 = json.loads(r4["result"]["content"][0]["text"])
+        self.assertGreaterEqual(data4["matched_count"], 1)
+        self.assertIn("罪恶枷锁 后缀", data4["types"])
+
+        r5 = self.srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 53,
+            "method": "tools/call",
+            "params": {"name": "search_bosses", "arguments": {"keywords": ["抗衡黑暗"]}},
+        })
+        self.assertFalse(r5["result"]["isError"])
+        data5 = json.loads(r5["result"]["content"][0]["text"])
+        self.assertGreaterEqual(data5["matched_count"], 1)
+        self.assertIn("扎洛卡", data5["items"][0]["name"])
+
+        r6 = self.srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 54,
+            "method": "tools/call",
+            "params": {"name": "search_socketables", "arguments": {"keywords": ["巨熊雕像"]}},
+        })
+        self.assertFalse(r6["result"]["isError"])
+        data6 = json.loads(r6["result"]["content"][0]["text"])
+        self.assertGreaterEqual(data6["matched_count"], 1)
+
+        r7 = self.srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 55,
+            "method": "tools/call",
+            "params": {"name": "get_skill_detail", "arguments": {"slug": "Archmage"}},
+        })
+        self.assertFalse(r7["result"]["isError"])
+        data7 = json.loads(r7["result"]["content"][0]["text"])
+        self.assertTrue(data7.get("secondary_quality_mods"))
+
+        tool_names = [t["function"]["name"] for t in agent_demo.TOOLS]
+        self.assertEqual(len(tool_names), len(set(tool_names)), "TOOLS 中存在重复工具名")
+
+        for tid, tname, targs in [
+            (56, "search_atlas_passives", {"keywords": ["驱灵"]}),
+            (57, "get_monster_stats", {"level": 82}),
+            (58, "search_spectres", {"only_tame": True}),
+            (59, "search_catalysts", {"keywords": ["生命"]}),
+        ]:
+            rr = self.srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": tid,
+                "method": "tools/call",
+                "params": {"name": tname, "arguments": targs},
+            })
+            self.assertFalse(rr["result"]["isError"], f"{tname} failed")
+            dd = json.loads(rr["result"]["content"][0]["text"])
+            self.assertGreaterEqual(dd["matched_count"], 1, f"{tname} returned 0")
+
     def test_tools_call_unknown_tool_returns_is_error(self):
         resp = self.srv.handle_request({
             "jsonrpc": "2.0",
