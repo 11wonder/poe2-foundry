@@ -523,6 +523,7 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     rs = load_runtime_settings()
     max_tokens = rs.get('max_output_tokens') or None
     auth_mode = (body.get('auth_mode') or '').strip()
+    protocol = (body.get('vision_protocol') or 'openai-chat').strip().lower()
     if auth_mode == 'chatgpt_oauth':
         from chatgpt_oauth import SIWC_SENTINEL
         if body.get('api_key') != SIWC_SENTINEL:

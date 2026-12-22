@@ -4,7 +4,7 @@ from agent_demo import estimate_messages_tokens
 from chatgpt_oauth import convert_chat_messages_to_responses_input
 from multi_agent import _message_text, _text_with_images, local_route_query
 from unittest.mock import patch
-from web_ui import parse_vision_request_live, validate_chat_images
+from web_ui import normalize_vision_result, parse_vision_request_live, validate_chat_images
 
 
 class ImageChatTests(unittest.TestCase):
