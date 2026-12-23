@@ -447,6 +447,165 @@ def _accepts_gzip(accept_encoding: str) -> bool:
     return False
 
 
+def validate_chat_images(messages):
+    import base64
+    if not isinstance(messages, list):
+        raise ValueError('Invalid messages')
+    total = 0
+    for msg in messages:
+        if not isinstance(msg, dict):
+            raise ValueError('Invalid message')
+        parts = msg.get('content')
+        if not isinstance(parts, list):
+            continue
+        images = 0
+        for part in parts:
+            if not isinstance(part, dict):
+                raise ValueError('Invalid content')
+            if part.get('type') == 'text' and isinstance(part.get('text'), str):
+                continue
+            obj = part.get('image_url')
+            url = obj.get('url') if isinstance(obj, dict) else None
+            if part.get('type') != 'image_url' or msg.get('role') != 'user' or not isinstance(url, str):
+                raise ValueError('Invalid image content')
+            mime, _, data = url.partition(',')
+            if mime not in ('data:image/jpeg;base64','data:image/png;base64','data:image/webp;base64') or not data:
+                raise ValueError('只支持本地图片 / PNG, JPEG or WebP only')
+            size = len(base64.b64decode(data, validate=True))
+            images += 1
+            total += size
+            if images > 3 or size > 5*1024*1024 or total > 12*1024*1024:
+                raise ValueError('图片超限 / Image limit: 3 per message, 5 MiB each, 12 MiB total')
+
+
+def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
+    """Run a dedicated vision-only chat completion and return reviewable text."""
+    messages = body.get('messages')
+    if not isinstance(messages, list) or not messages:
+        raise ValueError('Missing messages')
+    validate_chat_images(messages)
+    vision_model = (body.get('vision_model') or '').strip()
+    model = vision_model or (body.get('model') or '').strip() or os.environ.get('MODEL', 'deepseek-chat')
+    api_key = (body.get('api_key') or '').strip() or os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
+    base_url = (body.get('base_url') or '').strip() or os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
+    prompt = (
+        'Analyze each supplied image independently. First classify image_type as equipment, character_stats, skills, passive_tree, inventory, other, or unknown. Only equipment images may have affixes. For equipment images, the per-image text field contains only item name, base, level, requirements and granted-skill summary; never repeat modifier lines there. Put every visible modifier in affixes. Non-equipment images use a complete readable transcription in text and affixes: []. Classify equipment view_mode as compact or detailed. Return ONLY JSON: {"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"equipment heading only, otherwise full transcription","affixes":[{"text":"visible line","section":"fixed|prefix|suffix|unknown","section_label":"exact left label or unknown","right_label":"exact raw label or unknown","raw_marker":"exact marker or empty","observed_color":"exact color or unknown","source":"exact source marker or unknown","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"combined transcription; equipment modifiers appear only once","warnings":[]}. Copy labels character-for-character and never infer them from game knowledge. Do not call tools.'
+        if lang == 'en' else
+        '分别分析每张图片。先判断 image_type：equipment（装备）、character_stats（属性面板）、skills（技能面板）、passive_tree（天赋树）、inventory（背包）、other 或 unknown。只有 equipment 才允许有 affixes。装备图的单图 text 只写名称、底材、等级、需求和装备赋予技能，不能重复词缀；每条词缀放在 affixes。非装备图的 text 才是完整转录，affixes 必须为空。只返回 JSON：{"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"装备概要（不含词缀）或非装备图完整转录","affixes":[{"text":"可见词缀","section":"fixed|prefix|suffix|unknown","section_label":"左侧原始分区标签","right_label":"右侧原始标签，逐字保留","raw_marker":"原始标记","observed_color":"原始颜色","source":"原始来源","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"合并转录；装备词缀只出现一次","warnings":[]}。普通简介图看不到的分区和 T 阶写 unknown；不能猜测。不得调用工具。'
+    )
+    content = [{'type': 'text', 'text': prompt}]
+    for message in messages:
+        if message.get('role') == 'user':
+            parts = message.get('content')
+            if isinstance(parts, list):
+                content.extend(part for part in parts if isinstance(part, dict) and part.get('type') == 'image_url')
+    if not any(p.get('type') == 'image_url' for p in content):
+        raise ValueError('No images supplied')
+    rs = load_runtime_settings()
+    max_tokens = rs.get('max_output_tokens') or None
+    auth_mode = (body.get('auth_mode') or '').strip()
+    from vision_protocols import VisionRequest, extract_text, send_vision
+    protocol = body.get('vision_protocol') or 'openai-chat'
+    if not body.get('api_key') and base_url.rstrip('/') != os.environ.get('BASE_URL', 'https://api.deepseek.com/v1').rstrip('/'):
+        raise ValueError('Supply the key for the selected provider')
+    if len(content) > 4:
+        raise ValueError('Maximum 3 images per request')
+    if auth_mode == 'chatgpt_oauth':
+        from chatgpt_oauth import SIWC_SENTINEL
+        if body.get('api_key') != SIWC_SENTINEL:
+            raise ValueError('Vision parsing through ChatGPT OAuth is not supported; choose a vision-capable API-key provider.')
+        if protocol not in ('openai-chat', 'openai-responses'):
+            raise ValueError('ChatGPT OAuth uses OpenAI Responses only.')
+        response = call_chat_api(base_url, SIWC_SENTINEL, model, [{'role':'user','content':content}], tools=None,
+                                 temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
+    else:
+        if not api_key:
+            raise ValueError('Select a provider and enter its API key in Models & API settings.')
+        if protocol != 'openai-chat':
+            request = VisionRequest(prompt, tuple(x['image_url']['url'] for x in content[1:]), model, max_tokens=max_tokens)
+            response = send_vision(protocol, request, base_url, api_key, rs['request_timeout_sec'])
+        else:
+            response = call_chat_api(base_url, api_key, model, [{'role':'user','content':content}], tools=None,
+                                     temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
+    text = extract_text('openai-chat' if auth_mode=='chatgpt_oauth' else protocol, response).strip()
+    if not text:
+        raise RuntimeError('Vision model returned an empty response.')
+    structured = normalize_vision_result(text)
+    return {'analysis': structured['text'], 'structured': structured, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else protocol, 'editable': True}
+
+
+def match_vision_affixes(structured: dict, lang: str = 'zh') -> dict:
+    """Add local mod candidates to equipment rows without changing OCR evidence."""
+    db = get_db(lang)
+    for image in structured.get('images', []) if isinstance(structured, dict) else []:
+        if image.get('image_type') != 'equipment':
+            continue
+        for row in image.get('affixes', []):
+            text = row.get('text', '').strip()
+            if not text:
+                continue
+            try:
+                result = db.search_mods(keywords=[text], limit=5)
+                row['local_candidates'] = result.get('results', result.get('items', []))[:5]
+            except Exception:
+                row['local_candidates'] = []
+    return structured
+
+
+def normalize_vision_result(raw: str) -> dict:
+    candidate = raw.strip()
+    if candidate.startswith('```'):
+        candidate = candidate.split('\n', 1)[1] if '\n' in candidate else candidate
+        candidate = candidate.rsplit('```', 1)[0].strip()
+    try:
+        data = json.loads(candidate)
+    except (json.JSONDecodeError, TypeError):
+        return {'text': raw.strip(), 'affixes': [], 'skills': [], 'warnings': ['模型未返回结构化 JSON；T 阶和颜色未确认。']}
+    if not isinstance(data, dict):
+        return {'text': raw.strip(), 'affixes': [], 'skills': [], 'warnings': ['结构化结果不是对象。']}
+    def clean_row(item):
+        if not isinstance(item, dict) or not isinstance(item.get('text'), str):
+            return None
+        raw_label = item.get('right_label', item.get('tier', 'unknown'))
+        row = {k: item.get(k) for k in ('text', 'section', 'section_label', 'right_label', 'raw_marker', 'observed_color', 'source', 'fixed_value', 'confidence')}
+        row['right_label'] = raw_label if isinstance(raw_label, str) and raw_label else 'unknown'
+        row['raw_marker'] = row['raw_marker'] if isinstance(row['raw_marker'], str) else ''
+        row['observed_color'] = row['observed_color'] if isinstance(row['observed_color'], str) and row['observed_color'] else 'unknown'
+        row['source'] = row['source'] if isinstance(row['source'], str) and row['source'] else 'unknown'
+        row['tier'] = row['right_label'] if row['right_label'].upper().startswith('T') and row['right_label'][1:].isdigit() else None
+        row['fixed_value'] = row['fixed_value'] if isinstance(row['fixed_value'], bool) else None
+        row['confidence'] = row['confidence'] if row['confidence'] in {'high', 'medium', 'low'} else 'low'
+        return row
+    rows = []
+    for item in data.get('affixes', []) if isinstance(data.get('affixes'), list) else []:
+        row = clean_row(item)
+        if row: rows.append(row)
+    raw_images = data.get('images') if isinstance(data.get('images'), list) else [data]
+    images = []
+    for idx, image in enumerate(raw_images):
+        if not isinstance(image, dict):
+            continue
+        image_type = image.get('image_type') if image.get('image_type') in {'equipment','character_stats','skills','passive_tree','inventory','other','unknown'} else ('equipment' if image.get('affixes') else 'unknown')
+        mode = image.get('view_mode') if image.get('view_mode') in {'compact', 'detailed'} else 'unknown'
+        image_rows = []
+        source_rows = image.get('affixes', []) if image_type == 'equipment' else []
+        for row in source_rows:
+            cleaned = clean_row(row)
+            if cleaned: image_rows.append(cleaned)
+        image['index'] = image.get('index', idx)
+        image['image_type'] = image_type
+        image['view_mode'] = mode
+        image['affixes'] = image_rows
+        image['text'] = image.get('text') if isinstance(image.get('text'), str) else ''
+        images.append(image)
+    rows = [row for image in images if image['image_type'] == 'equipment' for row in image.get('affixes', [])]
+    for row in rows:
+        section = row.get('section')
+        row['section'] = section if isinstance(section, str) and section else 'unknown'
+        row['section_label'] = row.get('section_label') if isinstance(row.get('section_label'), str) and row.get('section_label') else 'unknown'
+    return {'view_mode': data.get('view_mode', 'unknown'), 'image_type': data.get('image_type', 'unknown'), 'images': images, 'text': data.get('text') if isinstance(data.get('text'), str) else '\n'.join(x['text'] for x in images if x['text']) or raw.strip(), 'affixes': rows, 'skills': data.get('skills', []) if isinstance(data.get('skills'), list) else [], 'warnings': [x for x in data.get('warnings', []) if isinstance(x, str)][:20]}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # A desktop shortcut launched by pythonw may have no stderr.
@@ -486,6 +645,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if self.path.partition('?')[0] in ('/api/chat', '/api/vision/parse') and length > 18 * 1024 * 1024:
+            raise ValueError('Chat request exceeds 18 MiB')
         raw = self.rfile.read(length) if length > 0 else b"{}"
         return json.loads(raw.decode("utf-8"))
 
@@ -816,6 +977,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.path.partition('?')[0] == '/api/vision/parse':
+            origin = self.headers.get('Origin')
+            allowed = {f'http://{host}:{self.server.server_port}' for host in ('127.0.0.1','localhost')}
+            if (origin and origin not in allowed) or self.headers.get_content_type() != 'application/json':
+                return self._send_json({'error':'Local requests only'}, 403)
         try:
             body = self._read_json()
         except Exception as e:
@@ -827,6 +993,17 @@ class Handler(BaseHTTPRequestHandler):
         req_lang = (body.get("lang") or (query.get("lang", [""])[0] or "")).strip() or None
         db = get_db(req_lang)
         lang = db.lang
+
+        if path_only == "/api/vision/parse":
+            try:
+                result = parse_vision_request_live(body, lang)
+                result['structured'] = match_vision_affixes(result.get('structured') or {}, lang)
+                self._send_json(result)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except Exception:
+                self._send_json({"error": "Check vision protocol, model, permissions and endpoint." if lang == "en" else "请检查视觉协议、模型、权限和服务商地址。"}, 502)
+            return
 
         if path_only == "/api/chat":
             from chatgpt_oauth import SIWC_SENTINEL, is_logged_in
@@ -840,6 +1017,11 @@ class Handler(BaseHTTPRequestHandler):
             fast_model = (body.get("fast_model") or "").strip()
             concise = body.get("concise", True) is not False
             user_messages = body.get("messages") or []
+            try:
+                validate_chat_images(user_messages)
+            except (TypeError, ValueError, AttributeError) as exc:
+                self._send_json({'error': str(exc)}, 400)
+                return
             if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
                 if not is_logged_in():
                     err_msg = (

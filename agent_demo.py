@@ -338,7 +338,11 @@ def estimate_messages_tokens(messages: list) -> int:
     total = 0
     for m in messages or []:
         content = m.get("content") or ""
-        if not isinstance(content, str):
+        if isinstance(content, list):
+            # Estimate vision input separately; base64 characters are not text tokens.
+            total += 1536 * sum(part.get('type') == 'image_url' for part in content if isinstance(part, dict))
+            content = ' '.join(str(p.get('text', '')) for p in content if isinstance(p, dict))
+        elif not isinstance(content, str):
             content = json.dumps(content, ensure_ascii=False)
         total += estimate_tokens(content) + 4  # 每条消息的 role/分隔符开销
     return total

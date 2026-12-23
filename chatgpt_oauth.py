@@ -474,7 +474,19 @@ def convert_chat_messages_to_responses_input(messages: list[dict]) -> tuple[str,
                 instructions_parts.append(content.strip())
             continue
         if role == "user":
-            input_items.append({"role": "user", "content": msg.get("content") or ""})
+            content = msg.get('content') or ''
+            if isinstance(content, list):
+                converted = []
+                for part in content:
+                    if part.get('type') == 'image_url':
+                        image = part['image_url']
+                        converted.append({'type': 'input_image', 'image_url': image['url'], 'detail': image.get('detail', 'auto')})
+                    elif part.get('type') == 'text':
+                        converted.append({'type': 'input_text', 'text': part['text']})
+                    else:
+                        raise ValueError('Unsupported message part')
+                content = converted
+            input_items.append({'role': 'user', 'content': content})
             continue
         if role == "assistant":
             content = msg.get("content")
