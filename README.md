@@ -53,7 +53,10 @@
 
 - **Deterministic Agent Harness — Not Generic RAG**
   - PoE2 theorycrafting demands **100% recall** (never missing a build-enabling unique or modifier), **exact numeric ranking** (Level 20/40 skill multipliers & spell base damage), **graph shortest paths** (BFS passive routing), and **exact crafting roll probabilities** (including mutually exclusive mod families and shared Desecrated + Otherworldly weight pools).
-  - P2F loads the entire structured JSONL/JSON database in memory and exposes **16 deterministic Python tools** with `require_tool_first` guardrails — eliminating PoE1 cross-contamination and number hallucination at the root.
+  - P2F loads the entire structured JSONL/JSON database in memory and exposes **26 deterministic Python tools** with `require_tool_first` guardrails — eliminating PoE1 cross-contamination and number hallucination at the root.
+- **Screenshot Vision Recognition & Opt-in Per-Image Review**
+  - Attach, paste, or drag-and-drop up to 3 PoE2 screenshots (gear tooltips, character stats, skill gems, passive tree) directly into the chat composer.
+  - Runs a single dedicated vision pass (OpenAI Chat Completions, OpenAI Responses / ChatGPT OAuth, or Anthropic Messages) with optional per-image review & local mod candidate matching before forwarding clean text evidence to the build specialists. Supports an optional dedicated Vision Base URL & API Key for text-only primary models like DeepSeek.
 - **Native Bilingual Support (Global `EN / 中` Switching)**
   - Click **`EN`** in the top bar (or open `http://127.0.0.1:8765/?lang=en`) to switch the entire UI, all 9 offline atlas panels, passive tree, AI system prompt, specialist prompts, custom reasoning guide (`output/custom_logic.en.md`), and MCP Server to English **without restarting**.
   - Chinese community slang normalization is automatically bypassed in English mode so standard PoE2 terms are never altered.
@@ -62,11 +65,11 @@
   - **Multi-Specialist Deep Build**: 4 parallel specialists (`Mechanics`, `Skills & Supports`, `Gear & Crafting`, `Passive Tree`) query the local database concurrently and synthesize a conflict-free build plan.
   - Works with **any OpenAI-compatible API** (OpenAI, DeepSeek, Qwen, SiliconFlow, custom proxies, local Ollama) with per-provider isolated API keys, optional **Fast Model** for sub-specialists, plus **official Sign in with ChatGPT (OAuth)** for Plus/Pro subscribers.
 - **Built-in Local MCP Server (Claude Code / Cursor / Codex CLI)**
-  - Expose all 16 deterministic PoE2 offline database tools over standard MCP stdio (JSON-RPC 2.0) with zero dependencies — run `python3 mcp_server.py --lang en` (or set `P2F_LANG=en`) to plug P2F directly into your favorite coding/AI client.
+  - Expose all 26 deterministic PoE2 offline database tools over standard MCP stdio (JSON-RPC 2.0) with zero dependencies — run `python3 mcp_server.py --lang en` (or set `P2F_LANG=en`) to plug P2F directly into your favorite coding/AI client.
 - **Three-Pane Obsidian Foundry Workbench**
-  - **Left Rail**: Multi-conversation history (rename/switch/delete) + Settings Center (Models & API, Search & Agent Limits, Data & Updates).
-  - **Center Pane**: AI chat, live elapsed timer, collapsible tool-call & specialist traces, one-click stop, Concise/Detailed toggle, and auto-linked clickable chips for every mentioned Unique, Skill, Base, and Passive node.
-  - **Right Atlas**: 9 offline modules (`Uniques` / `Modifiers` / `Bases` / `Crafting` / `Skills` / `Passive Tree` / `Ascendancy` / `Anoints` / `Logic`) with hover keyword definitions and Vaal Orb Corrupted Enchantment pools.
+  - **Left Rail**: Multi-conversation history (rename/switch/delete) + Settings Center (Models & API, optional Vision Settings, Search & Agent Limits, Data & Updates).
+  - **Center Pane**: AI chat with screenshot upload, live elapsed timer, collapsible tool-call & specialist traces, one-click stop, Concise/Detailed toggle, and auto-linked clickable chips with full hover tooltips for every mentioned Unique, Skill, Base, and Passive node.
+  - **Right Atlas**: Full offline encyclopedia (`Uniques` with instant hover full-card tooltips / `Modifiers` / `Bases` / `Crafting` / `Skills` / `Passive Tree` / `Ascendancy` / `Anoints` / `Endgame: Monster Mods, Pinnacle Bosses, Socketables, Atlas Passives, Spectres, Monster Stats 1–100, Catalysts, Quest Permanent Rewards, Waystones, Game Constants` / `Logic`).
 - **Zero-Git One-Click Updater & Desktop Shortcut**
   - Automatically checks GitHub Releases for updates and updates in-place while preserving `.env`, `runtime_settings.json`, `unique_tags.json`, `custom_logic.md`, and `custom_logic.en.md`.
   - One-click desktop launcher generator for macOS, Windows, and Linux (`python3 shortcut.py`).
@@ -111,13 +114,15 @@ All English datasets are structured from `poe2db.tw/us/` and the official PoE2 p
 | **Item Modifiers** | `23,539` rows (`81` categories) | Prefix/Suffix/Corrupted/Desecrated/Otherworldly/Essence/Socketable, iLvl, weight, mod family, tags |
 | **Base Item Types** | `1,826` bases (`35` slots) | Sort by physical DPS, Armour, Evasion, ES, Ward, Crit, APS, Block, Spirit, plus implicits & granted skills |
 | **Vaal Corrupted Enchants** | `343` enchants (`31` slots) | Shared Normal/Magic/Rare/Unique Vaal Orb corruption pools per slot |
-| **Crafting Currencies** | `29`+ items & omens | Rarity upgrades, targeted affix manipulation, Desecration bones, and Omens |
-| **Unique Items** | `512` uniques + artwork | Full hover cards, Cultivated/mutated mod pools, and custom user tags |
-| **Skills & Supports** | `1,172` gems + icons | Active/Support/Spirit/Item skills, `1–40` Level Effect tables, Recommended Supports, Supported By |
-| **Passive Skill Tree** | `5,592` nodes / `6,604` edges | True `(x, y)` coordinates, orbits, class/ascendancy starts, anoint-only notables, BFS shortest path |
+| **Crafting Currencies** | `56` items & omens | Rarity upgrades, targeted affix manipulation, Desecration bones, and 27 Crafting Omens |
+| **Unique Items** | `512` uniques + artwork | Full hover cards on list & chat links, Cultivated/mutated mod pools, and custom user tags |
+| **Skills & Supports** | `1,106` gems + icons | Active/Support/Spirit/Item skills, `1–40` Level Effect tables, Recommended Supports, Lineage Support drop sources |
+| **Passive Skill Tree** | `5,592` nodes / `6,604` edges | All 12 individual classes with class-specific start overrides, true `(x, y)` coordinates, BFS shortest path |
 | **Ascendancies** | `27` ascendancies | Portraits, BFS-depth prerequisite trees, and 8-point planning |
 | **Liquid Emotions & Anoints** | `27` emotions / `957` recipes | Full 3-emotion recipes with anoint-only notable markers |
 | **Official Keyword Glossary** | `897` keywords | Instant hover tooltips across item and skill cards |
+| **Endgame Encyclopedia** | `24` bosses / `591` monster mods / `100` monster stat levels / `262` spectres / `274` atlas passives / `26` catalysts | Pinnacle boss drop tables, Bind Spectre / Tame Beast spirit costs, Atlas 1.0 tree, Catalysts |
+| **Quest Rewards, Waystones & Constants** | `80` quest rewards / `162` waystones / `530` game constants | Permanent campaign bonuses (+Res/+Spirit/+Life/+Charms), Waystone mods & resist penalties, core Game Constants & 1–100 XP table |
 
 ---
 

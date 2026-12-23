@@ -465,5 +465,40 @@ class SlangSynonymTests(unittest.TestCase):
             self.assertIn(expected, names, f"{slang} 应命中 {expected}")
 
 
+class V027PackTests(unittest.TestCase):
+    def test_quest_rewards_bilingual(self):
+        db_zh = agent_demo.ModDatabase(lang="zh")
+        db_en = agent_demo.ModDatabase(lang="en")
+        self.assertGreater(len(db_zh.quest_rewards), 50)
+        self.assertEqual(len(db_zh.quest_rewards), len(db_en.quest_rewards))
+        r_zh = db_zh.search_quest_rewards(keywords=["冰霜抗性"])
+        self.assertGreater(r_zh["matched_count"], 0)
+        r_en = db_en.search_quest_rewards(keywords=["Cold Resistance"])
+        self.assertGreater(r_en["matched_count"], 0)
+
+    def test_waystones_bilingual(self):
+        db_zh = agent_demo.ModDatabase(lang="zh")
+        db_en = agent_demo.ModDatabase(lang="en")
+        self.assertGreater(len(db_zh.waystones), 100)
+        self.assertEqual(len(db_zh.waystones), len(db_en.waystones))
+        r_zh = db_zh.search_waystones(keywords=["抗性惩罚"])
+        self.assertGreater(r_zh["matched_count"], 0)
+        r_en = db_en.search_waystones(keywords=["Resistance Penalty"])
+        self.assertGreater(r_en["matched_count"], 0)
+
+    def test_game_constants_bilingual_and_dispatch(self):
+        db_zh = agent_demo.ModDatabase(lang="zh")
+        db_en = agent_demo.ModDatabase(lang="en")
+        self.assertGreater(len(db_zh.game_constants), 400)
+        self.assertEqual(len(db_zh.game_constants), len(db_en.game_constants))
+        r_zh = db_zh.search_game_constants(keywords=["Level 90"])
+        self.assertGreater(r_zh["matched_count"], 0)
+        r_en = db_en.search_game_constants(keywords=["energy_shield"])
+        self.assertGreater(r_en["matched_count"], 0)
+        import json
+        dispatched = json.loads(agent_demo.dispatch_tool(db_zh, "search_game_constants", {"keywords": ["Level 90"], "limit": 5}))
+        self.assertGreater(dispatched["matched_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -78,6 +78,9 @@ def get_data_paths(lang: str = "zh") -> dict[str, Path]:
         "monster_stats": base / "monsters" / "poe2_monster_stats.jsonl",
         "spectres": base / "monsters" / "poe2_spectres.jsonl",
         "catalysts": base / "crafting" / "poe2_catalysts.jsonl",
+        "quest_rewards": base / "quests" / "poe2_quest_rewards.jsonl",
+        "waystones": base / "waystones" / "poe2_waystones.jsonl",
+        "game_constants": base / "constants" / "poe2_game_constants.jsonl",
         "custom_logic": CUSTOM_LOGIC_EN_PATH if lg == "en" else CUSTOM_LOGIC_PATH,
     }
 
@@ -571,6 +574,9 @@ class ModDatabase:
         self.monster_stats = self._load_jsonl(paths["monster_stats"])
         self.spectres = self._load_jsonl(paths["spectres"])
         self.catalysts = self._load_jsonl(paths["catalysts"])
+        self.quest_rewards = self._load_jsonl(paths["quest_rewards"])
+        self.waystones = self._load_jsonl(paths["waystones"])
+        self.game_constants = self._load_jsonl(paths["game_constants"])
 
     @staticmethod
     def _load_jsonl(path: Path) -> list[dict]:
@@ -649,6 +655,9 @@ class ModDatabase:
             "total_monster_stats": len(self.monster_stats),
             "total_spectres": len(self.spectres),
             "total_catalysts": len(self.catalysts),
+            "total_quest_rewards": len(self.quest_rewards),
+            "total_waystones": len(self.waystones),
+            "total_game_constants": len(self.game_constants),
         }
 
     @staticmethod
@@ -1031,6 +1040,106 @@ class ModDatabase:
         for c in self.catalysts:
             if kws:
                 hay = " ".join([c.get("name", ""), c.get("target_tag", ""), c.get("description", "")]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(c)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def search_quest_rewards(
+        self,
+        keywords: list[str] | None = None,
+        category: str | None = None,
+        act: str | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 剧情任务永久奖励（抗性/属性/精魂/生命/咒符栏/专精之书天赋点）与章节任务奖励。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        cat_f = (category or "").strip().lower()
+        act_f = (act or "").strip().lower()
+        matched = []
+        for q in self.quest_rewards:
+            if cat_f and cat_f not in (q.get("category") or "").lower():
+                continue
+            if act_f and act_f not in (q.get("act") or "").lower():
+                continue
+            if kws:
+                hay = " ".join([
+                    q.get("name", ""),
+                    q.get("category", ""),
+                    q.get("act", ""),
+                    " ".join(q.get("rewards") or []),
+                    q.get("location", ""),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(q)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def search_waystones(
+        self,
+        keywords: list[str] | None = None,
+        section: str | None = None,
+        affix_type: str | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 引路石（Waystones）终局地图词缀、渎灵词缀、区域抗性惩罚、地图装置配方与阶数重置表。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        sec_f = (section or "").strip().lower()
+        af_f = (affix_type or "").strip().lower()
+        matched = []
+        for w in self.waystones:
+            if sec_f and sec_f not in (w.get("section") or "").lower():
+                continue
+            if af_f and af_f not in (w.get("affix_type") or "").lower():
+                continue
+            if kws:
+                hay = " ".join([
+                    w.get("section", ""),
+                    w.get("name", ""),
+                    w.get("affix_type", ""),
+                    str(w.get("level", "")),
+                    w.get("text", ""),
+                ]).lower()
+                if not all(k in hay for k in kws):
+                    continue
+            matched.append(w)
+        total = len(matched)
+        return {
+            "matched_count": total,
+            "truncated": total > limit,
+            "items": matched[:limit],
+        }
+
+    def search_game_constants(
+        self,
+        keywords: list[str] | None = None,
+        category: str | None = None,
+        limit: int = 40,
+    ) -> dict:
+        """检索 PoE2 游戏基础公式常数（抗性上限、暴击倍率、异常阈值、角色/怪物默认属性、1-100 升级经验、宝石等级与插槽表）。"""
+        kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        cat_f = (category or "").strip().lower()
+        matched = []
+        for c in self.game_constants:
+            if cat_f and cat_f not in (c.get("category") or "").lower():
+                continue
+            if kws:
+                hay = " ".join([
+                    c.get("category", ""),
+                    c.get("group", ""),
+                    c.get("code", ""),
+                    str(c.get("value", "")),
+                ]).lower()
                 if not all(k in hay for k in kws):
                     continue
             matched.append(c)
@@ -2667,6 +2776,80 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "search_quest_rewards",
+            "description": "查询 PoE2 剧情任务永久奖励（全章节永久+抗性、+精魂、+生命上限、+咒符栏、+异常/晕眩阈值、专精之书天赋点）与各章任务奖励汇总。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表，如 ['抗性']、['精魂']、['生命']、['咒符']、['专精之书']",
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "可选分类筛选：'永久奖励'/'Permanent Bonus' 或 '章节任务奖励'/'Act Quest Reward'",
+                    },
+                    "act": {
+                        "type": "string",
+                        "description": "可选章节筛选，如 'Act 1'、'Act 2'、'Act 3'",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_waystones",
+            "description": "查询 PoE2 引路石（Waystones）终局地图词缀、渎灵引路石词缀、区域等级抗性惩罚、地图装置配方与地图阶数重置表。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "关键词列表，如 ['抗性惩罚']、['深渊']、['稀有度']、['经验']、['圣物宝库']",
+                    },
+                    "section": {
+                        "type": "string",
+                        "description": "可选板块筛选：'引路石词缀'、'渎灵引路石词缀'、'区域等级抗性惩罚'、'地图装置配方'、'引路石阶数与重置'",
+                    },
+                    "affix_type": {
+                        "type": "string",
+                        "description": "可选前后缀筛选：'前缀'/'后缀' 或 'Prefix'/'Suffix'",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_game_constants",
+            "description": "查询 PoE2 游戏基础公式常数（抗性上限、暴击倍率、格挡/闪避/护盾回复常数、角色/怪物默认属性、1–100 级升级经验表、技能宝石需求等级与默认辅助孔数表）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "常数代码或关键词，如 ['resist']、['crit']、['energy_shield']、['Level 90']、['技能等级 20']",
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "可选分类筛选：'核心游戏常数'/'GameConstants'、'怪物默认属性'/'MonsterDefault'、'角色默认属性'/'CharacterDefault'、'升级经验表'/'ExperienceLevels'、'宝石等级与插槽'/'TierLevel'",
+                    },
+                    "limit": {"type": "integer", "description": "返回条数上限，默认 40"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_crafting",
             "description": "查询 PoE2 常规做装工艺物品（共 55 件：提升稀有度通货、强化/移除词缀通货、亵渎骨头以及 27 种做装预兆如左旋/右旋/同质化/消减/强效剥离预兆等），用于设计精准做装步骤。",
             "parameters": {
@@ -2837,6 +3020,9 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "get_monster_stats": "Look up PoE2 1-100 base Monster Stats (damage, evasion, accuracy, life, armour, xp, minion life/damage).",
         "search_spectres": "Search PoE2 Bind Spectre / Tame Beast monster catalog with damage%, life%, and Spirit cost.",
         "search_catalysts": "Search all 26 PoE2 Catalysts and the ring/amulet modifier tags they enhance.",
+        "search_quest_rewards": "Search PoE2 campaign permanent bonuses (resistance, spirit, max life, charm slots, stun/ailment threshold, passive points) and act quest rewards.",
+        "search_waystones": "Search PoE2 Waystone endgame map modifiers, Desecrated waystone mods, area level resistance penalties, map device recipes, and tier progression.",
+        "search_game_constants": "Search PoE2 core Game Constants (resist caps, crit, ES recharge, character/monster defaults, 1-100 XP table, and gem tier/socket progression).",
         "search_crafting": "Search PoE2 Crafting currencies, Omens, and Desecration bones by keywords or category.",
         "search_keywords": "Look up official PoE2 game mechanic keyword definitions (e.g., Withered, Exposure, Presence, Surrounded, Blind, Energy Shield).",
     }
@@ -2975,6 +3161,12 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         res = db.search_spectres(**args)
     elif name == "search_catalysts":
         res = db.search_catalysts(**args)
+    elif name == "search_quest_rewards":
+        res = db.search_quest_rewards(**args)
+    elif name == "search_waystones":
+        res = db.search_waystones(**args)
+    elif name == "search_game_constants":
+        res = db.search_game_constants(**args)
     elif name == "search_crafting":
         res = db.search_crafting(**args)
         compact_c = []

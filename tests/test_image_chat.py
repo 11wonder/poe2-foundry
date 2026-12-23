@@ -98,3 +98,74 @@ class ImageChatTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'ChatGPT OAuth'):
                 parse_vision_request_live(body,'zh')
             called.assert_not_called()
+
+    def test_dedicated_vision_endpoint_and_key_isolation(self):
+        image = {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,AA=='}}
+        body = {
+            'base_url': 'https://api.deepseek.com/v1',
+            'api_key': 'deepseek-secret',
+            'model': 'deepseek-chat',
+            'vision_base_url': 'https://vision.example.invalid/v1',
+            'vision_api_key': 'vision-secret',
+            'vision_model': 'gpt-4o-mini',
+            'messages': [{'role': 'user', 'content': [image]}],
+        }
+        captured = []
+        with patch('web_ui.load_runtime_settings', return_value={'max_output_tokens': 1000, 'request_timeout_sec': 10}), patch('web_ui.call_chat_api', side_effect=lambda *a, **k: (captured.append((a, k)) or {'choices': [{'message': {'content': 'ok'}}]})):
+            result = parse_vision_request_live(body, 'zh')
+        self.assertEqual(captured[0][0][0], 'https://vision.example.invalid/v1')
+        self.assertEqual(captured[0][0][1], 'vision-secret')
+        self.assertEqual(captured[0][0][2], 'gpt-4o-mini')
+        self.assertEqual(result['provider'], 'openai-chat')
+
+        # Custom vision_base_url without vision_api_key must NOT leak main api_key
+        body_no_key = {**body, 'vision_api_key': ''}
+        with patch('web_ui.load_runtime_settings', return_value={'max_output_tokens': 1000, 'request_timeout_sec': 10}), patch('web_ui.call_chat_api') as called:
+            with self.assertRaises(ValueError):
+                parse_vision_request_live(body_no_key, 'en')
+            called.assert_not_called()
+
+    def test_match_vision_affixes_strips_rolled_numbers(self):
+        from web_ui import _extract_affix_keywords, match_vision_affixes
+        self.assertEqual(_extract_affix_keywords('+68 生命上限'), ['生命上限'])
+        self.assertEqual(_extract_affix_keywords('+38% to Fire Resistance'), ['Fire', 'Resistance'])
+        structured_zh = {
+            'images': [{
+                'index': 0,
+                'image_type': 'equipment',
+                'affixes': [{'text': '+68 生命上限'}],
+            }]
+        }
+        matched_zh = match_vision_affixes(structured_zh, 'zh')
+        cands_zh = matched_zh['images'][0]['affixes'][0].get('local_candidates', [])
+        self.assertTrue(len(cands_zh) > 0, 'Expected rolled ZH affix to match local mod templates')
+
+        structured_en = {
+            'images': [{
+                'index': 0,
+                'image_type': 'equipment',
+                'affixes': [{'text': '+38% to Fire Resistance'}],
+            }]
+        }
+        matched_en = match_vision_affixes(structured_en, 'en')
+        cands_en = matched_en['images'][0]['affixes'][0].get('local_candidates', [])
+        self.assertTrue(len(cands_en) > 0, 'Expected rolled EN affix to match local mod templates')
+
+    def test_format_vision_error_surfaces_http_detail(self):
+        import io
+        import urllib.error
+        from web_ui import _format_vision_error
+        err = urllib.error.HTTPError(
+            'https://api.example.invalid/v1/chat/completions',
+            400,
+            'Bad Request',
+            hdrs={},
+            fp=io.BytesIO(b'{"error":{"message":"Model does not support images"}}'),
+        )
+        status, msg = _format_vision_error(err, 'zh')
+        self.assertEqual(status, 502)
+        self.assertIn('HTTP 400', msg)
+        self.assertIn('Model does not support images', msg)
+        status_to, msg_to = _format_vision_error(TimeoutError('timed out'), 'en')
+        self.assertEqual(status_to, 504)
+        self.assertIn('timed out', msg_to)

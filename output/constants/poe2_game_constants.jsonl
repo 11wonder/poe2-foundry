@@ -1,0 +1,530 @@
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "ExpectedNumberOfMonsters", "value": "40", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "SpawnRateExponentVsMonsterCount", "value": "0.75", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "ShaderMaxPercentageOfKills", "value": "90", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterFirstReviveLessXP", "value": "40", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterFirstReviveLessIIQ", "value": "40", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterFirstReviveLessPoints", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterFirstReviveLessBeyondPortalChance", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterRepeatReviveLessXP", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterRepeatReviveLessIIQ", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterRepeatReviveLessPoints", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "RitualConstants", "code": "MonsterRepeatReviveLessBeyondPortalChance", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "NPCExperienceGainBase", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "NPCExperienceGainGrowth", "value": "1.06", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "NPCExperienceGainExtraGrowthMaps", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "NPCExperienceGainMultiplierBlueprints", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "NPCExperienceGainMultiplierNonOwner", "value": "0.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistConstants", "code": "ObjectiveAdditionalSellPricePerJobLevel", "value": "0.1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistTravelAndGangCostScaling", "value": "0.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistContractCostVSItemLevelScaling", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistContractCostVSJobRankScaling", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistBlueprintCostVSItemLevelScaling", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistBlueprintCostVSJobRankScaling", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistBlueprintRevealCostVSItemLevelScaling", "value": "0.1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "HeistValueScaling", "code": "HeistBlueprintRevealCostVSNumRevealsScaling", "value": "0.02", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterAccuracyBase", "value": "28", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterAccuracyIncremental", "value": "280", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterAccuracyImprovement", "value": "2.6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterArmourBase", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterArmourIncremental", "value": "1.75", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterArmourStrengthRatioMultiplier", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterArmourImprovement", "value": "4.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterEvasionBase", "value": "18", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterEvasionIncremental", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterEvasionDexterityRatioMultiplier", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterEvasionImprovement", "value": "0.75", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OldLeechModsEffectiveness", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AscendancyRespecCost", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SkillDamageBaseEffectiveness", "value": "3.885209", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SkillDamageIncrementalEffectiveness", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MaxHideoutDoodads", "value": "750", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PassiveTreeJewelDistanceMultiplier", "value": "0.84", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyQuantityBonusPerAdditionalPlayer", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyQuantityBonusPerAdditionalPlayerTencent", "value": "0.16", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyQuantityBonusPerAdditionalPlayerHardMode", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyRarityBonusPerAdditionalPlayer", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyRarityBonusPerAdditionalPlayerTencent", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyRarityBonusPerAdditionalPlayerHardMode", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PartyUniqueBonusPerAdditionalPlayer", "value": "0.3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LightStunMinimumChance", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LightStunRatioScale", "value": "58", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LightStunMinimumChancePlayer", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LightStunRatioScalePlayer", "value": "44", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunDamageScale", "value": "0.58", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunThresholdModifier", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunModifierDuration", "value": "16.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunDamageScalePlayer", "value": "0.65", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunThresholdModifierPlayer", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeavyStunModifierDurationPlayer", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeDamageScale", "value": "2.1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeDamageScalePlayer", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeDuration", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeDurationPlayer", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeThresholdModifier", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FreezeModifierDuration", "value": "14", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrocuteDamageScale", "value": "1.7", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrocuteDuration", "value": "5000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrocuteDurationPlayer", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrocuteThresholdModifier", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrocuteModifierDuration", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PinDamageScale", "value": "4.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PinDuration", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PinDurationPlayer", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PinThresholdModifier", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PinModifierDuration", "value": "13", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MonsterIntRatioCovertLifeToEnergyShield", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ShockChanceMultiplier", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "IgniteChanceMultiplier", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MiscAilmentChanceMultiplier", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AilmentChanceExponent", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseShockMagnitude", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ChillEffectMultiplier", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ChillMaxEffect", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DrenchedShockChanceMultiplier", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DrenchedFreezeBuildupMultiplier", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SellPriceMultiplier", "value": "0.11", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MobilePriceMultiplier", "value": "0.25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "UnidentifiedMagicMultiplier", "value": "1.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "UnidentifiedRareMultiplier", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "IdentifiedMagicMultiplier", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "IdentifiedRareMultiplier", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AtlasPassiveRespecCost", "value": "5000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "EndgameStartLevel", "value": "65", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BleedingHitDamagePercentPerMinute", "value": "1800", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "IgniteHitDamagePercentPerMinute", "value": "1200", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PoisonHitDamagePercentPerMinute", "value": "1200", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "JaggedGroundMagnitude", "value": "-40", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseBleedingDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseBleedingDurationPlayer", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseChillDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseChillDurationPlayer", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseShockDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseShockDurationPlayer", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BasePoisonDuration", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseIgniteDuration", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseBloodstainedAfterBleedingDuration", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BloodstainedMultiplierWhenMovingOrBleedingAggravated", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "UnholyMightBaseMagnitude", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ImpalePercentage", "value": "0.3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ImpaleMaximumStacks", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseImpaleAOERadius", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PoisonImpaleAoEDamagePercentage", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SpectralImpaleAoEDamagePercentage", "value": "0.6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrifiedImpaleAoEDamagePercentage", "value": "0.4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ElectrifiedImpaleAOEMoreElectrocutionBuildup", "value": "800", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PlayerAilmentThresholdLifeFactor", "value": "0.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseShieldRegenCooldownTimeMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CullingStrikeNormalThreshold", "value": "35", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CullingStrikeMagicThreshold", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CullingStrikeRareThreshold", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CullingStrikeUniqueThreshold", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpeningStrikeNormalThreshold", "value": "35", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpeningStrikeMagicThreshold", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpeningStrikeRareThreshold", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpeningStrikeUniqueThreshold", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseRequiredEnemiesToBeConsideredSurrounded", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "NumPetrifiedStacksToPetrify", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DefaultMaxEvadeChancePercent", "value": "95", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BasePercentDamageDeflected", "value": "40", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "InfusionRemnantBaseDuration", "value": "12000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseFlammabilityDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseFlammabilityDurationPlayer", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "IgniteNonHitFlammabilityModifier", "value": "0.8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "GiganticMagnitude", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "NonHitFlammabilityPermyriadThresholdToIgnite", "value": "5000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ShapeshiftVisualsDurationPlayer", "value": "1.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ShapeshiftRevertingAnimationDurationPlayer", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BriarpatchDurationSpeedWhenWet", "value": "-50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BriarpatchDamageTickSpeedWhenWet", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "KeystoneAlternateESRecoveryPhysicalDamagePercentageRecoupedAsES", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumRage", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseRageLossPerMinute", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseRageLossDelayMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CoatingBaseDurationMs", "value": "20000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumCoatings", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "WindBladePercentage", "value": "0.2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "WindBladeMaximumStacks", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "WindBladeBaseDurationMs", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "WindBladeHitFrequencyMs", "value": "130", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "WindBladeConsumedHitFrequencyMs", "value": "110", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ChronomancerDelayedSelfDamageDelayMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SpellEchoCascadeDelayMs", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseWardRegenerationPercentPerMinute", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DefaultLowStatusThresholdPercent", "value": "35", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ReadiedStancePreBufferTimeMs", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ReadiedStancePostBufferTimeMs", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "EffectiveMaxDamageForLeech", "value": "40000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "RitualOfferedTributeRequirement", "value": "30000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "RitualOfferedTributeRequirementQuest", "value": "10000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumInfusionCount", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseInfusionDurationMs", "value": "20000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SupportGemGoldPrice", "value": "228", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LineageSupportGemGoldPrice", "value": "9091", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DivinityInherentRegenPercentPerMinute", "value": "800", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpenWeaknessHealthPercentage", "value": "45", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ExpeditionMonsterModRuneOpulentMoreIIROfRuneMods", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ExpeditionMonsterModRuneOpulentPowerMoreIIROfRuneMods", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "KnockbackMomentumSizeFactorNumerator", "value": "22", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "KnockbackMomentumSizeFactorDenominator", "value": "14", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "RupturedBleedingDurationMS", "value": "99", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FragileRegrowthPercentLifeRecoveryOverTimePerStackLost", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FragileRegrowthPercentManaRecoveryOverTimePerStackLost", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "JaggedGroundBaseDurationMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SunderedArmourIncreasedPhysicalDamageTaken", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad", "value": "3000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "VampiricStrikePhysicalDamagePlusPercentFinal", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AncestralBoostDamagePlusPercentFinal", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AncestralBoostAreaPlusPercent", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PurifiedCorpseExplodeLifePercent", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthMonsterDetectionRadius", "value": "45", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthBlindedMonsterDetectionRadius", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthUniqueMonsterDetectionRadius", "value": "120", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthMonsterAlternateBehaviourDetectionRadius", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthMonsterDetectionRadiusBaseHeight", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthMonsterDetectionRadiusHeightVariationCap", "value": "150", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthBaseDetectionTimeMs", "value": "1250", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthDetectionMaximumSpeed", "value": "60", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthDetectionGracePeriodTime", "value": "0.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HighAlertEnemiesOnStealthBrokenRadius", "value": "80", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HighAlertOnStealthBrokenDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HighAlertOnStealthDetectionRadiusPluspercent", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HighAlertOnStealthAmbleChancePluspercent", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StealthUseFlatFadeDuration", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MoreArmourAndEvasionPerValour", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ValourDurationSec", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "TrapBaseArmingTimeMs", "value": "400", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "TrapBaseExpirationDurationMs", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "TrapBaseDetectionRadius", "value": "16", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "TrapBaseLimit", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LinkSkillMaxLinks", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FortifiedDurationAfterBeingHitMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FortifiedLostRecentlyDurationMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseBrokenArmourDurationMs", "value": "15000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BasePlayerBrokenArmourDurationMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseShadeLifetimeMs", "value": "6000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumNumberOfShadesLimit", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LunarisBoostPhysicalDamagePercentToConvertToCold", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LunarisBoostFreezeBuildupPluspercent", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LunarisBoostFreezeConsumptionsPlus", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "LunarisBoostAllDamagePercentToGainAsCold", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HolyflameBoostPhysicalDamagePercentToConvertToFire", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HolyflameBoostConsecratedGroundBaseDurationMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HolyflameBoostConsecratedGroundRadius", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HolyflameBoostIgniteAlsoAppliesDamageTakenPluspercent", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MeleeSplashAreaPluspercentFinalPerReckoningConsumed", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumDarkness", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseDarknessDecayDelayMs", "value": "30000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseDarknessLossPerMinute", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMoreDamagePerDarkness", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MaximumDarknessPerSecondFromImpale", "value": "5000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseDarknessFromRemnants", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ForgedInFlameSlamsAllDamagePercentToGainAsFire", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CoveredInAshFlammabilityOnSelfToApply", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseOrdnanceDurationMs", "value": "20000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FarShadeSpawnDistanceMin", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FarShadeSpawnDistanceMax", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SnareIncreasedMeleeDamageTaken", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ParryBaseDamageTakenPluspercentFinalMagnitude", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ParryBaseDurationMS", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FragileRegrowthMaxBaseStacks", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HeadhunterSpecialCorruptionModBuffDurationMs", "value": "20000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OverloadedAmmoMaximumAmmoPlusPercent", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BloodwellMagnitudePerChargesMultiplier", "value": "0.1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MysticismBuffMoreSpellDamage", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StolenSightBuffMoreAccuracy", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StolenSightBuffMoreEvasion", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "StolenSightBuffIncreasedCriticalStrikeChance", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "PoisonCloudIgnitionDurationMs", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "NeurotoxinMultiplier", "value": "80", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseNeurotoxinDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseParalysisDuration", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseParalysisDurationPlayer", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseParalysisMovementSpeedPluspercentFinalPlayer", "value": "-70", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseParalysisIncreasedChaosDamageTaken", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseNeurotoxinImmunityAfterBeingParalysed", "value": "12", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MaxNeurotoxinPercentAppliedPerHitVsUnique", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MinNeurotoxinPercentAppliedPerHit", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SatiationBasePercentDamageGainedAsPhysPerStack", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SatiationBaseMaximumLifePlusPercentPerStack", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SatiationBaseMaximumStacks", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SatiationBaseDurationMs", "value": "8000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseAssassinCoinSlots", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MaxAssassinCoinSlots", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SupportLunarasGaleInitialDelayIsRepeatIntervalPercent", "value": "33", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseMaximumOrdnance", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AppliedOpenWeaknessExpandWhenBleedingPercentagePerSecond", "value": "0.02", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "MaxAppliedOpenWeaknesses", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AppliedOpenWeaknessExtraPercentageOfMaxLifeWhenHeavyStunned", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OpenWeaknessInherentDamageBonus", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DarkguardPhysicalDamageTakenPlus", "value": "-1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "KillstreakDuration", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "AssasinNecroticPoisonDurationOverrideMs", "value": "16000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DeathsHarpReapersTouchGranted", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FracturedModLevelRequirementMultiplier", "value": "0.5", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "DefaultMeleeTrailLength", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CriticalWeaknessTotalCriticalStrikeChance", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "CriticalWeaknessBaseDurationMs", "value": "8000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HauntedIncreasedStealthDetectionRadius", "value": "-20", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "HauntedMoreDamagingAilmentEffectOnSelf", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "BaseComboStacksDecayDelayMs", "value": "6000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SpectralShadePhysicalDamagePercentToConvertToChaos", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ReapersTouchDuration", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ViperBiteIndicatorRange", "value": "80", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ViperBiteIndicatorDelayMs", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "FesteringWoundsPoisonMagnitude", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ConquerorsDefencePowerMultiplier", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OvergrownMeleeTotemAdditionalAfterShockChancePercent", "value": "25", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "OvergrownMeleeTotemsAdditionalBranchingFissures", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SlamsDestroyCorpsesBloodGroundRadius", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "SlamsDestroyCorpsesBloodGroundBaseDurationMs", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "核心游戏常数", "group": "GameConstants", "code": "ConquerorsCommanderStationingSupplyCost", "value": "20000", "url": "https://poe2db.tw/cn/GameConstants#GameConstants"}
+{"category": "怪物默认属性", "group": "Monster", "code": "item_drop_slots", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "energy_shield_recharge_rate_per_minute_%", "value": "750", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "base_maximum_mana", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "maximum_physical_damage_reduction_%", "value": "75", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "base_maximum_all_resistances_%", "value": "75", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "monster_base_flask_charges_percent_of_monster_power", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "base_critical_hit_damage_bonus", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "max_endurance_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "max_frenzy_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "max_power_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "object_inherent_base_maximum_block_%_from_ot", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "movement_velocity_cap", "value": "128", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "max_azurite_debuff_stacks", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "ignore_skill_weapon_restrictions", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "melee_hit_damage_stun_multiplier_+%_final_from_ot", "value": "33", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "physical_hit_damage_stun_multiplier_+%_final_from_ot", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "scale_melee_range_to_actor_scale", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "use_melee_pattern_range", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "melee_swing_not_scaled_by_area_modifiers", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "actor_scale_+%_limit", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "base_heavy_stun_duration_ms", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "melee_defer_damage_prediction", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "poise_decay_delay_ms", "value": "8000", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "poise_decay_%_per_second", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "base_block_angle_degrees", "value": "180", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "action_attack_or_cast_time_uses_animation_length", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "slow_potency_+%_final_per_additional_player", "value": "-10", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "check_for_targets_between_initiator_and_projectile_source", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "maximum_life_+%_final_per_additional_player", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "maximum_energy_shield_+%_final_per_additional_player", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "poise_threshold_+%_final_per_additional_player", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "stun_base_duration_override_ms", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "怪物默认属性", "group": "Monster", "code": "bleeding_moving_damage_%_of_base_override", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#MonsterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "level", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "is_player", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "energy_shield_recharge_rate_per_minute_%", "value": "750", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "character_inherent_mana_regeneration_rate_per_minute_%", "value": "240", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_maximum_all_resistances_%", "value": "75", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_physical_damage_reduction_%", "value": "90", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "object_inherent_base_maximum_block_%_from_ot", "value": "75", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_maximum_spell_block_%", "value": "75", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_viper_strike_orbs", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_fuse_arrow_orbs", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_fire_beam_stacks", "value": "8", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_evasion_rating", "value": "27", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_maximum_chance_to_evade_%", "value": "95", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "life_per_level", "value": "12", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "mana_per_level", "value": "4", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "accuracy_rating_per_level", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "evasion_rating_per_level", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_critical_hit_damage_bonus", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "strength_per_level", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "dexterity_per_level", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "intelligence_per_level", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_endurance_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_frenzy_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_power_charges", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_righteous_charges", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_blood_scythe_charges", "value": "5", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_number_of_traps_allowed", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_number_of_remote_mines_allowed", "value": "15", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_charged_attack_stacks", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_talisman_degen_stacks", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_frost_nova_stacks", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_rampage_stacks", "value": "1000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "damage_+%_per_10_rampage_stacks", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "movement_velocity_+%_per_10_rampage_stacks", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "pvp_shield_damage_+%_final", "value": "-15", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "minions_have_labyrinth_trap_degen_effect_+%", "value": "-90", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "minions_are_immune_to_labyrinth_degen_effect", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "minion_damage_taken_+%_from_spike_traps_final", "value": "-90", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "minion_damage_taken_+%_from_arrow_traps_final", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "minion_damage_taken_+%_from_guillotine_traps_final", "value": "-90", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "traps_explode_on_timeout", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_rage", "value": "30", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_delve_degen_stacks", "value": "5000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_azurite_debuff_stacks", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "melee_variation", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_total_number_of_sigils_allowed", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "enable_movement_skill_animation_skipping", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "melee_hit_damage_stun_multiplier_+%", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "non_physical_hit_damage_stun_multiplier_+%", "value": "-33", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "additional_insanity_effects_while_delirious", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "max_steel_ammo", "value": "12", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "chance_to_deal_triple_damage_%_per_brutal_charge", "value": "3", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "stun_threshold_+%_per_brutal_charge", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "elemental_damage_taken_goes_to_energy_shield_over_4_seconds_%_per_absorption_charge", "value": "12", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "actor_scale_+%_limit", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "mines_invulnerable_for_duration_ms", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "traps_invulnerable_for_duration_ms", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "damage_taken_when_hit_+%_final_per_fortification", "value": "-1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_max_fortification", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_presence_radius", "value": "40", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "mtx_max_killstreak_stacks", "value": "1000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "mtx_max_killcounter_stacks", "value": "30000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "melee_strike_bonus_attack_distance", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "melee_defer_damage_prediction", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "accuracy_rating_+%_final_at_max_distance_scaled", "value": "-90", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_weapon_swap_duration_ms", "value": "250", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "poise_decay_%_per_second", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "enable_weapon_sets", "value": "true", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_number_of_weapon_sets", "value": "2", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "quadruped_head_turn_duration_ms", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "has_quadruped_head_control", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_pay_cost_over_start_of_skill_animation", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_knockback_speed_+%", "value": "-30", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_maximum_number_of_stored_corpses", "value": "10", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_block_angle_degrees", "value": "210", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_heavy_stun_duration_ms", "value": "3000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "global_resummon_time_ms", "value": "7500", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "disable_minion_formation", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "can_evade_spells", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "crossbow_ammo_switch_time_ms", "value": "300", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot", "value": "50", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "x_ms_for_number_of_times_stunned_in_past_duration_from_ot", "value": "4000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "rage_loss_delay_ms", "value": "2000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "stun_base_duration_override_ms", "value": "500", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "object_inherent_armour_break_amount_+%_final_against_normal_monsters", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "object_inherent_armour_break_amount_+%_final_against_magic_monsters", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "object_inherent_evasion_break_amount_+%_final_against_normal_monsters", "value": "200", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "object_inherent_evasion_break_amount_+%_final_against_magic_monsters", "value": "100", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "fixed_frost_wall_limit", "value": "60", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "player_allow_dodge_roll_cancel", "value": "1", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_cold_infusion_stacks", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_fire_infusion_stacks", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_lightning_infusion_stacks", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_chaos_infusion_stacks", "value": "6", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "base_infusion_duration_ms", "value": "15000", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "角色默认属性", "group": "Character", "code": "maximum_caltrops_allowed", "value": "20", "url": "https://poe2db.tw/cn/GameConstants#CharacterDefault"}
+{"category": "升级经验表", "group": "Level", "code": "Level 1", "value": "0", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 2", "value": "525", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 3", "value": "1,760", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 4", "value": "3,781", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 5", "value": "7,184", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 6", "value": "12,186", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 7", "value": "19,324", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 8", "value": "29,377", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 9", "value": "43,181", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 10", "value": "61,693", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 11", "value": "85,990", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 12", "value": "117,506", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 13", "value": "157,384", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 14", "value": "207,736", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 15", "value": "269,997", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 16", "value": "346,462", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 17", "value": "439,268", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 18", "value": "551,295", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 19", "value": "685,171", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 20", "value": "843,709", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 21", "value": "1,030,734", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 22", "value": "1,249,629", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 23", "value": "1,504,995", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 24", "value": "1,800,847", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 25", "value": "2,142,652", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 26", "value": "2,535,122", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 27", "value": "2,984,677", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 28", "value": "3,496,798", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 29", "value": "4,080,655", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 30", "value": "4,742,836", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 31", "value": "5,490,247", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 32", "value": "6,334,393", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 33", "value": "7,283,446", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 34", "value": "8,348,398", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 35", "value": "9,541,110", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 36", "value": "10,874,351", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 37", "value": "12,361,842", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 38", "value": "14,018,289", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 39", "value": "15,859,432", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 40", "value": "17,905,634", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 41", "value": "20,171,471", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 42", "value": "22,679,999", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 43", "value": "25,456,123", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 44", "value": "28,517,857", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 45", "value": "31,897,771", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 46", "value": "35,621,447", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 47", "value": "39,721,017", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 48", "value": "44,225,461", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 49", "value": "49,176,560", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 50", "value": "54,607,467", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 51", "value": "60,565,335", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 52", "value": "67,094,245", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 53", "value": "74,247,659", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 54", "value": "82,075,627", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 55", "value": "90,631,041", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 56", "value": "99,984,974", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 57", "value": "110,197,515", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 58", "value": "121,340,161", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 59", "value": "133,497,202", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 60", "value": "146,749,362", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 61", "value": "161,191,120", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 62", "value": "176,922,628", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 63", "value": "194,049,893", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 64", "value": "212,684,946", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 65", "value": "232,956,711", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 66", "value": "255,001,620", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 67", "value": "278,952,403", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 68", "value": "304,972,236", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 69", "value": "333,233,648", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 70", "value": "363,906,163", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 71", "value": "397,194,041", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 72", "value": "433,312,945", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 73", "value": "472,476,370", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 74", "value": "514,937,180", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 75", "value": "560,961,898", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 76", "value": "610,815,862", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 77", "value": "664,824,416", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 78", "value": "723,298,169", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 79", "value": "786,612,664", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 80", "value": "855,129,128", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 81", "value": "929,261,318", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 82", "value": "1,009,443,795", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 83", "value": "1,096,169,525", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 84", "value": "1,189,918,242", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 85", "value": "1,291,270,350", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 86", "value": "1,400,795,257", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 87", "value": "1,519,130,326", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 88", "value": "1,646,943,474", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 89", "value": "1,784,977,296", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 90", "value": "1,934,009,687", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 91", "value": "2,094,900,291", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 92", "value": "2,268,549,086", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 93", "value": "2,455,921,256", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 94", "value": "2,658,074,992", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 95", "value": "2,876,116,901", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 96", "value": "3,111,280,300", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 97", "value": "3,364,828,162", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 98", "value": "3,638,186,694", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 99", "value": "3,932,818,530", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "升级经验表", "group": "Level", "code": "Level 100", "value": "4,250,334,444", "url": "https://poe2db.tw/cn/GameConstants#ExperienceLevels"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 1（需求等级 ）", "value": "默认辅助孔数：2", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 2（需求等级 3）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 3（需求等级 6）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 4（需求等级 10）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 5（需求等级 14）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 6（需求等级 18）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 7（需求等级 22）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 8（需求等级 26）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 9（需求等级 31）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 10（需求等级 36）", "value": "默认辅助孔数：3", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 11（需求等级 41）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 12（需求等级 46）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 13（需求等级 52）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 14（需求等级 58）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 15（需求等级 64）", "value": "默认辅助孔数：4", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 16（需求等级 66）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 17（需求等级 72）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 18（需求等级 78）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 19（需求等级 84）", "value": "默认辅助孔数：", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}
+{"category": "宝石等级与插槽", "group": "SkillGemTier", "code": "技能等级 20（需求等级 90）", "value": "默认辅助孔数：5", "url": "https://poe2db.tw/cn/GameConstants#TierLevel"}

@@ -11,6 +11,7 @@ import gzip
 import json
 import mimetypes
 import os
+import re
 import socket
 import sys
 import threading
@@ -486,8 +487,30 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     validate_chat_images(messages)
     vision_model = (body.get('vision_model') or '').strip()
     model = vision_model or (body.get('model') or '').strip() or os.environ.get('MODEL', 'deepseek-chat')
-    api_key = (body.get('api_key') or '').strip() or os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
-    base_url = (body.get('base_url') or '').strip() or os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
+    main_base_url = (body.get('base_url') or '').strip()
+    vision_base_url = (body.get('vision_base_url') or '').strip()
+    vision_api_key = (body.get('vision_api_key') or '').strip()
+    env_base_url = os.environ.get('BASE_URL', 'https://api.deepseek.com/v1')
+    env_api_key = os.environ.get('API_KEY') or os.environ.get('OPENAI_API_KEY', '')
+
+    if vision_base_url:
+        base_url = vision_base_url
+        same_as_main = bool(main_base_url) and vision_base_url.rstrip('/') == main_base_url.rstrip('/')
+        if vision_api_key:
+            explicit_key = vision_api_key
+        elif same_as_main:
+            explicit_key = (body.get('api_key') or '').strip()
+        else:
+            raise ValueError(
+                'Supply a Vision API key for the custom vision base URL.'
+                if lang == 'en' else
+                '使用独立的视觉服务商地址时，请填写对应的视觉 API Key。'
+            )
+    else:
+        base_url = main_base_url or env_base_url
+        explicit_key = vision_api_key or (body.get('api_key') or '').strip()
+
+    api_key = explicit_key or (env_api_key if base_url.rstrip('/') == env_base_url.rstrip('/') else '')
     prompt = (
         'Analyze each supplied image independently. First classify image_type as equipment, character_stats, skills, passive_tree, inventory, other, or unknown. Only equipment images may have affixes. For equipment images, the per-image text field contains only item name, base, level, requirements and granted-skill summary; never repeat modifier lines there. Put every visible modifier in affixes. Non-equipment images use a complete readable transcription in text and affixes: []. Classify equipment view_mode as compact or detailed. Return ONLY JSON: {"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"equipment heading only, otherwise full transcription","affixes":[{"text":"visible line","section":"fixed|prefix|suffix|unknown","section_label":"exact left label or unknown","right_label":"exact raw label or unknown","raw_marker":"exact marker or empty","observed_color":"exact color or unknown","source":"exact source marker or unknown","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"combined transcription; equipment modifiers appear only once","warnings":[]}. Copy labels character-for-character and never infer them from game knowledge. Do not call tools.'
         if lang == 'en' else
@@ -504,13 +527,14 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
     rs = load_runtime_settings()
     max_tokens = rs.get('max_output_tokens') or None
     auth_mode = (body.get('auth_mode') or '').strip()
+    use_oauth = (auth_mode == 'chatgpt_oauth') and not vision_base_url and not vision_api_key
     from vision_protocols import VisionRequest, extract_text, send_vision
     protocol = body.get('vision_protocol') or 'openai-chat'
-    if not body.get('api_key') and base_url.rstrip('/') != os.environ.get('BASE_URL', 'https://api.deepseek.com/v1').rstrip('/'):
+    if not explicit_key and base_url.rstrip('/') != env_base_url.rstrip('/'):
         raise ValueError('Supply the key for the selected provider')
     if len(content) > 4:
         raise ValueError('Maximum 3 images per request')
-    if auth_mode == 'chatgpt_oauth':
+    if use_oauth:
         from chatgpt_oauth import SIWC_SENTINEL
         if body.get('api_key') != SIWC_SENTINEL:
             raise ValueError('Vision parsing through ChatGPT OAuth is not supported; choose a vision-capable API-key provider.')
@@ -527,11 +551,30 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
         else:
             response = call_chat_api(base_url, api_key, model, [{'role':'user','content':content}], tools=None,
                                      temperature=None, max_tokens=max_tokens, timeout=rs['request_timeout_sec'])
-    text = extract_text('openai-chat' if auth_mode=='chatgpt_oauth' else protocol, response).strip()
+    text = extract_text('openai-chat' if use_oauth else protocol, response).strip()
     if not text:
         raise RuntimeError('Vision model returned an empty response.')
     structured = normalize_vision_result(text)
-    return {'analysis': structured['text'], 'structured': structured, 'model': model, 'provider': 'chatgpt_oauth' if auth_mode == 'chatgpt_oauth' else protocol, 'editable': True}
+    return {'analysis': structured['text'], 'structured': structured, 'model': model, 'provider': 'chatgpt_oauth' if use_oauth else protocol, 'editable': True}
+
+
+_AFFIX_EN_STOPWORDS = frozenset({'to', 'of', 'in', 'on', 'by', 'the', 'a', 'an', 'with', 'and', 'for', 'per', 'from', 'at'})
+
+
+def _extract_affix_keywords(text: str) -> list[str]:
+    """Strip rolled numbers/punctuation from an OCR affix line so it can match range templates."""
+    cleaned = re.sub(r'[+\-]?\s*\d+(?:\.\d+)?\s*%?', ' ', text)
+    cleaned = re.sub(r'[()\[\]{}（）【】,:;，。：；/+%–—~]+', ' ', cleaned)
+    tokens: list[str] = []
+    for tok in cleaned.split():
+        low = tok.lower()
+        if low in _AFFIX_EN_STOPWORDS:
+            continue
+        if len(tok) == 1 and tok.isascii():
+            continue
+        if tok not in tokens:
+            tokens.append(tok)
+    return tokens
 
 
 def match_vision_affixes(structured: dict, lang: str = 'zh') -> dict:
@@ -545,11 +588,64 @@ def match_vision_affixes(structured: dict, lang: str = 'zh') -> dict:
             if not text:
                 continue
             try:
-                result = db.search_mods(keywords=[text], limit=5)
-                row['local_candidates'] = result.get('results', result.get('items', []))[:5]
+                kws = _extract_affix_keywords(text)
+                items = []
+                if kws:
+                    result = db.search_mods(keywords=kws, limit=5)
+                    items = result.get('results', result.get('items', []))[:5]
+                    if not items and len(kws) > 1:
+                        fallback = sorted(kws, key=len, reverse=True)[:2]
+                        result = db.search_mods(keywords=fallback, limit=5)
+                        items = result.get('results', result.get('items', []))[:5]
+                    if not items and len(kws) > 1:
+                        longest = max(kws, key=len)
+                        if len(longest) >= 2:
+                            result = db.search_mods(keywords=[longest], limit=5)
+                            items = result.get('results', result.get('items', []))[:5]
+                row['local_candidates'] = items
             except Exception:
                 row['local_candidates'] = []
     return structured
+
+
+def _format_vision_error(exc: Exception, lang: str = 'zh') -> tuple[int, str]:
+    """Return a safe, actionable (status_code, message) pair for vision failures."""
+    is_en = lang == 'en'
+    if isinstance(exc, urllib.error.HTTPError):
+        detail = ''
+        try:
+            raw = exc.read(1024).decode('utf-8', errors='replace').strip()
+            try:
+                parsed = json.loads(raw)
+                err_obj = parsed.get('error')
+                if isinstance(err_obj, dict):
+                    detail = str(err_obj.get('message') or err_obj.get('type') or '').strip()
+                elif isinstance(err_obj, str):
+                    detail = err_obj.strip()
+                elif isinstance(parsed.get('message'), str):
+                    detail = parsed['message'].strip()
+            except Exception:
+                detail = raw
+        except Exception:
+            detail = ''
+        detail = ' '.join(detail.split())[:260]
+        if is_en:
+            msg = f"Vision API returned HTTP {exc.code}" + (f": {detail}" if detail else ". Check vision protocol, model, permissions and endpoint.")
+        else:
+            msg = f"视觉接口返回 HTTP {exc.code}" + (f"：{detail}" if detail else "，请检查视觉协议、模型、权限和服务商地址。")
+        return 502, msg
+    if isinstance(exc, (TimeoutError,)):
+        return 504, ("Vision model timed out. Try a faster vision model or increase request timeout."
+                     if is_en else "视觉模型响应超时，可更换更快的视觉模型或在设置中调大请求超时。")
+    if isinstance(exc, urllib.error.URLError):
+        reason = str(exc.reason)[:200]
+        return 502, (f"Cannot reach vision endpoint: {reason}" if is_en else f"无法连接视觉服务商：{reason}")
+    if isinstance(exc, RuntimeError):
+        detail = ' '.join(str(exc).split())[:320]
+        if detail:
+            return 502, detail
+    return 502, ("Check vision protocol, model, permissions and endpoint."
+                 if is_en else "请检查视觉协议、模型、权限和服务商地址。")
 
 
 def normalize_vision_result(raw: str) -> dict:
@@ -693,6 +789,9 @@ class Handler(BaseHTTPRequestHandler):
                     "monster_stat_count": len(db.monster_stats),
                     "spectre_count": len(db.spectres),
                     "catalyst_count": len(db.catalysts),
+                    "quest_reward_count": len(db.quest_rewards),
+                    "waystone_count": len(db.waystones),
+                    "game_constant_count": len(db.game_constants),
                 },
                 "unique_index": [
                     {"name": u.get("name", ""), "slug": u.get("slug", ""), "item_class": u.get("item_class", "")}
@@ -804,6 +903,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({
                 "total": len(db.catalysts),
                 "items": db.catalysts,
+            })
+        elif path_only == "/api/quest_rewards":
+            self._send_json({
+                "total": len(db.quest_rewards),
+                "items": db.quest_rewards,
+            })
+        elif path_only == "/api/waystones":
+            self._send_json({
+                "total": len(db.waystones),
+                "items": db.waystones,
+            })
+        elif path_only == "/api/game_constants":
+            self._send_json({
+                "total": len(db.game_constants),
+                "items": db.game_constants,
             })
         elif self.path.startswith("/crafting-images/"):
             fname = Path(urllib.parse.unquote(self.path[len("/crafting-images/"):])).name
@@ -996,13 +1110,22 @@ class Handler(BaseHTTPRequestHandler):
 
         if path_only == "/api/vision/parse":
             try:
+                if (body.get("auth_mode") or "").strip() == "chatgpt_oauth" and not (body.get("vision_base_url") or "").strip() and not (body.get("vision_api_key") or "").strip():
+                    from chatgpt_oauth import is_logged_in
+                    if not is_logged_in():
+                        raise ValueError(
+                            "Not signed in to ChatGPT. Open Settings -> Models & API and click Sign in with ChatGPT."
+                            if lang == "en"
+                            else "尚未登录 ChatGPT，请先在左下角「设置中心 → 模型与 API」点击 Sign in with ChatGPT 登录"
+                        )
                 result = parse_vision_request_live(body, lang)
                 result['structured'] = match_vision_affixes(result.get('structured') or {}, lang)
                 self._send_json(result)
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
-            except Exception:
-                self._send_json({"error": "Check vision protocol, model, permissions and endpoint." if lang == "en" else "请检查视觉协议、模型、权限和服务商地址。"}, 502)
+            except Exception as exc:
+                status, msg = _format_vision_error(exc, lang)
+                self._send_json({"error": msg}, status)
             return
 
         if path_only == "/api/chat":
