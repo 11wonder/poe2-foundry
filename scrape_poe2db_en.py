@@ -375,6 +375,8 @@ def build_tree_and_ascendancies() -> None:
                     new_nodes.append(n_copy)
             en_a["nodes"] = new_nodes
             en_ascs.append(en_a)
+    from scrape_poe2db_ascendancies import enrich_ascendancies
+    enrich_ascendancies(en_ascs, english=True)
     write_jsonl(OUT_EN / "ascendancies" / "poe2_ascendancies.jsonl", en_ascs)
     print(f"  -> ascendancies: {len(en_ascs)} classes")
 

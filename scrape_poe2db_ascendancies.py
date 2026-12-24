@@ -184,6 +184,119 @@ def layout_percent(points: list[dict], aspect: float = 1.6, iterations: int = 90
     return points
 
 
+def _add_abyssal_tree(a, ref, english):
+    """The alternate Lich shares IDs with Lich. Keep it out of the base graph."""
+    atlas = json.loads((GRAPH_JSON.parent / "poe2_passive_atlas.json").read_text(encoding="utf-8"))
+    icons = {icon["p"]: i for i, icon in enumerate(atlas["icons"])}
+    origin = ref["origin"]
+    start = "23710"
+    a.update(start_node_id=start, start=dict(id=start, name=a["name"], x=origin[0]+1500,
+             y=origin[1]+174, icon_index=-1), edges=ref["edges"], nodes=[])
+    for nid, (cn, en, stats, x, y, notable, icon, en_stats) in ref["nodes"].items():
+        path = "Art/2DArt/SkillIcons/passives/" + icon
+        a["nodes"].append(dict(id=nid, name=en if english else f"{en}({cn})", english_name=en,
+            stats=en_stats if english else stats, x=x, y=y, is_notable=notable,
+            node_type="Ascendancy" if english else "升华天赋", icon=path, icon_index=icons.get(path, -1)))
+    a["node_count"] = len(a["nodes"])
+    names = {n["id"]: n["name"] for n in a["nodes"]}
+    paths = {start: []}
+    queue = deque([start])
+    while queue:
+        cur = queue.popleft()
+        for u, v in a["edges"]:
+            if cur not in (u, v):
+                continue
+            nxt = v if cur == u else u
+            if nxt not in paths:
+                paths[nxt] = paths[cur] + [cur]
+                queue.append(nxt)
+    for n in a["nodes"]:
+        path = paths[n["id"]]
+        n.update(depth=len(path), prereqs=[names[k] for k in path[1:]])
+
+
+def enrich_ascendancies(records, english=False):
+    """Use 1.0 tree IDs, not translated names, to join mutually exclusive effects.
+
+    reference_1.0.json: PoE2DB /cn/<slug> SVGs dated 2026-12-18. Origin,
+    arc radius/sweep, alternate labels and the alternate Lich absent from GGG.
+    Lich rows: zh, en, stats, x, y, notable, icon, translated stats.
+    """
+    from scrape_poe2db_tree import _load_t2s_converter, clean_stat
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    if read(GRAPH_JSON.parent / "poe2_passive_atlas.json")["version"] != "1.0":
+        raise ValueError("Update the versioned ascendancy reference before rebuilding a different tree.")
+    raw = read(GRAPH_JSON.parent / "raw_tree_ggg.json")["nodes"]
+    tw = read(GRAPH_JSON.parent / "raw_tree_tw_1.0.json")["nodes"]
+    refs = read(OUT_DIR / "reference_1.0.json")
+    path_icons = {v["p"].split("PathfinderPathofthe")[-1].split(".")[0]: i
+                  for i, v in enumerate(read(GRAPH_JSON.parent / "poe2_passive_atlas.json")["icons"])
+                  if "PathfinderPathofthe" in v["p"]}
+    convert = _load_t2s_converter()
+    for a in records:
+        ref = refs.get(a["slug"])
+        if not ref:
+            continue
+        a.update(origin=ref["origin"], curves=ref["curves"])
+        if a["slug"] == "Abyssal_Lich":
+            _add_abyssal_tree(a, ref, english)
+            continue
+        for n in a["nodes"]:
+            key = n["id"]
+            src = raw.get(key, {})
+            if key in ref["names"]:
+                n["alias"] = ref["names"][key]
+            if src.get("isFree"):
+                n["free"] = True
+            if a["slug"] == "Master_at_Arms":
+                match = re.search(r"Style2Choice([123])Notable", src.get("id", ""))
+                if match:
+                    n["warband"] = (("Redblade", "Mutewind", "Brinerot") if english else
+                                    ("红刃", "静风", "布琳洛特"))[int(match[1])-1]
+                if "BlankNotable" in src.get("id", ""):
+                    n["placeholder"] = True
+            variants = src.get("variantEffects", [])
+            if not variants:
+                continue
+            local = {v["effect"]: v for v in tw[key]["variantEffects"]}
+            n["choices"] = []
+            for variant in variants:
+                effect = variant["effect"]
+                v = variant if english else local[effect]
+                def clean(s):
+                    return clean_stat(s if english else convert(s))
+                stats = [clean(x) for x in v["stats"]]
+                if not english and effect == 60964:
+                    stats = ["每点怒火防止击中造成的 0.5% 生命损失，最多 50%，随后在 4 秒内失去等量生命", "怒火效果总降 30%"]
+                if not english and effect == 14514:
+                    stats = ["生命偷取可以溢出生命上限", "满血时，生命偷取总量总降 80%"]
+                if not english and effect == 12795:
+                    stats = ["可从魔巫的起点配置天赋"]
+                if not english and effect == 25284:
+                    stats = ["若近期未偏转击中，则偏转受到的击中", "若近期没有偏转，偏转时获得一个狂怒能量球"]
+                choice = dict(effect=effect, stats=stats)
+                if effect_name := ref["names"].get(str(effect)):
+                    choice["alias"] = effect_name
+                if v.get("grantedSkill"):
+                    skill = v["grantedSkill"]
+                    en = variant["grantedSkill"]["typeLine"]
+                    cn = ref["skills"].get(en.replace(" ", "_"))
+                    choice.update(skill=cn if cn and not english else clean(skill["typeLine"]),
+                                  english_name=en, description=clean(skill.get("secDescrText", "")))
+                if key == "16433":
+                    sorceress = effect == 12795
+                    choice.update(english_name="Path of the Sorceress" if sorceress else "Path of the Warrior",
+                                  x=16647 if sorceress else 16511, y=6772 if sorceress else 6771,
+                                  icon_index=path_icons["Sorceress" if sorceress else "Warrior"])
+                if key == "635":
+                    choice["warband"] = {19007: "Redblade" if english else "红刃",
+                                         19993: "Mutewind" if english else "静风",
+                                         20051: "Brinerot" if english else "布琳洛特"}[effect]
+                n["choices"].append(choice)
+
+
 def main():
     CACHE_PAGE.parent.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -343,6 +456,7 @@ def main():
             edges=edges,
         ))
 
+    enrich_ascendancies(records)
     with open(OUT_JSONL, "w", encoding="utf-8") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -359,6 +473,10 @@ def main():
         if stale.is_file() and stale.name not in used:
             stale.unlink()
 
+    write_asc_markdown(records)
+
+
+def write_asc_markdown(records):
     md = [
         f"# 流放之路2（PoE2）升华职业大全（共 {len(records)} 个升华）",
         "",
@@ -377,6 +495,8 @@ def main():
             md.append(f"- **[深度 {n['depth']}] {n['name']}** {pre}")
             for st in n["stats"]:
                 md.append(f"  - {st.replace(chr(10), ' / ')}")
+            for i, v in enumerate(n.get("choices", []), 1):
+                md.append(f"  - 选项 {i}：{v.get('skill') or ' / '.join(v['stats'])} {v.get('description', '')}".replace(chr(10), ' ').rstrip())
         md.append("")
     (MD_DIR / "升华职业大全.md").write_text("\n".join(md), encoding="utf-8")
 

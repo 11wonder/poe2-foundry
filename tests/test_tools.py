@@ -7,7 +7,9 @@ AI 的价值上限取决于这些工具的正确性：模型只负责挑工具�
 from __future__ import annotations
 
 import sys
+import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -159,10 +161,10 @@ class ToolTests(unittest.TestCase):
             )
 
     def test_search_uniques_by_custom_tag(self):
-        tags = self.db.all_custom_unique_tags()
-        self.assertGreater(len(tags), 0, "没有任何自定义标签可用于测试")
-        tag = tags[0]
-        res = self.db.search_uniques(custom_tag=tag)
+        tag = "test-tag"
+        with patch.object(self.db, "unique_tags", {fixtures.sample_unique_slug(self.db): [tag]}):
+            self.assertEqual(self.db.all_custom_unique_tags(), [tag])
+            res = self.db.search_uniques(custom_tag=tag)
         self.assertGreater(res["matched_count"], 0, f"标签 {tag} 查不到暗金")
         for item in res["items"]:
             self.assertIn(tag, item.get("custom_tags") or [])
@@ -416,6 +418,42 @@ class ToolTests(unittest.TestCase):
         self.assertNotIn("error", detail)
         self.assertGreaterEqual(detail["matched_count"], 1)
         self.assertIn(sample_name, [i["name"] for i in detail["items"]])
+
+    def test_ascendancy_choices_match_offline_source(self):
+        raw = json.loads((ROOT / "output/passive_tree/raw_tree_ggg.json").read_text(encoding="utf-8"))
+        expected = {k: [v["effect"] for v in n["variantEffects"]] for k, n in raw["nodes"].items()
+                    if n.get("ascendancyId") and n.get("variantEffects")}
+        for base in (ROOT / "output", ROOT / "output/en"):
+            path = base / "ascendancies/poe2_ascendancies.jsonl"
+            catalog = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+            actual = {}
+            for asc in catalog:
+                ids = {n["id"] for n in asc["nodes"]} | {asc["start"]["id"]}
+                self.assertTrue(all(u in ids and v in ids for u, v in asc["edges"]))
+                for n in asc["nodes"]:
+                    self.assertTrue(n["stats"] or n.get("choices"), n["name"])
+                    if n.get("choices"):
+                        actual[n["id"]] = [v["effect"] for v in n["choices"]]
+            self.assertEqual(actual, expected)
+
+    def test_ascendancy_choices_and_aliases(self):
+        for db in (self.db, agent_demo.ModDatabase(lang="en")):
+            master = db.get_ascendancy("Master_at_Arms")["items"][0]
+            nodes = {n["id"]: n for n in master["nodes"]}
+            for nid in ("635", "30726", "57008"):
+                self.assertEqual(len(nodes[nid]["choices"]), 3)
+            self.assertEqual({v["warband"] for v in nodes["635"]["choices"]},
+                             {n["warband"] for n in nodes.values() if n.get("warband")})
+            self.assertEqual(len(db.get_ascendancy("Abyssal_Lich")["items"][0]["nodes"]), 18)
+            path = db.get_ascendancy("Pathfinder")["items"][0]
+            self.assertEqual({n["id"]: len(n["choices"]) for n in path["nodes"] if n.get("choices")},
+                             {"57141": 5, "16433": 2})
+            self.assertEqual(db.passive_nodes["57008"]["stats"], [])
+            self.assertEqual(len(db.passive_nodes["57008"]["choices"]), 3)
+            self.assertEqual(db.search_passives(["Forge of the Molten One"], ascendancy="Master at Arms")["items"][0]["id"], "635")
+        self.assertEqual(self.db.get_ascendancy("万兵之主")["items"][0]["slug"], "Master_at_Arms")
+        self.assertEqual(self.db.get_ascendancy("防御流派")["items"][0]["nodes"][0]["id"], "57008")
+        self.assertEqual(self.db.search_passives(["熔岩者的锻炉"], ascendancy="武器大师")["items"][0]["id"], "635")
 
     def test_search_passives_ranks_notables_first(self):
         res = self.db.search_passives(keywords=["生命"], limit=30)

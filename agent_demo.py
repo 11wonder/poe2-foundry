@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 import json
+from itertools import chain
 import os
 import re
 import socket
@@ -553,6 +554,20 @@ class ModDatabase:
             self.passive_group_centers = {}
 
         self.ascendancies = self._load_jsonl(paths["ascendancies"])
+        # Alternative ascendancies may reuse IDs. Never overwrite the main graph
+        # with a second class's stats or inject alternate edges into pathfinding.
+        self.asc_search_extra = []
+        for asc in self.ascendancies:
+            for node in asc["nodes"]:
+                alternate = asc["slug"] == "Abyssal_Lich"
+                ref = self.passive_nodes.get(node["id"])
+                if alternate or not ref:
+                    ref = dict(node, ascendancy=asc["name"])
+                    self.asc_search_extra.append(ref)
+                ref["asc_aliases"] = [asc["name"], asc["english_name"], asc["tree_name"], asc["slug"]]
+                for field in ("alias", "warband", "free", "choices"):
+                    if field in node:
+                        ref[field] = node[field]
         self.emotions = self._load_jsonl(paths["emotions"])
         self.anoints = self._load_jsonl(paths["anoints"])
         self.anoints_by_name = {a["name"]: a for a in self.anoints if a.get("name")}
@@ -1256,11 +1271,26 @@ class ModDatabase:
             if q in a["name"].lower()
             or q in a["english_name"].lower()
             or q in a["base_class"].lower()
+            or q in a["tree_name"].lower()
             or q == a["slug"].lower()
         ]
         if not hits:
+            for a in self.ascendancies:
+                matching = [n for n in a["nodes"] if q in self._asc_search_text(n)]
+                if matching:
+                    hits.append(dict(a, nodes=matching, matched_nodes=len(matching)))
+        if not hits:
             return {"error": f"未找到升华或职业 '{name}'", "available": [a["name"] for a in self.ascendancies]}
         return {"matched_count": len(hits), "items": hits}
+
+    @staticmethod
+    def _asc_search_text(node):
+        terms = [node.get(k, "") for k in ("name", "english_name", "alias", "warband")]
+        terms.extend(node.get("stats", []))
+        for choice in node.get("choices", []):
+            terms.extend(choice.get(k, "") for k in ("skill", "english_name", "alias", "description"))
+            terms.extend(choice["stats"])
+        return " ".join(terms).lower()
 
     def search_passives(
         self,
@@ -1280,15 +1310,21 @@ class ModDatabase:
             "小天赋": 0, "Small": 0,
         }
         hits = []
-        for n in self.passive_valid_list:
+        for n in chain(self.passive_valid_list, self.asc_search_extra):
             # 1) 基础节点匹配
             base_ok = True
             if node_type and node_type != n.get("node_type"):
                 base_ok = False
-            if ascendancy and ascendancy not in (n.get("ascendancy") or ""):
+            if ascendancy and not any(
+                ascendancy.lower() in alias.lower()
+                for alias in [n.get("ascendancy") or "", *n.get("asc_aliases", [])]
+            ):
                 base_ok = False
             if base_ok:
                 lines = [n.get("name", ""), n.get("ascendancy", ""), n.get("node_type", "")] + (n.get("stats") or [])
+                if n.get("asc_aliases"):
+                    lines.extend(n["asc_aliases"])
+                    lines.append(self._asc_search_text(n))
                 blob = " ".join(lines).lower()
                 if not kws or all(k in blob for k in kws):
                     same_line = sum(1 for ln in lines if kws and all(k in ln.lower() for k in kws))
@@ -1303,6 +1339,9 @@ class ModDatabase:
                         "x": n.get("x"),
                         "y": n.get("y"),
                     }
+                    for field in ("alias", "warband", "free", "choices"):
+                        if field in n:
+                            row[field] = n[field]
                     if anoint:
                         row["anoint_recipe"] = anoint["recipe_str"]
                         row["anoint_only"] = anoint.get("anoint_only", False)
@@ -2523,7 +2562,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_ascendancy",
-            "description": "获取 PoE2 升华职业的完整天赋分支树（含每个升华节点的深度、前置依赖链与完整词条，方便规划 8 点升华路线）。不传 name 时列出全部 27 个升华职业。",
+            "description": "按职业、升华名查询升华树，也可用节点、技能名检索。choices 为互斥选项，warband 仅对应战团生效，placeholder 不是额外奖励。不传 name 时列出全部 27 个升华职业。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -3008,7 +3047,7 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "rank_skills_by_level": "Scan all PoE2 skill gems at a specific level (e.g., 20 or 40) and rank by attack_multiplier, spell_damage, or mana cost.",
         "search_mechanism": "Deterministic multi-pattern mechanic search across Uniques, Modifiers, and Skills for stat stacking, conversion, gain-as-extra, or cost/sacrifice mechanics.",
         "search_anoints": "Search PoE2 Liquid Emotion Anoint recipes for Notable passives by keywords, emotion name, or anoint_only flag.",
-        "get_ascendancy": "Get PoE2 Ascendancy class details and all Ascendancy passive nodes by class/ascendancy name or keyword.",
+        "get_ascendancy": "Look up Ascendancies by class, node or skill. Choices are mutually exclusive. Warband effects require that warband. Placeholders give no additional bonuses.",
         "search_passives": "Search PoE2 Passive Skill Tree nodes (Keystones, Notables, Smalls, Ascendancy nodes) by keywords, node_type, or ascendancy.",
         "shortest_passive_path": "Compute shortest BFS path and passive point cost from a class start (e.g. 'Ranger', 'Deadeye', 'Witch') to target passive node names or IDs.",
         "search_bases": "Search PoE2 base item types with sorting by req_level, phys_dps, armour, evasion, es, ward, crit, aps, block, or spirit.",
@@ -3274,6 +3313,16 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         res = db.shortest_passive_path(**args)
     elif name == "get_ascendancy":
         res = db.get_ascendancy(**args)
+        # Leave geometry and artwork out of the model context, preserving choices.
+        if args.get("name") and "items" in res:
+            compact = []
+            for asc in res["items"]:
+                item = {k: asc[k] for k in ("name", "english_name", "base_class", "node_count", "url")}
+                item["nodes"] = [{k: v for k, v in n.items() if k not in
+                                  ("icon", "icon_index", "x", "y", "lx", "ly", "node_type")}
+                                 for n in asc["nodes"]]
+                compact.append(item)
+            res["items"] = compact
     elif name == "search_anoints":
         args.setdefault("limit", rs["limit_anoints"])
         res = db.search_anoints(**args)

@@ -85,7 +85,7 @@ class FakeDB:
             "emotions_short": ["A", "B", "C"],
         }]
         self.anoints_by_name = {a["name"]: a for a in self.anoints}
-        self.ascendancies = [{"name": "测试升华", "slug": "test_asc", "nodes": []}]
+        self.ascendancies = [{"name": "测试升华", "slug": "test_asc", "node_count": 1, "nodes": [{"stats": ["测试"]}]}]
         self.emotions = [{"name": "稀溶液A"}]
         self.__dict__.update(overrides)
 
@@ -247,6 +247,11 @@ class CheckerTests(unittest.TestCase):
     def test_ascendancy_incomplete(self):
         db = FakeDB(ascendancies=[{"name": "只有名字"}])
         self.assertIn("ascendancy.incomplete", codes(data_health.check_ascendancies(db)))
+
+    def test_empty_ascendancy_and_missing_choice_effects(self):
+        for nodes in ([], [{"stats": []}]):
+            db = FakeDB(ascendancies=[dict(name="a", slug="a", node_count=len(nodes), nodes=nodes)])
+            self.assertIn("ascendancy.incomplete", codes(data_health.check_ascendancies(db)))
 
     def test_emotion_incomplete(self):
         db = FakeDB(emotions=[{"name": ""}])

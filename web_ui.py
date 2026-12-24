@@ -153,6 +153,11 @@ def get_passive_payload(lang: str | None = None) -> dict:
             asc = n.get("ascendancy") or ""
             if asc:
                 item["asc"] = asc
+                # Choices are display-only. They must not sum into the allocated stats.
+                if n.get("choices"):
+                    item["choices"] = n["choices"]
+                if n.get("alias"):
+                    item["alias"] = n["alias"]
             if n.get("is_notable"):
                 item["nb"] = 1
             if n.get("is_keystone"):

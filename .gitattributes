@@ -1,0 +1,2 @@
+# Local user data must not ship in release archives.
+output/uniques/unique_tags.json export-ignore

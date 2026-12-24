@@ -332,30 +332,73 @@
   .skill-card-hdr img { width: 52px; height: 52px; border-radius: var(--radius-sm); border: 1px solid rgba(90, 179, 172, 0.45); background: var(--bg-deep); }
   .skill-card-body { padding: 14px 16px; font-size: 13px; line-height: 1.62; display: flex; flex-direction: column; gap: 8px; }
 
-  /* 升华全景（立绘 + 树 + 悬停浮卡，按编年史样式） */
-  .asc-stage { position:relative; width:100%; max-width:980px; aspect-ratio:16/10; border:1px solid rgba(150,118,70,0.55); border-radius:var(--radius); overflow:hidden; background-color:#0b0d10; background-size:cover; background-position:center 32%; background-repeat:no-repeat; box-shadow:var(--shadow-elev); }
-  .asc-stage::after { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(circle at 50% 46%, rgba(6,8,10,0.18) 0%, rgba(6,8,10,0.62) 62%, rgba(6,8,10,0.82) 100%); }
-  .asc-stage svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; }
-  .asc-tree-node { position:absolute; z-index:2; transform:translate(-50%,-50%); border-radius:50%; cursor:pointer; background-repeat:no-repeat; background-color:rgba(10,12,15,0.55); box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.5); transition:box-shadow .15s ease, filter .15s ease; }
-  .asc-tree-node:hover { filter:brightness(1.2); box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(217,164,91,0.55); }
-  .asc-tree-node.is-notable { box-shadow:0 0 0 2px rgba(196,154,92,0.85), 0 2px 10px rgba(0,0,0,0.55); }
-  .asc-tree-node.is-start { box-shadow:0 0 0 2px #7fb6d9, 0 0 14px rgba(127,182,217,0.55); }
-  .asc-tip { position:absolute; z-index:6; width:min(404px, 84%); display:none; pointer-events:none; border:1px solid rgba(158,126,74,0.8); border-radius:3px; background:linear-gradient(180deg, rgba(22,19,14,0.985) 0%, rgba(10,10,11,0.985) 100%); box-shadow:0 14px 34px rgba(0,0,0,0.65); overflow:hidden; }
-  .asc-tip-title { text-align:center; padding:11px 18px; font-size:17.5px; color:var(--gold-strong); letter-spacing:0.05em; background:linear-gradient(180deg, rgba(38,31,20,0.96), rgba(16,13,9,0.96)); border-bottom:1px solid rgba(140,112,66,0.55); }
-  .asc-tip-meta { padding:11px 18px 0; color:#c1a273; font-size:12.5px; line-height:1.7; }
-  .asc-tip-meta b { color:#efe6d4; font-weight:600; }
-  .asc-tip-stats { padding:8px 18px 11px; color:#a9b6ff; font-size:13px; line-height:1.72; }
-  .asc-tip-foot { display:flex; justify-content:space-between; gap:12px; align-items:flex-end; padding:0 18px 12px; color:#8c8677; font-size:11.5px; }
-  .asc-tip-en { color:#c9b48a; font-style:italic; text-align:right; }
-  .asc-stage-meta { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; color:#b79a6a; font-size:12.5px; padding:12px 4px 0; max-width:980px; width:100%; }
-  .asc-stage-meta b { color:#eae2d2; font-weight:600; }
-
-  /* 升华沉浸层（全窗口，接近编年史整页效果） */
-  .asc-overlay { position:fixed; inset:0; z-index:90; display:none; background:rgba(6,7,9,0.88); }
-  .asc-overlay.show { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; }
-  .asc-overlay-bar { width:min(94vw,1480px); display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#b79a6a; font-size:13px; }
-  .asc-overlay-bar b { color:#efe6d4; font-weight:600; }
-  .asc-overlay-bar .btn { margin-left:auto; }
+  /* Ascendancy atlas */
+  #asc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(174px,100%),1fr)); gap:10px; }
+  .asc-cover { position:relative; background:#16191c center 24%/cover; min-height:144px; border:1px solid #494237;
+    border-radius:7px; overflow:hidden; cursor:pointer; text-align:left; padding:0; color:#f5dfb6; }
+  .asc-cover:hover,.asc-cover:focus-visible { border-color:var(--gold); filter:brightness(1.15); }
+  .asc-cover > span { display:flex; gap:9px; align-items:center; position:absolute; inset:auto 0 0;
+    padding:32px 11px 11px; background:linear-gradient(transparent,#090b0eea 52%,#0b0d10); }
+  .asc-portrait { display:inline-block; width:36px; height:36px; flex:none; border-radius:50%;
+    background:center 27%/250% no-repeat; border:1px solid #856f50; }
+  .asc-cover b { font-size:15px; font-weight:600; }
+  .asc-cover small { display:block; color:#b0afaa; font-weight:400; margin-top:3px; font-size:11px; }
+  .asc-overlay { position:fixed; inset:0; z-index:100; background:rgba(6,7,9,.89); display:none; padding:2vh 2vw; }
+  .asc-overlay.show { display:grid; place-items:center; }
+  .asc-book { width:min(100%,1360px); height:min(96vh,924px); min-width:0; overflow:hidden; display:flex;
+    flex-direction:column; background:#111317; border:1px solid #62523c; border-radius:10px; box-shadow:var(--shadow-elev); }
+  .asc-bar { display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #483f32;
+    background:linear-gradient(100deg,#28241f,#191b1f 54%); }
+  .asc-bar select { width:auto; max-width:52%; font-size:15px; color:#f5d49c; font-weight:600; }
+  .asc-bar a { margin-left:auto; font-size:12px; color:var(--muted); text-decoration:none; }
+  .asc-bar a:hover { color:var(--gold); }
+  .asc-bar .btn { padding:5px 10px; font-size:19px; }
+  .asc-content { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,34%,460px); }
+  .asc-map { position:relative; min-height:0; min-width:0; display:flex; flex-direction:column; background:#0d0f12; }
+  .asc-viewport { flex:1; min-height:0; position:relative; overflow:auto; overscroll-behavior:contain; container-type:size; }
+  .asc-stage { position:relative; margin:auto; width:calc(min(100cqw,100cqh) * var(--zoom,1)); aspect-ratio:1;
+    top:max(0px,calc((100cqh - min(100cqw,100cqh) * var(--zoom,1))/2)); background:center/contain no-repeat; }
+  .asc-stage svg { display:block; width:100%; height:100%; overflow:visible; }
+  .asc-line { fill:none; stroke:#bd995d; stroke-width:6; filter:drop-shadow(0 2px 3px #090b0d); }
+  .asc-node { cursor:pointer; outline:none; }
+  .asc-node .rim { fill:#101318; stroke:#bb9e6d; stroke-width:7; }
+  .asc-node .ring { fill:none; stroke:#634931; stroke-width:4; }
+  .asc-node:hover,.asc-node:focus-visible,.asc-node.marked { filter:drop-shadow(0 0 20px #ffbe55); }
+  .asc-node:is(:hover,:focus-visible,.marked) .rim { stroke:#fff2b7; stroke-width:13; }
+  .asc-node.dim { opacity:.35; }
+  .asc-controls { position:absolute; top:12px; right:12px; display:flex; gap:2px; background:#111419dc; border-radius:5px; border:1px solid #524737; }
+  .asc-controls button,.asc-bands button { padding:6px 11px; color:#d0b88d; border:none; background:transparent; cursor:pointer; }
+  .asc-controls button:hover,.asc-bands button:hover,.asc-bands button.on { color:#ffe2a6; background:#403323; }
+  .asc-bands { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; border-top:1px solid #38332c; font-size:12px; }
+  .asc-bands button { border:1px solid #534634; border-radius:5px; }
+  .asc-index { display:flex; flex-direction:column; min-height:0; border-left:1px solid #453b30; background:#16181c; }
+  .asc-find { padding:12px 14px; display:flex; gap:12px; align-items:center; color:#ceb180; font-size:12px; white-space:nowrap; }
+  .asc-find input { min-width:0; flex:1; }
+  .asc-rows { overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:0 8px 10px 12px; }
+  .asc-row { cursor:pointer; padding:13px 8px; display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px;
+    border-top:1px solid #35363a; font-size:13px; line-height:1.55; color:#adb9ef; overflow-wrap:anywhere; }
+  .asc-row:hover,.asc-row.marked { background:#272522; box-shadow:inset 2px 0 #ceaa70; }
+  .asc-row b,.asc-tip b { color:#f0cf95; font-size:14px; font-weight:600; }
+  .asc-row small { color:#aaa49b; display:block; margin:3px 0; font-size:11px; }
+  .asc-medal { background:#0d0f12; border-radius:50%; box-shadow:0 0 0 2px #947245,0 0 0 4px #302921; margin:4px auto 0; }
+  .asc-choice { margin:7px 0 0; padding-left:10px; border-left:2px solid #68533a; }
+  .asc-choice strong { color:#86ccc0; font-weight:500; }
+  .asc-choice details { color:#bbbfc7; font-size:12px; margin-top:3px; }
+  .asc-choice summary { cursor:pointer; color:#9fbcbb; }
+  .asc-tip { position:fixed; z-index:105; pointer-events:none; width:min(345px,92vw); border:1px solid #8d734b;
+    border-radius:6px; padding:13px 15px; background:#101217f7; color:#b1bdf3; box-shadow:var(--shadow-elev); font-size:13px; line-height:1.55; }
+  @media(max-width:880px) {
+    .asc-overlay { padding:0; }
+    .asc-book { border:0; border-radius:0; height:100dvh; }
+    .asc-bar { gap:7px; padding:7px 10px; }
+    .asc-content { display:flex; flex-direction:column; overflow-y:auto; }
+    .asc-map { flex:none; height:min(100vw,60vh); }
+    .asc-index { border-left:0; border-top:1px solid #453b30; flex:none; }
+    .asc-rows { overflow:visible; }
+    .asc-find { position:sticky; top:0; z-index:2; background:#16181c; }
+    .asc-row { scroll-margin-top:65px; }
+    .asc-controls { top:4px; right:4px; }
+  }
   .skill-section { width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
   .skill-sec-hdr { padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-weight: 600; color: var(--gold-strong); font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .level-table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
@@ -380,9 +423,20 @@
   .utag-input { width: 148px !important; padding: 4px 10px !important; font-size: 12px !important; border-radius: 99px !important; }
 
   /* Floating Hover Tooltip */
-  #hover-tooltip {
+  .item-preview.interactive { display:block; pointer-events:auto; overscroll-behavior:contain; border-color:var(--gold); }
+  .item-preview.interactive :is(.tt-u-hdr,.tt-kw-hdr,.tt-skill-hdr) { padding-right:42px; position:sticky; top:0;
+    cursor:grab; user-select:none; touch-action:none; }
+  .item-preview.interactive.dragging :is(.tt-u-hdr,.tt-kw-hdr,.tt-skill-hdr) { cursor:grabbing; }
+  .item-preview.interactive img { -webkit-user-drag:none; }
+  .item-preview.interactive .skill-hover { cursor:help; }
+  .item-preview .preview-active { color:var(--gold-strong); background:rgba(194,145,92,.16); }
+  .preview-close { position:sticky; top:5px; float:right; margin:5px 5px -33px 0; width:28px; height:28px;
+    z-index:1; background:transparent; border:0; color:var(--muted); cursor:pointer; font:20px/1 sans-serif; }
+  .preview-close:hover { color:var(--text); background:var(--panel-2); }
+  .preview-hint { color:var(--gold); }
+  .item-preview {
     position: fixed; z-index: 9999; display: none; pointer-events: none;
-    max-width: 440px; min-width: 240px;
+    width: min(360px, calc(100vw - 16px)); overflow-wrap: anywhere;
     max-height: calc(100vh - 16px); overflow-y: auto;
     background: rgba(14, 15, 18, 0.98);
     border: 1px solid var(--border);
@@ -1442,19 +1496,9 @@
         </div>
       </div>
 
-      <div class="detail-wrap" id="asc-detail-mode" style="display:none">
-        <div class="detail-topbar" style="max-width:980px">
-          <button class="btn" onclick="showAscList()" data-i18n="backAscBtn">← 返回升华列表</button>
-          <span style="font-size:12px;color:var(--muted)" data-i18n="ascDetailHint">按升华起点 BFS 深度与前置依赖排列</span>
-        </div>
-        <div id="asc-detail-container" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:20px"></div>
-      </div>
     </div>
-
-    <!-- 升华沉浸层 -->
-    <div class="asc-overlay" id="asc-overlay" onclick="if(event.target===this)closeAscOverlay()">
-      <div class="asc-overlay-bar" id="asc-overlay-bar"></div>
-      <div id="asc-overlay-body"></div>
+    <div class="asc-overlay" id="asc-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAscOverlay()">
+      <div class="asc-book" id="asc-book"></div>
     </div>
 
     <!-- 6. 液化情感与涂油配方 -->
@@ -1802,7 +1846,7 @@
 </div>
 
 <datalist id="custom-tag-list"></datalist>
-<div id="hover-tooltip"></div>
+<div id="hover-tooltip" class="item-preview"></div>
 
 <div id="vision-review" role="dialog" aria-modal="true" aria-labelledby="vision-title">
   <section class="vision-card">
@@ -1888,6 +1932,7 @@ let CROSS_SKILL_NAME_TO_SLUG = {};
 
 const UI_I18N = {
   cn: {
+    previewHold: "按住 Alt 查看", previewHeld: "点击浮窗固定 · 松开收起", previewPinned: "拖动标题栏 · Esc 关闭", previewClose: "关闭预览", previewError: "技能加载失败，请重新悬停",
     singleMode: "经典单 Agent", multiMode: "多专家深度构筑",
     concise: "简洁", detailed: "详细", clear: "清空",
     newConv: "新建对话", defaultConvTitle: "新对话", settingsBtn: "设置中心",
@@ -2019,6 +2064,7 @@ const UI_I18N = {
       `传奇暗金：<strong style="color:var(--gold)">${st.unique_count}</strong> 件 ｜ 独立技能库：<strong style="color:var(--gold)">${st.skill_count}</strong> 条 ｜ 天赋树节点：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 个`,
   },
   us: {
+    previewHold: "Hold Alt to inspect", previewHeld: "Click to pin · Release to dismiss", previewPinned: "Drag header · Esc to close", previewClose: "Close preview", previewError: "Could not load skill. Hover again to retry.",
     singleMode: "Single Agent", multiMode: "Multi-Expert",
     concise: "Concise", detailed: "Detailed", clear: "Clear",
     newConv: "New Chat", defaultConvTitle: "New Chat", settingsBtn: "Settings",
@@ -2150,6 +2196,7 @@ const UI_I18N = {
       `Uniques: <strong style="color:var(--gold)">${st.unique_count}</strong> ｜ Skills: <strong style="color:var(--gold)">${st.skill_count}</strong> ｜ Passives: <strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong>`,
   },
   tw: {
+    previewHold: "按住 Alt 查看", previewHeld: "點擊浮窗固定 · 放開收起", previewPinned: "拖曳標題列 · Esc 關閉", previewClose: "關閉預覽", previewError: "技能載入失敗，請重新懸停",
     singleMode: "經典單 Agent", multiMode: "多專家深度構築",
     concise: "精簡", detailed: "詳細", clear: "清空",
     newConv: "新建對話", defaultConvTitle: "新對話", settingsBtn: "設定中心",
@@ -2281,6 +2328,7 @@ const UI_I18N = {
       `傳奇裝備：<strong style="color:var(--gold)">${st.unique_count}</strong> 件 ｜ 獨立技能庫：<strong style="color:var(--gold)">${st.skill_count}</strong> 條 ｜ 天賦樹節點：<strong style="color:var(--gold)">${(st.passive_count || 0).toLocaleString()}</strong> 個`,
   },
   kr: {
+    previewHold: "Alt 길게 눌러 보기", previewHeld: "클릭하여 고정 · 키를 놓으면 닫기", previewPinned: "제목 표시줄 드래그 · Esc 닫기", previewClose: "미리보기 닫기", previewError: "스킬을 불러오지 못했습니다. 다시 시도하세요.",
     singleMode: "단일 에이전트", multiMode: "다중 전문가",
     concise: "간결", detailed: "상세", clear: "비우기",
     newConv: "새 대화", defaultConvTitle: "새 대화", settingsBtn: "설정",
@@ -2575,6 +2623,8 @@ let LANG_SWITCH_SEQ = 0;
 
 async function switchGlobalLang(lang) {
   if (!["cn", "us", "tw", "kr"].includes(lang)) return;
+  hideTooltip();
+  closeAscOverlay();
   const seq = ++LANG_SWITCH_SEQ;
   ACTIVE_LANG = lang;
   try { localStorage.setItem(LS_GLOBAL_LANG, lang); } catch (_) {}
@@ -3909,11 +3959,13 @@ async function init() {
   // 默认加载暗金列表 & 恢复多对话会话 & 静默检查更新
   const qTab = (urlParams.get("tab") || "").trim().toLowerCase();
   if (qTab && ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "logic"].includes(qTab)) {
+    switchMobilePane("atlas");
     switchLeftTab(qTab);
   } else {
     runUniqueSearch();
   }
   loadConversations();
+  if (urlParams.get("preview") && !qTab) switchMobilePane("atlas");
   if (urlParams.get("settings") === "1") {
     openSettings(true);
   }
@@ -4382,9 +4434,259 @@ const UNIQUE_HOVER_CACHE = {};
 const UNIQUE_HOVER_PENDING = new Set();
 let ACTIVE_TOOLTIP_KEY = "";
 
+// Descendants stay open
+// while crossing the gap, and are replaced only by a new lookup at that depth.
+const previewPanels = [elTooltip];
+const previewSkills = new Map();
+// Ordinary hover follows the pointer. Alt enables inspection until keyup;
+// only an Alt-click inside a panel promotes that inspection to a pin.
+let previewMode = "hover";
+let lastPointer = null;
+let dismissedCard = null;
+let previewTimer;
+let previewDictionary;
+let previewPattern;
+let hoveredUnique = null;
+
+function previewTerms(text, skills = [], exclude = "") {
+  if (previewDictionary !== HOVER_KEYWORDS) {
+    previewDictionary = HOVER_KEYWORDS;
+    const words = Object.keys(HOVER_KEYWORDS).filter(k => k.length >= 2)
+      .sort((a,b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    previewPattern = words.length ? new RegExp("(?<![A-Za-z])(?:" + words.join("|") + ")(?![A-Za-z])", "g") : null;
+  }
+  function keywords(line) {
+    if (!previewPattern) return escHtml(line);
+    let html = "", start = 0;
+    for (const match of line.matchAll(previewPattern)) {
+      const word = match[0];
+      if (HOVER_KEYWORDS[word].name === exclude) continue;
+      html += escHtml(line.slice(start, match.index)) +
+        '<span class="kw-hover" data-kw="' + escAttr(word) + '">' + escHtml(word) + '</span>';
+      start = match.index + word.length;
+    }
+    return html + escHtml(line.slice(start));
+  }
+  // Some locales only supply the grant line, without granted_skills metadata.
+  const line = String(text || "");
+  const grant = line.match(/(?:Grants? Skill|获得技能|獲得技能)\s*[:：]\s*(?:Level \d+\s+)?(.+)$/i);
+  const skill = skills.find(s => s.slug && s.name && line.includes(s.name)) ||
+    (grant && SKILL_INDEX.find(s => s.name === grant[1].trim()));
+  if (!skill) return keywords(line);
+  const i = line.indexOf(skill.name);
+  return (grant ? escHtml : keywords)(line.slice(0,i)) + '<span class="skill-hover" data-preview-skill="' +
+    escAttr(skill.slug) + '">' + escHtml(skill.name) + '</span>' + keywords(line.slice(i + skill.name.length));
+}
+
+function previewCloseButton() {
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  return '<button type="button" class="preview-close" aria-label="' + escAttr(t.previewClose) + '">×</button>';
+}
+
+function previewSkillHtml(sk) {
+  const lines = values => (values || []).map(value => previewTerms(value)).join("<br>");
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  return '<div class="tt-skill-hdr">' +
+    (sk.icon_web_path ? '<img alt="" src="' + escAttr(sk.icon_web_path) + '">' : '') +
+    '<div><div class="tt-skill-name">' + escHtml(sk.name) + '</div><div class="tt-skill-type">' +
+    escHtml(sk.type_line || sk.category) + '</div></div></div><div class="tt-skill-body">' +
+    [previewTerms(sk.tags), lines(sk.properties), escHtml(sk.requirements),
+      previewTerms(sk.description), '<div class="tt-u-mod">' + lines(sk.explicit_mods) + '</div>',
+      sk.quality_mods?.length ? escHtml(t.qualityLabel) + lines(sk.quality_mods) : ""]
+      .filter(Boolean).join('<div class="tt-u-sep"></div>') + '</div>';
+}
+
+function trimPreviews(keep) {
+  clearTimeout(previewTimer);
+  while (previewPanels.length > keep) previewPanels.pop().remove();
+  previewPanels[keep - 1].querySelector(".preview-active")?.classList.remove("preview-active");
+}
+
+function holdPreview() {
+  if (previewMode !== "hover" || !ACTIVE_TOOLTIP_KEY.startsWith("u:")) return;
+  previewMode = "held";
+  elTooltip.classList.add("interactive");
+  elTooltip.querySelector(".preview-hint").textContent = UI_I18N[ACTIVE_LANG].previewHeld;
+  fitPreview(elTooltip, elTooltip.offsetLeft, elTooltip.offsetTop);
+}
+
+function dismissPreview() {
+  hideTooltip();
+  // Avoid immediately reopening the underlying card on a tiny pointer movement.
+  if (lastPointer) {
+    dismissedCard = document.elementFromPoint(lastPointer.clientX, lastPointer.clientY)?.closest("[data-unique-slug]");
+  }
+}
+
+function fitPreview(panel, x, y) {
+  panel.style.left = Math.max(8, Math.min(x, innerWidth - panel.offsetWidth - 8)) + "px";
+  panel.style.top = Math.max(8, Math.min(y, innerHeight - panel.offsetHeight - 8)) + "px";
+}
+
+// Capture on the panel so a skill response can replace its header mid-drag.
+let previewDrag = null;
+let draggedPreview = false;
+function endPreviewDrag() {
+  if (!previewDrag) return;
+  const {panel, id} = previewDrag;
+  previewDrag = null;
+  panel.classList.remove("dragging");
+  if (panel.hasPointerCapture(id)) panel.releasePointerCapture(id);
+}
+document.addEventListener("pointerdown", e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  draggedPreview = false;
+  const panel = e.target.closest(".item-preview.interactive");
+  if (!panel || !e.target.closest(".tt-u-hdr,.tt-kw-hdr,.tt-skill-hdr")) return;
+  e.preventDefault();
+  clearTimeout(previewTimer);
+  const rect = panel.getBoundingClientRect();
+  previewDrag = {panel, id:e.pointerId, x:e.clientX, y:e.clientY, left:rect.left, top:rect.top};
+  panel.setPointerCapture(e.pointerId);
+  panel.classList.add("dragging");
+});
+document.addEventListener("pointermove", e => {
+  if (!previewDrag || e.pointerId !== previewDrag.id) return;
+  const {panel, x, y, left, top} = previewDrag;
+  const dx = e.clientX - x, dy = e.clientY - y;
+  if (!draggedPreview) {
+    if (Math.hypot(dx, dy) < 4) return;
+    draggedPreview = true;
+    panel.classList.add("repositioned");
+    for (const card of previewPanels) card.style.zIndex = card === panel ? "10000" : "";
+  }
+  fitPreview(panel, left + dx, top + dy);
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  document.addEventListener(type, e => {
+    if (previewDrag?.id === e.pointerId) endPreviewDrag();
+  });
+}
+
+function placeChild(panel, parent, target) {
+  if (panel.classList.contains("repositioned")) {
+    return fitPreview(panel, panel.offsetLeft, panel.offsetTop);
+  }
+  const rect = parent.getBoundingClientRect();
+  const width = panel.offsetWidth;
+  const positions = [rect.right + 8, rect.left - width - 8];
+  const free = positions.find(x => x >= 8 && x + width <= innerWidth - 8 &&
+    previewPanels.slice(0,-1).every(p => {
+      const r = p.getBoundingClientRect();
+      return x >= r.right || x + width <= r.left;
+    }));
+  // On a narrow screen overlap the older card, keeping the active term visible where possible.
+  const anchor = target.getBoundingClientRect();
+  if (free !== undefined) return fitPreview(panel, free, anchor.top - 36);
+  if (anchor.right + width + 16 <= innerWidth) return fitPreview(panel, anchor.right + 8, anchor.top - 36);
+  if (anchor.left >= width + 16) return fitPreview(panel, anchor.left - width - 8, anchor.top - 36);
+  const above = anchor.top > innerHeight - anchor.bottom;
+  const room = (above ? anchor.top : innerHeight - anchor.bottom) - 16;
+  panel.style.maxHeight = Math.max(100, room) + "px";
+  fitPreview(panel, rect.left, above ? anchor.top - panel.offsetHeight - 8 : anchor.bottom + 8);
+}
+
+async function openChildPreview(target, parent, depth) {
+  if (!target.isConnected || previewMode === "hover") return;
+  trimPreviews(depth);
+  target.classList.add("preview-active");
+  const panel = document.createElement("div");
+  panel.className = "item-preview interactive";
+  for (const card of previewPanels) card.style.zIndex = "";
+  previewPanels.push(panel);
+  document.body.append(panel);
+  const render = html => {
+    if (!panel.isConnected) return;
+    panel.innerHTML = previewCloseButton() + html;
+    if (depth === 2) panel.querySelectorAll("[data-kw],[data-preview-skill]").forEach(el => el.replaceWith(el.textContent));
+    placeChild(panel, parent, target);
+  };
+  const slug = target.dataset.previewSkill;
+  if (!slug) {
+    const kw = HOVER_KEYWORDS[target.dataset.kw];
+    render('<div class="tt-kw-hdr">' + escHtml(kw.name) + '</div><div class="tt-kw-body">' +
+      previewTerms(kw.description, [], kw.name) + '</div>');
+    return;
+  }
+  const key = ACTIVE_LANG + ":" + slug;
+  if (!previewSkills.has(key)) {
+    render('<div class="tt-skill-hdr">' + escHtml(target.textContent) + ' …</div>');
+    try {
+      const res = await fetch(apiUrl("/api/skill/" + encodeURIComponent(slug)));
+      const sk = await res.json();
+      if (!res.ok || sk.error) throw new Error();
+      previewSkills.set(key, sk);
+    } catch {
+      render('<div class="tt-kw-hdr">' + escHtml(UI_I18N[ACTIVE_LANG].previewError) + '</div>');
+      target.classList.remove("preview-active");
+      return;
+    }
+  }
+  if (panel.isConnected) render(previewSkillHtml(previewSkills.get(key)));
+}
+
+document.addEventListener("mouseover", e => {
+  if (previewMode === "hover" || previewDrag) return;
+  clearTimeout(previewTimer);
+  const parent = e.target.closest(".item-preview");
+  const depth = previewPanels.indexOf(parent) + 1;
+  const target = e.target.closest("[data-kw],[data-preview-skill]");
+  if (!depth || depth >= 3 || !target || target.classList.contains("preview-active")) return;
+  previewTimer = setTimeout(() => openChildPreview(target, parent, depth), 110);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && previewMode !== "hover") {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    dismissPreview();
+  } else if (e.key === "Alt" && !e.repeat && previewMode === "hover" && lastPointer) {
+    const {clientX, clientY} = lastPointer;
+    const target = document.elementFromPoint(clientX, clientY);
+    if (!target?.closest("[data-unique-slug]")) return;
+    e.preventDefault();
+    dismissedCard = null;
+    handlePreviewMove({target, clientX, clientY, altKey:true});
+  }
+}, true);
+document.addEventListener("keyup", e => {
+  if (e.key !== "Alt") return;
+  if (previewMode === "held" || hoveredUnique?.event.altKey) dismissPreview();
+}, true);
+window.addEventListener("blur", () => {
+  endPreviewDrag();
+  lastPointer = null;
+  if (previewMode !== "pinned") hideTooltip();
+});
+document.addEventListener("click", e => {
+  const close = e.target.closest(".preview-close");
+  if (!close) {
+    if (!draggedPreview && previewMode === "held" && e.altKey && e.target.closest(".item-preview")) {
+      previewMode = "pinned";
+      elTooltip.classList.add("pinned");
+      elTooltip.querySelector(".preview-hint").textContent = UI_I18N[ACTIVE_LANG].previewPinned;
+      elTooltip.insertAdjacentHTML("afterbegin", previewCloseButton());
+    }
+    return;
+  }
+  const depth = previewPanels.indexOf(close.closest(".item-preview"));
+  if (depth > 0) trimPreviews(depth);
+  else dismissPreview();
+});
+window.addEventListener("resize", () => {
+  if (previewMode === "hover") return hideTooltip();
+  fitPreview(elTooltip, elTooltip.offsetLeft, elTooltip.offsetTop);
+  for (let i = 1; i < previewPanels.length; i++) {
+    const parent = previewPanels[i - 1];
+    const target = parent.querySelector(".preview-active");
+    if (!target) return trimPreviews(i);
+    previewPanels[i].style.maxHeight = "";
+    placeChild(previewPanels[i], parent, target);
+  }
+});
+
 function renderUniqueTooltipHtml(u) {
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
-  const isEn = ACTIVE_LANG === "us";
+  const mod = text => previewTerms(text, u.granted_skills);
   const props = (u.detailed_properties && u.detailed_properties.length) ? u.detailed_properties : (u.properties || []);
   const impMods = u.implicit_mods || [];
   const expMods = u.explicit_mods || [];
@@ -4406,16 +4708,16 @@ function renderUniqueTooltipHtml(u) {
     <div class="tt-u-body">
       ${props.length ? props.map(p => `<div class="tt-u-prop">${escHtml(p)}</div>`).join("") : ""}
       ${u.requirements ? `${props.length ? `<div class="tt-u-sep"></div>` : ""}<div class="tt-u-req">${escHtml(u.requirements)}</div>` : ""}
-      ${impMods.length ? `<div class="tt-u-sep"></div>` + impMods.map(m => `<div class="tt-u-imp">${escHtml(m)}</div>`).join("") : ""}
-      ${expMods.length ? `<div class="tt-u-sep"></div>` + expMods.map(m => `<div class="tt-u-mod">${escHtml(m)}</div>`).join("") : ""}
+      ${impMods.length ? `<div class="tt-u-sep"></div>` + impMods.map(m => `<div class="tt-u-imp">${mod(m)}</div>`).join("") : ""}
+      ${expMods.length ? `<div class="tt-u-sep"></div>` + expMods.map(m => `<div class="tt-u-mod">${mod(m)}</div>`).join("") : ""}
       ${u.corrupted ? `<div class="tt-u-corrupted">${escHtml(t.corruptedBadge || "已腐化")}</div>` : ""}
-      ${cultMods.length ? `<div class="tt-u-cult"><div class="tt-u-cult-title">Cultivated</div>${cultMods.map(m => `<div class="tt-u-cult-mod">${escHtml(m)}</div>`).join("")}</div>` : ""}
+      ${cultMods.length ? `<div class="tt-u-cult"><div class="tt-u-cult-title">Cultivated</div>${cultMods.map(m => `<div class="tt-u-cult-mod">${mod(m)}</div>`).join("")}</div>` : ""}
       ${extraParts.length ? `<div class="tt-u-extra">+ ${escHtml(extraParts.join(" · "))}</div>` : ""}
       ${tags.length ? `<div style="margin-top:6px">${tags.map(tag => `<span class="tag-pill" style="color:var(--gold);border-color:var(--gold)">${escHtml(tag)}</span>`).join("")}</div>` : ""}
       ${u.flavour_text ? `<div class="tt-u-sep"></div><div class="tt-u-flavour">${escHtml(u.flavour_text).replace(/\n/g, "<br/>")}</div>` : ""}
       <div class="tt-u-foot">
         <span>${escHtml(u.english_name || "")}</span>
-        <span>${isEn ? "Click for full details" : "点击查看详情与标签"}</span>
+        <span class="preview-hint">${escHtml(/Mac/.test(navigator.platform) ? t.previewHold.replace("Alt", "⌥ Option") : t.previewHold)}</span>
       </div>
     </div>`;
 }
@@ -4426,6 +4728,7 @@ function showTooltip(html, evt, key = "") {
     ACTIVE_TOOLTIP_KEY = key;
   }
   elTooltip.style.display = "block";
+  elTooltip.scrollTop = 0;
   moveTooltip(evt);
 }
 function moveTooltip(evt) {
@@ -4440,10 +4743,40 @@ function moveTooltip(evt) {
   elTooltip.style.left = x + "px";
   elTooltip.style.top = y + "px";
 }
-function hideTooltip() { elTooltip.style.display = "none"; ACTIVE_TOOLTIP_KEY = ""; }
+function hideTooltip() {
+  hoveredUnique = null;
+  if (previewMode !== "hover") {
+    endPreviewDrag();
+    trimPreviews(1);
+    previewMode = "hover";
+    elTooltip.classList.remove("interactive", "pinned", "repositioned");
+    elTooltip.style.zIndex = "";
+  }
+  elTooltip.style.display = "none";
+  ACTIVE_TOOLTIP_KEY = "";
+}
 
-document.addEventListener("scroll", hideTooltip, true);
-document.addEventListener("mousemove", e => {
+function showUniquePreview(u, e, key) {
+  if (ACTIVE_TOOLTIP_KEY === key) moveTooltip(e);
+  else showTooltip(renderUniqueTooltipHtml(u), e, key);
+  hoveredUnique = null;
+  if (e.altKey) holdPreview();
+}
+
+document.addEventListener("scroll", e => {
+  if (previewMode === "hover" && e.target !== elTooltip) hideTooltip();
+}, true);
+document.addEventListener("mouseleave", () => {
+  lastPointer = dismissedCard = null;
+  if (previewMode === "hover") hideTooltip();
+});
+document.addEventListener("mousemove", handlePreviewMove);
+function handlePreviewMove(e) {
+  lastPointer = {clientX:e.clientX, clientY:e.clientY};
+  if (previewMode !== "hover") return;
+  if (dismissedCard && dismissedCard === e.target.closest("[data-unique-slug]") && !e.altKey) return;
+  dismissedCard = null;
+  hoveredUnique = null;
   // 1. 机制关键词悬浮解释
   const kwEl = e.target.closest("[data-kw]");
   if (kwEl) {
@@ -4460,9 +4793,11 @@ document.addEventListener("mousemove", e => {
     const cacheKey = ACTIVE_LANG + ":" + slug;
     const cached = UNIQUE_HOVER_CACHE[cacheKey];
     if (cached) {
-      showTooltip(renderUniqueTooltipHtml(cached), e, "u:" + cacheKey);
+      showUniquePreview(cached, e, "u:" + cacheKey);
       return;
     }
+    hideTooltip();
+    hoveredUnique = { cacheKey, event:e };
     if (slug && !UNIQUE_HOVER_PENDING.has(cacheKey)) {
       UNIQUE_HOVER_PENDING.add(cacheKey);
       const reqLang = ACTIVE_LANG;
@@ -4470,15 +4805,19 @@ document.addEventListener("mousemove", e => {
         .then(r => r.json())
         .then(u => {
           if (u && !u.error) {
-            UNIQUE_HOVER_CACHE[reqLang + ":" + slug] = u;
+            UNIQUE_HOVER_CACHE[cacheKey] = u;
+            if (previewMode === "hover" && hoveredUnique?.cacheKey === cacheKey && reqLang === ACTIVE_LANG) {
+              showUniquePreview(u, hoveredUnique.event, "u:" + cacheKey);
+            }
           }
         })
         .catch(() => {})
         .finally(() => UNIQUE_HOVER_PENDING.delete(cacheKey));
     }
+    return;
   }
   hideTooltip();
-});
+}
 
 /* ==================== 左侧：暗金列表 & 游戏内风格详情 ==================== */
 function highlightModLine(text, keywordsUsed, grantedSkills) {
@@ -6799,7 +7138,7 @@ function treeTipHtml(n) {
   const pool = treeNodePool(n);
   const allocated = treeIsAllocated(n.id);
   const cost = !allocated && TREE.previewCost > 0 ? TREE.previewCost : 0;
-  let stats = (n.s && n.s.length) ? n.s.map(s => "• " + escHtml(s)).join("<br/>") : `<span style='color:var(--dim)'>（无词条）</span>`;
+  let stats = n.choices ? ascEffects({stats:n.s,choices:n.choices},false) : (n.s && n.s.length) ? n.s.map(s => "• " + escHtml(s)).join("<br/>") : `<span style='color:var(--dim)'>（无词条）</span>`;
   let extra = "";
   if (n.f && n.f.length) extra += `<div style="margin-top:5px;color:var(--dim);font-style:italic">${escHtml(n.f[0])}</div>`;
   if (n.a) extra += `<div style="margin-top:5px;color:var(--gem-teal)"><strong>涂油：</strong>${escHtml(n.a)}</div>`;
@@ -6863,7 +7202,7 @@ function onTreeSearchInput() {
     const kws = q.split(/\s+/).filter(Boolean);
     for (const n of TREE.list) {
       if (!treeVisible(n)) continue;
-      const blob = (n.n + " " + n.t + " " + (n.asc || "") + " " + (n.s || []).join(" ")).toLowerCase();
+      const blob = ascWords({name:n.n,alias:n.alias,stats:[n.t,n.asc,...(n.s||[])],choices:n.choices});
       if (kws.every(k => blob.includes(k))) {
         TREE.searchHits.add(n.id);
         TREE.searchList.push(n.id);
@@ -7015,7 +7354,7 @@ function treeNodeCard(n) {
       hint = `点击加点：需要 ${cost} 点（剩余 ${treeRemaining(pool)} 点）`;
     }
   }
-  const stats = (n.s && n.s.length)
+  const stats = n.choices ? ascEffects({stats:n.s,choices:n.choices},false) : (n.s && n.s.length)
     ? n.s.map(s => "• " + escHtml(s)).join("<br/>")
     : `<span style="color:var(--dim)">（无词条）</span>`;
   const extra = [];
@@ -7303,42 +7642,42 @@ function applyTreeAiPath() {
 let ASC_LIST = [];
 async function ensureAscLoaded() {
   if (ASC_LIST.length) { renderAscList(); return; }
+  const lang = ACTIVE_LANG;
   const data = await fetch(apiUrl("/api/ascendancies")).then(r => r.json());
+  if (lang !== ACTIVE_LANG) return;
   ASC_LIST = data.items || [];
   renderAscList();
+  const deepLink = new URLSearchParams(location.search).get("asc");
+  if (deepLink && ascEl("overlay").dataset.opened !== deepLink) {
+    ascEl("overlay").dataset.opened = deepLink;
+    openAscDetail(deepLink);
+  }
 }
-function showAscList() {
-  document.getElementById("asc-detail-mode").style.display = "none";
-  document.getElementById("asc-list-mode").style.display = "flex";
-}
+const ascEl = id => document.getElementById("asc-" + id);
+const ascEnglish = () => ACTIVE_LANG === "us";
+const ascName = n => ascEnglish() ? n.english_name || n.name : n.alias || n.name.replace(/^.*?\(([^()]+)\)$/, "$1");
+let ascBand = "", ascZoom = 1, ascSelected = "";
+const ascWords = n => [n.name,n.alias,n.english_name,n.warband,...n.stats,
+  ...(n.choices || []).flatMap(c => [c.alias,c.skill,c.english_name,c.description,...c.stats])].join(" ").toLowerCase();
+
 function renderAscList() {
-  showAscList();
-  const q = (document.getElementById("asc-kw").value || "").trim().toLowerCase();
-  const filtered = q
-    ? ASC_LIST.filter(a => {
-        const blob = `${a.name} ${a.english_name} ${a.base_class} ${(a.nodes || []).map(n => n.name + " " + (n.stats || []).join(" ")).join(" ")}`.toLowerCase();
-        return blob.includes(q);
-      })
-    : ASC_LIST;
+  const q = ascEl("kw").value.trim().toLowerCase();
+  const filtered = ASC_LIST.filter(a => !q || [a.name,a.english_name,a.tree_name,a.base_class,a.slug].join(" ").toLowerCase().includes(q)
+    || a.nodes.some(n => ascWords(n).includes(q)));
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
-  document.getElementById("asc-meta").textContent = t.ascMetaFmt(filtered.length, ASC_LIST.length);
-  document.getElementById("asc-grid").innerHTML = filtered.map(a => {
-    const notables = (a.nodes || []).filter(n => n.is_notable).slice(0, 4).map(n => n.name);
-    return `
-      <div class="u-list-card" onclick="openAscDetail('${escAttr(a.slug)}')">
-        ${a.icon_web_path ? `<img class="u-list-img" src="${escAttr(a.icon_web_path)}" loading="lazy" />` : ""}
-        <div style="min-width:0;flex:1">
-          <div class="u-list-name" style="color:var(--gold)">${escHtml(a.name)}</div>
-          <div class="u-list-sub">${escHtml(a.base_class)} · ${escHtml(a.english_name)} · ${a.node_count} ${escHtml((UI_I18N[ACTIVE_LANG] || UI_I18N.cn).nodesUnit)}</div>
-          <div class="u-list-preview">${notables.map(x => "• " + escHtml(x)).join("<br/>")}</div>
-        </div>
-      </div>`;
-  }).join("");
+  ascEl("meta").textContent = t.ascMetaFmt(filtered.length, ASC_LIST.length);
+  ascEl("grid").innerHTML = filtered.map(a => `
+    <button class="asc-cover" data-slug="${escAttr(a.slug)}" style="background-image:url('${escAttr(a.art_web_path)}')">
+      <span><i class="asc-portrait" style="background-image:url('${escAttr(a.art_web_path)}')"></i><b>${escHtml(a.name)}
+      <small>${escHtml(a.base_class)} · ${a.nodes.filter(n=>!n.placeholder).length} ${escHtml(t.nodesUnit)}</small></b></span>
+    </button>`).join("");
 }
+ascEl("grid").onclick = e => {
+  const card = e.target.closest("[data-slug]");
+  if (card) openAscDetail(card.dataset.slug);
+};
 let ASC_ATLAS = null;
 let ASC_CUR = null;
-const ascState = { w: 0, h: 0, nodeSize: 62, tipW: 420 };
-
 async function ensureAscAtlas() {
   if (ASC_ATLAS) return ASC_ATLAS;
   try {
@@ -7368,180 +7707,192 @@ function ascIconStyle(node, size) {
          `background-size:${sx}px ${sy}px;background-position:${-rect[0] * k}px ${-rect[1] * k}px;`;
 }
 
-function applyAscNodeStyle(el, node, px) {
-  el.style.width = px + "px";
-  el.style.height = px + "px";
-  const at = ASC_ATLAS || {};
-  const atlas = at.atlas, img = at.img;
-  if (!atlas || !atlas.icons || !img || !img.naturalWidth || node.icon_index == null || node.icon_index < 0) {
-    el.style.backgroundImage = "none";
-    el.style.backgroundColor = node.is_notable ? "rgba(196,154,92,0.42)" : "rgba(120,130,150,0.36)";
-    return;
-  }
-  const ic = atlas.icons[node.icon_index];
-  const rect = ic && (node.is_notable ? (ic.t || ic.n) : (ic.n || ic.t));
-  if (!rect) {
-    el.style.backgroundImage = "none";
-    return;
-  }
-  const k = px / rect[2];
-  el.style.backgroundColor = "rgba(10,12,15,0.55)";
-  el.style.backgroundImage = `url('${(atlas.images || {}).icons}')`;
-  el.style.backgroundSize = `${img.naturalWidth * k}px ${img.naturalHeight * k}px`;
-  el.style.backgroundPosition = `${-rect[0] * k}px ${-rect[1] * k}px`;
-  el.style.backgroundRepeat = "no-repeat";
-}
-
-function ascPositions(a) {
-  const all = [];
-  if (a.start && a.start.id) all.push(Object.assign({}, a.start, { __start: true }));
-  for (const n of (a.nodes || [])) all.push(n);
-  if (!all.length) return { all: [], pos: {} };
-  const hasLayout = all.every(n => n.lx != null && n.ly != null);
-  const pos = {};
-  if (hasLayout) {
-    for (const n of all) pos[n.id] = { left: Number(n.lx), top: Number(n.ly) };
-    return { all, pos };
-  }
-  const xs = all.map(n => Number(n.x) || 0), ys = all.map(n => Number(n.y) || 0);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
-  for (const n of all) {
-    pos[n.id] = {
-      left: 7 + ((Number(n.x) - minX) / spanX) * 86,
-      top: 9 + ((maxY - Number(n.y)) / spanY) * 82,
-    };
-  }
-  return { all, pos };
-}
-
-function ascStageHtml(a, atlasReady, size) {
-  const { all, pos } = ascPositions(a);
-  if (!all.length) return "";
-  const lines = (a.edges || []).map(([u, v]) => {
-    const p = pos[u], q = pos[v];
-    if (!p || !q) return "";
-    return `<line x1="${p.left.toFixed(2)}" y1="${p.top.toFixed(2)}" x2="${q.left.toFixed(2)}" y2="${q.top.toFixed(2)}" stroke="rgba(196,168,118,0.55)" stroke-width="0.28" />`;
+function ascEffects(n, full) {
+  const lines = stats => stats.map(s => escHtml(s).replace(/\n/g,"<br>")).join("<br>");
+  return lines(n.stats) + (n.choices || []).map((c,i) => {
+    const title = c.skill || (c.alias && (ascEnglish() ? c.english_name : c.alias)) || (ascEnglish() ? "Option " : "选项 ") + (i+1);
+    const desc = full && c.description ? `<details><summary>${ascEnglish() ? "Skill details" : escHtml(c.english_name || title)}</summary>${escHtml(c.description)}</details>` : "";
+    const extra = c.skill ? c.stats.filter(s=>!/^(赋予技能|Grants Skill)/i.test(s)) : c.stats;
+    return `<div class="asc-choice"><strong>${escHtml([c.warband,title].filter(Boolean).join(" · "))}</strong>${extra.length ? "<br>"+lines(extra) : ""}${desc}</div>`;
   }).join("");
-  const dots = all.map(n => {
-    const p = pos[n.id];
-    const isStart = !!(n.__start || (a.start && n.id === a.start.id));
-    const px = isStart ? size + 10 : (n.is_notable ? size : Math.round(size * 0.72));
-    const cls = `asc-tree-node${n.is_notable ? " is-notable" : ""}${isStart ? " is-start" : ""}`;
-    const style = `width:${px}px;height:${px}px;`;
-    return `<div class="${cls}" data-nid="${escAttr(n.id)}" style="left:${p.left.toFixed(2)}%;top:${p.top.toFixed(2)}%;${style}" ` +
-      `onmouseenter="ascShowTip('${escAttr(n.id)}', this)" onmouseleave="ascHideTip()" onclick="ascShowTip('${escAttr(n.id)}', this)"></div>`;
-  }).join("");
-  const heroStyle = a.art_web_path ? `background-image:url('${escAttr(a.art_web_path)}')` : "";
-  return `
-    <div class="asc-stage" id="asc-stage" style="${heroStyle}">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
-      ${dots}
-      <div class="asc-tip" id="asc-tip"></div>
-    </div>`;
 }
 
-function ascNodeById(id) {
-  if (!ASC_CUR) return null;
-  if (ASC_CUR.start && ASC_CUR.start.id === id) return ASC_CUR.start;
-  return (ASC_CUR.nodes || []).find(n => n.id === id) || null;
-}
-
-function ascShowTip(id, el) {
+function ascDraw() {
   const a = ASC_CUR;
-  const n = a && ascNodeById(id);
-  const tip = document.getElementById("asc-tip");
-  const stage = tip && tip.parentElement;
-  if (!a || !n || !tip || !stage) return;
-  const isStart = !!(a.start && a.start.id === id);
-  const stats = (n.stats || []).map(x => escHtml(x).replace(/\n/g, "<br/>")).join("<br/>");
-  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
-  tip.innerHTML = `
-    <div class="asc-tip-title">${escHtml(n.name)}</div>
-    <div class="asc-tip-meta">${escHtml(t.ascLabel)}<b>${escHtml(a.name)}</b><br/>${escHtml(t.classLabel)}<b>${escHtml(a.base_class)}</b></div>
-    <div class="asc-tip-stats">${stats || (isStart ? escHtml(t.ascStartNode) : "")}</div>
-    <div class="asc-tip-foot">
-      <span>${isStart ? escHtml(t.ascStartNode) : (n.depth != null ? `${escHtml(t.ascDepthLabel)} ${n.depth}${n.prereqs && n.prereqs.length ? " ｜ " + escHtml(t.ascPrereqLabel) + escHtml(n.prereqs.join(" → ")) : " ｜ " + escHtml(t.ascDirectStart)}` : "")}</span>
-      <span class="asc-tip-en">${escHtml(n.english_name || "")}</span>
-    </div>`;
-  const stageW = stage.clientWidth || 900;
-  const stageH = stage.clientHeight || 560;
-  const nodeLeft = parseFloat(el.style.left) / 100 * stageW;
-  const nodeTop = parseFloat(el.style.top) / 100 * stageH;
-  tip.style.display = "block";
-  const tw = ascState.tipW;
-  const th = tip.offsetHeight || 170;
-  let x = nodeLeft + 34;
-  if (nodeLeft > stageW * 0.55) x = nodeLeft - tw - 34;
-  x = Math.max(10, Math.min(x, stageW - tw - 10));
-  let y = nodeTop + 18;
-  if (y + th > stageH - 10) y = nodeTop - th - 18;
-  y = Math.max(10, Math.min(y, stageH - th - 10));
-  tip.style.width = tw + "px";
-  tip.style.left = x + "px";
-  tip.style.top = y + "px";
-}
-
-function ascHideTip() {
-  const tip = document.getElementById("asc-tip");
-  if (tip) tip.style.display = "none";
-}
-
-function ascFitStage() {
-  const body = document.getElementById("asc-overlay-body");
-  const stage = document.getElementById("asc-stage");
-  if (!body || !stage) return;
-  const availW = Math.min(window.innerWidth * 0.94, 1480);
-  const availH = window.innerHeight * 0.74;
-  let w = availW, h = Math.round(w * 0.62);
-  if (h > availH) { h = Math.round(availH); w = Math.round(h / 0.62); }
-  stage.style.width = w + "px";
-  stage.style.height = h + "px";
-  ascState.w = w; ascState.h = h;
-  ascState.nodeSize = Math.max(46, Math.min(92, Math.round(w * 0.058)));
-  ascState.tipW = Math.max(320, Math.min(460, Math.round(w * 0.34)));
-  body.querySelectorAll(".asc-tree-node").forEach(el => {
-    const n = ascNodeById(el.dataset.nid);
-    if (!n) return;
-    const isStart = el.classList.contains("is-start");
-    const px = isStart ? ascState.nodeSize + 12 : (n.is_notable ? ascState.nodeSize : Math.round(ascState.nodeSize * 0.72));
-    applyAscNodeStyle(el, n, px);
+  const atlas = ASC_ATLAS.atlas;
+  const nodes = [a.start,...a.nodes.filter(n => !n.placeholder && (!n.warband || n.warband === ascBand))];
+  const edges = [...a.edges];
+  for (const parent of a.nodes) {
+    for (const c of parent.choices || []) {
+      if (c.x == null) continue;
+      const id = String(c.effect);
+      nodes.push({...c,id,name:c.alias || c.english_name,parent:parent.id});
+      edges.push([parent.id,id]);
+    }
+  }
+  const origin = a.origin || [0,0];
+  const curves = a.curves || {};
+  const points = new Map(nodes.map(n => [n.id, a.origin ? [n.x-origin[0],n.y-origin[1]] : [n.lx*30,n.ly*30]]));
+  const lines = edges.map(([u,v]) => {
+    if (!points.has(u) || !points.has(v)) return "";
+    if (curves[v+"-"+u]) [u,v] = [v,u];
+    const arc = curves[u+"-"+v];
+    const command = arc ? `A ${arc[0]} ${arc[0]} 0 0 ${arc[1]}` : "L";
+    return `<path class="asc-line" d="M ${points.get(u)} ${command} ${points.get(v)}"/>`;
+  }).join("");
+  const dots = nodes.map(n => {
+    const [x,y] = points.get(n.id);
+    const start = n === a.start;
+    const icon = atlas?.icons?.[n.icon_index];
+    const rect = icon && (n.is_notable ? icon.t || icon.n : icon.n || icon.t);
+    const radius = start ? 85 : n.is_notable ? 73 : 49;
+    const r = Math.min(radius, ...nodes.filter(m=>m!==n).map(m=>{
+      const [xx,yy] = points.get(m.id);
+      return Math.hypot(xx-x,yy-y)*.44;
+    }));
+    const portrait = start || !rect;
+    const crop = portrait ? "240 125 520 520" : rect.join(" ");
+    const url = portrait ? a.art_web_path : atlas.images.icons;
+    const w = portrait ? 1000 : ASC_ATLAS.img.naturalWidth;
+    const h = portrait ? 1000 : ASC_ATLAS.img.naturalHeight;
+    return `<defs><pattern id="asc-art-${n.id}" width="1" height="1" viewBox="${crop}">
+      <image href="${escAttr(url)}" width="${w}" height="${h}"/></pattern></defs>
+    <g class="asc-node" transform="translate(${x} ${y})" data-id="${n.id}" role="button" tabindex="0"
+      aria-label="${escAttr(start ? a.name : ascName(n))}">
+      <circle class="rim" r="${r}"/><circle r="${r-3}" fill="url(#asc-art-${n.id})"/>
+      ${n.is_notable || start ? `<circle class="ring" r="${r+8}"/>` : ""}
+    </g>`;
+  }).join("");
+  ascEl("stage").innerHTML = `<svg viewBox="0 0 3000 3000">${lines}${dots}</svg>`;
+  for (const el of ascEl("stage").querySelectorAll(".asc-node")) {
+    const id = el.dataset.id;
+    const n = nodes.find(v=>v.id===id);
+    el.onmouseenter = () => {
+      ascMark(n.parent || id);
+      const tip = ascEl("tip");
+      tip.innerHTML = `<b>${escHtml(n===a.start ? a.name : ascName(n))}</b><div>${n===a.start ? escHtml(a.base_class) : ascEffects(n,false)}</div>`;
+      tip.hidden = false;
+      const rect = el.getBoundingClientRect();
+      fitPreview(tip,rect.right+tip.offsetWidth+18<innerWidth ? rect.right+12 : rect.left-tip.offsetWidth-12,rect.top-10);
+    };
+    el.onmouseleave = () => {ascEl("tip").hidden = true; ascMark(ascSelected);};
+    el.onclick = () => {
+      ascEl("tip").hidden = true;
+      ascSelected = n.parent || id;
+      ascEl("filter").value = "";
+      ascRows();
+      const row = ascEl("rows").querySelector(".marked");
+      if (row) row.scrollIntoView({block:"nearest"});
+      else ascEl("rows").scrollTop = 0;
+    };
+    el.onkeydown = e => { if (e.key==="Enter" || e.key===" ") { e.preventDefault(); el.onclick(); } };
+  }
+  ascEl("bands").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on",b.textContent===ascBand);
+    b.setAttribute("aria-pressed",String(b.textContent===ascBand));
   });
 }
 
-async function openAscDetail(slug) {
-  const a = ASC_LIST.find(x => x.slug === slug);
-  if (!a) return;
-  ASC_CUR = a;
-  const at = await ensureAscAtlas();
-  const ready = !!(at && at.atlas && at.img && at.img.naturalWidth);
-  const body = document.getElementById("asc-overlay-body");
-  const bar = document.getElementById("asc-overlay-bar");
-  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
-  bar.innerHTML = `<span>${escHtml(t.ascLabel)}<b>${escHtml(a.name)}</b></span><span>${escHtml(t.classLabel)}<b>${escHtml(a.base_class)}</b></span>` +
-    `<span>${escHtml(t.ascNodesLabel)}<b>${a.node_count}</b></span><span style="color:#8c8677">${escHtml(t.ascHoverHint)}</span>` +
-    `<a href="${escAttr(a.url)}" target="_blank" style="color:#70c8ff;text-decoration:none">${escHtml(t.poe2dbLink)}</a>` +
-    `<button class="btn" onclick="closeAscOverlay()">${escHtml(t.closeEscBtn)}</button>`;
-  body.innerHTML = ascStageHtml(a, ready, 62);
-  document.getElementById("asc-overlay").classList.add("show");
-  ascFitStage();
+function ascMark(id) {
+  ascEl("overlay").querySelectorAll("[data-id]").forEach(el => el.classList.toggle("marked",el.dataset.id===id));
 }
 
-function closeAscOverlay() {
-  ascHideTip();
-  document.getElementById("asc-overlay").classList.remove("show");
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    const ov = document.getElementById("asc-overlay");
-    if (ov && ov.classList.contains("show")) { closeAscOverlay(); e.preventDefault(); }
+function ascRows() {
+  const a = ASC_CUR, t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  const q = ascEl("filter").value.trim().toLowerCase();
+  const list = a.nodes.filter(n=>!n.placeholder && (!n.warband || q || n.warband===ascBand));
+  const shown = list.filter(n=>ascWords(n).includes(q)).sort((n,m)=>
+    Number(!!m.choices)-Number(!!n.choices) || Number(m.is_notable)-Number(n.is_notable));
+  ascEl("count").textContent = shown.length + " / " + list.length;
+  ascEl("rows").innerHTML = shown.map(n => {
+    const prereqs = (n.prereqs || []).map(name=>{
+      const ref = a.nodes.find(v=>v.name===name || v.english_name===name.split("(")[0]);
+      return ref ? ascName(ref) : name;
+    });
+    const meta = [n.warband,n.free ? (ascEnglish() ? "Free" : "免费") : "",
+      n.choices ? (ascEnglish() ? "Choose one" : "任选其一") : "",
+      prereqs.length ? prereqs.join(" → ") : t.ascDirectStart].filter(Boolean).join(" · ");
+    return `<div class="asc-row" data-id="${n.id}" tabindex="0">
+      <div class="asc-medal" style="${ascIconStyle(n,n.is_notable?34:26)}"></div>
+      <div><b>${escHtml(ascName(n))}</b><small>${escHtml(meta)}</small>${ascEffects(n,true)}</div></div>`;
+  }).join("");
+  if (!shown.length) {
+    ascEl("rows").textContent = ascEnglish() ? "No matching passives" : "未找到匹配的升华天赋";
   }
-});
-window.addEventListener("resize", () => {
-  const ov = document.getElementById("asc-overlay");
-  if (ov && ov.classList.contains("show")) { ascFitStage(); ascHideTip(); }
-});
+  const matches = new Set(shown.map(n=>n.id));
+  ascEl("stage").querySelectorAll(".asc-node").forEach(el=>el.classList.toggle("dim",!!q && !matches.has(el.dataset.id)));
+  for (const row of ascEl("rows").children) {
+    const n = shown.find(v=>v.id===row.dataset.id);
+    row.onmouseenter = () => ascMark(n.id);
+    row.onmouseleave = () => ascMark(ascSelected);
+    row.onclick = e => {
+      if (e.target.closest("details")) return;
+      ascSelected = n.id;
+      if (n.warband && n.warband!==ascBand) {ascBand=n.warband; ascDraw();}
+      ascMark(n.id);
+      ascEl("stage").querySelector(".marked")?.scrollIntoView({block:"nearest",inline:"nearest"});
+    };
+    row.onkeydown = e => {if(e.key==="Enter" && e.target===row) row.click();};
+  }
+  ascMark(ascSelected);
+}
+
+function ascScale(value) {
+  const view = ascEl("viewport");
+  const x = (view.scrollLeft+view.clientWidth/2)/view.scrollWidth;
+  const y = (view.scrollTop+view.clientHeight/2)/view.scrollHeight;
+  ascZoom = Math.min(3,Math.max(1,value));
+  ascEl("stage").style.setProperty("--zoom",ascZoom);
+  view.scrollLeft = x*view.scrollWidth-view.clientWidth/2;
+  view.scrollTop = y*view.scrollHeight-view.clientHeight/2;
+  ascEl("scale").textContent = Math.round(ascZoom*100)+"%";
+}
+
+async function openAscDetail(slug) {
+  const a = ASC_LIST.find(x=>x.slug===slug);
+  if (!a) return;
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  ASC_CUR = a;
+  await ensureAscAtlas();
+  if (ASC_CUR!==a) return;
+  ascSelected = "";
+  const bands = [...new Set(a.nodes.flatMap(n=>(n.choices||[]).map(c=>c.warband)).filter(Boolean))];
+  const q = ascEl("kw").value.trim().toLowerCase();
+  const match = q && ![a.name,a.english_name,a.tree_name,a.slug,a.base_class].join(" ").toLowerCase().includes(q) && a.nodes.find(n=>ascWords(n).includes(q));
+  ascBand = match?.warband || bands[0] || "";
+  ascEl("book").innerHTML = `
+    <header class="asc-bar"><i class="asc-portrait" style="background-image:url('${escAttr(a.art_web_path)}')"></i>
+      <select aria-label="${escAttr(t.ascLabel)}" onchange="openAscDetail(this.value)">
+      ${ASC_LIST.map(v=>`<option value="${escAttr(v.slug)}" ${v===a?"selected":""}>${escHtml(v.name)} · ${escHtml(v.base_class)}</option>`).join("")}</select>
+      <a href="${escAttr(a.url)}" target="_blank" rel="noopener">PoE2DB ↗</a>
+      <button class="btn" aria-label="${escAttr(t.closeEscBtn)}" onclick="closeAscOverlay()">×</button>
+    </header>
+    <div class="asc-content"><div class="asc-map">
+      <div class="asc-viewport" id="asc-viewport"><div class="asc-stage" id="asc-stage" style="background-image:url('${escAttr(a.art_web_path)}')"></div></div>
+      <div class="asc-controls"><button onclick="ascScale(ascZoom-.5)">−</button><button id="asc-scale" onclick="ascScale(1)">100%</button><button onclick="ascScale(ascZoom+.5)">+</button></div>
+      <div id="asc-bands" ${bands.length?'class="asc-bands"':'hidden'}>${bands.length?(ascEnglish()?"Warband":"战团"):""}
+        ${bands.map(b=>`<button>${escHtml(b)}</button>`).join("")}</div>
+    </div><aside class="asc-index">
+      <div class="asc-find"><input type="search" id="asc-filter" placeholder="${ascEnglish()?"Search passives and effects":"搜索天赋、技能或效果"}" oninput="ascRows()"><span id="asc-count"></span></div>
+      <div id="asc-rows" class="asc-rows"></div>
+    </aside></div><div class="asc-tip" id="asc-tip" hidden></div>`;
+  ascEl("bands").onclick = e => {
+    if (e.target.tagName!=="BUTTON") return;
+    ascBand=e.target.textContent;
+    ascSelected="";
+    ascEl("filter").value="";
+    ascDraw(); ascRows();
+  };
+  ascEl("filter").value = match ? q : "";
+  ascEl("overlay").classList.add("show");
+  ascDraw(); ascRows(); ascScale(1);
+}
+function closeAscOverlay() {
+  ASC_CUR = null;
+  ascEl("overlay").classList.remove("show");
+  ascEl("book").replaceChildren();
+}
+document.addEventListener("keydown",e => {if(e.key==="Escape" && ASC_CUR) closeAscOverlay();});
 
 /* ==================== 右侧：液化情感与涂油配方 ==================== */
 let ANOINT_DATA = { loaded: false, emotions: [], anoints: [] };

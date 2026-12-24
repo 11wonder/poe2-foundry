@@ -310,10 +310,12 @@ def check_ascendancies(db) -> list[Issue]:
     bad = [
         a.get("name") or "?"
         for a in rows
-        if not a.get("name") or not a.get("slug") or not isinstance(a.get("nodes") or [], list)
+        if not a.get("name") or not a.get("slug") or not isinstance(a.get("nodes"), list)
+        or not a["nodes"] or len(a["nodes"]) != a.get("node_count")
+        or any(not n.get("stats") and not n.get("choices") for n in a["nodes"])
     ]
     if bad:
-        issues.append(_error("ascendancy.incomplete", f"升华缺名称/slug/节点列表：{_sample(bad)}"))
+        issues.append(_error("ascendancy.incomplete", f"升华缺名称、节点数不符或节点没有效果：{_sample(bad)}"))
     return issues
 
 
