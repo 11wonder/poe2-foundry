@@ -369,7 +369,8 @@ def main():
             u["english_name"] = det["english_name"]
             u["flavour_text"] = det["flavour_text"]
             u["detailed_properties"] = det["detailed_properties"]
-            u["granted_skills"] = [
+            # 列表卡片与词缀同步更新，详细浮窗有时缺失技能或仍使用旧译名。
+            u["granted_skills"] = u.get("granted_skills") or [
                 {
                     "slug": sk["slug"],
                     "name": sk["name"],

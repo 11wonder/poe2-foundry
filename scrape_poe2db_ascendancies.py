@@ -222,13 +222,13 @@ def enrich_ascendancies(records, english=False):
     arc radius/sweep, alternate labels and the alternate Lich absent from GGG.
     Lich rows: zh, en, stats, x, y, notable, icon, translated stats.
     """
-    from scrape_poe2db_tree import _load_t2s_converter, clean_stat
+    from scrape_poe2db_tree import _load_t2s_converter, clean_stat, english_tree_path
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     if read(GRAPH_JSON.parent / "poe2_passive_atlas.json")["version"] != "1.0":
         raise ValueError("Update the versioned ascendancy reference before rebuilding a different tree.")
-    raw = read(GRAPH_JSON.parent / "raw_tree_ggg.json")["nodes"]
+    raw = read(english_tree_path(read(GRAPH_JSON)))["nodes"]
     tw = read(GRAPH_JSON.parent / "raw_tree_tw_1.0.json")["nodes"]
     refs = read(OUT_DIR / "reference_1.0.json")
     path_icons = {v["p"].split("PathfinderPathofthe")[-1].split(".")[0]: i
@@ -243,6 +243,16 @@ def enrich_ascendancies(records, english=False):
         if a["slug"] == "Abyssal_Lich":
             _add_abyssal_tree(a, ref, english)
             continue
+        # 编年史将追猎者的两条出发路线单独列成子节点，界面按互斥选项展示。
+        if a["slug"] == "Pathfinder" and raw.get("16433", {}).get("isMultipleChoice"):
+            options = sorted(k for k in raw["16433"]["out"] if raw[k].get("isMultipleChoiceOption"))
+            for source in (raw, tw):
+                source["16433"]["variantEffects"] = [
+                    dict(source[k], effect=int(k)) for k in options
+                ]
+            a["nodes"] = [n for n in a["nodes"] if n["id"] not in options]
+            a["edges"] = [[x, y] for x, y in a["edges"] if x not in options and y not in options]
+            a["node_count"] = len(a["nodes"])
         for n in a["nodes"]:
             key = n["id"]
             src = raw.get(key, {})
@@ -273,7 +283,7 @@ def enrich_ascendancies(records, english=False):
                 if not english and effect == 14514:
                     stats = ["生命偷取可以溢出生命上限", "满血时，生命偷取总量总降 80%"]
                 if not english and effect == 12795:
-                    stats = ["可从魔巫的起点配置天赋"]
+                    stats[0] = "可从魔巫的起点配置天赋"
                 if not english and effect == 25284:
                     stats = ["若近期未偏转击中，则偏转受到的击中", "若近期没有偏转，偏转时获得一个狂怒能量球"]
                 choice = dict(effect=effect, stats=stats)

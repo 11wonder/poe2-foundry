@@ -33,6 +33,8 @@ USER_PRESERVE_FILES = {
     ".env",
     ".env.local",
     "output/runtime_settings.json",
+    "output/local_builds.json",
+    "output/planner_tree_state.json",
     "output/uniques/unique_tags.json",
     "output/custom_logic.md",
     "output/custom_logic.en.md",

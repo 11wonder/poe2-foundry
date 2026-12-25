@@ -49,7 +49,7 @@ EXPERT_META = {
     },
     "passive": {
         "label": "天赋树专家",
-        "tools": ["search_passives", "shortest_passive_path", "get_ascendancy", "search_anoints", "search_atlas_passives"],
+        "tools": ["search_passives", "shortest_passive_path", "get_planner_tree", "edit_planner_tree", "get_ascendancy", "search_anoints", "search_atlas_passives"],
     },
 }
 
@@ -119,7 +119,7 @@ def build_expert_prompt(
         if expert_key == "passive":
             return (
                 "You are a Path of Exile 2 (PoE2) **Passive Tree & Routing Specialist**.\n"
-                "Query PoE2 passive nodes (`search_passives`), Ascendancies (`get_ascendancy`), Anoints (`search_anoints`), and exact BFS pathing (`shortest_passive_path`). Never estimate point costs manually.\n"
+                "Query PoE2 passive nodes (`search_passives`), Ascendancies (`get_ascendancy`), Anoints (`search_anoints`), exact BFS pathing (`shortest_passive_path`), and read/edit the player's live right-panel passive tree (`get_planner_tree` / `edit_planner_tree` — you have direct permission to apply edits to the right panel whenever the user asks). Never estimate point costs manually.\n"
                 f"{common}{logic_block}"
             )
         raise ValueError(f"Unknown expert: {expert_key}")
@@ -155,7 +155,7 @@ def build_expert_prompt(
         doc = _read_mod_doc()
         return (
             "你是《流放之路2》（PoE2）**装备与做装专家**。\n"
-            "你的职责是查询普通/稀有装备词缀、全量 1,827 件装备底材（`search_bases`）、全部 31 个部位 337 条瓦尔宝珠腐化附魔（`search_vaal_enchants`）、55 件常规做装通货与工艺预兆（`search_crafting`）、暗金装备以及洗练权重概率。**只回答装备、底材、词缀与做装相关内容，不要主动扯无关技能**。\n"
+            "你的职责是查询普通/稀有装备词缀、全量 1,852 件装备底材（`search_bases`）、全部 34 个部位 346 条瓦尔宝珠腐化附魔（`search_vaal_enchants`）、55 件常规做装通货与工艺预兆（`search_crafting`）、暗金装备以及洗练权重概率。**只回答装备、底材、词缀与做装相关内容，不要主动扯无关技能**。\n"
             "遇到「堆叠某属性换取输出/防御」时，优先调用 `search_mechanism(..., scope='equipment')` 拿全确定性装备清单；算洗练概率必须调用 `calc_mod_probability`。\n"
             f"{common_rules}"
             f"{logic_block}\n"
@@ -180,7 +180,7 @@ def build_expert_prompt(
             "你是《流放之路2》（PoE2）**天赋树与路线规划专家**。\n"
             "你的职责是查询全量 5,422 个天赋节点（基石天赋、核心天赋、升华天赋、珠宝插槽）并用无向图 BFS 精确计算从某职业/升华起点到目标天赋的最短连线点数。**只回答天赋树、升华与路线点数相关内容，不要扯无关装备或技能**。\n"
             "规则：\n"
-            "1. 找主天赋先调用 `search_passives` 确认准确中文名和效果；查某个升华职业的全部大点、小点、前置依赖和 8 点升华规划，直接调用 `get_ascendancy`。\n"
+            "1. 找主天赋先调用 `search_passives` 确认准确中文名和效果；查某个升华职业的全部大点、小点、前置依赖和 8 点升华规划，直接调用 `get_ascendancy`；若玩家问到右侧天赋树，调用 `get_planner_tree` 读取；若玩家明确让你**直接在右边改好/改线/退点/加点/放珠宝**，你有直接修改权限，先确认节点再调用 `edit_planner_tree` 直接落盘（前端会自动实时同步右侧画布）。\n"
             "2. 只要涉及「从某职业/升华点到 XX 需要多少点」「怎么连线最省点」，**必须调用 `shortest_passive_path`**（支持一次传多个目标自动复用公共过路点），严禁估算点数。\n"
             "3. 回答时清楚列出：目标天赋效果、总需天赋点数、各段起点→终点增加的点数以及沿途顺路经过的重要大点/珠宝插槽。\n"
             f"{common_rules}"
@@ -262,6 +262,21 @@ def _summarize_tool(fn_name: str, result_obj: dict) -> dict:
             "total_points": result_obj.get("total_points_required"),
             "targets": result_obj.get("targets"),
         }
+    if fn_name == "get_planner_tree":
+        return {
+            "has_tree": result_obj.get("has_tree"),
+            "class": result_obj.get("class"),
+            "ascendancy": result_obj.get("ascendancy"),
+            "points_spent": result_obj.get("points_spent"),
+            "active_jewel_radii": result_obj.get("active_jewel_radii"),
+        }
+    if fn_name == "edit_planner_tree":
+        return {
+            "ok": result_obj.get("ok"),
+            "points_before": result_obj.get("points_before"),
+            "points_after": result_obj.get("points_after"),
+            "points_delta": result_obj.get("points_delta"),
+        }
     return {"matched_count": result_obj.get("matched_count", 0)}
 
 
@@ -297,6 +312,7 @@ def run_expert(
     tool_trace = []
     tool_skills = {}
     last_passive_path = None
+    last_planner_tree_update = None
     turn_budget = context_budget(context_window, rs["max_output_tokens"])
     if on_progress:
         on_progress(f"[{label}] Querying database..." if lang == "en" else f"[{label}] 正在查库…")
@@ -326,6 +342,7 @@ def run_expert(
                 "tool_trace": tool_trace,
                 "tool_skills": tool_skills,
                 "passive_path": last_passive_path,
+                "planner_tree_update": last_planner_tree_update,
                 "cancelled": False,
             }
         for tc in tool_calls:
@@ -350,6 +367,9 @@ def run_expert(
             _extract_skill_refs(fn_name, result_obj, tool_skills)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
                 last_passive_path = result_obj
+            if fn_name == "edit_planner_tree" and result_obj.get("ok") and result_obj.get("updated_tree"):
+                last_planner_tree_update = result_obj["updated_tree"]
+                result_str = json.dumps({k: v for k, v in result_obj.items() if k != "updated_tree"}, ensure_ascii=False)
             tool_trace.append({"name": fn_name, "args": fn_args, "summary": _summarize_tool(fn_name, result_obj)})
             messages.append({
                 "role": "tool",
@@ -373,6 +393,7 @@ def run_expert(
         "tool_trace": tool_trace,
         "tool_skills": tool_skills,
         "passive_path": last_passive_path,
+        "planner_tree_update": last_planner_tree_update,
         "cancelled": False,
         "limit_hit": "expert_max_steps",
         "limit_value": max_steps,
@@ -421,7 +442,9 @@ def local_route_query(user_messages: list) -> dict:
     ))
     hit_passive = any(k in q for k in (
         "天赋", "基石", "核心天赋", "升华", "多少点", "最短路径", "连线点数", "涂油", "液化情感", "涂什么油",
+        "加点", "受控蜕变", "从无到有", "珠宝圈", "规划器", "右侧", "右边", "改好", "帮我改", "改线", "退点", "省点", "洗点", "直接改",
         "passive", "keystone", "notable", "ascendancy", "anoint", "liquid emotion", "shortest path", "tree",
+        "planner", "controlled metamorphosis", "from nothing", "jewel radius", "right-side", "right panel", "reroute", "respec",
     ))
     hit_gear = any(k in q for k in (
         "装备", "暗金", "传奇", "词缀", "词条", "前缀", "后缀", "权重", "概率", "洗练", "做装", "亵渎", "渎灵",
@@ -602,6 +625,7 @@ def run_multi_agent(
             "tool_trace": res["tool_trace"],
             "tool_skills": list(res["tool_skills"].values()),
             "passive_path": res.get("passive_path"),
+            "planner_tree_update": res.get("planner_tree_update"),
             "route_info": {
                 "mode": "single_expert",
                 "reason": plan.get("reason", ""),
@@ -655,12 +679,15 @@ def run_multi_agent(
     merged_skills = {}
     expert_trace = []
     merged_passive_path = None
+    merged_planner_tree_update = None
     for r in ordered_results:
         for t in r["tool_trace"]:
             merged_tools.append({"name": f"[{r['label']}] {t['name']}", "args": t["args"], "summary": t["summary"]})
         merged_skills.update(r["tool_skills"])
         if r.get("passive_path"):
             merged_passive_path = r["passive_path"]
+        if r.get("planner_tree_update"):
+            merged_planner_tree_update = r["planner_tree_update"]
         expert_trace.append({
             "expert": r["expert"],
             "label": r["label"],
@@ -681,6 +708,7 @@ def run_multi_agent(
         "tool_trace": merged_tools,
         "tool_skills": list(merged_skills.values()),
         "passive_path": merged_passive_path,
+        "planner_tree_update": merged_planner_tree_update,
         "route_info": {
             "mode": "multi_expert",
             "reason": plan.get("reason", ""),

@@ -314,6 +314,7 @@ def run_chat(
     tool_trace = []
     tool_skills = {}
     last_passive_path = None
+    last_planner_tree_update = None
     turn_budget = context_budget(context_window, rs["max_output_tokens"])
     active_tools = get_tools(lg)
     for step in range(max_steps):
@@ -335,6 +336,7 @@ def run_chat(
                 "tool_trace": tool_trace,
                 "tool_skills": list(tool_skills.values()),
                 "passive_path": last_passive_path,
+                "planner_tree_update": last_planner_tree_update,
             }
         for tc in tool_calls:
             if request_id and request_id in CANCELLED_REQUESTS:
@@ -347,6 +349,9 @@ def run_chat(
             result_obj = json.loads(result_str)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
                 last_passive_path = result_obj
+            if fn_name == "edit_planner_tree" and result_obj.get("ok") and result_obj.get("updated_tree"):
+                last_planner_tree_update = result_obj["updated_tree"]
+                result_str = json.dumps({k: v for k, v in result_obj.items() if k != "updated_tree"}, ensure_ascii=False)
             # 精简摘要给前端展示
             summary = {}
             if fn_name == "search_mods":
@@ -363,6 +368,20 @@ def run_chat(
             elif fn_name in ("search_uniques", "search_keywords"):
                 summary = {
                     "matched_count": result_obj.get("matched_count", 0),
+                }
+            elif fn_name == "get_planner_tree":
+                summary = {
+                    "has_tree": result_obj.get("has_tree"),
+                    "class": result_obj.get("class"),
+                    "ascendancy": result_obj.get("ascendancy"),
+                    "points_spent": result_obj.get("points_spent"),
+                }
+            elif fn_name == "edit_planner_tree":
+                summary = {
+                    "ok": result_obj.get("ok"),
+                    "points_before": result_obj.get("points_before"),
+                    "points_after": result_obj.get("points_after"),
+                    "points_delta": result_obj.get("points_delta"),
                 }
             elif fn_name == "get_skill_detail":
                 if result_obj.get("slug") and result_obj.get("name"):
@@ -425,6 +444,7 @@ def run_chat(
             "「单 Agent 最大轮次」，或把问题拆成更小的范围再问。）"
         ),
         "tool_trace": tool_trace,
+        "planner_tree_update": last_planner_tree_update,
         "limit_hit": "single_max_steps",
         "limit_value": max_steps,
     }
@@ -982,6 +1002,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+        elif path_only == "/api/builds":
+            from build_diagnosis import list_saved_builds
+            items = list_saved_builds(db=db)
+            self._send_json({"total": len(items), "items": items})
+        elif path_only.startswith("/api/builds/"):
+            from build_diagnosis import get_saved_build
+            bid = urllib.parse.unquote(path_only[len("/api/builds/"):]).strip("/")
+            rec = get_saved_build(bid, db=db)
+            if not rec:
+                self._send_json({"error": f"Local BD card not found: {bid}" if lang == "en" else f"未找到本地 BD 卡片: {bid}"}, 404)
+            else:
+                self._send_json(rec)
         elif path_only == "/api/passive_graph":
             self._send_json(get_passive_payload(lang))
         elif self.path == "/api/passive_atlas":
@@ -1133,6 +1165,47 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json({"error": msg}, status)
             return
 
+        if path_only == "/api/build/import":
+            try:
+                from build_diagnosis import import_build_for_diagnosis
+                raw_input = (body.get("input") or body.get("url") or "").strip()
+                goal = (body.get("goal") or "").strip()
+                save = body.get("save", True) is not False
+                result = import_build_for_diagnosis(raw_input, db, goal=goal, save=save)
+                self._send_json(result)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, 400)
+            except Exception as exc:
+                self._send_json({"error": f"角色解析失败: {exc}"}, 502)
+            return
+
+        if path_only == "/api/builds/delete":
+            from build_diagnosis import delete_saved_build
+            bid = (body.get("id") or "").strip()
+            ok = delete_saved_build(bid) if bid else False
+            self._send_json({"ok": ok, "id": bid})
+            return
+
+        if path_only == "/api/builds/note":
+            from build_diagnosis import update_build_note
+            bid = (body.get("id") or "").strip()
+            note = body.get("note") if isinstance(body.get("note"), str) else ""
+            if not bid:
+                self._send_json({"error": "缺少卡片 id"}, 400)
+                return
+            updated = update_build_note(bid, note)
+            if not updated:
+                self._send_json({"error": "未找到该本地 BD 卡片"}, 404)
+                return
+            self._send_json({"ok": True, "item": updated})
+            return
+
+        if path_only == "/api/tree/state":
+            from build_diagnosis import save_live_planner_tree
+            saved = save_live_planner_tree(body if isinstance(body, dict) else {})
+            self._send_json({"ok": True, "points": len(saved.get("passives") or [])})
+            return
+
         if path_only == "/api/chat":
             from chatgpt_oauth import SIWC_SENTINEL, is_logged_in
 
@@ -1145,11 +1218,29 @@ class Handler(BaseHTTPRequestHandler):
             fast_model = (body.get("fast_model") or "").strip()
             concise = body.get("concise", True) is not False
             user_messages = body.get("messages") or []
+            attached_build_ids = body.get("attached_build_ids") or []
+            attached_trees = body.get("attached_trees") or []
             try:
                 validate_chat_images(user_messages)
             except (TypeError, ValueError, AttributeError) as exc:
                 self._send_json({'error': str(exc)}, 400)
                 return
+            if attached_build_ids or any(isinstance(m, dict) and m.get("build_ids") for m in user_messages):
+                from build_diagnosis import inject_builds_into_messages
+                user_messages = inject_builds_into_messages(
+                    user_messages,
+                    db=db,
+                    lang=lang,
+                    fallback_build_ids=attached_build_ids if isinstance(attached_build_ids, list) else [],
+                )
+            if attached_trees or any(isinstance(m, dict) and m.get("attached_trees") for m in user_messages):
+                from build_diagnosis import inject_trees_into_messages
+                user_messages = inject_trees_into_messages(
+                    user_messages,
+                    db=db,
+                    lang=lang,
+                    fallback_trees=attached_trees if isinstance(attached_trees, list) else [],
+                )
             if auth_mode == "chatgpt_oauth" or api_key == SIWC_SENTINEL:
                 if not is_logged_in():
                     err_msg = (

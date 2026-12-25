@@ -68,8 +68,10 @@
 {"slug": "Moray_Clan", "name": "Moray Clan", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Moray_Clan"}
 {"slug": "Petulant_Stonemaw", "name": "Petulant Stonemaw", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Petulant_Stonemaw"}
 {"slug": "Ravenous_Swarm", "name": "Ravenous Swarm", "damage_pct": "84", "life_pct": "70", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Ravenous_Swarm"}
+{"slug": "Restless_Rook", "name": "Restless Rook", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Restless_Rook"}
 {"slug": "Rhoa_Companion", "name": "Rhoa Companion", "damage_pct": "200", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Rhoa_Companion"}
 {"slug": "Rotten_Wolf", "name": "Rotten Wolf", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Rotten_Wolf"}
+{"slug": "Serrated_Vermin", "name": "Serrated Vermin", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Serrated_Vermin"}
 {"slug": "Snakethroat_Shambler", "name": "Snakethroat Shambler", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Snakethroat_Shambler"}
 {"slug": "Stag_Spirit", "name": "Stag Spirit", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Stag_Spirit"}
 {"slug": "Tawhoas_Boar", "name": "Tawhoa's Boar", "damage_pct": "100", "life_pct": "100", "spectre_spirit": "", "tame_spirit": "30%", "url": "https://poe2db.tw/us/Tawhoas_Boar"}
@@ -171,6 +173,7 @@
 {"slug": "DNT-UNUSED_Parasite_Host", "name": "[DNT-UNUSED] Parasite Host", "damage_pct": "133", "life_pct": "400", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/DNT-UNUSED_Parasite_Host"}
 {"slug": "Amphibious_Prowler", "name": "Amphibious Prowler", "damage_pct": "180", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Amphibious_Prowler"}
 {"slug": "Antlion_Charger", "name": "Antlion Charger", "damage_pct": "200", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Antlion_Charger"}
+{"slug": "Ashen_Arachnid", "name": "Ashen Arachnid", "damage_pct": "200", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Ashen_Arachnid"}
 {"slug": "Barok%2C_Champion_of_Blood", "name": "Barok, Champion of Blood", "damage_pct": "150", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Barok%2C_Champion_of_Blood"}
 {"slug": "Black_Strider", "name": "Black Strider", "damage_pct": "200", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Black_Strider"}
 {"slug": "Bloodgulp", "name": "Bloodgulp", "damage_pct": "200", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Bloodgulp"}
@@ -192,6 +195,7 @@
 {"slug": "The_Rain_Festival_Beetle", "name": "The Rain Festival Beetle", "damage_pct": "227", "life_pct": "150", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/The_Rain_Festival_Beetle"}
 {"slug": "Ulvang%2C_the_Frost_Claw", "name": "Ulvang, the Frost Claw", "damage_pct": "220", "life_pct": "200", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Ulvang%2C_the_Frost_Claw"}
 {"slug": "Unchained_Beast", "name": "Unchained Beast", "damage_pct": "276", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "42.3%", "url": "https://poe2db.tw/us/Unchained_Beast"}
+{"slug": "DNT-UNUSED_Ant_Carrier", "name": "[DNT-UNUSED] Ant Carrier", "damage_pct": "205", "life_pct": "205", "spectre_spirit": "", "tame_spirit": "42.9%", "url": "https://poe2db.tw/us/DNT-UNUSED_Ant_Carrier"}
 {"slug": "The_Carnivorous_Queen", "name": "The Carnivorous Queen", "damage_pct": "205", "life_pct": "205", "spectre_spirit": "", "tame_spirit": "42.9%", "url": "https://poe2db.tw/us/The_Carnivorous_Queen"}
 {"slug": "DNT_Spirit_Vessel", "name": "[DNT] Spirit Vessel", "damage_pct": "210", "life_pct": "210", "spectre_spirit": "", "tame_spirit": "43.2%", "url": "https://poe2db.tw/us/DNT_Spirit_Vessel"}
 {"slug": "Fettered_Spider", "name": "Fettered Spider", "damage_pct": "215", "life_pct": "215", "spectre_spirit": "", "tame_spirit": "43.8%", "url": "https://poe2db.tw/us/Fettered_Spider"}
@@ -215,6 +219,7 @@
 {"slug": "Clawcrunch", "name": "Clawcrunch", "damage_pct": "181", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Clawcrunch"}
 {"slug": "Crizar%2C_the_Glacial_Screech", "name": "Crizar, the Glacial Screech", "damage_pct": "333", "life_pct": "288", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Crizar%2C_the_Glacial_Screech"}
 {"slug": "Drudge_Osseodon", "name": "Drudge Osseodon", "damage_pct": "275", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Drudge_Osseodon"}
+{"slug": "Frozen_Mandibles", "name": "Frozen Mandibles", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Frozen_Mandibles"}
 {"slug": "Fungal_Reaver", "name": "Fungal Reaver", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Fungal_Reaver"}
 {"slug": "Giant_Maw", "name": "Giant Maw", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Giant_Maw"}
 {"slug": "Gilgakire%2C_the_Sand_Stalker", "name": "Gilgakire, the Sand Stalker", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Gilgakire%2C_the_Sand_Stalker"}
@@ -235,17 +240,20 @@
 {"slug": "Scourge_of_the_Skies", "name": "Scourge of the Skies", "damage_pct": "250", "life_pct": "288", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Scourge_of_the_Skies"}
 {"slug": "Siro%2C_the_Tortured_Beast", "name": "Siro, the Tortured Beast", "damage_pct": "223", "life_pct": "300", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Siro%2C_the_Tortured_Beast"}
 {"slug": "Stoneclad_Gorilla", "name": "Stoneclad Gorilla", "damage_pct": "238", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Stoneclad_Gorilla"}
+{"slug": "The_Abominable_Yeti", "name": "The Abominable Yeti", "damage_pct": "463", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Abominable_Yeti"}
 {"slug": "The_Black_Crow", "name": "The Black Crow", "damage_pct": "375", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Black_Crow"}
 {"slug": "The_Blind_Beast", "name": "The Blind Beast", "damage_pct": "250", "life_pct": "300", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Blind_Beast"}
 {"slug": "The_Crowbell", "name": "The Crowbell", "damage_pct": "375", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Crowbell"}
 {"slug": "The_Frostborn_Fiend", "name": "The Frostborn Fiend", "damage_pct": "463", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Frostborn_Fiend"}
 {"slug": "The_Noxious_Behemoth", "name": "The Noxious Behemoth", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Noxious_Behemoth"}
+{"slug": "The_Rabid_King", "name": "The Rabid King", "damage_pct": "313", "life_pct": "313", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Rabid_King"}
 {"slug": "The_Ravenous_Fang", "name": "The Ravenous Fang", "damage_pct": "250", "life_pct": "300", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Ravenous_Fang"}
 {"slug": "The_Sandstrider", "name": "The Sandstrider", "damage_pct": "300", "life_pct": "288", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Sandstrider"}
+{"slug": "The_Vermin_Lord", "name": "The Vermin Lord", "damage_pct": "313", "life_pct": "313", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/The_Vermin_Lord"}
 {"slug": "Thraeven%2C_Wing_of_Winter", "name": "Thraeven, Wing of Winter", "damage_pct": "333", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Thraeven%2C_Wing_of_Winter"}
 {"slug": "Treant_Fungalreaver", "name": "Treant Fungalreaver", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Treant_Fungalreaver"}
 {"slug": "Uxmal%2C_the_Beastlord", "name": "Uxmal, the Beastlord", "damage_pct": "250", "life_pct": "288", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Uxmal%2C_the_Beastlord"}
-{"slug": "Vornas%2C_the_Fell_Flame", "name": "Vornas, the Fell Flame", "damage_pct": "500", "life_pct": "313", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Vornas%2C_the_Fell_Flame"}
+{"slug": "Vornas%2C_the_Fell_Flame", "name": "Vornas, the Fell Flame", "damage_pct": "313", "life_pct": "313", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Vornas%2C_the_Fell_Flame"}
 {"slug": "Xilozoma%2C_the_Maw-Beast", "name": "Xilozoma, the Maw-Beast", "damage_pct": "250", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Xilozoma%2C_the_Maw-Beast"}
 {"slug": "Xyclucian%2C_the_Chimera", "name": "Xyclucian, the Chimera", "damage_pct": "250", "life_pct": "288", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Xyclucian%2C_the_Chimera"}
 {"slug": "Zekoa%2C_the_Headcrusher", "name": "Zekoa, the Headcrusher", "damage_pct": "463", "life_pct": "250", "spectre_spirit": "", "tame_spirit": "47.4%", "url": "https://poe2db.tw/us/Zekoa%2C_the_Headcrusher"}
@@ -257,6 +265,6 @@
 {"slug": "Mimbok%2C_the_Enslaved", "name": "Mimbok, the Enslaved", "damage_pct": "210", "life_pct": "300", "spectre_spirit": "", "tame_spirit": "51.9%", "url": "https://poe2db.tw/us/Mimbok%2C_the_Enslaved"}
 {"slug": "Ylth_Spewer", "name": "Ylth Spewer", "damage_pct": "210", "life_pct": "300", "spectre_spirit": "", "tame_spirit": "51.9%", "url": "https://poe2db.tw/us/Ylth_Spewer"}
 {"slug": "Spire_Burrower", "name": "Spire Burrower", "damage_pct": "293", "life_pct": "325", "spectre_spirit": "", "tame_spirit": "54%", "url": "https://poe2db.tw/us/Spire_Burrower"}
-{"slug": "Sanguar_Chimera", "name": "Sanguar Chimera", "damage_pct": "201", "life_pct": "335", "spectre_spirit": "", "tame_spirit": "54.9%", "url": "https://poe2db.tw/us/Sanguar_Chimera"}
+{"slug": "Sanguar_Chimera", "name": "Sanguar Chimera", "damage_pct": "268", "life_pct": "335", "spectre_spirit": "", "tame_spirit": "54.9%", "url": "https://poe2db.tw/us/Sanguar_Chimera"}
 {"slug": "Crested_Behemoth", "name": "Crested Behemoth", "damage_pct": "298", "life_pct": "350", "spectre_spirit": "", "tame_spirit": "56.1%", "url": "https://poe2db.tw/us/Crested_Behemoth"}
 {"slug": "Elephant_Tortoise", "name": "Elephant Tortoise", "damage_pct": "245", "life_pct": "350", "spectre_spirit": "", "tame_spirit": "56.1%", "url": "https://poe2db.tw/us/Elephant_Tortoise"}

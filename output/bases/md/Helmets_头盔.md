@@ -1,6 +1,6 @@
 # PoE2 底材图鉴：头盔（护甲）
 
-- 共 `258` 件底材 | 来源：`https://poe2db.tw/cn/Helmets`
+- 共 `262` 件底材 | 来源：`https://poe2db.tw/cn/Helmets`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -160,6 +160,7 @@
 | 符文师匠刚烈巨盔 | Runemastered Fierce Greathelm | 55 | 护甲: 334；符文结界: 24 | - |
 | 符文师匠卫护之盔 | Runemastered Shielded Helm | 55 | 护甲: 107；闪避值: 97；符文结界: 122 | - |
 | 符文师匠坚固之面 | Runemastered Solid Mask | 55 | 闪避值: 125；能量护盾: 39；符文结界: 37 | - |
+| 符文师匠封闭之盔 | Runemastered Closed Helm | 55 | 护甲: 115；闪避值: 104；符文结界: 86 | - |
 | 符文师匠战士巨盔 | Runemastered Warrior Greathelm | 55 | 护甲: 111；符文结界: 147 | - |
 | 符文师匠朱砂头冠 | Runemastered Vermeil Circlet | 55 | 能量护盾: 67；符文结界: 37 | - |
 | 符文师匠毒蝰帽 | Runemastered Viper Cap | 55 | 闪避值: 139；符文结界: 110 | - |
@@ -209,9 +210,12 @@
 | 符文好战者巨盔 | Runeforged Warmonger Greathelm | 65 | 护甲: 305；符文结界: 56 | - |
 | 符文师匠丝绒帽 | Runemastered Velvet Cap | 65 | 闪避值: 222；符文结界: 70 | - |
 | 符文师匠华饰之盔 | Runemastered Decorated Helm | 65 | 护甲: 161；闪避值: 146；符文结界: 70 | - |
+| 符文师匠奢华王冠 | Runemastered Lavish Crown | 65 | 护甲: 54；能量护盾: 15；符文结界: 282 | - |
+| 符文师匠影蔽之面 | Runemastered Shaded Mask | 65 | 闪避值: 130；能量护盾: 40；符文结界: 99 | - |
 | 符文师匠恢弘面罩 | Runemastered Grand Visage | 65 | 护甲: 95；闪避值: 87；能量护盾: 26；符文结界: 155 | - |
 | 符文师匠暮光冠冕 | Runemastered Twilight Tiara | 65 | 能量护盾: 72；符文结界: 56 | - |
 | 符文师匠术士冠冕 | Runemastered Magus Tiara | 65 | 能量护盾: 68；符文结界: 70 | - |
+| 符文师匠歌利亚巨盔 | Runemastered Goliath Greathelm | 65 | 护甲: 260；符文结界: 113 | - |
 | 符文师匠死神之面 | Runemastered Death Mask | 65 | 闪避值: 130；能量护盾: 40；符文结界: 70 | - |
 | 符文师匠灵骨王冠 | Runemastered Spiritbone Crown | 65 | 护甲: 116；能量护盾: 32；符文结界: 113 | 有 3 个插槽 |
 | 符文师匠皮缚兜帽 | Runemastered Leatherbound Hood | 65 | 闪避值: 266；符文结界: 28 | - |

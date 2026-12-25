@@ -195,7 +195,7 @@
 {"category": "GameConstants", "group": "GameConstants", "code": "TrapBaseArmingTimeMs", "value": "400", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "TrapBaseExpirationDurationMs", "value": "0", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "TrapBaseDetectionRadius", "value": "16", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
-{"category": "GameConstants", "group": "GameConstants", "code": "TrapBaseLimit", "value": "5", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "TrapBaseLimit", "value": "7", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "LinkSkillMaxLinks", "value": "5", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "FortifiedDurationAfterBeingHitMs", "value": "4000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "FortifiedLostRecentlyDurationMs", "value": "4000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
@@ -269,7 +269,7 @@
 {"category": "GameConstants", "group": "GameConstants", "code": "HauntedMoreDamagingAilmentEffectOnSelf", "value": "10", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "BaseComboStacksDecayDelayMs", "value": "6000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "SpectralShadePhysicalDamagePercentToConvertToChaos", "value": "100", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
-{"category": "GameConstants", "group": "GameConstants", "code": "ReapersTouchDuration", "value": "6", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "ReapersTouchDuration", "value": "15", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "ViperBiteIndicatorRange", "value": "80", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "ViperBiteIndicatorDelayMs", "value": "2000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "FesteringWoundsPoisonMagnitude", "value": "2", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
@@ -279,6 +279,10 @@
 {"category": "GameConstants", "group": "GameConstants", "code": "SlamsDestroyCorpsesBloodGroundRadius", "value": "15", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "SlamsDestroyCorpsesBloodGroundBaseDurationMs", "value": "4000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "GameConstants", "group": "GameConstants", "code": "ConquerorsCommanderStationingSupplyCost", "value": "20000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "BatIdolSoulCorePercentageOfMaxLifeToBloodGroundDamagePerSecond", "value": "25", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "BatIdolSoulCoreBloodGroundDurationMs", "value": "4000", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "ElectrifiedImpaleExtractionBeamTargetRadius", "value": "80", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
+{"category": "GameConstants", "group": "GameConstants", "code": "ElectrifiedImpaleExtractionBeamDuration", "value": "0.2", "url": "https://poe2db.tw/us/GameConstants#GameConstants"}
 {"category": "MonsterDefault", "group": "Monster", "code": "item_drop_slots", "value": "1", "url": "https://poe2db.tw/us/GameConstants#MonsterDefault"}
 {"category": "MonsterDefault", "group": "Monster", "code": "energy_shield_recharge_rate_per_minute_%", "value": "750", "url": "https://poe2db.tw/us/GameConstants#MonsterDefault"}
 {"category": "MonsterDefault", "group": "Monster", "code": "base_maximum_mana", "value": "200", "url": "https://poe2db.tw/us/GameConstants#MonsterDefault"}

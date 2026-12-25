@@ -277,7 +277,7 @@
 {"slug": "Electrocute_Threshold", "name": "触电阈值", "aliases": ["触电阈值"], "description": "触电阈值决定了使目标触电所需的触电积蓄值。", "url": "https://poe2db.tw/cn/Electrocute_Threshold"}
 {"slug": "Overcapped_Resistance", "name": "超量抗性", "aliases": ["超量抗性"], "description": "超量抗性是你的绝对抗性超过该伤害类型的抗性上限的数值。", "url": "https://poe2db.tw/cn/Overcapped_Resistance"}
 {"slug": "Player_Heavy_Stun", "name": "玩家重度晕眩", "aliases": ["玩家重度晕眩"], "description": "玩家和召唤生物通常不会受到重度晕眩，但在特定行动期间（例如举起盾牌、使用轻盾招架或骑乘坐骑时）可以获得重度晕眩积蓄。玩家的晕眩条只会在不处于这些行动期间或受到重度晕眩时才会清空。在重度晕眩期间，玩家不能格挡、偏转或闪避。", "url": "https://poe2db.tw/cn/Player_Heavy_Stun"}
-{"slug": "Overwhelm", "name": "镇压", "aliases": ["镇压"], "description": "镇压会消除目标一定数值的物理伤害减免，但无法超过目标的物理伤害减免总值。", "url": "https://poe2db.tw/cn/Overwhelm"}
+{"slug": "Overwhelm", "name": "压制", "aliases": ["压制", "镇压"], "description": "压制会消除目标一定数值的物理伤害减免，但无法超过目标的物理伤害减免总值。", "url": "https://poe2db.tw/cn/Overwhelm"}
 {"slug": "Suppress", "name": "压制", "aliases": ["压制"], "description": "被压制的击中和异常状态造成伤害的 50% 会被阻挡。", "url": "https://poe2db.tw/cn/Suppress"}
 {"slug": "Overcapped_Block_Chance", "name": "超量格挡几率", "aliases": ["超量格挡几率"], "description": "超量格挡几率是指当你可超出上限时，你的格挡几率超过格挡几率上限的数值。", "url": "https://poe2db.tw/cn/Overcapped_Block_Chance"}
 {"slug": "Jagged_Ground", "name": "崎岖之地", "aliases": ["崎岖之地"], "description": "崎岖之地使区域内敌人的移动速度减缓 40%。\n崎岖之地的基础持续时间为 4 秒，除非另有说明。", "url": "https://poe2db.tw/cn/Jagged_Ground"}
@@ -285,7 +285,7 @@
 {"slug": "Primed_for_Electrocution", "name": "可被触电", "aliases": ["可被触电"], "description": "普通敌人具有至少 40% 触电积蓄值时可被触电。魔法敌人为 50%，稀有敌人为 60%，传奇敌人为 70%。", "url": "https://poe2db.tw/cn/Primed_for_Electrocution"}
 {"slug": "Primed_for_Stun", "name": "可被晕眩", "aliases": ["可被晕眩"], "description": "普通敌人具有至少 40% 重度晕眩积蓄值时可被晕眩。魔法敌人为 50%，稀有敌人为 60%，传奇敌人为 70%。", "url": "https://poe2db.tw/cn/Primed_for_Stun"}
 {"slug": "Primed_for_Freeze", "name": "可被冻结", "aliases": ["可被冻结"], "description": "普通敌人具有至少 40% 冻结积蓄时可被冻结。魔法敌人为 50%，稀有敌人为 60%，传奇敌人为 70%。", "url": "https://poe2db.tw/cn/Primed_for_Freeze"}
-{"slug": "Traps", "name": "陷阱", "aliases": ["陷阱"], "description": "陷阱是双手远程武器，需要敏捷和智慧才能装备。\n陷阱不能直接用于攻击。取而代之，它们可以被投掷到目标位置，并在短暂延迟后武装。一旦武装，附近的敌人将触发陷阱。陷阱技能往往是范围爆炸，并且拥有可以储存多次使用的冷却时间。\n默认情况下：\n• 陷阱在落地后 0.4 秒武装，受引爆时间词缀影响\n• 已武装的陷阱如果在其 1.6 米范围内有敌人，则会触发\n• 陷阱的数量上限为 5\n在潜行状态下，陷阱不会触发。投掷陷阱不会打破潜行。进入潜行时，陷阱技能恢复 1 次使用次数。\n若多个陷阱同时触发（例如当你打破潜行状态时），它们会按照放置顺序依次触发，每个陷阱之间有短暂延迟。", "url": "https://poe2db.tw/cn/Traps"}
+{"slug": "Traps", "name": "陷阱", "aliases": ["陷阱"], "description": "陷阱是双手远程武器，需要敏捷和智慧才能装备。\n陷阱不能直接用于攻击。取而代之，它们可以被投掷到目标位置，并在短暂延迟后武装。一旦武装，附近的敌人将触发陷阱。陷阱技能往往是范围爆炸，并且拥有可以储存多次使用的冷却时间。\n默认情况下：\n• 陷阱在落地后 0.4 秒武装，受引爆时间词缀影响\n• 已武装的陷阱如果在其 1.6 米范围内有敌人，则会触发\n• 陷阱的数量上限为 7\n在潜行状态下，陷阱不会触发。投掷陷阱不会打破潜行。进入潜行时，陷阱技能恢复 1 次使用次数。\n若多个陷阱同时触发（例如当你打破潜行状态时），它们会按照放置顺序依次触发，每个陷阱之间有短暂延迟。", "url": "https://poe2db.tw/cn/Traps"}
 {"slug": "Crushing_Blows", "name": "粉碎打击", "aliases": ["粉碎打击"], "description": "粉碎打击会对可被晕眩的敌人造成重度晕眩。", "url": "https://poe2db.tw/cn/Crushing_Blows"}
 {"slug": "Brittle", "name": "脆弱", "aliases": ["脆弱"], "description": "对脆弱的敌人的击中暴击几率提高最多 +6%，由造成脆弱的击中的冰霜伤害决定，持续 4 秒。", "url": "https://poe2db.tw/cn/Brittle"}
 {"slug": "Quest_Item", "name": "任务物品", "aliases": ["任务物品"], "description": "任务物品是推进剧情的关键，无法出售或储存，但是可以丢弃。丢弃的任务物品可以从原处重新获得。", "url": "https://poe2db.tw/cn/Quest_Item"}
@@ -793,7 +793,7 @@
 {"slug": "Inflicting_Weakness", "name": "施加弱点", "aliases": ["施加弱点"], "description": "某些机制可以施加弱点。每只怪物身上最多可同时存在 6 个经施加产生的弱点。敌人处于流血状态时，其身上所有经施加产生的弱点每秒都会扩大，扩大幅度相当于该敌人最大生命值的 2%。", "url": "https://poe2db.tw/cn/Inflicting_Weakness"}
 {"slug": "Fortified", "name": "强固", "aliases": ["强固"], "description": "强固是一种增益，使格挡几率上限 +50%，格挡几率 +50%，晕眩阈值翻倍，并使你格挡的所有击中对你造成重度晕眩积蓄。\n当你陷入重度晕眩时，强固效果会被移除；获得强固后首次被击中，也会在 4 秒后失去该效果。\n若你近期失去过强固，就无法获得强固。", "url": "https://poe2db.tw/cn/Fortified"}
 {"slug": "Spectral_Impale", "name": "灵体穿刺", "aliases": ["灵体穿刺"], "description": "灵体穿刺的机制与穿刺相同。提取时，附加的伤害由物理改为无法受加成影响的混沌伤害，并引发爆炸，对目标及 1.5 米范围内的所有其他目标造成等同于储存伤害 60% 的混沌伤害。爆炸伤害无法受加成影响。", "url": "https://poe2db.tw/cn/Spectral_Impale"}
-{"slug": "Electrified_Impale", "name": "电化穿刺", "aliases": ["电化穿刺"], "description": "电化穿刺的机制与穿刺相同。提取时，附加的伤害由物理改为无法受加成影响的闪电伤害，并引发爆炸，对目标及 1.5 米范围内的所有其他目标造成等同于储存伤害 40% 的闪电伤害。爆炸伤害无法受加成影响。该爆炸可造成触电。", "url": "https://poe2db.tw/cn/Electrified_Impale"}
+{"slug": "Electrified_Impale", "name": "电化穿刺", "aliases": ["电化穿刺"], "description": "电化穿刺的机制与穿刺相同。提取时，附加的伤害由物理改为无法加成的闪电伤害，并引发爆炸，对目标及 1.5 米范围内的所有其他目标造成等同于储存伤害 40% 的闪电伤害。此外，还会向 8 米范围内的一名敌人发射一道闪电光束，造成等量伤害。爆炸和光束的伤害均无法加成，且可造成触电。", "url": "https://poe2db.tw/cn/Electrified_Impale"}
 {"slug": "Black_Venom_Impale", "name": "黑毒穿刺", "aliases": ["黑毒穿刺"], "description": "你的武器已涂上黑毒，提供以下效果：\n- 施加的穿刺均为灵体穿刺。\n- 提取穿刺时造成的范围伤害会施加腐化中毒。", "url": "https://poe2db.tw/cn/Black_Venom_Impale"}
 {"slug": "Spirit_Of_The_Fox", "name": "狐狸之灵", "aliases": ["狐狸之灵"], "description": "敬请期待", "url": "https://poe2db.tw/cn/Spirit_Of_The_Fox"}
 {"slug": "Chaos_Incarnate", "name": "混沌化身", "aliases": ["混沌化身"], "description": "将 100% 的攻击伤害转化为混沌伤害\n攻击造成的混沌伤害会计入易燃和点燃的强度\n通过攻击施加的点燃造成混沌伤害，而非火焰伤害", "url": "https://poe2db.tw/cn/Chaos_Incarnate"}
@@ -823,7 +823,7 @@
 {"slug": "Forged_in_Flame", "name": "熔炉炽焰", "aliases": ["熔炉炽焰"], "description": "通过打击你的熔火锻炉，获得熔炉炽焰。\n每次使用猛击技能时，消耗 1 层熔炉炽焰，使该次猛击获得相当于伤害 25% 的额外火焰伤害。\n最多叠加 10 层。", "url": "https://poe2db.tw/cn/Forged_in_Flame"}
 {"slug": "Triggering_Matching_Skills", "name": "触发匹配技能", "aliases": ["触发匹配技能"], "description": "有些辅助宝石会为被辅助技能提供一个可触发的技能。该技能有两个版本，一个是攻击版本，以（>）标识，另一个是法术版本，以（>）标识。\n当该技能以匹配版本被触发时，若引发它触发的被辅助技能是攻击，就会触发该技能的攻击版本；若是法术，就会触发该技能的法术版本。\n若被辅助技能既非攻击也非法术，则在装备了战斗武器时触发该触发技能的攻击版本，否则使用其法术版本。", "url": "https://poe2db.tw/cn/Triggering_Matching_Skills"}
 {"slug": "Sacrificial_Flame", "name": "奉献之焰", "aliases": ["奉献之焰"], "description": "最多 3 层奉献之焰。若你在 12 秒内未获得任何奉献之焰，奉献之焰将会失效。", "url": "https://poe2db.tw/cn/Sacrificial_Flame"}
-{"slug": "Defiler", "name": "亵渎者", "aliases": ["亵渎者"], "description": "亵渎者是一种增益状态，会使灵柩的骨骸环绕你旋转。只要拥有亵渎者，你造成的物理法术伤害就总增 10%。\n你最多可积累 10 层亵渎者。层数增加不会改变其强度，但消耗此增益的效果可以生效更多次。", "url": "https://poe2db.tw/cn/Defiler"}
+{"slug": "Defiler", "name": "亵渎", "aliases": ["亵渎", "亵渎者"], "description": "亵渎者是一种增益状态，会使灵柩的骨骸环绕你旋转。只要拥有亵渎者，你造成的物理法术伤害就总增 10%。\n你最多可积累 10 层亵渎者。层数增加不会改变其强度，但消耗此增益的效果可以生效更多次。", "url": "https://poe2db.tw/cn/Defiler"}
 {"slug": "Bone_Skills", "name": "骨系技能", "aliases": ["骨系技能"], "description": "骨系技能运用白骨法术，以骨骸造成物理伤害。\n使用骨系魔法的法术可以受到亵渎者的增益。", "url": "https://poe2db.tw/cn/Bone_Skills"}
 {"slug": "Added_Attack_Time", "name": "附加攻击时间", "aliases": ["附加攻击时间"], "description": "附加攻击时间会添加至你的武器基础攻击时间上，使该攻击需要更长时间才能使用。攻击速度词缀会照常作用于附加攻击时间。", "url": "https://poe2db.tw/cn/Added_Attack_Time"}
 {"slug": "Purified_Corpses", "name": "净化灵柩", "aliases": ["净化灵柩"], "description": "净化灵柩可防止它们被任何实体消耗。\n被净化的亡灵或恶魔会爆炸，造成其最大生命 10% 的闪电伤害。", "url": "https://poe2db.tw/cn/Purified_Corpses"}
@@ -874,7 +874,7 @@
 {"slug": "Blood_Fever", "name": "血热病", "aliases": ["血热病"], "description": "血热病是一种使目标获得腐化之血的减益状态。默认情况下，目标每秒获得等同于其最大生命值 2% 的腐化之血。\n血热病还会阻止持续伤害移除目标身上的腐化之血。", "url": "https://poe2db.tw/cn/Blood_Fever"}
 {"slug": "Satiated", "name": "酒足饭饱", "aliases": ["酒足饭饱"], "description": "酒足饭饱是一种增益状态，最多叠加 10 层，持续 8 秒，并提供以下效果：\n获得等同于伤害 2% 的额外物理伤害\n最大生命值提高 1%", "url": "https://poe2db.tw/cn/Satiated"}
 {"slug": "Haunted", "name": "怨灵缠身", "aliases": ["怨灵缠身"], "description": "怨灵缠身是一种减益状态，使敌人侦测潜行的范围缩小 20%。施加于怨灵缠身敌人的伤害性异常状态造成的持续伤害总增 10%。", "url": "https://poe2db.tw/cn/Haunted"}
-{"slug": "Killstreak", "name": "连杀", "aliases": ["连杀"], "description": "在一个区域内击杀的怪物越多，连杀就会使你越强，并在达到下列里程碑时解锁相应加成。\n已解锁的里程碑奖励在当前区域内始终有效。若连续 8 秒未击杀敌人，连杀数会重置为你已达成的最高里程碑所需的击杀数。\n里程碑：\n• 25：闪避和能量护盾总增 15%\n• 60：获得 20 层死神之触（每个区域限 1 次）\n• 100：起手打击时获得 5 点生命\n• 150：你在场范围内的敌人受到怨灵缠身，持续 4 秒\n• 250：技能速度提高 8%\n• 400：击杀时威吓你在场范围内的敌人\n• 600：暴击几率每秒提高 5%，最多提高 40%，在你暴击时重置\n• 800：起手打击阈值提高 50%\n• 1000：对传奇敌人施加终结，终结阈值提高 100%", "url": "https://poe2db.tw/cn/Killstreak"}
+{"slug": "Killstreak", "name": "连杀", "aliases": ["连杀"], "description": "在一个区域内击杀的怪物越多，连杀就会使你越强，并在达到下列里程碑时解锁相应加成。\n已解锁的里程碑奖励在当前区域内始终有效。若连续 8 秒未击杀敌人，连杀数会重置为你已达成的最高里程碑所需的击杀数。\n里程碑：\n• 25：闪避和能量护盾总增 15%\n• 60：获得 20 层死神之触（每个区域限 1 次）\n• 100：起手打击时获得 5 点生命\n• 150：造成的伤害提高 30%\n• 200：你在场范围内的敌人受到\n怨灵缠身，持续 4 秒\n• 250：技能速度提高 8%\n• 350：击杀时威吓你在场范围内的敌人\n• 450：移动速度提高 10%\n• 600：暴击几率每秒提高 5%，最多提高 40%，在你暴击时重置\n• 800：起手打击阈值提高 50%\n• 1000：对传奇敌人施加终结，终结阈值提高 100%", "url": "https://poe2db.tw/cn/Killstreak"}
 {"slug": "Shadowcloak", "name": "暗影之衣", "aliases": ["暗影之衣"], "description": "暗影之衣是一种可叠加、持续时间无限的增益。\n每层暗影之衣都使你受到的击中的减免前物理伤害降低 1 点。你失去的层数等于以此减免的伤害值。", "url": "https://poe2db.tw/cn/Shadowcloak"}
 {"slug": "Beast", "name": "野兽", "aliases": ["野兽"], "description": "野兽受到的闪电伤害总增 100%。", "url": "https://poe2db.tw/cn/Beast"}
 {"slug": "Ordnance", "name": "军火", "aliases": ["军火"], "description": "可使用军火绕过榴弹及陷阱技能的冷却时间。\n最多持有 3 点军火。", "url": "https://poe2db.tw/cn/Ordnance"}
@@ -902,3 +902,4 @@
 {"slug": "Supply_Chest", "name": "补给箱", "aliases": ["补给箱"], "description": "开启补给箱可获得补给。", "url": "https://poe2db.tw/cn/Supply_Chest"}
 {"slug": "Supplies", "name": "补给", "aliases": ["补给"], "description": "补给可用于执行任务和升级终末堡垒。", "url": "https://poe2db.tw/cn/Supplies"}
 {"slug": "Eviscerate_Additional_Strikes", "name": "剔骨额外打击", "aliases": ["剔骨额外打击"], "description": "用剔骨对怪物造成最后一击时，会根据该怪物的稀有度，为本次施展提供额外的打击。\n普通怪物提供 1 次额外打击。\n魔法怪物提供 2 次额外打击。\n稀有和传奇怪物提供 3 次额外打击。", "url": "https://poe2db.tw/cn/Eviscerate_Additional_Strikes"}
+{"slug": "Hulking_Form", "name": "雄伟英姿", "aliases": ["雄伟英姿"], "description": "雄伟英姿提供：\n• 生命上限提高 7%\n• 获得 10% 的伤害作为额外物理伤害\n• 攻击的效果范围扩大 10%\n最多拥有 1 个雄伟英姿", "url": "https://poe2db.tw/cn/Hulking_Form"}

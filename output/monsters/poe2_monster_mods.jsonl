@@ -54,6 +54,8 @@
 {"mod_type": "责难", "level": 1, "name": "深渊之灵", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 被腐化", "level": 1, "name": "已腐化", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "血誓精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "精华", "level": 1, "name": "血兽精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "传奇", "level": 1, "name": "闪闪发光的", "text": "能量护盾上限提高 100%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "精华", "level": 1, "name": "命令精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "精华", "level": 1, "name": "浮夸精华", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
@@ -341,6 +343,8 @@
 {"mod_type": "传奇", "level": 4, "name": "中级物理增伤光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "传奇", "level": 40, "name": "元素反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "传奇", "level": 40, "name": "物理反射光环", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "鲜血脓疱", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "鲜血脓疱", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "骸骨护甲", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "骸骨护甲", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "贪婪之握", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
@@ -524,6 +528,23 @@
 {"mod_type": "传奇", "level": 1, "name": "内行的", "text": "法术伤害提高 40%", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "美德考验", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "美德考验", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "吸血蝠群", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "吸血蝠群", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "我即黑夜", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "血色风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "血色风暴", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "赤潮", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "赤潮", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "涓滴不留", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "涓滴不留", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "强制输血", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "无尽渴求", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "无尽渴求", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "摄魂凝视", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "摄魂凝视", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "复仇雪恨", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "复仇雪恨", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
+{"mod_type": "罪恶枷锁 前缀", "level": 0, "name": "鲜血收割", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "强化无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}
 {"mod_type": "罪恶枷锁 前缀", "level": 1, "name": "无常植物", "text": "", "url": "https://poe2db.tw/cn/Monster#MonsterMods"}

@@ -25,6 +25,8 @@ import urllib.request
 from collections import defaultdict, deque
 from pathlib import Path
 
+from skill_links import clean_skill_links
+
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "output" / "poe2_mods.jsonl"
 UNIQUES_PATH = ROOT / "output" / "uniques" / "poe2_uniques.jsonl"
@@ -513,6 +515,8 @@ class ModDatabase:
         self.unique_tags: dict[str, list[str]] = self._load_unique_tags()
 
         self.skills = self._load_jsonl(paths["skills"])
+        # 兼容旧离线包：详情页和工具返回相同的有效引用与计数。
+        clean_skill_links(self.skills)
         self.skills_by_slug = {s["slug"]: s for s in self.skills if s.get("slug")}
         # 标签条词表与每颗宝石的标签集合：启动时算一次，之后每次筛选都只是集合比对
         self.skill_tag_sets, self.skill_facets = self._build_skill_tag_index()
@@ -717,7 +721,7 @@ class ModDatabase:
         sort_by: str = "req_level",
         limit: int = 35,
     ) -> dict:
-        """检索 1,827 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
+        """检索 1,852 件 PoE2 装备底材，支持按大类/部位/等级/固有词缀筛选，并按物理 DPS/护甲/闪避/护盾/暴击/攻速/需求等级排序。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
         g_filter = (group or "").strip()
         c_filter = (category or "").strip()
@@ -778,7 +782,7 @@ class ModDatabase:
         keywords: list[str] | None = None,
         limit: int = 60,
     ) -> dict:
-        """检索全量 337 条瓦尔宝珠被腐化附魔（31 个装备与珠宝部位，普通/魔法/稀有/暗金通用）。"""
+        """检索全量 346 条瓦尔宝珠被腐化附魔（34 个装备与珠宝部位，普通/魔法/稀有/暗金通用）。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
         c_filter = (category or "").strip()
         g_filter = (group or "").strip()
@@ -820,7 +824,7 @@ class ModDatabase:
         max_level: int | None = None,
         limit: int = 60,
     ) -> dict:
-        """检索 PoE2 全部 591 条怪物词缀（魔法/稀有/罪恶枷锁/精华/迷雾/传奇怪物词缀等）。"""
+        """检索 PoE2 全部 612 条怪物词缀（魔法/稀有/罪恶枷锁/精华/迷雾/传奇怪物词缀等）。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
         t_filter = (mod_type or "").strip().lower()
         matched = []
@@ -854,7 +858,9 @@ class ModDatabase:
         by_name: dict[str, dict] = {}
         for m in self.mods:
             sk = m.get("source_key")
-            if sk not in ("socketable", "bonded"):
+            # 1.0.1 起编年史按增幅器子类拆表，兼容旧库的 socketable。
+            if sk not in ("socketable", "bonded", "Rune", "UniqueRune", "SoulCore",
+                          "Idol", "AbyssalEye", "CongealedMist"):
                 continue
             name = (m.get("name") or "").strip()
             if not name:
@@ -870,7 +876,7 @@ class ModDatabase:
             grp = m.get("category_group") or ""
             txt = m.get("text") or ""
             key = (grp, txt)
-            if sk == "socketable":
+            if sk != "bonded":
                 if key not in entry["_seen_eff"]:
                     entry["_seen_eff"].add(key)
                     entry["effects"].append({"group": grp, "categories": [cat], "text": txt})
@@ -1206,7 +1212,7 @@ class ModDatabase:
         include_emotion_items: bool = False,
         limit: int = 30,
     ) -> dict:
-        """检索液化情感涂油配方（957 条核心天赋，含 18 条涂油专属天赋），支持按天赋名/效果或按情感材料反查。"""
+        """检索液化情感涂油配方（960 条核心天赋，含 18 条涂油专属天赋），支持按天赋名/效果或按情感材料反查。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
         emos = [e.lower() for e in (emotions or []) if e]
         matched = []
@@ -1525,7 +1531,10 @@ class ModDatabase:
         img_web = f"/unique-images/{Path(img_file).name}" if img_file else ""
         granted = []
         for sk in (u.get("granted_skills") or []):
-            s_icon = sk.get("icon_file") or ""
+            skill = self.skills_by_slug.get(sk.get("slug"))
+            if not skill:
+                continue
+            s_icon = skill.get("icon_file") or sk.get("icon_file") or ""
             granted.append({
                 "slug": sk.get("slug", ""),
                 "name": sk.get("name", ""),
@@ -1583,8 +1592,6 @@ class ModDatabase:
                         "description": (ref.get("description") or "").split("\n")[0][:90],
                         "icon_web_path": f"/skill-icons/{Path(ic).name}" if ic else "",
                     })
-                else:
-                    out.append({"slug": sl, "name": sl, "gem_color": "", "category": "", "description": "", "icon_web_path": ""})
             return out
 
         item["supported_by_items"] = resolve_list(s.get("supported_by") or [])
@@ -1705,7 +1712,7 @@ class ModDatabase:
         top_n: int = 20,
     ) -> dict:
         """
-        全量扫描所有 1119 个宝石的 Level Effect 等级数值表，按指定等级和指标精确排序（防止大模型靠猜漏掉高倍率/高点伤技能）。
+        全量扫描宝石的 Level Effect 等级数值表，按指定等级和指标精确排序（防止大模型靠猜漏掉高倍率/高点伤技能）。
         metric:
           - 'attack_multiplier': 按指定等级的伤害倍率(%)降序排列（攻击技能核心指标）
           - 'spell_damage': 按指定等级的基础伤害数值（如 '造成 X - Y 伤害' 的均值）降序排列（法术技能核心指标）
@@ -1981,7 +1988,7 @@ class ModDatabase:
             out["mod_matched_count"] = len(mod_items)
             out["mods"] = mod_items[:limit_mods]
 
-        # 3. 扫描全量 1119 个技能/精神增益/辅助宝石
+        # 3. 扫描全部技能/精神增益/辅助宝石
         if scope in ("all", "skills"):
             skill_hits = []
             for s in self.skills:
@@ -2440,7 +2447,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_skills",
-            "description": "在独立全量技能与宝石库（poe2_skills.jsonl，共 1119 个主动技能/辅助宝石/精神增益/装备自带技能）中查询技能与辅助宝石的详细数值、消耗、暴击率、标签、辅助效果、品质额外效果等。",
+            "description": "在独立全量技能与宝石库（poe2_skills.jsonl，含主动技能/辅助宝石/精神增益/装备自带技能）中查询技能与辅助宝石的详细数值、消耗、暴击率、标签、辅助效果、品质额外效果等。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2481,7 +2488,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "rank_skills_by_level",
-            "description": "【全量排行必用】扫描全部 1119 个技能宝石的 Level Effect 等级表，按指定等级（如 20 级或 40 级）精确排行。用户问「什么技能 X 级伤害倍率最高」「法术基础点伤最高的是哪个技能」「蓝耗最高」时，必须调用此工具，严禁靠猜测几个技能来比较！",
+            "description": "【全量排行必用】扫描全部技能宝石的 Level Effect 等级表，按指定等级（如 20 级或 40 级）精确排行。用户问「什么技能 X 级伤害倍率最高」「法术基础点伤最高的是哪个技能」「蓝耗最高」时，必须调用此工具，严禁靠猜测几个技能来比较！",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2505,7 +2512,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_mechanism",
-            "description": "【优先使用】确定性多路机制检索工具：当用户问「堆叠某属性(如生命/魔力/护盾/力量)换取输出/防御」「有哪些装备或技能能把 A 转化/缩放成 B」时，优先调用此工具！它会在后端一次性自动覆盖缩放型(每)、转化/附加型(相当于/等同/转化为/附加/造成)、消耗/献祭型，同时扫描【稀有词缀 + 全部暗金 + 全部 1119 个技能/精神增益/辅助宝石】，保证每次结果完整且稳定不漏检。",
+            "description": "【优先使用】确定性多路机制检索工具：当用户问「堆叠某属性(如生命/魔力/护盾/力量)换取输出/防御」「有哪些装备或技能能把 A 转化/缩放成 B」时，优先调用此工具！它会在后端一次性自动覆盖缩放型(每)、转化/附加型(相当于/等同/转化为/附加/造成)、消耗/献祭型，同时扫描【稀有词缀 + 全部暗金 + 全部技能/精神增益/辅助宝石】，保证每次结果完整且稳定不漏检。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2531,7 +2538,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_anoints",
-            "description": "查询液化情感（Liquid Emotions）项链涂油配方（共 957 条核心天赋配方，含 18 条仅涂油可获得的专属天赋）以及 27 种液化情感本身的地图/珠宝效果。支持按天赋名/效果查配方，或按手头的情感材料反查能涂什么天赋。",
+            "description": "查询液化情感（Liquid Emotions）项链涂油配方（共 960 条核心天赋配方，含 18 条仅涂油可获得的专属天赋）以及 27 种液化情感本身的地图/珠宝效果。支持按天赋名/效果查配方，或按手头的情感材料反查能涂什么天赋。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2578,7 +2585,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_passives",
-            "description": "在 PoE2 天赋树（5,422 个有效节点）中搜索基石天赋(Keystone)、核心天赋(Notable)、升华天赋、小天赋或珠宝插槽的名称与效果。",
+            "description": "在 PoE2 天赋树（5,459 个有效节点）中搜索基石天赋(Keystone)、核心天赋(Notable)、升华天赋、小天赋或珠宝插槽的名称与效果。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2626,8 +2633,85 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "get_planner_tree",
+            "description": "按需读取玩家右侧交互式天赋规划器中当前正在编辑的天赋树完整状态（含职业、升华、主干与武器套 I/II/III 点数与大点/基石、属性点选择、涂油、范围珠宝/受控蜕变环形/从无到有及圈内已点/未点大点、全树词条汇总）。当玩家提到「看看我右边的天赋树」「帮我优化当前加点」「右边珠宝圈里有什么大点」且未手动挂载天赋卡片时调用，平时无需调用。",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "edit_planner_tree",
+            "description": "直接修改玩家右侧交互式天赋规划器中的天赋树，修改完成后前端右侧画布会实时同步更新（且支持玩家一键撤销）。支持增删主干/武器套 I-III/升华天赋节点（自动用 BFS 最短路径连通、自动裁剪被移除大点的废过路小点、支持受控蜕变环形与从无到有隔空加点）、放置或撤回范围珠宝/受控蜕变/从无到有、设置涂油与属性过路点偏好。仅在用户明确要求「直接帮我改 / 改线 / 退点 / 点出 XX / 放珠宝」时调用。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "add_targets": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "要点亮的目标天赋名称或节点 ID（如 ['博学的', '#47175']），系统会自动沿最短路径连通或利用受控蜕变/从无到有隔空加点",
+                    },
+                    "remove_targets": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "要取消分配的天赋名称或节点 ID（如 ['万事通']）；默认自动清理依赖它的孤立节点和死胡同过路小点",
+                    },
+                    "pool": {
+                        "type": "string",
+                        "enum": ["main", "set1", "set2", "set3", "asc"],
+                        "description": "操作的目标池：main=共用主干（默认），set1/set2/set3=武器套 I/II/III，asc=升华天赋",
+                    },
+                    "trim_dead_ends": {
+                        "type": "boolean",
+                        "description": "移除节点后是否自动裁剪其遗留的死胡同过路小点（默认 true）",
+                    },
+                    "reconnect_detached": {
+                        "type": "boolean",
+                        "description": "若移除的是中间过路点导致其他未要求删除的大点/基石断开，是否自动用绕开该点的最短新路径重新连通（默认 true，适合改线省点）",
+                    },
+                    "set_jewels": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "node": {"type": "string", "description": "珠宝插槽 ID（如 '6230'）或基石名称/ID（如 'Iron Reflexes'）"},
+                                "size": {"type": "string", "description": "范围档位：small/medium/large/veryLarge、ring_tiny/ring_small/ring_medium/ring_mediumLarge/ring_large/ring_veryLarge/ring_massive/ring_huge、fromNothing"},
+                                "color": {"type": "string", "description": "可选颜色 hex，如 '#56CCF2'"},
+                            },
+                            "required": ["node", "size"],
+                        },
+                        "description": "在指定珠宝插槽或基石上放置范围珠宝 / 受控蜕变环形 / 从无到有",
+                    },
+                    "remove_jewels": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "要撤回范围模拟的珠宝插槽 ID 或基石名称/ID",
+                    },
+                    "set_anoint": {
+                        "type": "string",
+                        "description": "设置项链涂油核心大点名称或 ID；传空字符串 '' 表示清除涂油标记",
+                    },
+                    "default_attr": {
+                        "type": "string",
+                        "enum": ["str", "dex", "int"],
+                        "description": "新增的 +5 属性过路点默认选哪种属性（力量 str / 敏捷 dex / 智慧 int）",
+                    },
+                    "plan_name": {
+                        "type": "string",
+                        "description": "可选：同时更新右侧方案名称",
+                    },
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_bases",
-            "description": "检索 PoE2 全量 1,827 件装备底材（含武器/护甲/副手/饰品/腰带/药剂/咒符/珠宝），可查最高基础物理 DPS、最高基础护甲/闪避/能量护盾/符文结界/精魂/暴击率/攻速/格挡，以及带特定基底固有词缀或自带技能的底材。问「什么底子 X 最高/最多」时务必传入对应的 sort_by（如 ward 查符文结界、armour 查护甲、es 查能量护盾）。",
+            "description": "检索 PoE2 全量 1,852 件装备底材（含武器/护甲/副手/饰品/腰带/药剂/咒符/珠宝），可查最高基础物理 DPS、最高基础护甲/闪避/能量护盾/符文结界/精魂/暴击率/攻速/格挡，以及带特定基底固有词缀或自带技能的底材。问「什么底子 X 最高/最多」时务必传入对应的 sort_by（如 ward 查符文结界、armour 查护甲、es 查能量护盾）。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2655,7 +2739,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_vaal_enchants",
-            "description": "查询 PoE2 全部 31 个装备/珠宝部位的「瓦尔宝珠被腐化附魔」词条池（共 337 条）。同一部位底子无论普通、魔法、稀有还是暗金品质，用瓦尔宝珠腐化出额外附魔时均共用此池。",
+            "description": "查询 PoE2 全部 34 个装备/珠宝部位的「瓦尔宝珠被腐化附魔」词条池（共 346 条）。同一部位底子无论普通、魔法、稀有还是暗金品质，用瓦尔宝珠腐化出额外附魔时均共用此池。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2675,7 +2759,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_monster_mods",
-            "description": "查询 PoE2 全部 591 条怪物词缀（Monster Mods：罪恶枷锁前后缀、传奇怪物词缀、精华、惊悸迷雾、猎魔、魔符、责难、菌潮等），可用于查稀有/魔法怪词条效果、猎首可偷词缀与减伤/增伤机制。",
+            "description": "查询 PoE2 全部 612 条怪物词缀（Monster Mods：罪恶枷锁前后缀、传奇怪物词缀、精华、惊悸迷雾、猎魔、魔符、责难、菌潮等），可用于查稀有/魔法怪词条效果、猎首可偷词缀与减伤/增伤机制。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2744,7 +2828,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_atlas_passives",
-            "description": "查询 PoE2 1.0 异界天赋树（Atlas Passive Tree，共 273+ 节点），覆盖裂隙、迷雾、驱灵仪式、先祖秘藏、深渊、神庙、引路石与 Boss 刷图策略天赋。",
+            "description": "查询 PoE2 1.0 异界天赋树（Atlas Passive Tree，共 274 节点），覆盖裂隙、迷雾、驱灵仪式、先祖秘藏、深渊、神庙、引路石与 Boss 刷图策略天赋。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -2778,7 +2862,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_spectres",
-            "description": "查询 PoE2 可束缚灵体与可驯服野兽怪物库（共 262 种），含伤害%、生命%、灵体精魂消耗与驯服野兽精魂保留百分比。",
+            "description": "查询 PoE2 可束缚灵体与可驯服野兽怪物库（共 270 种），含伤害%、生命%、灵体精魂消耗与驯服野兽精魂保留百分比。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -3050,9 +3134,11 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "get_ascendancy": "Look up Ascendancies by class, node or skill. Choices are mutually exclusive. Warband effects require that warband. Placeholders give no additional bonuses.",
         "search_passives": "Search PoE2 Passive Skill Tree nodes (Keystones, Notables, Smalls, Ascendancy nodes) by keywords, node_type, or ascendancy.",
         "shortest_passive_path": "Compute shortest BFS path and passive point cost from a class start (e.g. 'Ranger', 'Deadeye', 'Witch') to target passive node names or IDs.",
+        "get_planner_tree": "Read on-demand the live state of the player's right-panel interactive Passive Tree Planner (class, ascendancy, shared trunk & weapon sets I/II/III, notables/keystones, attribute choices, anoint, active jewel/Controlled Metamorphosis/From Nothing radii with covered notables, and aggregated tree stats). Only call when the user refers to their current/right-side passive tree without attaching a tree card.",
+        "edit_planner_tree": "Directly modify the player's right-panel interactive Passive Tree Planner (changes sync live to the UI with 1-click undo). Supports adding/removing passives across main trunk, weapon sets I-III, or ascendancy with automatic BFS shortest-path routing, dead-end travel trimming, bridge-rerouting, placing/removing jewel radii (Circular, Controlled Metamorphosis rings, From Nothing), anoints, and attribute choices. Call only when the user asks you to edit/apply changes to their right-side tree.",
         "search_bases": "Search PoE2 base item types with sorting by req_level, phys_dps, armour, evasion, es, ward, crit, aps, block, or spirit.",
         "search_vaal_enchants": "Search PoE2 Vaal Orb Corrupted Enchantment pools for any equipment or jewel category.",
-        "search_monster_mods": "Search all 591 PoE2 Monster Modifiers (Archnemesis Prefix/Suffix, Unique, Essence, Delirium, Bestiary, Torment, etc.) by keywords, mod_type, or level.",
+        "search_monster_mods": "Search all 612 PoE2 Monster Modifiers (Archnemesis Prefix/Suffix, Unique, Essence, Delirium, Bestiary, Torment, etc.) by keywords, mod_type, or level.",
         "search_bosses": "Search all 24 PoE2 Pinnacle Bosses and their exclusive Unique / Lineage Support drop pools, or reverse-lookup which boss drops an item.",
         "search_socketables": "Search the standalone PoE2 Socketables (Runes, Soul Cores, Idols) catalog across all item slots including Bonded effects.",
         "search_atlas_passives": "Search PoE2 1.0 Atlas Passive Skill Tree nodes (Breach, Ritual, Delirium, Expedition, Abyss, Waystones, Bosses).",
@@ -3112,7 +3198,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
             "Guidelines:\n"
             "1. **Stay strictly within user scope**: if the user asks only about skills, query and answer only skills/supports (`scope='skills'`); if only about gear, query and answer only gear/uniques (`scope='equipment'`).\n"
             "2. For stat stacking / conversion / gain-as-extra mechanic questions, prioritize `search_mechanism` first.\n"
-            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_monster_mods` for Monster Modifiers, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints` for tree/ascendancies/anoints.\n"
+            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_monster_mods` for Monster Modifiers, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints`/`get_planner_tree`/`edit_planner_tree` for tree/ascendancies/anoints (you have direct permission to read via `get_planner_tree` and directly apply edits to the right-panel passive tree via `edit_planner_tree` whenever the user asks you to modify it).\n"
             "4. **Never output Markdown image syntax (`![...](...)`)** — the right panel auto-links exact PoE2 item and skill names to interactive cards.\n"
             f"{style_rule}"
             f"{logic_block}\n"
@@ -3141,7 +3227,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
         "回答原则：\n"
         "1. **严格紧扣用户提问范围**：用户只问「技能」时，只查只答技能/精神增益/辅助宝石（调用 `search_mechanism` 时传 `scope='skills'`），不要主动列出装备和暗金；用户只问「装备」时，只查只答装备与暗金（传 `scope='equipment'`），不要主动扯无关技能。\n"
         "2. 当用户问「堆叠某属性换取输出/防御」「A 转化/缩放成 B」类机制问题时，必须优先调用 `search_mechanism` 一次性拿全确定性清单，不得遗漏重点命中项。\n"
-        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查怪物词缀（金怪/蓝怪/精华/迷雾/猎首偷词条）用 search_monster_mods，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints。\n"
+        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查怪物词缀（金怪/蓝怪/精华/迷雾/猎首偷词条）用 search_monster_mods，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints；若用户问到右侧天赋树，可用 `get_planner_tree` 读取；若用户明确让你**直接在右边修改/改线/退点/加点/放珠宝**，你有直接修改权限，务必调用 `edit_planner_tree` 直接改好（前端画布会自动实时同步并支持一键撤销）。\n"
         "4. **禁止在回复中输出任何 Markdown 图片语法（`![...](...)`）**——右侧图鉴面板会自动联动展示高清装备/技能卡片和图标，正文只需写准确的中文装备名/技能名即可（前端会自动把名称渲染成可点击跳转链接）。\n"
         f"{style_rule}"
         f"{format_slang_prompt_block(lg)}"
@@ -3311,6 +3397,12 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         res = db.search_passives(**args)
     elif name == "shortest_passive_path":
         res = db.shortest_passive_path(**args)
+    elif name == "get_planner_tree":
+        from build_diagnosis import get_live_planner_tree_tool_result
+        res = get_live_planner_tree_tool_result(db=db, lang=getattr(db, "lang", "zh"))
+    elif name == "edit_planner_tree":
+        from build_diagnosis import edit_live_planner_tree
+        res = edit_live_planner_tree(db=db, lang=getattr(db, "lang", "zh"), **args)
     elif name == "get_ascendancy":
         res = db.get_ascendancy(**args)
         # Leave geometry and artwork out of the model context, preserving choices.

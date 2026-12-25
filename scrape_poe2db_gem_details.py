@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-抓取全部 1119 个技能/辅助宝石的编年史详情页（poe2db.tw/cn/<slug>），提取：
+抓取全部技能/辅助宝石的编年史详情页（poe2db.tw/cn/<slug>），提取：
   - Level Effect 等级数值表（1—40 级每级需求、消耗、伤害/投射物等全部列）
   - Recommended Support Gems 推荐辅助宝石（按等阶）
   - Supported By（主动技能可连的全部辅助宝石列表）
@@ -21,6 +21,9 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from skill_links import clean_skill_links
+from scrape_poe2db_gems import SKILLS_DIR, fetch_icon, normalize_gem_effects, split_shared_supports
 
 BASE = "https://poe2db.tw"
 ROOT = Path(__file__).resolve().parent
@@ -115,6 +118,8 @@ def parse_detail_page(raw: str) -> dict:
     if m_sb:
         sb_chunk = m_sb.group(1)
         m_at = re.search(r'Active Type:\s*([^<]+)', sb_chunk)
+        if not m_at:
+            m_at = re.search(r'<div class="name">Type</div>\s*<div class="value">(.*?)</div>', raw, re.S)
         if m_at:
             active_types = clean_inline(m_at.group(1))
         seen = set()
@@ -211,7 +216,7 @@ def cmd_altq():
 
 def cmd_fetch():
     gems = [json.loads(ln) for ln in SKILLS_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    slugs = [g["slug"] for g in gems if g.get("slug")]
+    slugs = [g["slug"] for g in gems if g.get("slug") and not g.get("page_slug")]
     print(f"准备抓取 {len(slugs)} 个宝石详情页（含等级表与 Supported By）...")
     ok, cached, fail = 0, 0, 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
@@ -227,6 +232,11 @@ def cmd_fetch():
                 fail += 1
             if i % 100 == 0 or i == len(slugs):
                 print(f"  [宝石详情页] {i}/{len(slugs)} (新下 {ok}, 缓存 {cached}, 失败 {fail})")
+
+    split_shared_supports(gems, DETAIL_CACHE)
+    for gem in gems:
+        if gem.get("page_slug"):
+            fetch_icon(gem["icon_url"], SKILLS_DIR / gem["icon_file"])
 
 
 def cmd_build():
@@ -245,6 +255,9 @@ def cmd_build():
         if det["supported_gems"]:
             with_sg += 1
 
+    split_shared_supports(gems, DETAIL_CACHE)
+    normalize_gem_effects(gems)
+    clean_skill_links(gems)
     with open(SKILLS_JSONL, "w", encoding="utf-8") as f:
         for g in gems:
             f.write(json.dumps(g, ensure_ascii=False) + "\n")

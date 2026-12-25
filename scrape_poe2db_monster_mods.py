@@ -129,7 +129,7 @@ def _write_md(items: list[dict]) -> None:
     for mtype, rs in by_type.items():
         lines += [f"## {mtype}（{len(rs)} 条）", ""]
         for r in rs:
-            lines.append(f"- **{r['name'] or '-'}** | 等级 {r['level']} | {r['text']}")
+            lines.append(f"- **{r['name'] or '-'}** | 等级 {r['level']} | {r['text']}".rstrip())
         lines.append("")
     OUT_CN_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_CN_MD.write_text("\n".join(lines), encoding="utf-8")

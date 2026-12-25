@@ -1,6 +1,6 @@
 # PoE2 底材图鉴：手套（护甲）
 
-- 共 `203` 件底材 | 来源：`https://poe2db.tw/cn/Gloves`
+- 共 `204` 件底材 | 来源：`https://poe2db.tw/cn/Gloves`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -159,7 +159,8 @@
 | 符文师匠万用裹手 | Runemastered Utility Wraps | 65 | 闪避值: 49；能量护盾: 15；符文结界: 56 | - |
 | 符文师匠恢弘袖口 | Runemastered Grand Manchettes | 65 | 护甲: 30；闪避值: 27；能量护盾: 8；符文结界: 113 | - |
 | 符文师匠扣带裹手 | Runemastered Buckled Wraps | 65 | 闪避值: 61；能量护盾: 19；符文结界: 70 | - |
-| 符文师匠泰坦护手 | Runemastered Titan Mitts | 65 | 护甲: 114；符文结界: 49 | - |
+| 符文师匠毁灭护手 | Runemastered Destroyer Mitts | 65 | 护甲: 195；符文结界: 35 | - |
+| 符文师匠泰坦护手 | Runemastered Titan Mitts | 65 | 护甲: 114；符文结界: 59 | - |
 | 符文恢弘袖口 | Runeforged Grand Manchettes | 65 | 护甲: 15；闪避值: 14；能量护盾: 4；符文结界: 123 | - |
 | 符文战争裹手 | Runeforged War Wraps | 65 | 闪避值: 76；能量护盾: 23；符文结界: 28 | - |
 | 符文潜行护腕 | Runeforged Stalking Bracers | 65 | 闪避值: 139；符文结界: 28 | - |

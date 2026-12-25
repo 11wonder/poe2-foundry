@@ -1,11 +1,12 @@
 # PoE2 底材图鉴：鞋子（护甲）
 
-- 共 `191` 件底材 | 来源：`https://poe2db.tw/cn/Boots`
+- 共 `196` 件底材 | 来源：`https://poe2db.tw/cn/Boots`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
 | 生皮短靴 | Rawhide Boots | - | 闪避值: 15 | - |
 | 稻草鞋履 | Straw Sandals | - | 能量护盾: 14 | - |
+| 符文师匠轻羽长靴 | Runemastered Featherweight Boots | - | 符文结界: 50 | - |
 | 符文生皮短靴 | Runeforged Rawhide Boots | - | 闪避值: 15；符文结界: 14 | - |
 | 符文稻草鞋履 | Runeforged Straw Sandals | - | 能量护盾: 14；符文结界: 14 | - |
 | 符文粗制胫甲 | Runeforged Rough Greaves | - | 护甲: 22；符文结界: 14 | - |
@@ -91,6 +92,7 @@
 | 远行者便鞋 | Wayfarer Shoes | 45 | 闪避值: 86；能量护盾: 28 | - |
 | 钢缘便鞋 | Steelpoint Shoes | 45 | 闪避值: 86；能量护盾: 28 | - |
 | 麻布鞋履 | Flax Sandals | 45 | 能量护盾: 51 | - |
+| 符文师匠磨损便鞋 | Runemastered Frayed Shoes | 48 | 闪避值: 46；能量护盾: 15；符文结界: 51 | 移动速度提高 5% |
 | 符文师匠镶钉长靴 | Runemastered Studded Boots | 48 | 闪避值: 133；符文结界: 33 | - |
 | 手镯鞋履 | Bangled Sandals | 51 | 能量护盾: 56 | - |
 | 滑布长靴 | Sleek Boots | 51 | 闪避值: 177 | - |
@@ -147,6 +149,9 @@
 | 游荡者便鞋 | Wanderer Shoes | 65 | 闪避值: 122；能量护盾: 37 | - |
 | 符文信仰护腿 | Runeforged Faithful Leggings | 65 | 护甲: 126；能量护盾: 35；符文结界: 42 | - |
 | 符文堡垒胫甲 | Runeforged Bulwark Greaves | 65 | 护甲: 229；符文结界: 42 | - |
+| 符文师匠光鲜战靴 | Runemastered Bold Sabatons | 65 | 护甲: 121；闪避值: 110；符文结界: 53 | - |
+| 符文师匠典范胫甲 | Runemastered Monument Greaves | 65 | 护甲: 49；符文结界: 211 | - |
+| 符文师匠卷钢胫甲 | Runemastered Reefsteel Greaves | 65 | 护甲: 146；符文结界: 106 | - |
 | 符文师匠恢弘腿甲 | Runemastered Grand Cuisses | 65 | 护甲: 67；闪避值: 61；能量护盾: 19；符文结界: 148 | - |
 | 符文师匠束带长靴 | Runemastered Cinched Boots | 65 | 闪避值: 178；符文结界: 74 | - |
 | 符文师匠远古护腿 | Runemastered Ancient Leggings | 65 | 护甲: 107；能量护盾: 30；符文结界: 53 | - |

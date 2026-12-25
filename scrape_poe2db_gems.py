@@ -21,10 +21,14 @@ import urllib.request
 from collections import OrderedDict
 from pathlib import Path
 
+from skill_links import SUPPORT_CATEGORIES, clean_skill_links
+
 BASE = "https://poe2db.tw"
 PAGE_URL = BASE + "/cn/Gem"
 ROOT = Path(__file__).resolve().parent
 CACHE_PAGE = ROOT / "cache" / "Gem.html"
+# 部分装备技能不在 Gem 总表。未生巫妖的专属词缀仅在单件详情页列出。
+ITEM_SKILL_PAGES = ("Unique_item", "The_Unborn_Lich")
 CACHE_SUPPORT_GEMS = ROOT / "cache" / "Support_Gems.html"
 CACHE_LINEAGE_SUPPORTS = ROOT / "cache" / "Lineage_Supports.html"
 HOVER_CACHE = ROOT / "cache" / "hover"
@@ -50,7 +54,7 @@ COLOR_MAP = {
 
 # 增强字段由 scrape_poe2db_gem_details.py 回写；重建基础库时按 slug 保留，避免丢失
 ENRICH_KEYS = ("level_effect", "recommended_supports", "supported_by", "supported_gems",
-               "active_types", "from_sources", "alternate_qualities")
+               "active_types", "from_sources", "alternate_qualities", "secondary_quality_mods", "drop_source")
 
 TARGET_TABS = [
     ("GemsSummary", "宝石总表"),
@@ -126,6 +130,21 @@ def fetch_icon(url: str, dest: Path) -> bool:
     return False
 
 
+def add_item_skills(entries: dict, raw: str, lang: str) -> None:
+    from scrape_poe2db_uniques import iter_granted_gems
+
+    source = "Unique Modifier" if lang == "us" else "暗金词缀"
+    for slug, name, hover in iter_granted_gems(raw):
+        if slug in entries or not hover:
+            continue
+        entries[slug] = {
+            "slug": slug, "name": name, "source_tab": source,
+            "gem_color": "Item Skill" if lang == "us" else "装备自带",
+            "hover_url": urllib.parse.urljoin(f"{BASE}/{lang}/hover", html.unescape(hover)),
+            "icon_url": "", "fallback_tags": "", "fallback_desc": "",
+        }
+
+
 def parse_gem_list(page_html: str) -> list[dict]:
     starts = [(m.start(), m.group(1)) for m in re.finditer(r'<div id="([^"]+)" class="tab-pane', page_html)]
     tabs = {}
@@ -180,6 +199,16 @@ def parse_gem_list(page_html: str) -> list[dict]:
     return list(entries.values())
 
 
+def load_gem_entries() -> list[dict]:
+    gems = parse_gem_list(CACHE_PAGE.read_text(encoding="utf-8"))
+    entries = {e["slug"]: e for e in gems}
+    for page in ITEM_SKILL_PAGES:
+        cached = CACHE_PAGE.with_name(page + ".html")
+        if cached.exists():
+            add_item_skills(entries, cached.read_text(encoding="utf-8"), "cn")
+    return list(entries.values())
+
+
 def parse_gem_hover(entry: dict, raw: str) -> dict:
     slug = entry["slug"]
     icon_m = re.search(r'class="gemSkill"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="gemSkill"', raw)
@@ -209,7 +238,7 @@ def parse_gem_hover(entry: dict, raw: str) -> dict:
     # 判定宝石大类
     if entry["source_tab"] == "装备自带技能":
         category = "装备自带技能"
-    elif "辅助" in type_line or "Support" in slug or "辅助" in tags:
+    elif "辅助" in type_line or "辅助" in tags:
         category = "辅助宝石"
     elif "持续增益" in type_line or "保留" in " ".join(stat_props):
         category = "精神/增益宝石"
@@ -244,6 +273,71 @@ def parse_gem_hover(entry: dict, raw: str) -> dict:
     )
 
 
+def normalize_gem_effects(gems: list[dict]) -> None:
+    # 1.0.1 的荒芜之捷把半径和目标数拆成两行，前一行仍有旧版的单目标描述。
+    # 仅合并这种残缺格式，等级表继续保留两个独立数值列。
+    for gem in gems:
+        if gem.get("slug") != "Herald_of_Plague":
+            continue
+        en = "/us/" in gem.get("url", "")
+        mods = gem.get("explicit_mods", [])
+        radius = next((m for m in mods if "an enemy within" in m or "米范围内的一个敌人" in m), "")
+        targets = next((m for m in mods if "Spread to /" in m or "扩散至 /" in m), "")
+        r = re.search(r"\([\d.]+—[\d.]+\)", radius)
+        n = re.search(r"\(\d+—\d+\)", targets)
+        if r and n:
+            line = (f"Each Poison affecting enemies you Kill spreads to {n[0]} enemies within {r[0]} metres"
+                    if en else f"你击败的敌人身上的每层中毒，都会扩散至 {r[0]} 米范围内的 {n[0]} 个敌人")
+            gem["explicit_mods"] = [line if m == radius else m for m in mods if m != targets]
+        headers = gem.get("level_effect", {}).get("headers", [])
+        for i, h in enumerate(headers):
+            if "an enemy within" in h or "米范围内的一个敌人" in h:
+                headers[i] = "Poison spread radius (metres)" if en else "中毒扩散半径（米）"
+            elif "Spread to /" in h or "扩散至 /" in h:
+                headers[i] = "Poison spread targets" if en else "中毒扩散目标数"
+
+
+def split_shared_supports(skills: list[dict], pages: Path, colors=COLOR_MAP) -> None:
+    """同一页可能包含主动与辅助两个宝石。用 SupportGem ID 保留辅助的独立卡片。"""
+    listing = pages.parent / "Support_Gems.html"
+    if not listing.exists():
+        return
+    classes = {slug: cls for cls, slug in re.findall(
+        r'<a class="(gem_\w+)" [^>]*href="/(?:cn|us)/([^"]+)"', listing.read_text(encoding="utf-8"))}
+    existing = {s["slug"]: s for s in skills}
+    for active in list(skills):
+        slug = active["slug"]
+        if classes.get(slug) not in colors or active["category"] in SUPPORT_CATEGORIES:
+            continue
+        page = pages / (safe_filename(slug) + ".html")
+        if not page.exists():
+            continue
+        raw = page.read_text(encoding="utf-8")
+        match = re.search(r'data-tabname="[^"]*<small>(SupportGem\w+)</small>', raw)
+        if not match:
+            continue
+        support_id = match[1]
+        popup = raw[match.end():].split('data-tabname=', 1)[0]
+        icon = re.search(r'class="supportIcon"[^>]*src="([^"]+)"', popup)
+        if not icon:
+            continue
+        english = "/us/" in active["url"]
+        support = parse_gem_hover(dict(
+            slug=support_id, name=active["name"], gem_color=colors[classes[slug]],
+            source_tab="Gems" if english else "宝石总表", icon_url=icon[1],
+            fallback_desc="", fallback_tags="",
+        ), popup.split('class="itemboximage"', 1)[0])
+        prev = existing.get(support_id, {})
+        support.update(page_slug=slug, url=active["url"], english_name=active["english_name"],
+                       category="Support Gem" if english else "辅助宝石",
+                       supported_gems=active.get("supported_gems") or prev.get("supported_gems", []))
+        active["supported_gems"] = []
+        if prev:
+            prev.update(support)
+        else:
+            skills.append(support)
+
+
 def _extract_tab_slugs(page_html: str, tab_id: str) -> set[str]:
     parts = re.split(
         r'<div[^>]*class="tab-pane[^"]*"[^>]*id="([^"]+)"[^>]*>|<div[^>]*id="([^"]+)"[^>]*class="tab-pane[^"]*"[^>]*>',
@@ -262,7 +356,7 @@ def _extract_tab_slugs(page_html: str, tab_id: str) -> set[str]:
 
 def load_obtainable_support_slugs() -> set[str]:
     """从编年史 Support_Gems（未切割 1-5 阶）与 Lineage_Supports（血脉辅助）获取当前版本可获取的辅助宝石白名单，剔除已删除/绝版辅助（如流血 I/II/III）。"""
-    slugs: set[str] = {"Supporting_Fire"}  # 升华技能「倾泻火力！」专属联动辅助
+    slugs: set[str] = set()
     if CACHE_SUPPORT_GEMS.exists():
         sg_html = CACHE_SUPPORT_GEMS.read_text(encoding="utf-8", errors="replace")
         slugs |= _extract_tab_slugs(sg_html, "SupportGems所有宝石")
@@ -279,6 +373,7 @@ def cmd_fetch():
 
     for url, dest, label in [
         (PAGE_URL, CACHE_PAGE, "宝石总页"),
+        *((f"{BASE}/cn/{page}", CACHE_PAGE.with_name(page + ".html"), page) for page in ITEM_SKILL_PAGES),
         (BASE + "/cn/Support_Gems", CACHE_SUPPORT_GEMS, "辅助宝石分阶页"),
         (BASE + "/cn/Lineage_Supports", CACHE_LINEAGE_SUPPORTS, "血脉辅助页"),
     ]:
@@ -288,8 +383,7 @@ def cmd_fetch():
             with urllib.request.urlopen(req, timeout=60) as r:
                 dest.write_bytes(r.read())
 
-    page_html = CACHE_PAGE.read_text(encoding="utf-8")
-    entries = parse_gem_list(page_html)
+    entries = load_gem_entries()
     print(f"共解析 {len(entries)} 个正式宝石/技能，开始并发抓取悬浮详情...")
 
     failed_h = 0
@@ -304,11 +398,14 @@ def cmd_fetch():
                 print(f"  [悬浮详情] {i}/{len(entries)} (失败 {failed_h})")
 
     # 下载图标
+    obtainable = load_obtainable_support_slugs()
     icon_tasks = []
     for e in entries:
         hp = hover_cache_path(e["hover_url"])
         raw = hp.read_text(encoding="utf-8", errors="replace") if hp.exists() else ""
         gem = parse_gem_hover(e, raw)
+        if len(obtainable) > 50 and gem["category"] in SUPPORT_CATEGORIES and gem["slug"] not in obtainable:
+            continue
         if gem["icon_url"] and gem["icon_file"]:
             icon_tasks.append((gem["icon_url"], SKILLS_DIR / gem["icon_file"]))
 
@@ -346,13 +443,12 @@ def cmd_build():
     if not CACHE_PAGE.exists():
         raise FileNotFoundError(f"请先运行 fetch: {CACHE_PAGE}")
 
-    page_html = CACHE_PAGE.read_text(encoding="utf-8")
-    entries = parse_gem_list(page_html)
+    entries = load_gem_entries()
 
     SKILLS_DIR.mkdir(parents=True, exist_ok=True)
     MD_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 严格对齐官网 Gem 总表：只收录页面上的宝石，页面没有的（旧版本技能/改名条目）一律不保留；
+    # 以本期 Gem 总表和暗金卡片实际链接的技能为准，剔除旧版本条目。
     # 但同 slug 的增强字段（等级表 / 推荐辅助 / Supported By）从旧库原样继承。
     previous: dict[str, dict] = {}
     if SKILLS_JSONL.exists():
@@ -366,7 +462,6 @@ def cmd_build():
 
     merged: OrderedDict[str, dict] = OrderedDict()
     dropped_supports: list[str] = []
-    dropped_names: set[str] = set()
     kept = 0
     for e in entries:
         hp = hover_cache_path(e["hover_url"])
@@ -374,7 +469,6 @@ def cmd_build():
         gem = apply_overlay(parse_gem_hover(e, raw))
         if has_support_filter and gem.get("category") == "辅助宝石" and gem["slug"] not in obtainable_supports:
             dropped_supports.append(f"{gem['name']}({gem['slug']})")
-            dropped_names.add(gem["name"])
             continue
         prev = previous.get(gem["slug"]) or {}
         for key in ENRICH_KEYS:
@@ -384,25 +478,15 @@ def cmd_build():
         merged[gem["slug"]] = gem
     if dropped_supports:
         print(f"已剔除 {len(dropped_supports)} 个已删除/不可获取的旧版辅助宝石（如 {', '.join(dropped_supports[:6])}）")
-        # 同步清理主动技能中的推荐辅助 / supported_by 引用
-        dropped_slugs = {s.split("(")[-1].rstrip(")") for s in dropped_supports}
-        for g in merged.values():
-            if isinstance(g.get("recommended_supports"), list):
-                g["recommended_supports"] = [
-                    r for r in g["recommended_supports"]
-                    if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
-                    or (isinstance(r, str) and r not in dropped_names)
-                ]
-            if isinstance(g.get("supported_by"), list):
-                g["supported_by"] = [
-                    r for r in g["supported_by"]
-                    if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
-                    or (isinstance(r, str) and r not in dropped_names)
-                ]
     if kept:
         print(f"已继承 {len([1 for v in previous.values() if any(k in v for k in ENRICH_KEYS)])} 个条目的增强字段")
 
     all_gems = list(merged.values())
+    all_gems.extend(s for s in previous.values()
+                    if s.get("page_slug") in merged and s["page_slug"] in obtainable_supports)
+    split_shared_supports(all_gems, CACHE_PAGE.parent / "gem_pages")
+    normalize_gem_effects(all_gems)
+    clean_skill_links(all_gems)
     with open(SKILLS_JSONL, "w", encoding="utf-8") as f:
         for g in all_gems:
             f.write(json.dumps(g, ensure_ascii=False) + "\n")
@@ -447,7 +531,7 @@ def cmd_build():
     readme = [
         "# 流放之路2（PoE2）全量技能与宝石库",
         "",
-        f"- 数据来源：{PAGE_URL}",
+        f"- 数据来源：[宝石总表]({PAGE_URL})、[暗金列表]({BASE}/cn/Unique_item)、[未生巫妖专属词缀]({BASE}/cn/The_Unborn_Lich)",
         f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M')}",
         f"- 技能/宝石总数：{len(all_gems)} 个",
         "- 结构化数据：`poe2_skills.jsonl`",

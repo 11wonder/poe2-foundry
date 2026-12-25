@@ -28,11 +28,11 @@ from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 
 PAGE_URL = "https://poe2db.tw/cn/passive-skill-tree/"
-DATA_URL_TEMPLATE = "https://poe2db.tw/data/passive-skill-tree/{version}/data_cn.json"
+DATA_URL_TEMPLATE = "https://poe2db.tw/data/passive-skill-tree/{version}/data_{locale}.json"
 ASSET_TEMPLATE = "https://poe2db.tw/data/passive-skill-tree/{version}/assets"
 GGG_REPO_URL = "https://github.com/grindinggear/poe2-skilltree-export"
 GGG_RAW_TEMPLATE = "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/{ref}/{path}"
-DEFAULT_VERSION = "0.5"  # 探测不到时的兜底
+DEFAULT_VERSION = "1.0"  # 探测不到时的兜底
 DEFAULT_GGG_REF = "1.0.0"
 DEFAULT_ORBIT_RADII = [0, 82, 162, 335, 493, 662, 846, 248, 1086, 1326]
 DEFAULT_SKILLS_PER_ORBIT = [1, 12, 24, 24, 72, 72, 72, 24, 72, 144]
@@ -173,8 +173,18 @@ def detect_tree_version() -> str:
     return DEFAULT_VERSION
 
 
-def tree_data_url(version: str) -> str:
-    return DATA_URL_TEMPLATE.format(version=version)
+def tree_data_url(version: str, locale: str = "cn") -> str:
+    return DATA_URL_TEMPLATE.format(version=version, locale=locale)
+
+
+def tree_source_url(version: str) -> str:
+    # 1.0 的简中源仍包含占位升华且更新较慢，使用与翻译记忆对应的英文原文。
+    return tree_data_url(version, "us" if version == "1.0" else "cn")
+
+
+def english_tree_path(graph: dict) -> Path:
+    source = graph.get("meta", {}).get("source", "")
+    return RAW_JSON if source.endswith("/data_us.json") else RAW_GGG_JSON
 
 
 def asset_base_url(version: str) -> str:
@@ -705,17 +715,21 @@ def build_class_groups(
 
 def load_raw(version: str, force: bool) -> dict:
     """按版本缓存原始数据；版本变了或 --force 才重新下载，断网时尽量用旧缓存。"""
+    cached_url = ""
     cached_version = ""
     if RAW_META.exists():
         try:
-            cached_version = (json.loads(RAW_META.read_text(encoding="utf-8")) or {}).get("version", "")
+            meta = json.loads(RAW_META.read_text(encoding="utf-8")) or {}
+            cached_url = meta.get("url", "")
+            cached_version = meta.get("version", "")
         except ValueError:
             cached_version = ""
-    url = tree_data_url(version)
+    url = tree_source_url(version)
     need_download = (
         force
         or not RAW_JSON.exists()
         or RAW_JSON.stat().st_size < 100000
+        or cached_url != url
         or cached_version != version
     )
     if need_download:
@@ -723,7 +737,15 @@ def load_raw(version: str, force: bool) -> dict:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=90) as r:
-                RAW_JSON.write_bytes(r.read())
+                data = r.read()
+            if version == "1.0":
+                tw_req = urllib.request.Request(tree_data_url(version, "tw"), headers={"User-Agent": UA})
+                with urllib.request.urlopen(tw_req, timeout=90) as r:
+                    tw_data = r.read()
+                if json.loads(tw_data)["nodes"].keys() != json.loads(data)["nodes"].keys():
+                    raise ValueError("英文与繁中节点编号不一致")
+                (OUT_DIR / "raw_tree_tw_1.0.json").write_bytes(tw_data)
+            RAW_JSON.write_bytes(data)
             RAW_META.write_text(
                 json.dumps({"version": version, "url": url, "fetched_at": time.strftime("%Y-%m-%d %H:%M")},
                            ensure_ascii=False, indent=2),
@@ -764,7 +786,7 @@ def main(argv: list[str] | None = None):
             re.search(r"[\u4e00-\u9fff]", (n.get("name") or ""))
             for n in raw_nodes_peek.values() if isinstance(n, dict)
         )
-        source_url = tree_data_url(version)
+        source_url = tree_source_url(version)
         if data_has_cn:
             id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn_dict, stat_tpl_map, stats_by_id = {}, {}, {}, {}, {}, {}
         else:
@@ -808,7 +830,8 @@ def main(argv: list[str] | None = None):
                 continue
             cn_disp = asc_en_to_cn_dict.get(aname, "")
             page_cn = asc_page_names.get(aname) or asc_page_names.get(aname.lower())
-            if page_cn:
+            # 图鉴已经使用页面译名。树上保留词典别名，让两种译法都能检索。
+            if not cn_disp and page_cn:
                 cn_disp = page_cn
             display_name = _format_bilingual(aname, cn_disp) if translate else aname
             if aid:
@@ -935,6 +958,8 @@ def main(argv: list[str] | None = None):
             is_blighted=bool(n.get("isBlighted")),
             is_dnt=is_dnt,
         )
+        if str(n.get("id", "")).startswith("QuestFlagRewardPassive"):
+            node_obj["is_quest_reward"] = True
         graph_nodes[sid] = node_obj
         if not node_obj["is_dnt"] and (name or stats):
             jsonl_nodes.append(node_obj)

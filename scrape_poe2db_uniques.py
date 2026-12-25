@@ -57,6 +57,23 @@ def clean(s: str | None) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def iter_granted_gems(raw: str):
+    """暗金列表和专属词缀表的技能链接。保留词缀原文，技能页译名可能不同。"""
+    seen = set()
+    for attrs, label in re.findall(r'<a\b([^>]*\bclass="gem[^"]*"[^>]*)>(.*?)</a>', raw, re.S):
+        fields = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
+        slug = fields.get("href", "").rsplit("/", 1)[-1]
+        name = clean(label)
+        if not slug or not name or (slug, name) in seen or "[DNT]" in name:
+            continue
+        seen.add((slug, name))
+        yield slug, name, fields.get("data-hover", "")
+
+
+def skill_refs(raw: str) -> list[dict]:
+    return [{"slug": slug, "name": name} for slug, name, _ in iter_granted_gems(raw)]
+
+
 def safe_filename(s: str) -> str:
     s = urllib.parse.unquote(s)
     return re.sub(r'[\\/:*?"<>|\s]+', "_", s).strip("_") or "unknown"
@@ -177,6 +194,7 @@ def parse_unique_cards(tab_label: str, chunk: str, cultivated_map: dict[str, lis
             url=item_url,
             image_url=img_url,
             image_file=f"images/{img_filename}" if img_filename else "",
+            granted_skills=skill_refs(right),
         ))
     return items
 
@@ -231,7 +249,9 @@ def apply_overlay(items: list[dict]) -> list[dict]:
             granted = []
             for g in it["granted_skills"] or []:
                 g = dict(g)
-                g["name"] = skills.get(g.get("slug", ""), fix(g.get("name") or ""))
+                label = g.get("name") or ""
+                if not any(label and label in m for m in it.get("implicit_mods", []) + it.get("explicit_mods", [])):
+                    g["name"] = skills.get(g.get("slug", ""), fix(label))
                 granted.append(g)
             it["granted_skills"] = granted
     return items
@@ -470,7 +490,7 @@ def cmd_build(use_patch: bool = False):
         raise FileNotFoundError(f"请先运行 fetch：{CACHE_FILE}")
     page_html = CACHE_FILE.read_text(encoding="utf-8")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    # 保留已有明细字段（english_name / flavour_text / detailed_properties / granted_skills / keywords_used）
+    # 词缀与技能链接取自同一张新卡片，其余明细字段沿用已有数据。
     old_by_slug: dict[str, dict] = {}
     if JSONL_PATH.exists():
         for ln in JSONL_PATH.read_text(encoding="utf-8").splitlines():
@@ -483,9 +503,14 @@ def cmd_build(use_patch: bool = False):
     for it in items:
         old = old_by_slug.get(it["slug"])
         if old:
-            for k in ("english_name", "flavour_text", "detailed_properties", "granted_skills", "keywords_used", "affinity_mods", "exclusive_mods"):
+            for k in ("english_name", "flavour_text", "detailed_properties", "keywords_used", "affinity_mods", "exclusive_mods"):
                 if k in old and k not in it:
                     it[k] = old[k]
+            # 专属词缀表不在列表卡片中，保留表内仍然使用的链接。
+            for ref in old.get("granted_skills") or []:
+                if any(m.endswith(": " + ref["name"]) for m in it.get("exclusive_mods", [])):
+                    if not any(s["slug"] == ref["slug"] for s in it["granted_skills"]):
+                        it["granted_skills"].append(ref)
 
     img_ok = _mark_images(items)
     _write_jsonl(items)

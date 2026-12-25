@@ -26,6 +26,8 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
+from skill_links import clean_skill_links
+
 ROOT = Path(__file__).resolve().parent
 BASE = "https://poe2db.tw"
 BASE_US = BASE + "/us"
@@ -188,11 +190,11 @@ NODE_TYPE_MAP = {
 def build_tree_and_ascendancies() -> None:
     print("[1/9] Building English passive tree & ascendancies (offline)...")
     zh_graph_path = OUT_ZH / "passive_tree" / "poe2_passive_graph.json"
-    ggg_path = OUT_ZH / "passive_tree" / "raw_tree_ggg.json"
+    from scrape_poe2db_tree import english_tree_path
     zh_asc_path = OUT_ZH / "ascendancies" / "poe2_ascendancies.jsonl"
 
     zh_graph = json.loads(zh_graph_path.read_text(encoding="utf-8"))
-    ggg = json.loads(ggg_path.read_text(encoding="utf-8"))
+    ggg = json.loads(english_tree_path(zh_graph).read_text(encoding="utf-8"))
     ggg_nodes: dict[str, dict] = ggg.get("nodes", {})
 
     en_nodes: dict[str, dict] = {}
@@ -500,6 +502,8 @@ UNIQUE_TABS_EN = [
 
 
 def build_uniques(force: bool = False) -> None:
+    from scrape_poe2db_uniques import skill_refs
+
     print("[3/9] Building English uniques...")
     page_html = http_get_cached(f"{BASE_US}/Unique_item", CACHE / "Unique_item.html", force=force)
     tabs = split_tabs(page_html)
@@ -607,6 +611,7 @@ def build_uniques(force: bool = False) -> None:
                 url=f"{BASE_US}/{slug}",
                 image_url=img_url,
                 image_file=img_file,
+                granted_skills=skill_refs(right),
             ))
 
     write_jsonl(OUT_EN / "uniques" / "poe2_uniques.jsonl", items)
@@ -1330,6 +1335,8 @@ def parse_gem_detail_en(raw: str) -> dict:
     if m_sb:
         sb_chunk = m_sb.group(1)
         m_at = re.search(r'Active Type:\s*([^<]+)', sb_chunk)
+        if not m_at:
+            m_at = re.search(r'<div class="name">Type</div>\s*<div class="value">(.*?)</div>', raw, re.S)
         if m_at:
             active_types = clean_inline(m_at.group(1))
         seen = set()
@@ -1363,12 +1370,14 @@ def parse_gem_detail_en(raw: str) -> dict:
 
 
 def build_skills(force: bool = False) -> None:
+    from scrape_poe2db_gems import ITEM_SKILL_PAGES, add_item_skills
+
     print("[8/9] Fetching & building English skills + level effects...")
     page_html = http_get_cached(f"{BASE_US}/Gem", CACHE / "Gem.html", force=force)
     tabs = split_tabs(page_html)
 
     # Obtainable support gem whitelist (Tier 1-5 Uncut Support Gems + Lineage Supports)
-    obtainable_supports: set[str] = {"Supporting_Fire"}
+    obtainable_supports: set[str] = set()
     try:
         sg_html = http_get_cached(f"{BASE_US}/Support_Gems", CACHE / "Support_Gems.html", force=force)
         sg_tabs = split_tabs(sg_html)
@@ -1432,6 +1441,9 @@ def build_skills(force: bool = False) -> None:
                 "fallback_desc": clean_multiline(desc_raw),
             }
 
+    for page in ITEM_SKILL_PAGES:
+        raw = http_get_cached(f"{BASE_US}/{page}", CACHE / f"{page}.html", force=force)
+        add_item_skills(entries, raw, "us")
     entry_list = list(entries.values())
     print(f"  -> discovered {len(entry_list)} gems, fetching hover & detail pages...")
 
@@ -1444,6 +1456,7 @@ def build_skills(force: bool = False) -> None:
         except Exception:
             pass
 
+        icon = re.search(r'class="gemSkill"[^>]*src="([^"]+)"', hover_raw)
         names = [clean_inline(x) for x in re.findall(r'<div class="itemName[^"]*">\s*<span class="lc">(.*?)</span>', hover_raw, re.S)]
         name = names[0] if names else e["name"]
         type_line = names[1] if len(names) > 1 else ""
@@ -1465,7 +1478,7 @@ def build_skills(force: bool = False) -> None:
         low_tl = type_line.lower()
         if e["source_tab"] == "Item Skill":
             category = "Item Skill"
-        elif "support" in low_tl or "Support" in slug or "support" in low_tags:
+        elif "support" in low_tl or "support" in low_tags:
             category = "Support Gem"
         elif "persistent" in low_tags or "aura" in low_tags or "buff" in low_tags or "spirit" in " ".join(stat_props).lower():
             category = "Spirit/Buff Gem"
@@ -1500,7 +1513,7 @@ def build_skills(force: bool = False) -> None:
             quality_mods=qual_mods,
             source=e["source_tab"],
             url=f"{BASE_US}/{slug}",
-            icon_url=e["icon_url"],
+            icon_url=e["icon_url"] or (html_lib.unescape(icon.group(1)) if icon else ""),
             icon_file=zh_icon_map.get(slug, f"icons/{safe_filename(slug)}.webp"),
             level_effect=detail["level_effect"],
             recommended_supports=detail["recommended_supports"],
@@ -1522,29 +1535,14 @@ def build_skills(force: bool = False) -> None:
 
     if has_support_filter:
         dropped_slugs: set[str] = set()
-        dropped_names: set[str] = set()
         kept_skills: list[dict] = []
         for s in skills:
             if s.get("category") == "Support Gem" and s.get("slug") not in obtainable_supports:
                 dropped_slugs.add(s["slug"])
-                dropped_names.add(s.get("name", ""))
             else:
                 kept_skills.append(s)
         if dropped_slugs:
             print(f"  -> filtered out {len(dropped_slugs)} removed/unobtainable support gems (e.g. Bleed I/II/III)")
-            for s in kept_skills:
-                if isinstance(s.get("recommended_supports"), list):
-                    s["recommended_supports"] = [
-                        r for r in s["recommended_supports"]
-                        if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
-                        or (isinstance(r, str) and r not in dropped_names)
-                    ]
-                if isinstance(s.get("supported_by"), list):
-                    s["supported_by"] = [
-                        r for r in s["supported_by"]
-                        if (isinstance(r, dict) and r.get("slug") not in dropped_slugs and r.get("name") not in dropped_names)
-                        or (isinstance(r, str) and r not in dropped_names)
-                    ]
         skills = kept_skills
 
     # Alternate qualities (Advanced Thaumaturgy)
@@ -1574,6 +1572,10 @@ def build_skills(force: bool = False) -> None:
     except Exception:
         pass
 
+    from scrape_poe2db_gems import normalize_gem_effects, split_shared_supports
+    split_shared_supports(skills, GEM_PAGES_CACHE, COLOR_MAP_EN)
+    normalize_gem_effects(skills)
+    clean_skill_links(skills)
     write_jsonl(OUT_EN / "skills" / "poe2_skills.jsonl", skills)
     print(f"  -> skills: {len(skills)} gems")
 

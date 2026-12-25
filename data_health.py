@@ -276,6 +276,8 @@ def _unreachable_nodes(nodes: dict, starts: dict) -> list[str]:
         if node_id not in seen
         and node.get("node_type") not in OFF_TREE_TYPES
         and not node.get("is_dnt")
+        and not node.get("is_blighted")
+        and not node.get("is_quest_reward")
         and (node.get("name") or node.get("stats"))
     ]
 

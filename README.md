@@ -22,14 +22,29 @@
 
 ---
 
-## v0.2.8 · Ascendancy Atlas and nested Unique previews
+## v0.3.0 · Local BD Cards and AI Passive Planning
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.2.8/PoE2-Foundry-v0.2.8-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.2.8) · Game data 1.0.0c
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.0/PoE2-Foundry-v0.3.0-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.0) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
-- **Ascendancy Atlas** — Search passives and granted skills, zoom in, and select a node to find its effects. Compare all three Master at Arms warbands. This update restores 47 choice effects across 9 Ascendancies.
-- **Unique previews** — Hold Alt (Option on macOS) over a Unique and hover an underlined skill or mechanic for more detail. Release to dismiss, or click inside the preview while holding the key to pin it. Drag headers to move panels. Use × to close one layer or Esc to close all.
+- **Local BD Cards** Paste a PoB2 export code, a pobb.in link, or a WeGame share link to inspect gear, skills, passives, and preliminary checks. Save notes and attach multiple cards to chat for comparison. For poe.ninja, select **Copy PoB code** on the character page and paste the code.
+- **Passive planning** Import a card’s tree, switch weapon sets, choose attributes, and inspect jewel radii. Save multiple plans or attach one to chat. Ask the AI to edit the current tree, review the changes in the planner, and undo them if needed.
+- **Bilingual 1.0.1 data** Updated items, skills, passives, and endgame records. Fixed links for item-granted skills and overlapping names, and removed unavailable supports from compatibility lists. Thanks for the feedback in [#9](https://github.com/11wonder/poe2-foundry/issues/9).
+
+**Data sharing** Cards are stored locally. Importing links contacts the source website. Sending cards or plans to chat or letting the AI read your current tree shares the relevant build data with your configured model provider.
+
+### Try the level 94 Ritualist
+
+![Level 94 Ritualist gear, weapon sets and character stats](assets/screenshots/ritualist-us.jpg)
+
+1. Copy the entire line from the [sample PoB2 export](examples/ritualist-94.txt). The ZIP also includes this file.
+2. Open **Local BD Cards**, paste the code and select **Import BD Card**. Switch weapon sets and inspect the gear, skills and passive tree.
+3. Attach the card to chat and ask “Which resistances are below their caps? Rank three adjustments and explain which stats support each choice.”
+
+![Ritualist passive tree with shared, weapon set and Ascendancy nodes](assets/screenshots/ritualist-tree-us.jpg)
+
+This example comes from the author's own character. Stats reflect the exported snapshot. Missing values do not mean zero. The card only appears in your library after you import it.
 
 ![Master at Arms with the Redblade warband selected](assets/screenshots/ascendancy-us.jpg)
 
@@ -118,22 +133,22 @@ flowchart LR
 
 ## Built-in Offline English Database (`output/en/`)
 
-All English datasets are structured from `poe2db.tw/us/` and the official PoE2 passive tree (`raw_tree_ggg.json`), sharing local icons/artwork with zero duplication:
+The source tree includes [PoE2DB 1.0.1](https://poe2db.tw/us/Version_1.0.1) data. English and Chinese records share local artwork and use the same passive node IDs.
 
 | Module | Scale | Highlights |
 | :--- | :--- | :--- |
-| **Item Modifiers** | `23,539` rows (`81` categories) | Prefix/Suffix/Corrupted/Desecrated/Otherworldly/Essence/Socketable, iLvl, weight, mod family, tags |
-| **Base Item Types** | `1,826` bases (`35` slots) | Sort by physical DPS, Armour, Evasion, ES, Ward, Crit, APS, Block, Spirit, plus implicits & granted skills |
-| **Vaal Corrupted Enchants** | `343` enchants (`31` slots) | Shared Normal/Magic/Rare/Unique Vaal Orb corruption pools per slot |
+| **Item Modifiers** | `24,233` rows (`81` categories) | Prefix/Suffix/Corrupted/Desecrated/Otherworldly/Essence/Socketable, iLvl, weight, mod family, tags |
+| **Base Item Types** | `1,851` bases (`35` slots) | Sort by physical DPS, Armour, Evasion, ES, Ward, Crit, APS, Block, Spirit, plus implicits & granted skills |
+| **Vaal Corrupted Enchants** | `346` enchants (`34` slots) | Shared Normal/Magic/Rare/Unique Vaal Orb corruption pools per slot |
 | **Crafting Currencies** | `56` items & omens | Rarity upgrades, targeted affix manipulation, Desecration bones, and 27 Crafting Omens |
-| **Unique Items** | `512` uniques + artwork | Nested previews on cards and chat links, Cultivated mod pools, and custom tags |
-| **Skills & Supports** | `1,106` gems + icons | Active/Support/Spirit/Item skills, `1–40` Level Effect tables, Recommended Supports, Lineage Support drop sources |
-| **Passive Skill Tree** | `5,592` nodes / `6,604` edges | All 12 individual classes with class-specific start overrides, true `(x, y)` coordinates, BFS shortest path |
-| **Ascendancies** | `27` ascendancies / `498` node records | Illustrated trees, prerequisites, 47 choice effects and switchable Master at Arms warbands. The alternate Abyssal Lich tree is reference-only |
-| **Liquid Emotions & Anoints** | `27` emotions / `957` recipes | Full 3-emotion recipes with anoint-only notable markers |
-| **Official Keyword Glossary** | `897` keywords | Instant hover tooltips across item and skill cards |
-| **Endgame Encyclopedia** | `24` bosses / `591` monster mods / `100` monster stat levels / `262` spectres / `274` atlas passives / `26` catalysts | Pinnacle boss drop tables, Bind Spectre / Tame Beast spirit costs, Atlas 1.0 tree, Catalysts |
-| **Quest Rewards, Waystones & Constants** | `80` quest rewards / `162` waystones / `530` game constants | Permanent campaign bonuses (+Res/+Spirit/+Life/+Charms), Waystone mods & resist penalties, core Game Constants & 1–100 XP table |
+| **Unique Items** | `516` uniques + artwork | Nested previews on cards and chat links, Cultivated mod pools, and custom tags |
+| **Skills & Supports** | `1,122` gems + icons | Active/Support/Spirit/Item skills, `1–40` Level Effect tables, Recommended Supports, Lineage Support drop sources |
+| **Passive Skill Tree** | `5,629` nodes / `6,630` edges | All 12 individual classes with class-specific start overrides, true `(x, y)` coordinates, BFS shortest path |
+| **Ascendancies** | `27` ascendancies / `497` node records | Illustrated trees, prerequisites, 47 choice effects and switchable Master at Arms warbands. The alternate Abyssal Lich tree is reference-only |
+| **Liquid Emotions & Anoints** | `27` emotions / `960` recipes | Full 3-emotion recipes with anoint-only notable markers |
+| **Official Keyword Glossary** | `898` keywords | Instant hover tooltips across item and skill cards |
+| **Endgame Encyclopedia** | `24` bosses / `612` monster mods / `100` monster stat levels / `270` spectres / `274` atlas passives / `26` catalysts | Pinnacle boss drop tables, Bind Spectre / Tame Beast spirit costs, Atlas 1.0 tree, Catalysts |
+| **Quest Rewards, Waystones & Constants** | `80` quest rewards / `162` waystones / `534` game constants | Permanent campaign bonuses (+Res/+Spirit/+Life/+Charms), Waystone mods & resist penalties, core Game Constants & 1–100 XP table |
 
 ---
 

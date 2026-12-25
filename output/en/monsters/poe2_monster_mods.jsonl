@@ -54,6 +54,8 @@
 {"mod_type": "Torment", "level": 1, "name": "Spirit Of The Abyss", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Corrupted", "level": 1, "name": "Corrupted", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Bloodbound Essence", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Essence", "level": 1, "name": "Essence of the Sanguar", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Unique", "level": 1, "name": "Shimmering", "text": "100% increased maximum Energy Shield", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Essence", "level": 1, "name": "Essence of Command", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Essence", "level": 1, "name": "Essence of Hysteria", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
@@ -341,6 +343,8 @@
 {"mod_type": "Unique", "level": 4, "name": "Medium Physical Damage Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Unique", "level": 40, "name": "Elemental Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Unique", "level": 40, "name": "Physical Reflection Aura", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Pustules of Blood", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Pustules of Blood", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bone Armour", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Bone Armour", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Avarice's Grasp", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
@@ -524,6 +528,26 @@
 {"mod_type": "Unique", "level": 1, "name": "Adept", "text": "40% increased Spell Damage", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Test of Virtue", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Test of Virtue", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Vampiric Swarms", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 1, "name": "Vampiric Swarms", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "I am the Night", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "I am the Night", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Sanguine Storm", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Sanguine Storm", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Red Tides", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Red Tides", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Every Last Drop", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Every Last Drop", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Forced Transfusion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Forced Transfusion", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Quenchless Thirst", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Quenchless Thirst", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Compulsive Glare", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Compulsive Glare", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Revengeance", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Revengeance", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Blood Harvest", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
+{"mod_type": "Archnemesis Prefix", "level": 0, "name": "Blood Harvest", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowering Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Empowering Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}
 {"mod_type": "Archnemesis Prefix", "level": 1, "name": "Volatile Plants", "text": "", "url": "https://poe2db.tw/us/Monster#MonsterMods"}

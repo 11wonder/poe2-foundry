@@ -1,6 +1,6 @@
 # PoE2 底材图鉴：轻盾（副手）
 
-- 共 `49` 件底材 | 来源：`https://poe2db.tw/cn/Bucklers`
+- 共 `50` 件底材 | 来源：`https://poe2db.tw/cn/Bucklers`
 
 | 底材名 | 英文名 | 等级需求 | 基础属性 | 固有词缀 / 自带技能 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -47,6 +47,7 @@
 | 神佑轻盾 | Aegis Buckler | 61 | 格挡几率: 20%；闪避值: 139 | 获得技能: 招架 |
 | 符文刀刃守护轻盾 | Runeforged Bladeguard Buckler | 61 | 格挡几率: 20%；闪避值: 111；符文结界: 47 | 获得技能: 招架 |
 | 符文神佑轻盾 | Runeforged Aegis Buckler | 61 | 格挡几率: 20%；闪避值: 111；符文结界: 67 | 获得技能: 招架 |
+| 符文师匠合板轻盾 | Runemastered Laminate Buckler | 65 | 闪避值: 30；符文结界: 100 | 获得技能: 招架 |
 | 符文肠刺轻盾 | Runeforged Gutspike Buckler | 70 | 格挡几率: 20%；闪避值: 114；符文结界: 85 | 获得技能: 招架 |
 | 肠刺轻盾 | Gutspike Buckler | 70 | 格挡几率: 20%；闪避值: 163 | 获得技能: 招架 |
 | 符文远古轻盾 | Runeforged Ancient Buckler | 75 | 格挡几率: 20%；闪避值: 155；符文结界: 35 | 获得技能: 招架 |

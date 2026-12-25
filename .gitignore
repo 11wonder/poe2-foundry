@@ -25,5 +25,8 @@ dist/
 *.swp
 *.swo
 
-# Local user-tuned runtime overrides (optional: uncomment to keep local only)
-# output/runtime_settings.json
+# Local settings, builds and planner state
+output/runtime_settings.json
+output/local_builds.json
+output/planner_tree_state.json
+output/custom_logic.latest.md
