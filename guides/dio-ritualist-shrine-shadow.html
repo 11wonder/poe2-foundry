@@ -1086,6 +1086,110 @@
   }
   @media (max-width: 960px) { .bible-grid-2 { grid-template-columns: 1fr; } }
 
+
+  /* PoB2 Import Code Section */
+  .pob-card {
+    background: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pob-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pob-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pob-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .pob-meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-muted);
+    background: var(--color-paper-3);
+    border: 1px solid var(--color-rule);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pob-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pob-copy-btn {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .pob-copy-btn:hover { opacity: 0.92; }
+  .pob-copy-btn.copied {
+    background: rgba(62, 232, 164, 0.18);
+    color: var(--set2);
+    border-color: rgba(62, 232, 164, 0.55);
+  }
+  .pob-sel-btn {
+    background: var(--color-paper-3);
+    color: var(--color-ink-2);
+    border: 1px solid var(--color-rule-hi);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .pob-sel-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .pob-code-box {
+    width: 100%;
+    height: 76px;
+    resize: none;
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+    border: 1px solid var(--color-rule);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    word-break: break-all;
+    overflow-y: auto;
+  }
+  .pob-code-box:focus {
+    border-color: var(--color-accent);
+    outline: none;
+  }
+  .pob-hint {
+    font-size: 12.5px;
+    color: var(--color-muted);
+    line-height: 1.55;
+  }
+  .pob-hint strong { color: var(--color-ink-2); }
+
 </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="70b87fe9-6f65-4c8b-aed8-21f1685bde9a"></script>
 </head>
@@ -1095,6 +1199,7 @@
     <a href="../index.html" class="brand-link">poe2bd<span class="brand-tld">.top</span></a>
     <nav class="nav-links" aria-label="章节导航">
       <a href="#sec-bible" class="active">机制与挡位</a><span class="nav-sep">·</span>
+      <a href="#sec-pob">PoB2 代码</a><span class="nav-sep">·</span>
       <a href="#sec-ninja">武装与面板</a><span class="nav-sep">·</span>
       <a href="#sec-mech">实战循环</a><span class="nav-sep">·</span>
       <a href="#sec-eq">全套装备</a><span class="nav-sep">·</span>
@@ -1442,9 +1547,35 @@
     </div>
   </section>
 
+  <section class="diptych" id="sec-pob">
+    <aside class="diptych-aside">
+      <div class="diptych-num">02 / POB2 IMPORT</div>
+      <h2>PoB2 构筑代码</h2>
+      <p class="diptych-lead">一键复制当前 Lv.95 完整 PoB2 导入代码，直接在 Path of Building (PoE2) 中粘贴导入查看全词缀与数值。</p>
+    </aside>
+    <div class="diptych-main">
+      <article class="pob-card">
+        <div class="pob-head">
+          <div class="pob-title-wrap">
+            <h3 class="pob-title">Path of Building (PoE2) · Lv.95 完整导入码</h3>
+            <span class="pob-meta">13,580 字符</span>
+          </div>
+          <div class="pob-actions">
+            <button type="button" class="pob-copy-btn" id="btn-copy-pob">一键复制 PoB2 代码</button>
+            <button type="button" class="pob-sel-btn" id="btn-select-pob">全选代码</button>
+          </div>
+        </div>
+        <textarea id="pob-code-box" class="pob-code-box" readonly spellcheck="false" aria-label="PoB2 构筑导入代码">eNrtfW1z27ay8Of6V3By53kmncoJARJ8yU3PHb_bqZ24lp2050sGJEGJNSUqJGXH6fi_312ApEiJlCi755w8z7SdYWRydwHsLvYNAPn2f75OYu1OpFmUTH9-QV7pLzQx9ZMgmo5-fnFzfbzrvPiff-y8veT5-EO4P49ifEL_sfPDW_mHxjNfTIODmGfZez4RP7-4ivI5j6Msf6H5Y55yPxfpubgT8d48Ty6SAEBCHmcCHi-QTufTPBVZ9kKLEfTnFy57oU14NB0m_q3IT9JkPoPeGS-0nKcjkX8sO6x_Ji-0u0jcK8rXV0dHL6BzP7y9jPmDSIc5z7UMLj-_2INB8pE4jaBjdzyeA7T-4vVa2P15muWHfAI_N-MMZ0IEFRh5xYhJHWaraxfSQRrlF_M4j2ZxJNIKm76yzC4UGMDBmE_9RZeI3tmp6yTn8eHlcHP3FWTSgzmfony8H8Nge9FF6LPRNMpFb_DLJMqS6Va97gV8MI9jUN5esFciE-kdz6OeHTlIJl407cmTvVTwD-FRGAo_v-JBNM8uBKp_hWm8crpwL_iUHyTZQk6Gsxb2UqQwQfMGir4BYSj8BOZ0HYU59itWKbTVo8V2Op1Nn0eh6A-51agKhG1787RxHA37wm01Bgm-XT-e1v9PPN0CcqsxFAjb9OYKTG8_yGEyj3tC5gtDaxDWbQG-NCFJF-Sh-LqwxcRdQ7AJ2UnwbLoYBmHGGoJNSL27h3cJmrIeBjWNvHkuelreo9PLhc8iDrVfGbpp2cDVTi5cjh-yyOfxBf8aTeYT8GbX_FYsekZNm3bPytE4n4IJ70I2bdbpN4-jVHThOQ51uy17HDylPXDSSdaFaOis04a-x1GO5jBZ-ropEWyDM5xFaS0IIt1TQEHeTNOilYU36ItR2IcFw14Zpu1QS3csl1lsnflddNDR1wVd_huEPpv6m3uHgC2jWdcAolyBwcKA0ItFb5xuFpBNjY3EtGjxodbcOpxzIfzxCUTLV7zP1K1Q9iYJxN1yJm-BdThPecOYkHXRQAUFYl8rRQSuS3GXsnV0W-S4poUmxhYiQcR2kVgQpK_D2lIoFcpWQqmw-gvlaCrS0cNwHIm4NgVsuw98yYQDPuuDKuVax6_L19D7tdjG-16oWwpgBXUrQaxg9xfIp15WG6G2ZEYG6bcITtAr7HlZknoLM-yydRFXv7hsW9Hc8azOD8pcna3XHIVRV5p1enrHA7GUGdvdJkRABrsdymWa_AEJWxRviQdjieMnoDy1vUMRxoiXoOJDsLRgHjVd6xXrjq8KzOWWSHceC1Mk7VUa8d8o4IYwdWtTlKiKL1cimPv94leVVEd3Yj9O_NulkWzGkozfCnUvz7l_e5gEI9EXRTayFUazf8P5bIbFMmBIXwIY_EKsGNXyo24FWgB_gKldt_VUXxclLzXAyGbg5Qb0jaF_70aWMHq3JOP2pVYo7QHdu4VKmhdgOicQiMjS4UVSrx4a3YaugfVpDPbhJoNhDm-juOaoXpkWoe4aYwaxEKhOR_mpc7zH87hfPVEC9izMXSb3wLoxVnZrnegDDfnVZoTjVEy_PfSm3wDv1cDRNABvD9zs3cYyRlsz-_MwzNTP62gC_irLDnnOtaBI5j_yNOLTnGBosXyTypuZ4Kk_Pgfd_PlF_a9jHsceWC24i_TfvpalfPx1wGM_k02eTWfzXJvK6vwkyvzPHnQHi-xAKE_l6sDR8fHRwfXZx6Oiw3WUDLXx83Q-8bCsrf6VBXwFOlQOSvOTOOazTATVokAEP6UqDwX6Imht7mUK-ucXHyNxLx8eipxHcdaLGiTfZQ2_TkvSWTzrQwliMD-NUL51QkeTGWqkCFC-_bok6-wrnVE9wXAK5d2PU2rRoU5KOaQDnuUy7u1D5UDWA-pE8E6_oZxNZjxeYm1xr7eorx9mQjFvlSk5PMsgfojCyO_P4NoiSYM3vg_Tzn_oRUOucTTx1a0-yGoNo4ld3OvFVblissRVda-XfgmfPzSx1a3eyIcC53sLieJBH0JVAtYkU91OprgY14fSUSz2ohid3pKKvE-mctaAPaoA-hC8AIum3PASwQ_5WKTlkz6UYLqpkmm2Mg3L-714JSteDTbhnV5jkVWWOqq80898RCtTv7jXSyyNUkLDJtaf9DStSySu5tPIl7f74JcBW4OCvNdTjEUq0xChuteLE2Vy22BCcbPXpJO2f-8uiYJVs7X88NkEZYbzF_QLc5i_gEyVsPaidRzz7HZpthX3OtHzdL4G-waS7Ch_eB4RnK_Po4DT9nkUMJqc9MK-WomHrtZGQQvMKsZdbngksifjV_HwkymoqP3J6DKp6O06QGMxeWrzHdWj59Ea5vNpVULsMagNvephO_rTUo52q4Gq-V-sga2aNvXg-YQgDDjtG7h2UqrS81PBY9yNksTPI7i8CNhDBJ20sN46n_FpUFL7sE260M29JM-AqMwDD7Gumz2rl-D-Jw81Om9fl4nl24NkGkYjjUsOqz-GIsd0VbZX3ZENqJtlZumBJASflj1QieZhlOHC3NHpJYaUH6Y117YWD_cgRNhbTHWAq6DR8cM2eHKMMiHAGuu2iAdjyG3KXGILPJUEbIV3kdyt9LDI66udZ-8FT70HbEGmt1W-3gfriqfiQ3ozjb7MxSYKrT2dZ2KlgtILq1nY6YXSKDW1DO4-mgaH2BGs1vi3tZEYJfhlzH0xTuJApAWSFOYyPOmGH_pJ6o-3QRiDUm8B78tZtJ9k2TE82k8TOUNLRJN1YwZikkyPk3Sy0prejSRQM8sIukRwdMvYgCKLp2VtpuJzubtsPVoZ8Jdom7qHNeflplyL9cC6rPPO6IGw3DW2sW_polxRIfXAWWFdn4ZwWeWT4LdTkWVbC7lYjwFncMWn9abtjZjAkuYI6SaUKqmqukfsTWzBtYvtxYxYW4m5vp7SW8xyF3RtgtBN8OUKxvYDqlC3GtXKIkvvoTXX67bpaVHBXOjRmqbANGW5SFWs3kuPFr7qYJ6Ct8ibJYuF3veiccjT20_jKJs1atr9UCOIKrEDe5NJgtoT9DLkLQRO4MID8RQaoIARz8HQDH1Zs91uCEPup1iFjXgMuedE9NKrGjpkNFMRVKHWdl2XpfeHm-zpBCLMXWSR3r89wJ0dQxGH_XiQRaMo_hBKvQP8UWuAczDP8mRykQTAI5HKMFQDSUFsWsXMeZTHQtY7OPRLxbY_SOTXLdgyHn5dBcQqjJZ_4c-zySxJc018xX8ueZo_VJE-hDknMLcgeRTBWS4m1-JrXnRBBuN4LysicPxdxN9aNk7uscReqhokd2XP7wWfJVMJSFWgjoj1GB2iwCh_eKNd7V0d7VxCLoGBRDSfaB_Bz4h452ruPeyoIFE7O3yjmUSYJncIZJG6LoTvBja1TaZTEboW4Y7hWUbgOqajewY3CPMFE5wZYWhTI6CusXOQ8hAG-EbDHu5cpiKMvr7R_kzRL70hj-_EvYiLxXlplJZBdAVyAcIuAIbzUAH4ivRjCfnKfixakyiKkEoTF0glLLFsRbl0tgV1yTDpAt5otrsjf12JL280fQdkGcO8yjP8409QsOxNIJEGfkHj8c9MtvNYawb-sx9fErpLnB__jxZN_VRwmB9a2a6mGtb2k-k8a5Llki-Pf87kSB4rpr10dgltEFMcLEj1IaI_vnSXiRQduYcpqCG_oTflcFpY_dLUdy29QUDxWktCTfEeKOCsgekiw5BCDzVJA9e-FXPKmdkAoxUYaX1uLMi0PjdrzZRL9K9Rts1ZQVtmxTCJtXfJw8pUcBzDF8QkxPdMEdqB7VqWaRCD67rObZNbJjU83SNBQHWYE6FrW5SG1HFCz6OhMNdPBegm2zwbSPdsaEwXlX-qYHUZhGzUe8t5pt6TbRVexHKvBI8HITjMAVe1q5Xp1EYWndyEe7I0DGqLA58H_eYAsvwvmEuk11xaMxPIhimgb5oCrxYBd8csIN1zwGiZA_spn4BL1E4FuKydowl4qTioTwbKdeoQwxK6K2joUNsJqQhCC6aG4IRZkAMEluWTUKfUZNymvuEEJsyXwLNgXngbJkPvmfDrHDooUkhawnCDfygwcAEgmf4SxfGqU2Abp4ajP9slsL_UG-j_Dg1ecPlOlL1KRZbMU18MYmDoY5enII_F1lPtJdnFBsA5TFShVUNJaMlUk7JY6yjYMycIefrsMJuz4-b92a83GDnB5BjiuEQ0mv5fiLqy_860QzGBiGrnMOIQVDWmi2u7YWBywkM9ZE5ALNcJHN-zddfiXIQB9Sxqub7BhWM4PKTMFobHDc4dxwI81tRB2tDB82iCtUYtT95opKmRJzC-PAM8iO1SbW-kjOQeSAqs5EP5GLcLYRTaCQC5DDwGAlmGEfHi-fOE1gFhrEK0CYa1CkYaLFQySCO0TwIUq0Uajg2GCoJUD3w2s6nluI5uWMS0OTENi7vMhpueI6gXEI9QIji1CRdU50Totuk1pUH6SmPJ1X0upuR8eiciSD8-T5JgMMb-f57Lvn7-A43RZzVVBwV001M-_hmITPgyh1hYGEsFnVhp13BiMzXvihnNM-3oa55yDXPTppHwsWT3tH5J1B7dsXeJ0d4dWS9s9mdTF5TRGayY3LZeGPK_x5fWsqFbZ3p9jpWMzxlWPwY9e6NwBhKntSuPL-mu0ewCoGiyxLJ-Sll9Aua1YPXJpTiyKXzunoFW6ww8isVdkoodfFcA2IzTJAl2ihIhhA3MqU9E3XeCAIMDzCVJ4ELA4MCMDHQbjKGlO8JyLEs3DAbTUdcNH6Yj9x3bYK7jccZIM1uzd37FVxpgX_Qd9UYCmHdDbQih_FS8AS7jqSLtGtJ9H62XunspUpm1XIE_i--EhndrM9pqOHm28yck3BBWQ2yaAuAjKEuAUcxPVIcp33BtPUFxO8Ey6E-EIcgZcDCOoxHm-F3UqF5XpP04mpZ52DJGseijjcGJa9OkXe-1MEk1U8vk4d9MQ1-eag_JvKAMVnVSBhTFwvJAKOEuZppZzDSm7zpLCaIC1dSJh4XRSSeDpXCimrXs8aeXhr7L9B-X-avNoGtyK0VBiJd7uRboDmBTfddQ2IfiKwwHRV9vuRzI400G1gj6Ng2SiSKs3Y_FVA6_2PwCz0-jvI7-qDZzYDVHMlWtWe0cJGk6n-VtE9qqTUGzewra9Zna7imdGojTCkH0fs7Ubp3K70egGeN5Gd4cjJNMTGVeXPC9NpU5913micA0XMZsy3YDX-fUsmGeGq4Flo3CRGZ6qDOEMyEX8DwXwqDQISFnIW8moFZ9Ki8mI6vPRbKDdcaFiHJ-K5RPU_5AC1OQY11gIe7FqfmlR9Qss6mipYaVgqxrShE8F1HRfIY6BS2nFRJuzsGIFpRhvem1NhYt1gjLaQrrYu_k7ABymamH70HRrsf8HiZXocBFJITLOriSnTasr2XolIRWCFbYYZZu27ZLBIVIyAsD1zQdXYB-8oAyQkPX90PDsELueDYY6EA3wk0FDdey1OyQZ9vkEYg9Wc20VqsWcptUwXMUq_n583IprlUjmuZ5WSU8MGMTUIo0-QaKW5-1K6UA1wJ_Yj_uxVmijZSAXxqMgeEB2yEH0FSilcoENXepBaqU4iko9OlqMNJKbdQH1frTXbHbksOfPsymCVh4dMHhzmEK0yO7hRBsP0nybOGSDd2qK0Vgwqy0A8fyKBcmFzBlOWe6x5gvQlc3bMPRXUYN19YZczlMYMhPLDf0XZeFrulvUgoHPANuhDmbhvEc7e5wlkbFKRm6kuQPMF1ugDeO1dBV-qZtPp6Vsxl9q7tQtraw0LadZgMVcrmvi67WCVYGcZAkcZDcV-csjVUcDIFrS-JsuaxQqTdtDV5uxjloVmmKhxGkbALCVPUQr-VUx7irNkGcxgQxu8II1ggjcBFIK8fShUIaKCUHKjR08itRi1NHKUWpIl-YtREm1VIdZHTQRD3gUy1N4hgmVppME8i0_QdtUqzElHa6CLpXqhvU3qXuj92NL9c0gDpftRGmbViOCSEF0RlkEeaPq3FcLY1KpZyxAquSo8HixmpRqMiRZLRCMTnIkyIhuqqwFuX4dkW2UZclgeZQ5QGNsjhfavXOShecImwDQ2Y0fWKXbLtZrqpc1i7VaxZxGCfSM10muUDhYQ4ojylk6DN_T-brKZb9I7biUG9FWjGpbENhqBGhSZlvjNDWpFz1KE0JqRXMrQdz3WFhW0S3DEI6SLV5DqDXFvpdoyXhkwk4LxDTMY_y8c4JHlkDPZ_HjUowM43ADAWMiwQ-NWyduroNaZxpGaZj2sJhIdF9gxmhAUEFJHA6tbhhE-IQ4gtjuZiysIOsYQcrSzjkX_g9j0tTWLd9w9u1WV2Bn8zBiECKilh733w-4_WAolG0sbqM314A2ZGFs5ToWrmtosyk4K4qwWZr0WWO52i4F6kMWbsxZfWEtRZOir_hCcd5rgpEWUdOqc6NPCPhBBPuy3UlRBhhr8Aw80BtYgQepIv8CcvHZSimIIvbxUSfFXwrK07FP-XtqlhdxWgORuyQzrGmfVri_yIdBOyiDoPOqrRDRXm8bvh9kEHdYC-KdLWbWHCr_x2X-3BaMdVKFhJeANZdwE_YJWBhTWYwgoW1z1p9UtNPo8_R5AsehLLqyjAfSRsNilmk8YOS-4Vspsl0Nyg2YmvDMdhJoaEdlsk_rdDWJbF12-c6G-0e22jy2LPyV0JardhJGs1wXvwyBwbz25097yHLgMvDaDQVed2KhTbXQ0c3Ier1Qh56ruvTgDqhH5qEWC7kRHbIiXAEZ57nhS7xHCOwdYMLz_cC2-65bwCMC4SMERimsiufeIZOCj3gIlFdqRG3Fn8HKwUPUhRZixWhXjXfzW1JHV4trmxsSxq2LdvqGtdLc9dqBjUQDk9H4JWeN4oWyk0jqEwJBE2NuoGqKS1MSnlOX8N3RiIvyhLcIgJdwpCb-DR1rn9ndbuIvkusHkHcshahpY0KDRuDIEDbcKVGLDCetWTz3L0Y7fjbhGPWhkiMbDRF9U0nraaEtpqSC9AmL8ZidnEMTdsXcb6jqiwQ2eLspnWL4rvcdD3TJ5BMu67lm5QRF5JnR5i-hQvmgU2cAEKkQDjE8wIBabURWKarm0wExOledmaNMhht1DVOQehUq_VqBwvEGMJh2WIRwPMZbrdDZUdvk8cPCx106eMeqBoOuIyxzsWI-1Xt-CXFskhDO4XSS6x1BHPsGi4nrlB4kPqJNHaKv6Fj-1E2mcM8Xtx5x4P1AMM88lCr__Xrjy7tW6jr1OkuCGsjhN3T97Vt4PgFyz1T7STl2WznMgUWciwFXWE-VFNSi3gB83XXZoFpucwBbfS5KxzdEn5gucR1iRESw7F9zn3TZlboWI6ggS-oaYbmxhIgZbKCA-GuCJqbj-3VWg9RcEv7qe1VqirZKuEXRwbcNXsDGSp18qBiPxn6IS_IaiWydCxO9eh9Ml2zL3C5AvkfCyiXVzp_wrVW_cdeQWbfSLzIyWX64sjsx16b_Wzpm1faoAaSM-zOJKlnAwuGdW2Akc3JPSpI_6VJdk37R63Sxc62axHFckn4p5cG2TUMSXApXGnkJt27LNkjyNBt29tTT14a69K383QEjICfj63lIl_uYF63l7Sj2rPW1q5ZSn7Sho8nRxD6s23tmr1AxGxdeeH5XDJXu4nzaIKeTy5PKo9bVCb2kxzYji8Haiya-T4NQ4gOAo9ZmGwERLgUYgbhQZohBDM94QZhyEzTdgX1PcpCHvihww2T-56-aRed7EJV0C7lqd6Y6KyWqE3qNhZipHkt0Yu3cZrNdRnH6FiXsdr2vhRrJys72GxreaVY9bFUQbF-8eWVeuM5hPL2LjObylyswmACvGF3xUbtVa2sUQ_2zFKaxy2b0FAXpiDMN43A0JkbOrat69QQVIS24zg2o8zQKbOYLiwDXLJv2A4VjmG4W5fSytrZeeQVBYSl8tlZijWFjtrZNVh9r7t2trJXorlVYaVos1SRYqoG3r45Z7l6VYt4-22UENVWdXwDGgTz8vClpk5HdpEolvplMQVjG_nljHKNT70v_UmVLfJ3Wes7KWtZGxyNvdGRPKnq1WpN2rdXnfM7sB0jXq0EynputnMCmggaO-dTxT5pxxt1-tD3IbGybNd3HZ8alh5ajFkGt2AWe77FdRdST1s3IVPlGNtbzOZhaAYGswJuiuUtqPX1yoUJMN1uu389jrLCK_p8Ok1yzROaXLCH-KnISDMNEMsyh58sstOWDRzgN4odRtUUWPYam_cMt7LebsmoTtJoAqYvisvt8CvJlG3qQehS4hMzDC3fIcQ2wW4QAUx1QsP3HMii4F8WmrjJlBkm9QJq68SC2AnEscGbl_nO4uysuwoDoZiF_7emUqvwrwxmN5fLCX1OEhXih4TmaX2zYxn52s_Kp5aXAsAJ4josxTqZ2txVvjSuubmsJTxv6eNPL6lTbhLburBYlixXkxe5pmKyxqakvzJ5ka0QJGmZPVKVDavbBn40BtNGYrFdYrtdq9v_v-UujLJnn79hf0GZSPH_X5q_OC127RBYB7EGjyc7Q9DTaYaHjrWTOMGjHuoctqYOYsPcZHV7J4iwTIMaum0IYjsBhqqCmwF3LE-nxAlt1ySubTrwb6j7FmQxFgl0A8Jc3fcD0WXv2nY3mJQs7BSmV-5a-Ef5EsRqe07xLqTqdFht39CqNcCi1YqpddbuInpEFh-D7wkUa8ueGhv2HhFzqaMH8zQTtW6uRXeZu4RecUjSKWv-ZJ3rXuQFRYj_C8_jKroANUgmnbuJaGeszRY-eXEoFOz-bvn-J618DyQufD3g1o-O3T5ygCv7fJ5mlWvCVgZa2k7DWm-gl3Yml7Q6tFRn0oSa4JiY--PqnnC1dzpNZo_rdvM8viRs-YiYUi1kpDoZHqK-Nc4pDHwU-1rCqDTEMeXmbLdpnaXO1PYHbUlYfXHs8SWly_uPFOFKq5ePtZVnPdcwFqhau0bT1Ff05DaOUptqC2Dr4vztbLcS67MrT4r1G_OK-qfbupOLNVbebU0cIK6Zj0axyJCBYOtxkZOnEDLP4-ZSOGXEAoNtW9xkhg194U4gGOWEEMODB5QwYQSBFxoBWHg7MAjj3BGCOkQnur1u4Yp21AcwqsQlI0wPkntVW5iItufnxULnfgK5QRvA9ZjPJ1iRG0W-VrxfIUnbIFGBYFp-mM2zrgMEBKYy27V_LBPaxdtid9BAydUwo775BZfT5BvDtIvKYv27Dsk9I_ggfaOO1jP07TvIpOuAzHuy84l_BYa84-hoFvuOCdOXwwubNHYiW67uhq4QVugaoSk83zQdgwchJKimYRM3gGwL4o_AdU3PC3XDBasrLOpZwhYhsZopBu3cYFt5vrMgiVH3LvhXGEq1ubY8_bifBA_1Wtgpv7-VOHUNb_hHZ6VQZbMnnhJ65oGiCpRQVVbD5ZT6ztInFNSGMK8mal9CsTD8k_Sn8gTkMlJzs_DiVbJltlacqZDU3iihYclmOOYQzmtncTzPFk5p-ejRQEg9-pxJPaq5JIo7KdATtx9D4nhWqq6C3QeJLLnrF_ezth0k6lVXW4pN2lbu3KoVKSUZltSkRPWO_SPNc1ValGlBMsdX2qxuqlYDLHxueSQsmqpzLNU2Fg4NyxNf4DzXuNHtil023bzHy9q8o9VtB9lsM8lmo0k2H8FZvPRy-UVBq6_f-eEtTiAtArSzAJ22_Hnp3Vyd46ce1GuLPkksrbLBDRTC1uJow3s-a0XUN-DBKIztEWl7J9fjPLGTdE0nrVbEUwFqnbci0PampE2vv0B8eWROK5rKjlsx3I52krwdnrQjqLCsHcNuxcBKXJcSGd0YHRIl3RjtEsH51zZwETdHod5nVb2etsBuH5LyQaQHvrMGn_bA19fgG8_EN5-Jz56Jb_XAR7vXQkAV6_sIgFhrCNAtJv_eisQ3w29D_1yMtqKP8NvQv0wTfPFgUh2aTaLpVg22Elj0QAauZwGgtCHL19do1HRxOk6TQEjbJ__choBh6aa5IKD-3IaASahlLAioP7chwByX1QioP7chYBnEqPFA_VkQwPhdSgJD0_cSCdckXmgZ3HxfcyVqgfy_yBaINY_yl2Bv02nllp7ULLinJp6KesoXGsqKE_56n0Dyi8_xbvnHW_liQ4ihk_u94A5D1eskibPqTYd8NhPTxSvOA4E5PC--3hGr17a_LRIJZV6KT0vlxUezZHx1IiYyL_j5xRQSj-rT1PXnRYoHEFGsXpSoNo3Co0Vv5PsT5zN8ISPcx48awbO983N4om5l-w-Hl8PSwjVuHmOWgF_Gm3i4nwQ_m6bev170t_E6dLVle-nlkpCFxHPQyWnxibairzH3cGQvIIuLpnsLHkgGLN2TL2kvvhyG3xUr-inwc2LVb2PRfyxe4ifDhXhj6NQotov-8BZGpfkquC8YCxbJL6P9il8-rqnK5tRQQMs8Hlft1m_S5s1q0CNl8C5EzgOec6VOr6H913JA8GMv80FF8EznVZSDFMu3mAJyrPqGERxOcPxKJUYiCKXVwL6Usgc4-VkzbHGJmPrAG37CTX5-rQWinDSqY9-VHGG2NgPWSrTIzjdUf1OVXAZavebyPcpbJfZlXt8h5KXsv0PGTVItIl5q63UnO6QEawwp_v5XsqOyQx8TyDt5NozEaKHzpM4NBbE4AS4B2zmiqDZJ1hhSf1DAfqdcuYpG9zwOsmMIiPCdPe2cKaBK1iyA13FnmXSrbWiCfIe8ymrMgl8iLV-C1c6pJZB1_FmsJTbehtjCpg7I75xbB3GSCXTkPL--T9rZJWE0BaSdna1nWI2gYpIkW-NTDaBAQYjvc-LdzOP3Iocg7mjipdzvMEkAtSvByqlXQa9j1DLtFpVaBmnq0r_AO8vH7f5ZxZKbPXRPL_vvUPIyqEr9hdxoXXDySauM4EmLPBD-P8H7KjYqY_fvm_UV5z9V36dZCMCqCwABtBKiVRALEi3yqNH_Ts0rLlhdjyMRXo8h8Wg3H_KYhPzOKBjXDdYVYSVoYVsV1RpLKoDStkqIvw3GNgbjOE2y_BOPa9GDXReYfK4pgFZhVQRadHZB_G-hbCOUD6n3IZSLrVmHMQEIdSxWwbRKpkalRTb1Nv6WzjbSOcLvixxDZhnHPBAdApJAWg2qVURNUi1SWmrrb0Ft4ZHPI_y83j5E3yVjWyWlwDSE65DSKqGGE1p6-LeMtplMwxlPbzskUzxrjxHwWVvlR-L8LYMt5sm-SDPRKYTqaSUGWpdD8bhFEiXidxqtfoxyOZ6OylvxVNsQo5ZwLeMvH_2dyD45LlU2uTWdVXHpGqNdEeiKSyXu30LZRihnvnif3PEOkcBTTT1uFUiB3FZNLMh-rwsx358grgV-ZI7HB2MYVtaxllICaSVUuwVv0moRz1Jj36k9PxW4PVJMi5Mw7WZ9AaQVUGvLuwiiDrO0sKX29PteUdnzIvwS9qn42s6U4rkmAdbxY0GorV5YPfzOuZF_i9Io24vjedqhJQqkLHCXkGs5Uyfaxpz68-98leQS4rYow_f1is5Vkss0iZPpCPd1F4eHutdKKtgStGiqfcWkC_o7WzepM0weSwojEShj0Mm0Ck69MnBT-bMCR-h2ZjVAVhj1H4tq_t-o3C-86ak83P8h3MvGHUmQgpDHzhCm3ZHWyLSYgHojfyvyVor83TEKT2lcyGOSHemjPMZRQaxjTo1UW6KyePqdpJGdc7t8IPcsNQ8rVLuWimMTxWnb73GTkpJB0U_8iucF79yQho_w3RHRbVd0cCFiIUoqLeJtb21FwsXPcmem2jaJP3GDX7l9UnaJFHsT4Q-Ny_11BzHPsjN1fJBXO-7whbfplCuzBWxNRZYBgF8CO-XvGpyD2iFVUZmHTO6_TQLcS2kYZEB04g4IMfUBdUwDL_bAILY-MCg1BoZpWgPD0p2B4bruwDRse2AyuNi65Qxsh7GBY7rGwLWYCaR004ErtQ24urqLVxfuEN2w4ergeX1KqD4ghkPhvmlAs3BFXPy-34Aw-AOuTAd4ZiG8ZTpAx7IIwFuOCXdsw7EGxNGxFYdSGILDdLjvmiYdUN1w7QE2wvBqm3h1YHD4bky4moYDV5vhU9sCeAqk4eoQeYW-UcNCPpgU4U2G900bWpSbswcUmgJchhyiFpCAq3xq6w48tZmOjNQZXqEZuBo69MHVTaADLATm6sCngdzfCVfLsPDK8D72x9CxDwb0FlhODdOFq-MSEIROGFwZSgb6A7-ZqxOUDbUHct_3AF8nA_ctRileoW8G9Aru25QBNcchxkBu8IYrA57gaWn4TZE_JiDA1cQRmQyEB1cKEsGrMzAtiriOYeIVugJXBgpgOhbICxkD913oO1xxLPhpGmvApCYw3WQuXC38TQzXhCsDnjNi6QAD4mFwpaAnDGShD5iB8mV4bnTATFAguIJg4OrCWJjUCmahSjLLhb4BR0BlQXtcgLGRbzByxHVA--DKQAcYjB2wcG_6wCIGyBGu0EMLVM2Fqws8sUDkNl6hJ5YBM2Igt6LDFSQMV-gdXB2gb5mmTeBqAwcsGAb8hi6aL4r3VvH0Ya85iaUhhtkqPmKQjpupyefiLO7bm6tzZVDHeT7L3rx-fX9__2rG83ESiq9RLF75yeT1DAiBtdiVJmoXKb3eg__2R6PDP0bH53ufs6NgL_MOvjoXv48efjv87fcPJ3u74dHV7ZV5NfdPvzjj8-En-k7fS86GX4Jf7n5PT4fm13MyovuHo6MP-2emffj1_PLdhXtwsz_79cNs_9vN5ZerWXx6fjN-N_z87jL9eP7x5uvs-uz4w_mNzW52yc3Bp7OP_zwht7e_HefCILuff3__bnxzchr-Hr-b_HoSRdyfpd4JHXojd357evw1GBISn_7-z8D6atz_NvoiTq6s6SkLRqfzI8P0fxnvnlxc_v5g_3Hx8OFLYo9u3z9cRTMRJMPdyPvlypgNoy-jLw-_Zge_3NPzQ5GffYJJpl_deZG7a3_-4_7dt_1d_2z09eT02PH_OHj4NH0XZ_Pg21H6Pn9_8IsehNc37q-_kOyPfw4DfWTMzgVxP1-YB9_GR7vnLruw47vdf76zzcM7crlvOKO7b_Tzr5GbpHR66f-xe-Cx28u73z7_ergbhbu_ggh-Vka_lOLbT-XJQloZWWkqlIGRxkNNTTUFpcI2j0tkhX9Vfy3O7bQfE1mBo-2nQVbgOg59rMCx9rMdK3BmxxGO1_VRvf1wJ9I0CkQ5yI_Kq5a3i7f9SXo2TLIFTXQ1VdPdWAy8llvjFFr0HmgUnIxeYxya4j6tEWbUWpP2qweaYZt6ja3SCPUaGzNJHc2tSW1da4TUhYNmq0Kr3pNQIQbi63uluIULR2eMcWle3JYhgXLmhYNdcYDKNSnnUBj7wpyjCS9NLJhSMJl5WjZXxCC2iiiK4KBw_-j4m4685sILVy17seJ6C-eq3Kd0hA0HJt1VwwnVXU7dzUh3UjiPwj1Il4DOoFL2hn6D7kNEJ4M_DPnK0O9jJO7BVfDUH0MYiuGYPOiS8_wwAqml8sR8Gft-S5LyMI2h_vpNBqv46_fi7SJvX1-Cv_gQ7s-jGIt59B87_wu69iyG</textarea>
+        <div class="pob-hint">
+          <strong>导入方式：</strong>点击上方「一键复制 PoB2 代码」→ 打开 <strong>Path of Building (PoE2)</strong> → 左上角 <strong>Import/Export Build</strong> → 在 <strong>Import from Paste</strong> 中粘贴（<code>Ctrl+V</code>）并点击 <strong>Import</strong> 即可完整加载本号配装、技能与天赋树。
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="diptych" id="sec-ninja">
     <aside class="diptych-aside">
-      <div class="diptych-num">02 / LOADOUT &amp; STATS</div>
+      <div class="diptych-num">03 / LOADOUT &amp; STATS</div>
       <h2>武装与面板</h2>
       <p class="diptych-lead">悬停装备槽位预览 PoE2 完整词缀浮层，切换武器套对比主副手，点击任意装备直达下方详情卡片。</p>
     </aside>
@@ -1458,7 +1589,7 @@
 
   <section class="diptych" id="sec-mech">
     <aside class="diptych-aside">
-      <div class="diptych-num">03 / ROTATION &amp; NOTES</div>
+      <div class="diptych-num">04 / ROTATION &amp; NOTES</div>
       <h2>核心机制</h2>
       <p class="diptych-lead">拆解自伤偏转双护符闭环、无切武器直放诅咒逻辑与单武器套疾跑核爆循环。</p>
     </aside>
@@ -1470,7 +1601,7 @@
 
   <section class="diptych" id="sec-eq">
     <aside class="diptych-aside">
-      <div class="diptych-num">04 / EQUIPMENT</div>
+      <div class="diptych-num">05 / EQUIPMENT</div>
       <h2>全套装备</h2>
       <p class="diptych-lead">暗金采用 P2F 标准词缀区间，黄装、珠宝、药剂与咒符完整保留原词缀，附作者实战避坑笔记。</p>
     </aside>
@@ -1488,7 +1619,7 @@
 
   <section class="diptych" id="sec-skills">
     <aside class="diptych-aside">
-      <div class="diptych-num">05 / SKILL LINKS</div>
+      <div class="diptych-num">06 / SKILL LINKS</div>
       <h2>技能连线</h2>
       <p class="diptych-lead">悬停任意技能或辅助宝石查看 P2F 离线数据库卡片，包含实战等级成长、品质加成与奇术深造。</p>
     </aside>
@@ -1499,7 +1630,7 @@
 
   <section class="diptych" id="sec-tree">
     <aside class="diptych-aside">
-      <div class="diptych-num">06 / PASSIVE ATLAS</div>
+      <div class="diptych-num">07 / PASSIVE ATLAS</div>
       <h2>天赋星图</h2>
       <p class="diptych-lead">支持滚轮缩放与拖拽平移，中央内圈嵌入角色升华盘，可按第一套、第二套、第三套与分叉对比一键切换。</p>
     </aside>
@@ -2137,6 +2268,59 @@ restoreBakedEdits();
 resizeCanvas();
 fitView("allocated");
 window.addEventListener("resize", resizeCanvas);
+
+/* PoB2 Copy Box */
+(function initPobCopy() {
+  const box = document.getElementById("pob-code-box");
+  const copyBtn = document.getElementById("btn-copy-pob");
+  const selBtn = document.getElementById("btn-select-pob");
+  if (!box || !copyBtn) return;
+
+  function markCopied() {
+    copyBtn.classList.add("copied");
+    copyBtn.textContent = "✓ 已复制！可直接粘贴进 PoB2";
+    clearTimeout(copyBtn._t);
+    copyBtn._t = setTimeout(() => {
+      copyBtn.classList.remove("copied");
+      copyBtn.textContent = "一键复制 PoB2 代码";
+    }, 2600);
+  }
+
+  function fallbackCopy() {
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    try {
+      if (document.execCommand("copy")) {
+        markCopied();
+        return;
+      }
+    } catch (e) {}
+    copyBtn.textContent = "已全选，请按 Ctrl+C 复制";
+  }
+
+  copyBtn.addEventListener("click", () => {
+    const txt = box.value;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(txt).then(markCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  if (selBtn) {
+    selBtn.addEventListener("click", () => {
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+    });
+  }
+  box.addEventListener("click", () => {
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+  });
+})();
+
 </script>
 <script data-p2f-analytics="umami-events">
 (function(){
