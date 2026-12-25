@@ -4,10 +4,34 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>P2F · PoE2 Foundry — 装备图鉴 & AI Agent</title>
+<link rel="stylesheet" href="/assets/affix-tip.css">
+<script defer src="/assets/affix-tip.js"></script>
+<link rel="stylesheet" href="/assets/ninja-editor.css">
+<script defer src="/assets/build-labels.js"></script>
+<script defer src="/assets/build-mods.js"></script>
+<script defer src="/assets/build-hints.js"></script>
+<script defer src="/assets/ninja-codec.js"></script>
+<script defer src="/assets/pob-codec.js"></script>
+<script defer src="/assets/build-library.js"></script>
+<script defer src="/assets/build-model.js"></script>
+<script defer src="/assets/ninja-editor.js"></script>
+<link rel="stylesheet" href="/assets/pob-editor.css">
+<script defer src="/assets/pob-editor.js"></script>
+<link rel="stylesheet" href="/assets/build-center.css">
+<script defer src="/assets/build-compare.js"></script>
+<script defer src="/assets/build-draft.js"></script>
+<script defer src="/assets/build-path.js"></script>
+<script defer src="/assets/build-rules.js"></script>
+<script defer src="/assets/build-lab.js"></script>
+<script defer src="/assets/build-desk.js"></script>
+<script defer src="/assets/build-tree-link.js"></script>
+<script defer src="/assets/build-center.js"></script>
+<script defer src="/assets/card-passive.js"></script>
+<script defer src="/assets/card-live.js"></script>
+<link rel="stylesheet" href="/assets/card-live.css">
+<script defer src="/assets/build-agent.js"></script>
+
 <link rel="icon" type="image/jpeg" href="/assets/p2f-icon-embossed.jpg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   /* ==========================================================================
      PoE2 Foundry Workbench — Obsidian Foundry Design System (DESIGN.md)
@@ -996,6 +1020,8 @@
     </div>
 
     <div class="composer-wrap">
+      <div class="ba-modes"><label for="ba-mode">对话任务</label><select id="ba-mode"><option value="auto" selected>自动判断</option><option value="">普通问答</option><option value="create">生成可编辑 BD</option><option value="edit">优化已有 BD</option></select><small id="ba-help"></small></div>
+      <div id="bc-role-badge" hidden></div>
       <div class="build-attach-strip" id="build-attach-strip"></div>
       <div class="image-preview-strip" id="image-preview-strip"></div>
       <label id="vision-review-opt-in" class="vision-review-opt-in" style="display:none"><input id="vision-review-before-send" type="checkbox" /><span data-i18n="visionReviewOptIn">发送前检查图片识别结果</span></label>
@@ -1715,6 +1741,7 @@
 
     <!-- 8. 本地 BD 卡片（Lumen 暮紫双联交互视图） -->
     <div class="left-view" id="view-bdcards"></div>
+    <div class="left-view" id="view-build"></div>
   </section>
 </div>
 
@@ -2769,7 +2796,7 @@ function applyUiI18n(lang) {
   if (rsEl) rsEl.textContent = "";
   const tabBd = document.getElementById("tab-bdcards");
   if (tabBd) {
-    tabBd.textContent = isEn ? "Local BD Cards" : "本地 BD 卡片";
+    tabBd.textContent = isEn ? "Builds" : "构筑";
     tabBd.title = isEn ? "Manage and inspect locally imported BD cards" : "管理与查看本地导入的 BD 角色卡片";
   }
   if (typeof syncAtlasFsBtn === "function") syncAtlasFsBtn();
@@ -3636,7 +3663,9 @@ function updateNavScrollBtns() {
 })();
 
 function switchLeftTab(tab) {
-  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "monsters", "logic", "bdcards"].forEach(t => {
+  window.AffixTip?.close();
+  if(tab!=='bdcards')document.querySelector('#bd-picker.live-picker[open]')?.close();
+  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "monsters", "logic", "bdcards", "build"].forEach(t => {
     const tb = document.getElementById("tab-" + t);
     const vw = document.getElementById("view-" + t);
     if (tb) tb.classList.toggle("active", tab === t);
@@ -3655,6 +3684,13 @@ function switchLeftTab(tab) {
     const bdView = document.getElementById("view-bdcards");
     if (bdView) bdView.classList.remove("bd-zoomed");
   }
+  if(tab==='build'){
+    document.getElementById('tab-bdcards').classList.add('active');
+    document.getElementById('bc-role-badge').hidden=false;
+    return window.BuildCenter?.open();
+  }
+  document.getElementById('bc-role-badge').hidden=true;
+  window.BuildCenter?.hide();
   const activeBtn = document.getElementById("tab-" + tab);
   if (activeBtn && tab !== "bdcards") activeBtn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
   if (tab === "bases" && !document.getElementById("b-tbody").children.length) runBaseSearch();
@@ -3665,7 +3701,7 @@ function switchLeftTab(tab) {
   if (tab === "anoint") ensureAnointsLoaded();
   if (tab === "monsters") ensureMonsterModsLoaded();
   if (tab === "logic") loadCustomLogic();
-  if (tab === "bdcards") ensureBdCardsLoaded();
+  if (tab === "bdcards") return ensureBdCardsLoaded();
 }
 
 let CRAFT_LIST = null;
@@ -4192,7 +4228,7 @@ async function init() {
 
   // 默认加载暗金列表 & 恢复多对话会话 & 静默检查更新
   const qTab = (urlParams.get("tab") || "").trim().toLowerCase();
-  if (qTab && ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "logic"].includes(qTab)) {
+  if (qTab && ["build", "bdcards", "uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "logic"].includes(qTab)) {
     switchMobilePane("atlas");
     switchLeftTab(qTab);
   } else {
@@ -4487,8 +4523,8 @@ function saveConversations() {
       }).reverse();
       return { ...conv, messages };
     });
-    localStorage.setItem(CONV_STORAGE_KEY, JSON.stringify({ activeConvId, conversations: trimmed }));
-  } catch (e) {}
+    localStorage.setItem(CONV_STORAGE_KEY, JSON.stringify({ activeConvId, conversations: trimmed }));return true;
+  } catch (e) {return false}
 }
 
 function getActiveConv() {
@@ -4551,6 +4587,8 @@ function deleteConversation(id, evt) {
   if (evt) evt.stopPropagation();
   if (isBusy && id === activeConvId) stopChat();
   if (id === activeConvId){ pendingChatImages=[]; renderPendingChatImages(); pendingChatBuilds=[]; pendingChatTrees=[]; renderPendingChatBuilds(); }
+  const removed=conversations.find(c=>c.id===id);
+  if(removed)window.BuildAgent?.discard(removed.messages.map(m=>m.buildDraftId));
   conversations = conversations.filter(c => c.id !== id);
   if (!conversations.length) {
     createNewConversation();
@@ -4571,6 +4609,7 @@ function clearCurrentChat() {
   const conv = getActiveConv();
   if (!conv) return;
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  window.BuildAgent?.discard(conv.messages.map(m=>m.buildDraftId));
   conv.messages = [];
   conv.title = t.defaultConvTitle;
   saveConversations();
@@ -4622,6 +4661,7 @@ function renderConvBar() {
 }
 
 function renderActiveConvMessages() {
+  window.BuildCenter?.leaveDraft();
   const conv = getActiveConv();
   elScroll.innerHTML = "";
   chatHistory = [];
@@ -4656,6 +4696,7 @@ function renderActiveConvMessages() {
       }
     }
     appendMessage(m.role, displayText, m.toolTrace, m.toolSkills, m.routeInfo, m.expertTrace, m.passivePath, false, m.elapsedSec, m.images || [], visionSummary, m.builds || [], m.trees || [], m.plannerTreeUpdate || null, m.plannerTreePrev || null);
+    if(m.role==='assistant'&&m.buildDraftId)window.BuildAgent?.restoreCard(elScroll.lastElementChild,m.buildDraftId);
   }
   elScroll.scrollTop = elScroll.scrollHeight;
 }
@@ -6632,6 +6673,14 @@ async function sendChat() {
   const text = elInput.value.trim();
   const images = pendingChatImages;
   const builds = pendingChatBuilds.slice();
+  const explicitContext=builds.length||pendingChatTrees.length;
+  const buildMode=explicitContext?'':document.getElementById('ba-mode').value;
+  const editing=CardLive.visible()||document.getElementById('view-build').classList.contains('active');
+  const buildContext=editing&&!explicitContext&&buildMode!=='create'?BuildCenter.aiRequest():{};
+  const buildBase=buildContext.current_build?BuildCenter.current():null;
+  if(buildMode==='edit'&&buildBase?.source!=='pob2'){
+    appendMessage('error','请在右侧打开 PoB2 构筑卡片并勾选「聊天引用」。');return;
+  }
   const trees = pendingChatTrees.map(tr =>
     (tr.id === "live_tree" && typeof TREE !== "undefined" && TREE.loaded)
       ? _buildTreeChipMeta("live_tree", treeBuildData(), tr.label)
@@ -6762,6 +6811,7 @@ async function sendChat() {
       body: JSON.stringify({
         lang: ACTIVE_LANG,
         messages: requestMessages,
+        build_mode:buildMode,...buildContext,
         base_url: elUrl.value.trim(),
         api_key: ACTIVE_PROVIDER === "chatgpt_oauth" ? SIWC_SENTINEL : elKey.value.trim(),
         auth_mode: ACTIVE_PROVIDER === "chatgpt_oauth" ? "chatgpt_oauth" : "api_key",
@@ -6785,6 +6835,12 @@ async function sendChat() {
       restoreDraft();
     } else {
       const elapsedSec = data.elapsed_sec ?? Number(((Date.now() - startMs) / 1000).toFixed(1));
+      const task=buildMode==='auto'?data.build_task:buildMode;
+      if(task==='edit'&&data.build_plan&&!buildBase)throw Error('请先选择并允许引用 PoB2 角色。');
+      const buildDraft=['create','edit'].includes(task)&&data.build_plan?await window.BuildAgent.compile(data.build_plan,task==='edit'?buildBase:null,task==='edit'?buildContext?.current_build?.summary.outputSkills?.map(s=>s.group):undefined):null;
+      let buildDraftId, draftSaveFailed=false;
+      if(buildDraft){try{buildDraftId=await window.BuildAgent.persist(buildDraft)}catch{draftSaveFailed=true}}
+      if(ownerHistory!==chatHistory||!currentAbortController||currentAbortController.signal.aborted){if(buildDraftId)void window.BuildAgent.discard([buildDraftId]);restoreDraft();return}
       const plannerTreeUpdate = data.planner_tree_update || null;
       const plannerTreePrev = plannerTreeUpdate ? applyAiPlannerTreeUpdate(plannerTreeUpdate, true) : null;
       chatHistory.push({ role: "assistant", content: data.reply });
@@ -6799,11 +6855,17 @@ async function sendChat() {
           passivePath: data.passive_path,
           plannerTreeUpdate,
           plannerTreePrev,
+          ...(buildDraftId?{buildDraftId}:{}),
           elapsedSec,
         });
-        saveConversations();
+        if(!saveConversations()&&buildDraft)draftSaveFailed=true;
       }
       appendMessage("assistant", data.reply, data.tool_trace, data.tool_skills, data.route_info, data.expert_trace, data.passive_path, true, elapsedSec, [], "", [], [], plannerTreeUpdate, plannerTreePrev);
+      if(buildDraft){
+        const host=elScroll.lastElementChild;
+        if(draftSaveFailed){const note=document.createElement('p');note.textContent='草稿尚未保存，请及时另存。';host.append(note)}
+        await BuildAgent.card(host,buildDraft,buildDraftId,true);elScroll.scrollTop=elScroll.scrollHeight;
+      }
     }
   } catch (err) {
     stopTimers();
@@ -8963,6 +9025,7 @@ function renderTreeSide() {
   }
 
   html += `</div><div class="tree-side-foot">
+      <button class="btn" onclick="switchLeftTab('bdcards')" style="grid-column:1/-1">${isEn ? "Return to build" : "返回构筑"}</button>
       <button class="btn btn-gold-outline" onclick="openTreePlansCardPicker()">${isEn ? "From BD Card" : "从卡片导入"}</button>
       <button class="btn" onclick="clearTreeAlloc()">${escHtml(t.clearAllocBtn)}</button>
     </div>`;
@@ -9365,6 +9428,7 @@ function treeBuildData() {
     class_key: TREE.classOptionKey || "",
     class_start: TREE.startId,
     ascendancy: TREE.ascKey,
+    ascendancy_id: opt?.ascendancies?.find(a=>a.start && a.start===TREE.ascStartId)?.id || '',
     ascendancy_start: TREE.ascStartId,
     passives: [...TREE.alloc].filter(id => id !== TREE.startId),
     ascendancy_passives: [...TREE.ascAlloc].filter(id => id !== TREE.ascStartId),
@@ -9461,7 +9525,7 @@ function applyTreeBuild(data) {
       }
     }
   }
-  if (data.name) TREE.planName = String(data.name);
+  TREE.planName = String(data.name || '');
   TREE.wsMode = "main";
   TREE.ascKey = "";
   TREE.ascStartId = "";
@@ -9470,7 +9534,7 @@ function applyTreeBuild(data) {
   buildTreeAscSelect();
   const sel = treeEl("tree-class-sel");
   if (sel) sel.value = opt ? opt.key : startId;
-  const ascName = data.ascendancy || "";
+  const ascName = data.ascendancy_id || data.ascendancy || "";
   if (ascName) {
     const ascList = (opt && opt.ascendancies) || (group && group.ascendancies) || [];
     const item = ascList.find(a => a.name === ascName && a.start && TREE.nodes[a.start])
@@ -9836,6 +9900,13 @@ function ascScale(value) {
   ascEl("scale").textContent = Math.round(ascZoom*100)+"%";
 }
 
+let restoreBuildAfterAsc=null;
+async function openBuildAscendancy(slug,dialog){
+  await ensureAscLoaded();if(!dialog.open||!ASC_LIST.some(row=>row.slug===slug))return false;
+  const trigger=document.activeElement;dialog.close();
+  restoreBuildAfterAsc=()=>{if(document.getElementById('view-build').classList.contains('active')){if(!dialog.open)dialog.show();trigger?.focus()}};
+  try{await openAscDetail(slug);return true}catch(e){closeAscOverlay();throw e}
+}
 async function openAscDetail(slug) {
   const a = ASC_LIST.find(x=>x.slug===slug);
   if (!a) return;
@@ -9879,6 +9950,7 @@ function closeAscOverlay() {
   ASC_CUR = null;
   ascEl("overlay").classList.remove("show");
   ascEl("book").replaceChildren();
+  const restore=restoreBuildAfterAsc;restoreBuildAfterAsc=null;restore?.();
 }
 document.addEventListener("keydown",e => {if(e.key==="Escape" && ASC_CUR) closeAscOverlay();});
 
@@ -9987,7 +10059,7 @@ function ensureBdLumenAssets() {
       .bd-import-msg{padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.55;white-space:pre-line}
       .bd-import-msg.warn{background:var(--bd-gold-dim);border:1px solid var(--bd-gold-border);color:var(--bd-text)}
       .bd-import-msg.err{background:rgba(201,93,99,.12);border:1px solid rgba(201,93,99,.45);color:#f3a8ad}
-      .bd-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+      .bd-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,355px),1fr));gap:12px}
       .bd-card-item{position:relative;display:flex;min-height:114px;background:var(--bd-panel);border:1px solid var(--bd-border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .18s,transform .18s}
       .bd-card-item:hover{border-color:var(--bd-gold);transform:translateY(-1px)}
       .bd-card-av{position:relative;width:110px;flex-shrink:0;background:var(--bd-bg-deep);overflow:hidden}
@@ -10071,7 +10143,7 @@ function ensureBdLumenAssets() {
       .bd-sec-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:14px;align-items:start}
       @media (max-width:1120px){.bd-sec-grid{grid-template-columns:1fr}}
       #view-bdcards:not(.bd-zoomed) .bd-sec-grid{grid-template-columns:1fr}
-      .bd-panel{background:var(--bd-panel);border:1px solid var(--bd-border);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:12px}
+      #view-bdcards .bd-panel{background:var(--bd-panel);border:1px solid var(--bd-border);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:12px}
       .bd-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
       .bd-panel-title{font-size:13px;font-weight:600;color:var(--bd-text);display:flex;align-items:center;gap:7px}
       .bd-panel-title::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--bd-gold)}
@@ -10281,6 +10353,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function hideBdTooltip() {
+  window.AffixTip?.leave();
   const tt = document.getElementById("bd-lumen-tooltip");
   if (!tt) return;
   tt.style.display = "none";
@@ -10302,6 +10375,10 @@ function positionBdTooltip(ev) {
 
 function showBdItemTooltip(ev, item) {
   ensureBdLumenAssets();
+  if(item && window.AffixTip){
+    document.getElementById('bd-lumen-tooltip').style.display='none';
+    return AffixTip.show(ev,item,ACTIVE_LANG==='us');
+  }
   const isEn = ACTIVE_LANG === "us";
   const tt = document.getElementById("bd-lumen-tooltip");
   if (!tt || !item) return;
@@ -10346,6 +10423,8 @@ function showBdItemTooltip(ev, item) {
 
 /* Rich full PoE2 Gem Hover Card (matching ninja-to-html skill showGemTooltip) */
 function showBdGemTooltip(ev, gem, isSupport) {
+  if(window.AffixTip?.pinned())return;
+  window.AffixTip?.close();
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
   const tt = document.getElementById("bd-lumen-tooltip");
@@ -10430,22 +10509,50 @@ function maybeInterceptBuildUrl(text) {
 
 async function ensureBdCardsLoaded(forceList) {
   ensureBdLumenAssets();
+  const seq=++bdViewRequest;
+  if(forceList)CardLive.detach();
+  if(CardLive.active())return CardLive.refresh();
   if (BD_CARDS.active && !forceList) {
     renderBdCardDetail(BD_CARDS.active);
     return;
   }
   try {
     const resp = await fetch(apiUrl("/api/builds"));
+    if(!resp.ok)throw Error('HTTP '+resp.status);
     const data = await resp.json();
+    if(seq!==bdViewRequest)return;
     BD_CARDS.list = data.items || [];
     BD_CARDS.loaded = true;
   } catch (e) {
-    BD_CARDS.list = [];
+    if(seq!==bdViewRequest)return;
+    return renderBdCardsGallery((ACTIVE_LANG==='us'?'Cannot refresh local cards: ':'无法刷新本地卡片：')+e.message,'err');
   }
   renderBdCardsGallery();
 }
 
+let bdViewRequest=0;
+function bdWorkspaceRows(rows,isEn){
+  return rows.map(d=>{
+    const name=d.alias||d.metadata?.name||d.filename||(isEn?'Untitled':'未命名');
+    const kind=({'pob2':'PoB2','ninja-build':'Ninja','passive-build':isEn?'Tree':'天赋'})[d.source]||'BD';
+    const state=d.edited?(isEn?'Edited':'已修改'):(isEn?'Editable':'可编辑');
+    const info=[kind,d.character?.level?'Lv.'+d.character.level:'',name].filter(Boolean).join(' · ');
+    return `<button type="button" class="bc-linked" data-open-work="${escAttr(d.id)}"><span>${state}</span><b title="${escAttr(info)}">${escHtml(info)}</b><strong>${isEn?'Continue':'继续编辑'} →</strong></button>`;
+  }).join('');
+}
+async function openWorkspaceRole(id){
+  try{
+    await BuildLibrary.ready;
+    await CardLive.showRole(id);
+  }catch(e){alert(e.message)}
+}
+document.getElementById('view-bdcards').addEventListener('click',e=>{
+  const button=e.target.closest('[data-open-work]');if(!button)return;
+  e.stopPropagation();void openWorkspaceRole(button.dataset.openWork);
+},true);
 function renderBdCardsGallery(noticeMsg, noticeKind) {
+  CardLive.detach();
+  window.AffixTip?.close();
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
   BD_CARDS.active = null;
@@ -10453,6 +10560,9 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
   if (!vw) return;
   vw.classList.remove("bd-zoomed");
 
+  const roles=P2FBuildModel.list();
+  const linked=new Map(BD_CARDS.list.map(c=>[c.id,[]])),independent=[];
+  for(const role of roles)(linked.get(role.cardSource)||independent).push(role);
   const cardsHtml = BD_CARDS.list.length
     ? `<div class="bd-gallery-grid">` + BD_CARDS.list.map(c => {
         const resStr = `${c.fire_res}/${c.cold_res}/${c.lightning_res}/${c.chaos_res}%`;
@@ -10490,22 +10600,34 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
                 <div class="bd-card-icons">${iconsHtml}</div>
                 <span class="mono-num">${isEn ? "Passives" : "天赋"} ${escHtml(String(c.passives_count || 0))} + ${escHtml(String(c.ascendancy_count || 0))}</span>
               </div>
+              ${bdWorkspaceRows(linked.get(c.id),isEn)}
             </div>
           </div>`;
       }).join("") + `</div>`
-    : `<div class="bd-empty">${isEn
+    : roles.length?'':`<div class="bd-empty">${isEn
         ? `No local BD cards yet.<br/>Paste a <b>WeGame share URL</b>, <b>pobb.in link</b>, or <b>PoB2 export code</b> (click Copy PoB code on poe.ninja) above to save and inspect it here.`
         : `暂无本地 BD 卡片。<br/>在上方粘贴 <b>WeGame 分享链接</b>、<b>pobb.in 链接</b> 或 <b>PoB2 导出码</b>（poe.ninja 页面点右上角 Copy PoB code），解析后自动保存为角色卡片。`}</div>`;
 
   vw.innerHTML = `
     <div class="bd-shell">
       <div class="bd-import-bar">
+        <div class="bd-import-row" style="align-items:center;flex-wrap:wrap">
+          <strong style="flex:1;white-space:nowrap">${isEn?'Builds':'本地构筑'}</strong>
+          <button class="btn" type="button" onclick="BuildCenter.create()">${isEn?'New build':'新建构筑'}</button>
+          <button class="btn" type="button" onclick="document.getElementById('bc-file').click()">${isEn?'Import file':'导入文件'}</button>
+        </div>
         <div class="bd-import-row">
-          <textarea id="bd-import-input" placeholder="${isEn ? "Paste a WeGame share URL, pobb.in link, or PoB2 export code…" : "粘贴 WeGame 分享链接、pobb.in 链接或 PoB2 导出码…"}"></textarea>
+          <textarea id="bd-import-input" placeholder="${isEn ? 'WeGame, pobb.in, PoB2 code / XML, Ninja or tree JSON…' : '粘贴 WeGame、pobb.in 链接、PoB2 码 / XML 或构筑 JSON…'}"></textarea>
           <button class="btn btn-primary" id="bd-import-btn" type="button" onclick="importNewBdCard()" style="min-width:110px">${isEn ? "Import BD Card" : "导入生成卡片"}</button>
         </div>
         <div id="bd-import-msg" class="bd-import-msg ${escAttr(noticeKind || "")}" style="display:${noticeMsg ? "block" : "none"}">${noticeMsg ? escHtml(noticeMsg).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>") : ""}</div>
       </div>
+      <div class="bc-gallery-heading"><strong>${isEn?'Working copies':'浏览器编辑稿'} · ${roles.length}</strong>
+        <button type="button" class="bd-tb-btn" id="bd-restore-work" onclick="document.getElementById('bc-backup').click()">${isEn?'Restore backup':'恢复旧版备份'}</button>
+        ${roles.length?`<button type="button" class="bd-tb-btn" onclick="BuildCenter.backup()">${isEn?'Back up':'备份编辑稿'}</button>`:''}
+      </div>
+      ${independent.length?`<div class="bc-independents">${bdWorkspaceRows(independent,isEn)}</div>`:''}
+      ${BD_CARDS.list.length?`<strong>${isEn?'Original cards':'原始卡片'} · ${BD_CARDS.list.length}</strong>`:''}
       ${cardsHtml}
     </div>
   `;
@@ -10520,6 +10642,10 @@ async function importNewBdCard() {
   const raw = (inp?.value || "").trim();
   if (!raw) {
     if (msgEl) { msgEl.className = "bd-import-msg err"; msgEl.textContent = isEn ? "Paste a build link or PoB2 export code first." : "请先粘贴链接或 PoB2 导出码。"; msgEl.style.display = "block"; }
+    return;
+  }
+  if(raw.startsWith('<')||raw.startsWith('{')){
+    try{await BuildCenter.openText(raw);await CardLive.showRole()}catch(e){msgEl.textContent=e.message;msgEl.style.display='block'}
     return;
   }
   BD_CARDS.busy = true;
@@ -10547,7 +10673,7 @@ async function importNewBdCard() {
     }
     BD_CARDS.active = data;
     BD_CARDS.weaponSet = (data.snapshot && data.snapshot.active_weapon_set) || 1;
-    renderBdCardDetail(data);
+    await CardLive.load(data);
   } catch (err) {
     if (msgEl) {
       msgEl.className = "bd-import-msg err";
@@ -10561,13 +10687,15 @@ async function importNewBdCard() {
 }
 
 async function openSavedBdCard(id) {
+  const seq=++bdViewRequest;
   try {
     const resp = await fetch(apiUrl("/api/builds/" + encodeURIComponent(id)));
     if (!resp.ok) throw new Error(ACTIVE_LANG === "us" ? "Failed to load" : "读取失败");
     const rec = await resp.json();
+    if(seq!==bdViewRequest)return;
     BD_CARDS.active = rec;
     BD_CARDS.weaponSet = (rec.snapshot && rec.snapshot.active_weapon_set) || 1;
-    renderBdCardDetail(rec);
+    await CardLive.load(rec);
   } catch (e) {
     renderBdCardsGallery((ACTIVE_LANG === "us" ? "Failed to open card: " : "无法打开该卡片：") + e.message, "err");
   }
@@ -10596,7 +10724,7 @@ function confirmDeleteBdCard(id) {
           : `确定要删除 <b>「${escHtml(label)}」</b> 吗？`}</div>
         <div class="bd-del-warn">${isEn
           ? "Once deleted, this card cannot be recovered. Are you sure you want to permanently delete it?"
-          : "删除后将无法找回，且不会进入回收站。是否确认永久删除该卡片？"}</div>
+          : "仅删除本机原始卡片和备注，不删除浏览器中的编辑稿。确认永久删除原卡？"}</div>
       </div>
       <div class="bd-del-ft">
         <button type="button" class="bd-del-cancel">${isEn ? "Cancel" : "取消"}</button>
@@ -10801,7 +10929,9 @@ function _bdShortNodeName(name) {
   return m ? m[1] : String(name || "");
 }
 
-function renderBdCardDetail(rec) {
+function renderBdCardDetail(rec,live=false) {
+  if(!live&&CardLive.active())return CardLive.repaint();
+  window.AffixTip?.close();
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
   const vw = document.getElementById("view-bdcards");
@@ -10832,17 +10962,18 @@ function renderBdCardDetail(rec) {
   }
 
   function renderDollSlot(slotKey, label, sizeCls, badge) {
+    const editSlot=live?' data-live-slot="'+escAttr(CardLive.slot(slotKey))+'"':'';
     const it = bySlot[slotKey] || null;
     const badgeHtml = badge ? `<span class="bd-slot-badge${badge === "II" ? " set2" : ""}">${badge}</span>` : "";
     if (!it) {
-      return `<div class="bd-slot ${sizeCls}"><div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div><div class="bd-slot-empty">—</div></div>`;
+      return `<div class="bd-slot ${sizeCls}"${editSlot}><div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div><div class="bd-slot-empty">${live?'＋':'—'}</div></div>`;
     }
     const iid = regItem(it);
     const title = isEn ? (it.db_name || it.name || it.base_type_en || it.base_type || "") : (it.db_name || it.name || it.base_type || "");
     const rCls = _bdRarityClass(it.rarity);
     const clickAttr = it.db_slug ? ` onclick="bdJumpUnique('${escAttr(it.db_slug)}')"` : "";
     return `
-      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}"${clickAttr}
+      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}" data-affix-item="${iid}"${live?editSlot:clickAttr}
            onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
            onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
         <div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div>
@@ -10873,7 +11004,8 @@ function renderBdCardDetail(rec) {
                 ? (isEn ? "Life Flask" : "生命药剂")
                 : (isEn ? `Flask ${i + 1}` : `药剂 ${i + 1}`)));
           const nm = (isEn && fl.name) ? fl.name : (fl.db_name || fl.name || fl.base_type || "");
-          return `<div class="bd-mini-slot ${rCls}${fl.db_slug ? " clickable" : ""}"${fl.db_slug ? ` onclick="bdJumpUnique('${escAttr(fl.db_slug)}')"` : ""}
+          const precise=live&&/^(?:Flask [12]|Charm [123])$/.test(fl.pob_slot||'');
+          return `<div data-affix-item="${iid}" class="bd-mini-slot ${rCls}${fl.db_slug ? " clickable" : ""}"${precise?` data-live-slot="${escAttr(fl.pob_slot)}"`:fl.db_slug ? ` onclick="bdJumpUnique('${escAttr(fl.db_slug)}')"` : ""}
             onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
             onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
             <div class="lbl">${escHtml(lbl)}</div>
@@ -10892,7 +11024,7 @@ function renderBdCardDetail(rec) {
           const iid = regItem(jw);
           const rCls = _bdRarityClass(jw.rarity);
           const nm = (isEn && jw.name) ? jw.name : (jw.db_name || jw.name || jw.base_type || (isEn ? "Jewel" : "珠宝"));
-          return `<div class="bd-mini-slot ${rCls}${jw.db_slug ? " clickable" : ""}"${jw.db_slug ? ` onclick="bdJumpUnique('${escAttr(jw.db_slug)}')"` : ""}
+          return `<div data-affix-item="${iid}" class="bd-mini-slot ${rCls}${jw.db_slug ? " clickable" : ""}"${live&&/^\d+$/.test(jw.node_id||'')?` data-live-slot="socket:${escAttr(jw.node_id)}"`:jw.db_slug ? ` onclick="bdJumpUnique('${escAttr(jw.db_slug)}')"` : ""}
             onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
             onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
             <div class="lbl">${isEn ? "Jewel" : "珠宝"}</div>
@@ -10988,8 +11120,8 @@ function renderBdCardDetail(rec) {
         </div>
       </div>
       <div class="bd-topbar-r">
-        <button class="bd-tb-btn primary${isAttached ? " is-attached" : ""}" data-bd-chat-id="${escAttr(rec.id || "")}" type="button" onclick="bdImportToChat('${escAttr(rec.id || "")}')">${isAttached ? (isEn ? "✓ In Chat" : "✓ 已导入对话") : (isEn ? "Add to Chat" : "导入对话")}</button>
-        ${canTree ? `<button class="bd-tb-btn gold" type="button" onclick="bdImportToTreePlanner()">${isEn ? "Load in Tree" : "导入天赋树"}</button>` : ""}
+        ${rec.id?`<button class="bd-tb-btn primary${isAttached ? " is-attached" : ""}" data-bd-chat-id="${escAttr(rec.id)}" type="button" onclick="bdImportToChat('${escAttr(rec.id)}')">${isAttached ? (isEn ? "✓ In Chat" : "✓ 已导入对话") : (isEn ? "Attach original" : "引用原卡")}</button>`:''}
+        ${live?'<button class="bd-tb-btn gold" data-live="tree">天赋规划</button>':canTree ? `<button class="bd-tb-btn gold" type="button" onclick="bdImportToTreePlanner()">${isEn ? "Load in Tree" : "导入天赋树"}</button>` : ""}
         <button class="bd-tb-btn" id="bd-fs-btn" type="button" onclick="toggleBdFullscreen()">${isZoomed ? (isEn ? "Exit Fullscreen" : "退出全屏") : (isEn ? "Fullscreen" : "全屏")}</button>
       </div>
     </div>
@@ -11026,7 +11158,7 @@ function renderBdCardDetail(rec) {
       <div id="bd-sec-paperdoll" class="bd-sec-grid">
         <div class="bd-panel">
           <div class="bd-panel-hd">
-            <span class="bd-panel-title">${isEn ? "Equipment" : "装备人偶"} <span class="bd-panel-hint">${isEn ? "Hover for mods · Click uniques for details" : "悬停看词缀 · 点击暗金进图鉴"}</span></span>
+            <span class="bd-panel-title">${isEn ? "Equipment" : "装备"} <span class="bd-panel-hint">${live?'点击换装 · 词缀可修改':isEn ? "Snapshot · Hover for mods" : "只读快照 · 悬停看词缀"}</span></span>
             <div class="bd-wset-tabs">
               <button type="button" class="bd-wset-btn${wset === 1 ? " active" : ""}" onclick="bdSetWeaponSet(1)">${isEn ? "Set I" : "武器套 I"}</button>
               <button type="button" class="bd-wset-btn set2${wset === 2 ? " active" : ""}" onclick="bdSetWeaponSet(2)">${isEn ? "Set II" : "武器套 II"}</button>
@@ -11112,7 +11244,7 @@ function renderBdCardDetail(rec) {
       <!-- Section 3: 交互式天赋星图 -->
       <div id="bd-sec-tree" class="bd-panel">
         <div class="bd-panel-hd">
-          <span class="bd-panel-title">${isEn ? "Passive Tree" : "天赋星图"} <span class="bd-panel-hint">${isEn ? "Switch Weapon Sets · Search nodes · Click to inspect" : "支持武器套切换 · 搜节点 · 点击看词条"}</span></span>
+          <span class="bd-panel-title">${isEn ? "Passive Tree" : "天赋星图"} <span class="bd-panel-hint">${live?'点击相邻节点加点或退点 · Shift 点击只查看':isEn ? "Switch Weapon Sets · Search nodes · Click to inspect" : "支持武器套切换 · 搜节点 · 点击看词条"}</span></span>
         </div>
         <div class="bd-tree-bar">
           <div class="bd-tree-modes" id="bd-tree-modes">
@@ -11206,7 +11338,7 @@ async function initBdStarMap(snapshot) {
   const canvas = document.getElementById("bd-tree-canvas");
   if (!canvas) return;
   const graph = await ensureBdGraph();
-  if (!document.getElementById("bd-tree-canvas")) return;
+  if (document.getElementById("bd-tree-canvas")!==canvas) return;
 
   const tb = snapshot.tree_build || {};
   const set1 = new Set((tb.weapon_set_1 || []).map(String));
@@ -11286,12 +11418,13 @@ async function initBdStarMap(snapshot) {
     if (!tv) return;
     tv.dragging = true; tv.moved = false; tv.lx = ev.clientX; tv.ly = ev.clientY;
   };
-  window.addEventListener("mouseup", () => { if (BD_CARDS.treeView) BD_CARDS.treeView.dragging = false; });
+  window.addEventListener("mouseup", bdStopStarDrag);
   canvas.onclick = (ev) => {
     const tv = BD_CARDS.treeView;
     if (!tv || tv.moved) return;
     const hit = _bdHitTestStar(canvas, tv, ev);
     tv.selectedId = hit ? hit.n.id : null;
+    if(hit&&CardLive.visible()&&!ev.shiftKey)CardLive.changeNode(hit.n.id,tv.mode);
     renderBdTreeSide();
     drawBdStarMap();
   };
@@ -11317,6 +11450,7 @@ async function initBdStarMap(snapshot) {
   canvas.onmouseleave = hideBdTooltip;
 }
 
+function bdStopStarDrag(){if(BD_CARDS.treeView)BD_CARDS.treeView.dragging=false}
 function _bdHitTestStar(canvas, tv, ev) {
   const rect = canvas.getBoundingClientRect();
   const wx = (ev.clientX - rect.left - tv.tx) / tv.scale;
@@ -11705,7 +11839,22 @@ function drawBdStarMap() {
 }
 /* === End Local BD Cards Module (P2F Foundry) === */
 
-init();
+window.p2fStartup='loading';
+document.addEventListener('DOMContentLoaded',async()=>{
+  try{
+    const missing=['PobCodec','NinjaCodec','BuildLibrary','P2FBuildModel','BuildLab','BuildDesk','BuildCenter','BuildAgent','BuildDraft','BuildRules','BuildHints'].filter(name=>!window[name]);
+    if(missing.length)throw Error('缺少构筑组件：'+missing.join('、'));
+    await BuildLibrary.ready;
+    await init();
+    window.p2fStartup='ready';
+  }catch(error){
+    window.p2fStartup='failed';
+    const box=document.createElement('div');box.id='p2f-start-error';box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;inset:12px 12px auto;z-index:9999;background:#271e1c;color:#ffdbbf;padding:15px;border:1px solid #b2865d';
+    box.textContent='工作台初始化未完成。请检查解压目录是否完整，或重新加载。'+String(error.message||'').slice(0,240)+' ';
+    const retry=document.createElement('button');retry.className='btn';retry.textContent='重新加载';retry.onclick=()=>location.reload();box.append(retry);document.body.prepend(box);
+  }
+},{once:true});
 </script>
 </body>
 </html>

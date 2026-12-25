@@ -18,6 +18,11 @@ Thumbs.db
 # Local scraper HTML cache & release archives
 cache/
 dist/
+pob2-sources.local.json
+assets/affix-crafts.json
+assets/affix-runes.json
+assets/craft-*.webp
+assets/socket-*.webp
 
 # Local IDE / Editor
 .vscode/

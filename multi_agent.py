@@ -11,6 +11,7 @@ PoE2 多 Agent 协作引擎（轻路由 + 3 领域专家并发协作 + 主控校
 from __future__ import annotations
 
 import concurrent.futures
+import build_context
 import json
 from typing import Callable
 
@@ -292,6 +293,7 @@ def run_expert(
     concise: bool = True,
     for_multi: bool = False,
     max_steps: int | None = None,
+    current_build=None,
 ) -> dict:
     """运行单个领域专家，返回其回答、工具轨迹及命中的技能引用。"""
     rs = load_runtime_settings()
@@ -303,6 +305,7 @@ def run_expert(
     label = EXPERT_LABELS_EN.get(expert_key, meta["label"]) if lang == "en" else meta["label"]
     tools_map = {t["function"]["name"]: t for t in get_tools(lang)}
     tools = [tools_map[n] for n in meta["tools"] if n in tools_map]
+    tools.extend(build_context.tools(current_build, lang))
     messages, _dropped = prepare_messages(
         build_expert_prompt(expert_key, concise=concise, for_multi=for_multi, lang=lang),
         task_messages,
@@ -362,7 +365,8 @@ def run_expert(
                     fn_args["scope"] = "skills"
                 elif expert_key == "gear":
                     fn_args["scope"] = "equipment"
-            result_str = dispatch_tool(db, fn_name, fn_args)
+            result_str = (build_context.query(current_build, fn_args) if fn_name == build_context.TOOL
+                          else dispatch_tool(db, fn_name, fn_args))
             result_obj = json.loads(result_str)
             _extract_skill_refs(fn_name, result_obj, tool_skills)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
@@ -579,6 +583,7 @@ def run_multi_agent(
     concise: bool = True,
     is_cancelled: Callable[[], bool] = lambda: False,
     on_progress: Callable[[str], None] | None = None,
+    current_build=None,
 ) -> dict:
     """
     入口：
@@ -616,7 +621,7 @@ def run_multi_agent(
             on_progress(f"Routing to [{lbl_of(exp_key)}]..." if is_en else f"直达【{lbl_of(exp_key)}】…")
         res = run_expert(
             db, exp_key, user_messages, base_url, api_key, model, is_cancelled,
-            on_progress=on_progress, concise=concise, for_multi=False,
+            on_progress=on_progress, concise=concise, for_multi=False, current_build=current_build,
         )
         if res.get("cancelled"):
             return {"reply": "", "tool_trace": [], "tool_skills": [], "expert_trace": [], "cancelled": True}
@@ -659,7 +664,7 @@ def run_multi_agent(
         sub_msgs = user_messages[:-1] + [_text_with_images(sub_prompt, user_messages[-1] if user_messages else {})]
         r = run_expert(
             db, ek, sub_msgs, base_url, api_key, expert_model, is_cancelled,
-            on_progress=on_progress, concise=concise, for_multi=True,
+            on_progress=on_progress, concise=concise, for_multi=True, current_build=current_build,
         )
         r["task"] = sub_task
         return r

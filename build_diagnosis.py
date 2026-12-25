@@ -13,6 +13,7 @@ import base64
 import copy
 import hashlib
 import json
+from equipment_panel import pob_stats, wegame_stats
 import math
 import re
 import threading
@@ -344,6 +345,7 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
             "name": name,
             "base_type": base_type,
             "ilvl": _safe_int(eq.get("ilvl")),
+            "panel_values": wegame_stats(eq),
             "corrupted": bool(eq.get("corrupted")),
             "implicits": implicits,
             "enchants": enchants,
@@ -876,7 +878,7 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
         if idx < len(lines) and not any(
             lines[idx].startswith(p)
             for p in (
-                "Item Level:", "Quality:", "Sockets:", "LevelReq:", "Implicits:",
+                "Item Level:", "Quality:", "Sockets:", "LevelReq:", "Implicits:", "Requires:", "Physical Damage:", "Evasion Rating:",
                 "Unique ID:", "Variant:", "Selected Variant:", "Armour:", "Evasion:",
                 "Energy Shield:", "Radius:", "Limited to:", "Crafted:", "Prefix:", "Suffix:", "Rune:", "{",
             )
@@ -938,6 +940,7 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
         "name": name,
         "base_type": base_type,
         "ilvl": ilvl,
+        "panel_values": pob_stats(lines[idx:]),
         "corrupted": corrupted,
         "implicits": implicits,
         "enchants": enchants,
@@ -1033,6 +1036,7 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                     subkind = "charm"
             if mapped_slot:
                 item_copy["slot"] = mapped_slot
+                item_copy["pob_slot"] = sname
                 item_copy["subkind"] = subkind
                 equipped.append(item_copy)
 
@@ -2355,6 +2359,9 @@ def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
         "checks": record.get("checks") or [],
         "prompt": record.get("prompt") or "",
     }
+    source_pob_code = record.get("source_pob_code")
+    if isinstance(source_pob_code, str) and source_pob_code.strip():
+        entry["source_pob_code"] = re.sub(r"\s+", "", source_pob_code)
     records = [r for r in existing_records if r.get("id") != build_id]
     records.insert(0, entry)
     records = records[:50]  # keep up to 50 local BD cards
@@ -2391,6 +2398,7 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
     is_en = lang == "en"
     detected = detect_source(raw_input)
     kind = detected.get("kind")
+    source_pob_code = ""
 
     if kind == "empty":
         raise ValueError("Please paste a WeGame link, pobb.in link, or PoB2 export code." if is_en else "请先粘贴 WeGame 分享链接、pobb.in 链接或 PoB2 导出码。")
@@ -2427,9 +2435,11 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
             snapshot["source_label"] = "WeGame Share"
     elif kind == "pobbin":
         raw_code = fetch_pobbin_code(detected["code_id"])
-        snapshot = parse_pob_code(raw_code, source_label=f"pobb.in/{detected['code_id']}", source_key=f"pobbin:{detected['code_id']}")
+        source_pob_code = re.sub(r"\s+", "", raw_code)
+        snapshot = parse_pob_code(source_pob_code, source_label=f"pobb.in/{detected['code_id']}", source_key=f"pobbin:{detected['code_id']}")
     elif kind == "pob_code":
-        snapshot = parse_pob_code(detected["code"], source_label="PoB2 Code" if is_en else "PoB2 导出码")
+        source_pob_code = detected["code"]
+        snapshot = parse_pob_code(source_pob_code, source_label="PoB2 Code" if is_en else "PoB2 导出码")
     else:
         raise ValueError(
             "Unrecognized link or code. Supported: WeGame share URL, pobb.in URL, PoB2 export code."
@@ -2452,6 +2462,8 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
         "checks": checks,
         "prompt": prompt,
     }
+    if source_pob_code:
+        result["source_pob_code"] = source_pob_code
     if save:
         saved = save_build_record(result)
         result["id"] = saved["id"]

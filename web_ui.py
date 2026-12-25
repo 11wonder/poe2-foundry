@@ -19,7 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as _ThreadingHTTPServer
 from pathlib import Path
 
 from agent_demo import (
@@ -47,8 +47,16 @@ from agent_demo import (
     shrink_messages_to_budget,
 )
 from multi_agent import run_multi_agent
+import build_chat
+import build_context
+import build_http
 from shortcut import create_desktop_shortcut
 from updater import apply_update, check_for_update, get_local_version
+
+
+class ThreadingHTTPServer(_ThreadingHTTPServer):
+    request_queue_size = 64
+
 
 ROOT = Path(__file__).resolve().parent
 HTML_PATH = ROOT / "web_ui.html"
@@ -297,6 +305,7 @@ def run_chat(
     concise: bool = True,
     max_steps: int | None = None,
     lang: str | None = None,
+    current_build=None,
 ) -> dict:
     # 每次对话动态读取最新 custom_logic 与 runtime_settings，修改后立即生效
     rs = load_runtime_settings()
@@ -316,7 +325,7 @@ def run_chat(
     last_passive_path = None
     last_planner_tree_update = None
     turn_budget = context_budget(context_window, rs["max_output_tokens"])
-    active_tools = get_tools(lg)
+    active_tools = get_tools(lg) + build_context.tools(current_build,lg)
     for step in range(max_steps):
         if request_id and request_id in CANCELLED_REQUESTS:
             CANCELLED_REQUESTS.discard(request_id)
@@ -345,7 +354,8 @@ def run_chat(
             fn_name = tc["function"]["name"]
             fn_args = json.loads(tc["function"].get("arguments") or "{}")
             push_progress(request_id, f"[Single Agent] Calling {fn_name}..." if lg == "en" else f"[单 Agent] 调用 {fn_name}…")
-            result_str = dispatch_tool(db, fn_name, fn_args)
+            result_str = (build_context.query(current_build,fn_args) if fn_name==build_context.TOOL
+                          else dispatch_tool(db, fn_name, fn_args))
             result_obj = json.loads(result_str)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
                 last_passive_path = result_obj
@@ -773,6 +783,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path_only, _, query_str = self.path.partition("?")
+        if build_http.handle_get(self,path_only):
+            return
         query = urllib.parse.parse_qs(query_str)
         req_lang = (query.get("lang", [""])[0] or "").strip() or None
         db = get_db(req_lang)
@@ -1013,7 +1025,8 @@ class Handler(BaseHTTPRequestHandler):
             if not rec:
                 self._send_json({"error": f"Local BD card not found: {bid}" if lang == "en" else f"未找到本地 BD 卡片: {bid}"}, 404)
             else:
-                self._send_json(rec)
+                from build_affixes import decorate
+                self._send_json(decorate(rec,lang))
         elif path_only == "/api/passive_graph":
             self._send_json(get_passive_payload(lang))
         elif self.path == "/api/passive_atlas":
@@ -1061,17 +1074,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path.startswith("/assets/"):
-            fname = Path(urllib.parse.unquote(self.path[len("/assets/"):])).name
+        elif path_only.startswith("/assets/"):
+            fname = Path(urllib.parse.unquote(path_only[len("/assets/"):])).name
             img_path = ROOT / "assets" / fname
             if not img_path.exists() or not img_path.is_file():
                 self.send_error(404)
                 return
             data = img_path.read_bytes()
-            ctype, _ = mimetypes.guess_type(str(img_path))
+            ctype = {'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}.get(img_path.suffix.lower()) or mimetypes.guess_type(str(img_path))[0]
             self.send_response(200)
             self.send_header("Content-Type", ctype or "application/octet-stream")
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "no-store" if img_path.suffix in ('.js','.css') else "public, max-age=86400")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -1128,6 +1141,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        route=self.path.partition('?')[0]
+        if build_http.handle_post(self,route):
+            return
         if self.path.partition('?')[0] == '/api/vision/parse':
             origin = self.headers.get('Origin')
             allowed = {f'http://{host}:{self.server.server_port}' for host in ('127.0.0.1','localhost')}
@@ -1172,7 +1188,8 @@ class Handler(BaseHTTPRequestHandler):
                 goal = (body.get("goal") or "").strip()
                 save = body.get("save", True) is not False
                 result = import_build_for_diagnosis(raw_input, db, goal=goal, save=save)
-                self._send_json(result)
+                from build_affixes import decorate
+                self._send_json(decorate(result,lang))
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
             except Exception as exc:
@@ -1222,6 +1239,9 @@ class Handler(BaseHTTPRequestHandler):
             attached_trees = body.get("attached_trees") or []
             try:
                 validate_chat_images(user_messages)
+                current_build=None if build_chat.has_direct_attachments(body) or body.get('build_mode')=='create' else build_context.prepare_context(body.get('current_build'))
+                user_messages=build_chat.messages_for_turn(user_messages,current_build,body)
+                user_messages=build_context.inject(user_messages,current_build,lang)
             except (TypeError, ValueError, AttributeError) as exc:
                 self._send_json({'error': str(exc)}, 400)
                 return
@@ -1268,7 +1288,15 @@ class Handler(BaseHTTPRequestHandler):
                         else "已连接模型，开始处理请求…"
                     ]
             try:
-                if mode in ("auto", "multi"):
+                def build_call(history,tools):
+                    if tools is None:
+                        return call_chat_api(base_url,api_key,fast_model or model,history,tools=None,temperature=0,max_tokens=256)['choices'][0]['message']['content']
+                    return call_chat_api(base_url,api_key,model,history,tools,tool_choice='required')
+                settings=load_runtime_settings()
+                task,res=build_chat.plan(body,current_build,build_call,
+                    lambda:bool(request_id and request_id in CANCELLED_REQUESTS),
+                    lambda msg:push_progress(request_id,msg),context_budget(settings['context_window'],settings['max_output_tokens']))
+                if res is None and mode in ("auto", "multi"):
                     res = run_multi_agent(
                         db,
                         user_messages,
@@ -1277,23 +1305,28 @@ class Handler(BaseHTTPRequestHandler):
                         model,
                         mode=mode,
                         fast_model=fast_model,
+                        current_build=current_build,
                         concise=concise,
                         is_cancelled=lambda: bool(request_id and request_id in CANCELLED_REQUESTS),
                         on_progress=lambda msg: push_progress(request_id, msg),
                     )
                     if res.get("cancelled") and request_id:
                         CANCELLED_REQUESTS.discard(request_id)
-                else:
+                elif res is None:
                     push_progress(request_id, "[Single Agent] Querying database..." if lang == "en" else "[单 Agent] 正在查库…")
-                    res = run_chat(user_messages, base_url, api_key, model, request_id=request_id, concise=concise, lang=lang)
+                    res = run_chat(user_messages, base_url, api_key, model, request_id=request_id, concise=concise, lang=lang,current_build=current_build)
+                res['build_task']=task
                 res["elapsed_sec"] = round(time.time() - t0, 1)
                 self._send_json(res)
+            except ValueError as e:
+                self._send_json({'error':str(e)},422)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             finally:
                 if request_id:
                     with PROGRESS_LOCK:
                         REQUEST_PROGRESS.pop(request_id, None)
+                        CANCELLED_REQUESTS.discard(request_id)
 
         elif self.path == "/api/oauth/chatgpt/start":
             from chatgpt_oauth import start_oauth_flow

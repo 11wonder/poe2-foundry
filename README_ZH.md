@@ -6,6 +6,8 @@
   <a href="README.md">English</a> &nbsp;|&nbsp; <strong>简体中文</strong>
 </p>
 
+> **构筑编辑** — 在右侧「构筑」中直接修改 PoB2 卡片。第一次修改时创建浏览器副本，原卡保持不变。聊天引用当前构筑需主动开启。DPS 实算依赖可选的 Windows x64 PoB2 引擎。[使用与备份说明](BUILD_CENTER.md)
+
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.9%2B-C29B61?style=flat-square&logo=python&logoColor=ECEEF2&labelColor=16181C" alt="Python 3.9+" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;

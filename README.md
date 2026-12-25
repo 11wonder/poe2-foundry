@@ -6,6 +6,8 @@
   <strong>English</strong> &nbsp;|&nbsp; <a href="README_ZH.md">简体中文</a>
 </p>
 
+> **Editable builds** — Open **Builds** to edit a PoB2 card in place. The first change creates a browser-local copy. Current-build chat sharing is opt-in. DPS calculation uses an optional Windows x64 PoB2 runtime. [Storage and setup](BUILD_CENTER.md)
+
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.9%2B-C29B61?style=flat-square&logo=python&logoColor=ECEEF2&labelColor=16181C" alt="Python 3.9+" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;
