@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/affix-tip.css" />
+<script defer src="/assets/affix-tip.js"></script>
 <style>
   /* ==========================================================================
      PoE2 Foundry Workbench — Obsidian Foundry Design System (DESIGN.md)
@@ -3661,6 +3663,7 @@ function updateNavScrollBtns() {
 })();
 
 function switchLeftTab(tab) {
+  window.AffixTip?.close();
   ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "monsters", "logic", "bdcards"].forEach(t => {
     const tb = document.getElementById("tab-" + t);
     const vw = document.getElementById("view-" + t);
@@ -10452,6 +10455,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function hideBdTooltip() {
+  window.AffixTip?.leave?.();
   const tt = document.getElementById("bd-lumen-tooltip");
   if (!tt) return;
   tt.style.display = "none";
@@ -10472,6 +10476,7 @@ function positionBdTooltip(ev) {
 }
 
 function showBdItemTooltip(ev, item) {
+  if(window.AffixTip){window.AffixTip.show(ev,item,ACTIVE_LANG==='us');return;}
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
   const tt = document.getElementById("bd-lumen-tooltip");
