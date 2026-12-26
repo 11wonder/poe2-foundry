@@ -37,7 +37,7 @@ TOOLS_BY_NAME = {t["function"]["name"]: t for t in TOOLS}
 EXPERT_META = {
     "mechanism": {
         "label": "机制专家",
-        "tools": ["search_keywords", "search_mechanism", "search_monster_mods", "search_bosses", "get_monster_stats", "search_atlas_passives", "search_quest_rewards", "search_waystones", "search_game_constants"],
+        "tools": ["search_keywords", "search_mechanism", "search_monster_mods", "search_bosses", "get_monster_stats", "search_spectres", "search_atlas_passives", "search_quest_rewards", "search_waystones", "search_game_constants"],
     },
     "gear": {
         "label": "装备 & 做装专家",

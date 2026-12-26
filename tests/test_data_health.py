@@ -87,6 +87,7 @@ class FakeDB:
         self.anoints_by_name = {a["name"]: a for a in self.anoints}
         self.ascendancies = [{"name": "测试升华", "slug": "test_asc", "node_count": 1, "nodes": [{"stats": ["测试"]}]}]
         self.emotions = [{"name": "稀溶液A"}]
+        self.spectres = [{"slug": "Vaal_Guard", "name": "瓦尔军卫", "spectre_spirit": "50", "spectre_spirit_min": 50, "tame_spirit": ""}]
         self.__dict__.update(overrides)
 
 
@@ -256,6 +257,17 @@ class CheckerTests(unittest.TestCase):
     def test_emotion_incomplete(self):
         db = FakeDB(emotions=[{"name": ""}])
         self.assertIn("emotion.incomplete", codes(data_health.check_emotions(db)))
+
+    def test_spectre_all_missing_spirit_is_error(self):
+        db = FakeDB(spectres=[{"slug": "Hatchling", "name": "幼雏", "spectre_spirit": "", "tame_spirit": "9.3%"}])
+        self.assertIn("spectre.no_spirit_data", codes(data_health.check_spectres(db)))
+
+    def test_spectre_duplicate_slug(self):
+        db = FakeDB(spectres=[
+            {"slug": "Dup", "name": "A", "spectre_spirit": "50", "spectre_spirit_min": 50},
+            {"slug": "Dup", "name": "B", "spectre_spirit": "50", "spectre_spirit_min": 50},
+        ])
+        self.assertIn("spectre.duplicate_slug", codes(data_health.check_spectres(db)))
 
     # ------------------------------------------------------------------
     # 资源落地

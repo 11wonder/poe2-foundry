@@ -1023,22 +1023,47 @@ class ModDatabase:
         keywords: list[str] | None = None,
         only_spectre: bool = False,
         only_tame: bool = False,
+        category: str | None = None,
+        max_spirit: int | None = None,
+        min_spirit: int | None = None,
+        area: str | None = None,
         limit: int = 50,
     ) -> dict:
-        """检索可束缚灵体与可驯服野兽列表（名称、伤害%、生命%、灵体精魂消耗、驯服精魂保留%）。"""
+        """检索可束缚灵体与可驯服野兽列表（名称、类别、伤害%、生命%、灵体精魂消耗、驯服精魂保留%、四抗、出现区域、技能与变体）。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
+        cat_q = (category or "").strip().lower()
+        area_q = (area or "").strip().lower()
         matched = []
         for s in self.spectres:
+            sp_min = s.get("spectre_spirit_min")
+            sp_max = s.get("spectre_spirit_max")
             if only_spectre and not s.get("spectre_spirit"):
                 continue
             if only_tame and not s.get("tame_spirit"):
                 continue
+            if max_spirit is not None:
+                if sp_min is None or sp_min > max_spirit:
+                    continue
+            if min_spirit is not None:
+                if sp_max is None or sp_max < min_spirit:
+                    continue
+            if cat_q and cat_q not in (s.get("category") or "").lower():
+                continue
+            if area_q:
+                areas_text = " ".join(s.get("areas") or []).lower()
+                if area_q not in areas_text:
+                    continue
             if kws:
                 hay = " ".join([
                     s.get("name", ""),
+                    s.get("name_en", ""),
+                    s.get("name_zh", ""),
                     s.get("slug", ""),
+                    s.get("category", ""),
                     s.get("spectre_spirit", ""),
                     s.get("tame_spirit", ""),
+                    " ".join(s.get("areas") or []),
+                    " ".join(s.get("skills") or []),
                 ]).lower()
                 if not all(k in hay for k in kws):
                     continue
@@ -2862,17 +2887,21 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_spectres",
-            "description": "查询 PoE2 可束缚灵体与可驯服野兽怪物库（共 270 种），含伤害%、生命%、灵体精魂消耗与驯服野兽精魂保留百分比。",
+            "description": "查询 PoE2 完整灵体与驯服野兽怪物库（共 825 种，含 787 种可束缚灵体精魂消耗、270 种可驯服野兽精魂保留%、类别、伤害%、生命%、四抗、攻速、出现区域、变体及怪物技能）。",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "keywords": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "怪物名称或关键词",
+                        "description": "怪物中/英文名、类别、区域或技能关键词，如 ['瓦尔军卫']、['狂热']、['Grenade']",
                     },
-                    "only_spectre": {"type": "boolean", "description": "为 true 时仅返回可作为灵体的怪物"},
-                    "only_tame": {"type": "boolean", "description": "为 true 时仅返回可驯服野兽的怪物"},
+                    "only_spectre": {"type": "boolean", "description": "为 true 时仅返回可束缚灵体的怪物（带精魂消耗）"},
+                    "only_tame": {"type": "boolean", "description": "为 true 时仅返回可驯服野兽的怪物（带保留%）"},
+                    "category": {"type": "string", "description": "怪物类别过滤，如 '人形'、'野兽'、'恶魔'、'亡灵'、'构造体'（英文用 Humanoid/Beast/Demon/Undead/Construct）"},
+                    "max_spirit": {"type": "integer", "description": "灵体精魂消耗上限（含），如 50 表示仅返回 ≤50 精魂的可束缚灵体"},
+                    "min_spirit": {"type": "integer", "description": "灵体精魂消耗下限（含），如 60"},
+                    "area": {"type": "string", "description": "按出现区域过滤，如 '乌扎尔'、'金字塔避难所'、'Utzaal'"},
                     "limit": {"type": "integer", "description": "返回条数上限，默认 50"},
                 },
             },
@@ -3143,7 +3172,7 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "search_socketables": "Search the standalone PoE2 Socketables (Runes, Soul Cores, Idols) catalog across all item slots including Bonded effects.",
         "search_atlas_passives": "Search PoE2 1.0 Atlas Passive Skill Tree nodes (Breach, Ritual, Delirium, Expedition, Abyss, Waystones, Bosses).",
         "get_monster_stats": "Look up PoE2 1-100 base Monster Stats (damage, evasion, accuracy, life, armour, xp, minion life/damage).",
-        "search_spectres": "Search PoE2 Bind Spectre / Tame Beast monster catalog with damage%, life%, and Spirit cost.",
+        "search_spectres": "Search PoE2 Bind Spectre (787 monsters with exact Spirit cost) & Tame Beast (270 beasts with Spirit%) catalog including category, damage%, life%, resistances, attack time, spawn areas, variants, and monster skills.",
         "search_catalysts": "Search all 26 PoE2 Catalysts and the ring/amulet modifier tags they enhance.",
         "search_quest_rewards": "Search PoE2 campaign permanent bonuses (resistance, spirit, max life, charm slots, stun/ailment threshold, passive points) and act quest rewards.",
         "search_waystones": "Search PoE2 Waystone endgame map modifiers, Desecrated waystone mods, area level resistance penalties, map device recipes, and tier progression.",
@@ -3165,6 +3194,19 @@ def get_tools(lang: str = "zh") -> list[dict]:
         if name == "search_skills" and "category" in props:
             props["category"]["enum"] = ["Skill Gem", "Support Gem", "Spirit/Buff Gem", "Item Skill"]
             props["category"]["description"] = "Gem category"
+        if name == "search_spectres":
+            for pk, pdesc in {
+                "keywords": "Monster name (EN/ZH), category, area, or skill keywords, e.g. ['Vaal Guard'], ['Zealot'], ['Grenade']",
+                "only_spectre": "When true, return only Bind Spectre eligible monsters (with Spirit cost)",
+                "only_tame": "When true, return only Tame Beast eligible beasts (with Spirit reservation %)",
+                "category": "Filter by monster category: Humanoid, Beast, Demon, Undead, Construct, Insect",
+                "max_spirit": "Maximum Spectre Spirit reservation (inclusive), e.g. 50",
+                "min_spirit": "Minimum Spectre Spirit reservation (inclusive), e.g. 60",
+                "area": "Filter by spawn area substring, e.g. 'Utzaal', 'Ziggurat Refuge'",
+                "limit": "Maximum number of results to return, default 50",
+            }.items():
+                if pk in props:
+                    props[pk]["description"] = pdesc
         en_tools.append(cp)
     return en_tools
 
@@ -3284,6 +3326,32 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         res = db.get_monster_stats(**args)
     elif name == "search_spectres":
         res = db.search_spectres(**args)
+        compact_sp = []
+        for it in res.get("items", []):
+            row = {
+                "slug": it.get("slug", ""),
+                "name": it.get("name", ""),
+                "category": it.get("category", ""),
+                "damage_pct": it.get("damage_pct", ""),
+                "life_pct": it.get("life_pct", ""),
+                "spectre_spirit": it.get("spectre_spirit", ""),
+                "tame_spirit": it.get("tame_spirit", ""),
+                "resists": it.get("resists") or [],
+                "attack_time": it.get("attack_time", ""),
+                "areas": (it.get("areas") or [])[:6],
+                "skills": (it.get("skills") or [])[:6],
+            }
+            if it.get("name_en"):
+                row["name_en"] = it["name_en"]
+            if it.get("name_zh"):
+                row["name_zh"] = it["name_zh"]
+            if it.get("variants"):
+                row["variants"] = [
+                    {k: v for k, v in vr.items() if k in ("id", "spectre_spirit", "life_pct", "damage_pct", "resists", "skills")}
+                    for vr in it["variants"][:5]
+                ]
+            compact_sp.append(row)
+        res = {"matched_count": res["matched_count"], "truncated": res["truncated"], "items": compact_sp}
     elif name == "search_catalysts":
         res = db.search_catalysts(**args)
     elif name == "search_quest_rewards":

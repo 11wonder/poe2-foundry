@@ -35,6 +35,7 @@ MIN_COUNTS = {
     "anoints": (800, "涂油配方"),
     "ascendancies": (20, "升华职业"),
     "emotions": (20, "液化情感"),
+    "spectres": (700, "灵体/野兽"),
 }
 
 MOD_REQUIRED_FIELDS = (
@@ -89,6 +90,7 @@ def check_scale(db) -> list[Issue]:
         "anoints": len(getattr(db, "anoints", []) or []),
         "ascendancies": len(getattr(db, "ascendancies", []) or []),
         "emotions": len(getattr(db, "emotions", []) or []),
+        "spectres": len(getattr(db, "spectres", []) or []),
     }
     for key, (minimum, label) in MIN_COUNTS.items():
         count = actual[key]
@@ -329,6 +331,43 @@ def check_emotions(db) -> list[Issue]:
     return []
 
 
+def check_spectres(db) -> list[Issue]:
+    issues: list[Issue] = []
+    rows = getattr(db, "spectres", []) or []
+    if not rows:
+        return []
+    seen: set[str] = set()
+    duplicated: list[str] = []
+    incomplete: list[str] = []
+    bad_spirit: list[str] = []
+    with_sp = 0
+    for r in rows:
+        slug = r.get("slug") or ""
+        name = r.get("name") or ""
+        if not slug or not name:
+            incomplete.append(name or slug or "?")
+            continue
+        if slug in seen:
+            duplicated.append(slug)
+        seen.add(slug)
+        sp_str = str(r.get("spectre_spirit") or "").strip()
+        if sp_str:
+            sp_min = r.get("spectre_spirit_min")
+            if not isinstance(sp_min, int) or sp_min <= 0:
+                bad_spirit.append(f"{name}({sp_str})")
+            else:
+                with_sp += 1
+    if incomplete:
+        issues.append(_error("spectre.incomplete", f"灵体/野兽缺名称或 slug：{_sample(incomplete)}"))
+    if duplicated:
+        issues.append(_error("spectre.duplicate_slug", f"灵体/野兽 slug 重复：{_sample(duplicated)}"))
+    if bad_spirit:
+        issues.append(_error("spectre.bad_spirit", f"灵体精魂字段非正整数：{_sample(bad_spirit)}"))
+    if with_sp == 0:
+        issues.append(_error("spectre.no_spirit_data", "灵体库中没有任何一条包含有效的灵体精魂消耗（spectre_spirit）"))
+    return issues
+
+
 def check_assets(db, root: Path | None = None) -> list[Issue]:
     """引用的图片是否真的落在磁盘上——抓取中断时最容易出这种问题。"""
     if root is None:
@@ -355,6 +394,7 @@ def run_checks(db, root: Path | None = None) -> list[Issue]:
     for check in (
         check_scale, check_mods, check_uniques, check_skills, check_keywords,
         check_passive_tree, check_anoints, check_ascendancies, check_emotions,
+        check_spectres,
     ):
         issues.extend(check(db))
     issues.extend(check_assets(db, root))
@@ -381,6 +421,7 @@ def format_report(db, issues: list[Issue]) -> str:
         ("涂油配方", len(getattr(db, "anoints", []) or [])),
         ("升华职业", len(getattr(db, "ascendancies", []) or [])),
         ("液化情感", len(getattr(db, "emotions", []) or [])),
+        ("灵体/野兽", len(getattr(db, "spectres", []) or [])),
     ]
     lines = ["P2F 离线库自检"]
     lines.append("  " + " · ".join(f"{label} {count:,}" for label, count in counts))

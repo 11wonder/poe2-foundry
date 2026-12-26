@@ -135,6 +135,7 @@ class McpServerTests(unittest.TestCase):
             (56, "search_atlas_passives", {"keywords": ["驱灵"]}),
             (57, "get_monster_stats", {"level": 82}),
             (58, "search_spectres", {"only_tame": True}),
+            (581, "search_spectres", {"only_spectre": True, "max_spirit": 60}),
             (59, "search_catalysts", {"keywords": ["生命"]}),
         ]:
             rr = self.srv.handle_request({

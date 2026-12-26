@@ -1385,10 +1385,10 @@
         </div>
 
         <div id="mpane-spectres" style="display:none;flex-direction:column;flex:1;min-height:0;gap:10px">
-          <div class="filters" style="grid-template-columns: 1.8fr 1fr auto">
+          <div class="filters" style="grid-template-columns: 1.8fr 1fr 0.9fr 0.75fr 0.95fr">
             <div>
-              <label data-i18n="mspKwLabel">关键词（怪物名 / 精魂消耗）</label>
-              <input id="msp-kw" data-i18n-ph="mspKwPh" placeholder="如：巨兽、野猪、蜘蛛、15%…" oninput="renderSpectres()" />
+              <label data-i18n="mspKwLabel">关键词（怪物名 / 区域 / 技能 / 精魂）</label>
+              <input id="msp-kw" data-i18n-ph="mspKwPh" placeholder="如：瓦尔军卫、狂热者、乌扎尔、50、Grenade…" oninput="renderSpectres()" />
             </div>
             <div>
               <label data-i18n="msFilterLabel">筛选</label>
@@ -1398,18 +1398,43 @@
                 <option value="tame" data-i18n="mspOnlyTame">仅看可驯服野兽</option>
               </select>
             </div>
-            <button class="btn btn-primary" style="height:33px" onclick="renderSpectres()" data-i18n="filterBtn">筛选</button>
+            <div>
+              <label data-i18n="mspCatLabel">类别</label>
+              <select id="msp-cat" onchange="renderSpectres()">
+                <option value="" data-i18n="allOpt">全部</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="mspMaxSpLabel">灵体精魂 ≤</label>
+              <input id="msp-max-sp" type="number" min="1" max="300" data-i18n-ph="mspMaxSpPh" placeholder="如 50" oninput="renderSpectres()" />
+            </div>
+            <div>
+              <label data-i18n="mspSortLabel">排序</label>
+              <select id="msp-sort" onchange="renderSpectres()">
+                <option value="spirit_asc" data-i18n="mspSortSpAsc">精魂升序</option>
+                <option value="spirit_desc" data-i18n="mspSortSpDesc">精魂降序</option>
+                <option value="dmg_desc" data-i18n="mspSortDmgDesc">伤害%降序</option>
+                <option value="life_desc" data-i18n="mspSortLifeDesc">生命%降序</option>
+                <option value="name_asc" data-i18n="mspSortNameAsc">名称</option>
+              </select>
+            </div>
           </div>
-          <div style="font-size:12px;color:var(--muted)" id="msp-meta" data-i18n="mspLoading">加载灵体/野兽库中…</div>
+          <div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span id="msp-meta" data-i18n="mspLoading">加载灵体/野兽库中…</span>
+            <span data-i18n="mspRowTip" style="opacity:0.85">点击任意行展开变体精魂、区域与怪物技能详情</span>
+          </div>
           <div class="results-wrap">
             <table class="results-table">
               <thead>
                 <tr>
-                  <th style="min-width:155px;white-space:nowrap" data-i18n="thMmName">名称</th>
-                  <th style="width:72px;white-space:nowrap" data-i18n="thMspDmg">伤害%</th>
-                  <th style="width:72px;white-space:nowrap" data-i18n="thMspLife">生命%</th>
-                  <th style="width:95px;white-space:nowrap" data-i18n="thMspSp">灵体精魂</th>
-                  <th style="width:95px;white-space:nowrap" data-i18n="thMspTame">驯服保留</th>
+                  <th style="min-width:165px;white-space:nowrap" data-i18n="thMmName">名称</th>
+                  <th style="width:68px;white-space:nowrap" data-i18n="thMspCat">类别</th>
+                  <th style="width:86px;white-space:nowrap" data-i18n="thMspSp">灵体精魂</th>
+                  <th style="width:84px;white-space:nowrap" data-i18n="thMspTame">驯服保留</th>
+                  <th style="width:62px;white-space:nowrap" data-i18n="thMspDmg">伤害%</th>
+                  <th style="width:62px;white-space:nowrap" data-i18n="thMspLife">生命%</th>
+                  <th style="min-width:122px;white-space:nowrap" data-i18n="thMspRes">抗性(火/冰/电/混)</th>
+                  <th style="min-width:150px" data-i18n="thMspArea">出现区域</th>
                 </tr>
               </thead>
               <tbody id="msp-tbody"></tbody>
@@ -2114,7 +2139,7 @@ const UI_I18N = {
     thMsName: "增幅器名称", thMsEff: "各部位效果 / 命定（Bonded）词缀", msMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种增幅器`, bondedPrefix: "命定", secQualityLabel: "古灵进阶奇术额外品质：", dropSourceLabel: "血统辅助掉落出处：",
     mSubAtlas: "异界天赋", mSubSpectres: "灵体 / 野兽", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化剂 (26)", mSubQuests: "剧情永久奖励", mSubWaystones: "引路石 / 终局地图", mSubConstants: "游戏常数",
     maKwLabel: "关键词（异界天赋名 / 玩法 / 词条）", maKwPh: "如：裂隙、驱灵、迷雾、稀有度、引路石、Boss…", maTypeLabel: "节点类型", maLoading: "加载异界天赋树中…", thMaStats: "异界天赋效果", maMetaFmt: (f, tot) => `显示 ${f} / ${tot} 个异界天赋节点`,
-    mspKwLabel: "关键词（怪物名 / 精魂消耗）", mspKwPh: "如：巨兽、野猪、蜘蛛、15%…", mspOnlySp: "仅看可束缚灵体", mspOnlyTame: "仅看可驯服野兽", mspLoading: "加载灵体/野兽库中…", thMspDmg: "伤害%", thMspLife: "生命%", thMspSp: "灵体精魂", thMspTame: "驯服保留", mspMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种怪物`,
+    mspKwLabel: "关键词（怪物名 / 区域 / 技能 / 精魂）", mspKwPh: "如：瓦尔军卫、狂热者、乌扎尔、50、Grenade…", mspOnlySp: "仅看可束缚灵体", mspOnlyTame: "仅看可驯服野兽", mspCatLabel: "类别", mspMaxSpLabel: "灵体精魂 ≤", mspMaxSpPh: "如 50", mspSortLabel: "排序", mspSortSpAsc: "精魂升序", mspSortSpDesc: "精魂降序", mspSortDmgDesc: "伤害%降序", mspSortLifeDesc: "生命%降序", mspSortNameAsc: "名称", mspRowTip: "点击任意行展开变体精魂、区域与怪物技能详情", mspLoading: "加载灵体/野兽库中…", thMspCat: "类别", thMspDmg: "伤害%", thMspLife: "生命%", thMspSp: "灵体精魂", thMspTame: "驯服保留", thMspRes: "抗性(火/冰/电/混)", thMspArea: "出现区域", mspMetaFmt: (f, tot, spCnt) => `显示 ${f} / ${tot} 种怪物（其中 ${spCnt} 种可束缚灵体）`, mspDetAtk: "基础攻速", mspDetAreas: "全部出现区域", mspDetSkills: "怪物技能", mspDetVariants: "多变体明细", mspDetVarId: "变体 ID", mspDetLink: "编年史详情",
     mstKwLabel: "等级筛选（单个等级如 82，或区间如 80-84）", mstKwPh: "如：82 或 80-84（留空看 1-100 级）", mstLoading: "加载怪物基础面板中…", thMstDmg: "伤害", thMstEva: "闪避", thMstAcc: "命中", thMstLife: "生命", thMstArm: "护甲", thMstMinLife: "召唤物生命", thMstMinDmg: "召唤物伤害", mstMetaFmt: (f, tot) => `显示 ${f} / ${tot} 级怪物基础面板`,
     mcKwLabel: "关键词（催化剂名 / 强化词缀标签）", mcKwPh: "如：生命、魔力、火焰、攻击、速度、属性…", mcLoading: "加载催化剂中…", thMcTag: "强化词缀标签", mcMetaFmt: (f, tot) => `显示 ${f} / ${tot} 种催化剂`,
     mqKwLabel: "关键词（奖励效果 / 任务名 / 地点）", mqKwPh: "如：冰霜抗性、精魂、生命上限、咒符、专精之书…", mqCatLabel: "分类", mqLoading: "加载剧情任务奖励中…", thMqCat: "分类 / 章节", thMqRewards: "奖励效果 / 物品", thMqLoc: "获取位置 / 说明", mqMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条剧情奖励`,
@@ -2246,7 +2271,7 @@ const UI_I18N = {
     thMsName: "Socketable", thMsEff: "Slot Effects / Bonded Modifiers", msMetaFmt: (f, tot) => `Showing ${f} / ${tot} socketables`, bondedPrefix: "Bonded", secQualityLabel: "Gemling Advanced Thaumaturgy Quality: ", dropSourceLabel: "Lineage Support Drop Source: ",
     mSubAtlas: "Atlas Tree", mSubSpectres: "Spectres / Beasts", mSubMstats: "Monster Stats (1-100)", mSubCat: "Catalysts (26)", mSubQuests: "Quest Rewards", mSubWaystones: "Waystones", mSubConstants: "Game Constants",
     maKwLabel: "Keywords (Atlas passive name / mechanic / stat)", maKwPh: "e.g. Breach, Ritual, Delirium, Rarity, Waystone, Boss…", maTypeLabel: "Node Type", maLoading: "Loading Atlas Passive Tree…", thMaStats: "Atlas Passive Effects", maMetaFmt: (f, tot) => `Showing ${f} / ${tot} Atlas passives`,
-    mspKwLabel: "Keywords (monster name / spirit cost)", mspKwPh: "e.g. Boar, Spider, Gorilla, 15%…", mspOnlySp: "Bind Spectre only", mspOnlyTame: "Tame Beast only", mspLoading: "Loading Spectres / Beasts…", thMspDmg: "Dmg%", thMspLife: "Life%", thMspSp: "Spectre Spirit", thMspTame: "Tame Spirit", mspMetaFmt: (f, tot) => `Showing ${f} / ${tot} monsters`,
+    mspKwLabel: "Keywords (name / area / skill / spirit)", mspKwPh: "e.g. Vaal Guard, Zealot, Utzaal, 50, Grenade…", mspOnlySp: "Bind Spectre only", mspOnlyTame: "Tame Beast only", mspCatLabel: "Category", mspMaxSpLabel: "Spirit ≤", mspMaxSpPh: "e.g. 50", mspSortLabel: "Sort", mspSortSpAsc: "Spirit Asc", mspSortSpDesc: "Spirit Desc", mspSortDmgDesc: "Dmg% Desc", mspSortLifeDesc: "Life% Desc", mspSortNameAsc: "Name", mspRowTip: "Click any row to inspect variant Spirit costs, areas & skills", mspLoading: "Loading Spectres / Beasts…", thMspCat: "Type", thMspDmg: "Dmg%", thMspLife: "Life%", thMspSp: "Spectre Spirit", thMspTame: "Tame Spirit", thMspRes: "Res (F/C/L/Ch)", thMspArea: "Spawn Areas", mspMetaFmt: (f, tot, spCnt) => `Showing ${f} / ${tot} monsters (${spCnt} Bind Spectre eligible)`, mspDetAtk: "Attack Time", mspDetAreas: "Spawn Areas", mspDetSkills: "Monster Skills", mspDetVariants: "Variant Breakdown", mspDetVarId: "Variant ID", mspDetLink: "poe2db Page",
     mstKwLabel: "Level filter (single e.g. 82, or range e.g. 80-84)", mstKwPh: "e.g. 82 or 80-84 (blank = all 1-100)", mstLoading: "Loading Monster Stats…", thMstDmg: "Damage", thMstEva: "Evasion", thMstAcc: "Accuracy", thMstLife: "Life", thMstArm: "Armour", thMstMinLife: "Minion Life", thMstMinDmg: "Minion Dmg", mstMetaFmt: (f, tot) => `Showing ${f} / ${tot} monster levels`,
     mcKwLabel: "Keywords (Catalyst name / enhanced modifier tag)", mcKwPh: "e.g. Life, Mana, Fire, Attack, Speed, Attribute…", mcLoading: "Loading Catalysts…", thMcTag: "Enhanced Tag", mcMetaFmt: (f, tot) => `Showing ${f} / ${tot} catalysts`,
     mqKwLabel: "Keywords (bonus / quest name / location)", mqKwPh: "e.g. Cold Resistance, Spirit, Maximum Life, Charm, Book…", mqCatLabel: "Category", mqLoading: "Loading Quest Rewards…", thMqCat: "Category / Act", thMqRewards: "Reward / Bonus", thMqLoc: "Location / Notes", mqMetaFmt: (f, tot) => `Showing ${f} / ${tot} quest rewards`,
@@ -2378,7 +2403,7 @@ const UI_I18N = {
     thMsName: "增幅器名稱", thMsEff: "各部位效果 / 命定詞綴", msMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種增幅器`, bondedPrefix: "命定", secQualityLabel: "古靈進階奇術額外品質：", dropSourceLabel: "血統輔助掉落出處：",
     mSubAtlas: "異界天賦", mSubSpectres: "靈體 / 野獸", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化劑 (26)", mSubQuests: "劇情永久獎勵", mSubWaystones: "引路石 / 終局地圖", mSubConstants: "遊戲常數",
     maKwLabel: "關鍵詞（異界天賦名 / 詞條）", maKwPh: "如：裂隙、驅靈、迷霧、稀有度…", maTypeLabel: "節點類型", maLoading: "載入異界天賦樹中…", thMaStats: "異界天賦效果", maMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 個異界天賦`,
-    mspKwLabel: "關鍵詞（怪物名 / 精魂）", mspKwPh: "如：巨獸、野豬、15%…", mspOnlySp: "僅看可束縛靈體", mspOnlyTame: "僅看可馴服野獸", mspLoading: "載入靈體庫中…", thMspDmg: "傷害%", thMspLife: "生命%", thMspSp: "靈體精魂", thMspTame: "馴服保留", mspMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種怪物`,
+    mspKwLabel: "關鍵詞（怪物名 / 區域 / 技能 / 精魂）", mspKwPh: "如：瓦爾軍衛、狂熱者、50…", mspOnlySp: "僅看可束縛靈體", mspOnlyTame: "僅看可馴服野獸", mspCatLabel: "類別", mspMaxSpLabel: "靈體精魂 ≤", mspMaxSpPh: "如 50", mspSortLabel: "排序", mspSortSpAsc: "精魂升序", mspSortSpDesc: "精魂降序", mspSortDmgDesc: "傷害%降序", mspSortLifeDesc: "生命%降序", mspSortNameAsc: "名稱", mspRowTip: "點擊任意行展開變體精魂、區域與怪物技能詳情", mspLoading: "載入靈體庫中…", thMspCat: "類別", thMspDmg: "傷害%", thMspLife: "生命%", thMspSp: "靈體精魂", thMspTame: "馴服保留", thMspRes: "抗性(火/冰/電/混)", thMspArea: "出現區域", mspMetaFmt: (f, tot, spCnt) => `顯示 ${f} / ${tot} 種怪物（${spCnt} 種可束縛靈體）`, mspDetAtk: "基礎攻速", mspDetAreas: "出現區域", mspDetSkills: "怪物技能", mspDetVariants: "多變體明細", mspDetVarId: "變體 ID", mspDetLink: "編年史詳情",
     mstKwLabel: "等級篩選（如 82 或 80-84）", mstKwPh: "如：82 或 80-84", mstLoading: "載入怪物面板中…", thMstDmg: "傷害", thMstEva: "閃避", thMstAcc: "命中", thMstLife: "生命", thMstArm: "護甲", thMstMinLife: "召喚物生命", thMstMinDmg: "召喚物傷害", mstMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 級怪物面板`,
     mcKwLabel: "關鍵詞（催化劑 / 標籤）", mcKwPh: "如：生命、魔力、火焰、速度…", mcLoading: "載入催化劑中…", thMcTag: "強化詞綴標籤", mcMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種催化劑`,
     mqKwLabel: "關鍵詞（獎勵效果 / 任務名 / 地點）", mqKwPh: "如：冰霜抗性、精魂、生命上限、咒符…", mqCatLabel: "分類", mqLoading: "載入劇情任務獎勵中…", thMqCat: "分類 / 章節", thMqRewards: "獎勵效果 / 物品", thMqLoc: "取得位置 / 說明", mqMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條劇情獎勵`,
@@ -2510,7 +2535,7 @@ const UI_I18N = {
     thMsName: "이름", thMsEff: "부위별 효과 / 결속 모드", msMetaFmt: (f, tot) => `${f} / ${tot}개 소켓 아이템 표시`, bondedPrefix: "결속", secQualityLabel: "젬링 고급 마법 추가 퀄리티: ", dropSourceLabel: "혈통 보조 드롭 출처: ",
     mSubAtlas: "아틀라스 트리", mSubSpectres: "망령 / 야수", mSubMstats: "몬스터 스탯 (1-100)", mSubCat: "기폭제 (26)", mSubQuests: "퀘스트 영구 보상", mSubWaystones: "길잡이석", mSubConstants: "게임 상수",
     maKwLabel: "키워드 (아틀라스 패시브)", maKwPh: "예: 균열, 의식, 환영, 희귀도…", maTypeLabel: "노드 유형", maLoading: "아틀라스 트리 로딩 중…", thMaStats: "아틀라스 효과", maMetaFmt: (f, tot) => `${f} / ${tot}개 표시`,
-    mspKwLabel: "키워드 (몬스터 이름 / 정신력)", mspKwPh: "예: 야수, 15%…", mspOnlySp: "망령만 보기", mspOnlyTame: "야수 길들이기만", mspLoading: "망령/야수 로딩 중…", thMspDmg: "피해%", thMspLife: "생명력%", thMspSp: "망령 정신력", thMspTame: "길들이기", mspMetaFmt: (f, tot) => `${f} / ${tot}종 표시`,
+    mspKwLabel: "키워드 (몬스터 / 지역 / 스킬 / 정신력)", mspKwPh: "예: Vaal Guard, 50, Grenade…", mspOnlySp: "망령만 보기", mspOnlyTame: "야수 길들이기만", mspCatLabel: "유형", mspMaxSpLabel: "정신력 ≤", mspMaxSpPh: "예: 50", mspSortLabel: "정렬", mspSortSpAsc: "정신력 오름차순", mspSortSpDesc: "정신력 내림차순", mspSortDmgDesc: "피해% 내림차순", mspSortLifeDesc: "생명력% 내림차순", mspSortNameAsc: "이름순", mspRowTip: "행을 클릭하면 변형별 정신력·지역·스킬 상세를 볼 수 있습니다", mspLoading: "망령/야수 로딩 중…", thMspCat: "유형", thMspDmg: "피해%", thMspLife: "생명력%", thMspSp: "망령 정신력", thMspTame: "길들이기", thMspRes: "저항(화/냉/번/카)", thMspArea: "출현 지역", mspMetaFmt: (f, tot, spCnt) => `${f} / ${tot}종 표시 (망령 ${spCnt}종)`, mspDetAtk: "공격 시간", mspDetAreas: "출현 지역", mspDetSkills: "몬스터 스킬", mspDetVariants: "변형 상세", mspDetVarId: "변형 ID", mspDetLink: "poe2db 보기",
     mstKwLabel: "레벨 필터 (예: 82 또는 80-84)", mstKwPh: "예: 82 또는 80-84", mstLoading: "몬스터 스탯 로딩 중…", thMstDmg: "피해", thMstEva: "회피", thMstAcc: "정확도", thMstLife: "생명력", thMstArm: "방어도", thMstMinLife: "소환수 생명력", thMstMinDmg: "소환수 피해", mstMetaFmt: (f, tot) => `${f} / ${tot}레벨 표시`,
     mcKwLabel: "키워드 (기폭제 / 태그)", mcKwPh: "예: 생명력, 마나, 화염, 속도…", mcLoading: "기폭제 로딩 중…", thMcTag: "강화 태그", mcMetaFmt: (f, tot) => `${f} / ${tot}종 표시`,
     mqKwLabel: "키워드 (보상 / 퀘스트명 / 위치)", mqKwPh: "예: 저항, 정신력, 생명력, 부적…", mqCatLabel: "분류", mqLoading: "퀘스트 보상 로딩 중…", thMqCat: "분류 / 액트", thMqRewards: "보상 효과", thMqLoc: "위치 / 설명", mqMetaFmt: (f, tot) => `${f} / ${tot}개 표시`,
@@ -3732,35 +3757,150 @@ function renderAtlasTree() {
     <td style="color:var(--mod-blue);line-height:1.5">${(n.stats || []).map(s => `<div>${escHtml(s)}</div>`).join("")}</td>
   </tr>`).join("");
 }
+let SPECTRE_EXPANDED = new Set();
 async function ensureSpectresLoaded() {
   if (SPECTRES_LIST !== null) { renderSpectres(); return; }
   const res = await fetch(apiUrl("/api/spectres")).then(r => r.json());
   SPECTRES_LIST = res.items || [];
+  SPECTRE_EXPANDED = new Set();
+  populateSpectreCategories();
+  renderSpectres();
+}
+function populateSpectreCategories() {
+  const sel = document.getElementById("msp-cat");
+  if (!sel || !SPECTRES_LIST) return;
+  const prev = sel.value;
+  const counts = {};
+  SPECTRES_LIST.forEach(s => {
+    const c = (s.category || "").trim();
+    if (c) counts[c] = (counts[c] || 0) + 1;
+  });
+  const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
+  sel.innerHTML = `<option value="">${escHtml(t.allOpt || "全部")}</option>` +
+    cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)} (${counts[c]})</option>`).join("");
+  if (prev && counts[prev]) sel.value = prev;
+}
+function _fmtSpectreResists(resArr) {
+  if (!Array.isArray(resArr) || !resArr.length) return '<span style="color:var(--muted)">—</span>';
+  const colors = ["#e07b5c", "#69a9e0", "#e5c85c", "#b580d8"];
+  return `<span style="font-family:var(--font-mono);font-size:11px;white-space:nowrap">` +
+    resArr.slice(0, 4).map((v, i) => `<span style="color:${v === "0%" ? "var(--muted)" : colors[i]}">${escHtml(v)}</span>`).join('<span style="color:var(--border-strong);margin:0 2px">/</span>') +
+    `</span>`;
+}
+function toggleSpectreDetail(slug) {
+  if (SPECTRE_EXPANDED.has(slug)) SPECTRE_EXPANDED.delete(slug);
+  else SPECTRE_EXPANDED.add(slug);
   renderSpectres();
 }
 function renderSpectres() {
   if (!SPECTRES_LIST) return;
   const kw = (document.getElementById("msp-kw").value || "").trim().toLowerCase();
   const flt = document.getElementById("msp-filter").value;
+  const cat = (document.getElementById("msp-cat")?.value || "").trim();
+  const maxSpRaw = (document.getElementById("msp-max-sp")?.value || "").trim();
+  const maxSp = maxSpRaw ? parseInt(maxSpRaw, 10) : null;
+  const sortBy = document.getElementById("msp-sort")?.value || "spirit_asc";
   const kws = kw ? kw.split(/\s+/).filter(Boolean) : [];
   const filtered = SPECTRES_LIST.filter(s => {
     if (flt === "spectre" && !s.spectre_spirit) return false;
     if (flt === "tame" && !s.tame_spirit) return false;
+    if (cat && (s.category || "") !== cat) return false;
+    if (maxSp !== null && !Number.isNaN(maxSp)) {
+      if (s.spectre_spirit_min == null || s.spectre_spirit_min > maxSp) return false;
+    }
     if (kws.length) {
-      const hay = [s.name, s.slug, s.spectre_spirit, s.tame_spirit].join(" ").toLowerCase();
+      const hay = [
+        s.name, s.name_en, s.name_zh, s.slug, s.category,
+        s.spectre_spirit, s.tame_spirit,
+        ...(s.areas || []), ...(s.skills || []),
+      ].filter(Boolean).join(" ").toLowerCase();
       if (!kws.every(k => hay.includes(k))) return false;
     }
     return true;
   });
+  const numVal = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : -1; };
+  filtered.sort((a, b) => {
+    if (sortBy === "spirit_asc") {
+      const sa = a.spectre_spirit_min ?? 99999, sb = b.spectre_spirit_min ?? 99999;
+      if (sa !== sb) return sa - sb;
+      return (a.tame_spirit_pct ?? 99999) - (b.tame_spirit_pct ?? 99999);
+    }
+    if (sortBy === "spirit_desc") {
+      const sa = a.spectre_spirit_max ?? -1, sb = b.spectre_spirit_max ?? -1;
+      if (sa !== sb) return sb - sa;
+      return (b.tame_spirit_pct ?? -1) - (a.tame_spirit_pct ?? -1);
+    }
+    if (sortBy === "dmg_desc") return numVal(b.damage_pct) - numVal(a.damage_pct);
+    if (sortBy === "life_desc") return numVal(b.life_pct) - numVal(a.life_pct);
+    return (a.name || "").localeCompare(b.name || "");
+  });
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
-  document.getElementById("msp-meta").textContent = t.mspMetaFmt(filtered.length, SPECTRES_LIST.length);
-  document.getElementById("msp-tbody").innerHTML = filtered.map(s => `<tr>
-    <td style="font-weight:600;color:var(--gold-strong)">${escHtml(s.name)}</td>
-    <td style="font-family:var(--font-mono)">${escHtml(s.damage_pct || "-")}</td>
-    <td style="font-family:var(--font-mono)">${escHtml(s.life_pct || "-")}</td>
-    <td style="color:#5ab3ac;font-family:var(--font-mono)">${escHtml(s.spectre_spirit || "—")}</td>
-    <td style="color:var(--gold);font-family:var(--font-mono)">${escHtml(s.tame_spirit || "—")}</td>
-  </tr>`).join("");
+  const spTotal = SPECTRES_LIST.filter(s => !!s.spectre_spirit).length;
+  document.getElementById("msp-meta").textContent = t.mspMetaFmt(filtered.length, SPECTRES_LIST.length, spTotal);
+  const rowsHtml = [];
+  filtered.forEach(s => {
+    const slug = s.slug || s.name;
+    const isOpen = SPECTRE_EXPANDED.has(slug);
+    const subName = s.name_en || s.name_zh || "";
+    const areas = s.areas || [];
+    const areaCell = areas.length
+      ? escHtml(areas.slice(0, 3).join("、")) + (areas.length > 3 ? ` <span style="color:var(--muted);font-size:11px">+${areas.length - 3}</span>` : "")
+      : '<span style="color:var(--muted)">—</span>';
+    rowsHtml.push(`<tr style="cursor:pointer" onclick="toggleSpectreDetail(${JSON.stringify(slug).replace(/"/g, "&quot;")})">
+      <td>
+        <div style="font-weight:600;color:var(--gold-strong)">${escHtml(s.name)}</div>
+        ${subName && subName !== s.name ? `<div style="font-size:11px;color:var(--muted)">${escHtml(subName)}</div>` : ""}
+      </td>
+      <td>${s.category ? `<span class="tag-pill">${escHtml(s.category)}</span>` : '<span style="color:var(--muted)">—</span>'}</td>
+      <td style="color:#5ab3ac;font-family:var(--font-mono);font-weight:600">${escHtml(s.spectre_spirit || "—")}</td>
+      <td style="color:var(--gold);font-family:var(--font-mono)">${escHtml(s.tame_spirit || "—")}</td>
+      <td style="font-family:var(--font-mono)">${escHtml(s.damage_pct || "-")}</td>
+      <td style="font-family:var(--font-mono)">${escHtml(s.life_pct || "-")}</td>
+      <td>${_fmtSpectreResists(s.resists)}</td>
+      <td style="font-size:12px;color:var(--text-soft)">${areaCell}</td>
+    </tr>`);
+    if (isOpen) {
+      const skillsHtml = (s.skills || []).length
+        ? (s.skills || []).map(sk => `<span class="tag-pill" style="font-family:var(--font-mono);font-size:11px">${escHtml(sk)}</span>`).join(" ")
+        : '<span style="color:var(--muted)">—</span>';
+      const variants = s.variants || [];
+      const varHtml = variants.length ? `<div style="margin-top:8px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">${escHtml(t.mspDetVariants || "多变体明细")} (${variants.length})</div>
+        <table class="results-table" style="font-size:11px;margin:0">
+          <thead><tr>
+            <th>${escHtml(t.mspDetVarId || "变体 ID")}</th>
+            <th>${escHtml(t.thMspSp || "灵体精魂")}</th>
+            <th>${escHtml(t.thMspDmg || "伤害%")}</th>
+            <th>${escHtml(t.thMspLife || "生命%")}</th>
+            <th>${escHtml(t.thMspRes || "抗性")}</th>
+            <th>${escHtml(t.mspDetSkills || "技能")}</th>
+          </tr></thead>
+          <tbody>${variants.map(v => `<tr>
+            <td style="font-family:var(--font-mono);color:var(--text-soft)">${escHtml(v.id || "—")}</td>
+            <td style="font-family:var(--font-mono);color:#5ab3ac;font-weight:600">${escHtml(v.spectre_spirit != null ? String(v.spectre_spirit) : "—")}</td>
+            <td style="font-family:var(--font-mono)">${escHtml(v.damage_pct || "—")}</td>
+            <td style="font-family:var(--font-mono)">${escHtml(v.life_pct || "—")}</td>
+            <td>${_fmtSpectreResists(v.resists)}</td>
+            <td style="font-family:var(--font-mono);color:var(--muted)">${escHtml((v.skills || []).slice(0, 4).join(", ") || "—")}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>` : "";
+      rowsHtml.push(`<tr style="background:rgba(24,26,31,0.75)"><td colspan="8" style="padding:10px 14px">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;align-items:center;margin-bottom:6px">
+          ${s.attack_time ? `<span><span style="color:var(--muted)">${escHtml(t.mspDetAtk || "基础攻速")}:</span> <strong style="font-family:var(--font-mono)">${escHtml(s.attack_time)}</strong></span>` : ""}
+          ${areas.length ? `<span><span style="color:var(--muted)">${escHtml(t.mspDetAreas || "全部出现区域")}:</span> ${escHtml(areas.join("、"))}</span>` : ""}
+          ${s.url ? `<a href="${escHtml(s.url)}" target="_blank" rel="noopener" style="margin-left:auto;color:var(--gold);text-decoration:none;font-size:12px">${escHtml(t.mspDetLink || "编年史详情")} ↗</a>` : ""}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+          <span style="font-size:11px;color:var(--muted);margin-right:4px">${escHtml(t.mspDetSkills || "怪物技能")}:</span>
+          ${skillsHtml}
+        </div>
+        ${varHtml}
+      </td></tr>`);
+    }
+  });
+  document.getElementById("msp-tbody").innerHTML = rowsHtml.join("");
 }
 async function ensureMstatsLoaded() {
   if (MSTATS_LIST !== null) { renderMonsterStats(); return; }

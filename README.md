@@ -22,15 +22,16 @@
 
 ---
 
-## v0.3.0 · Local BD Cards and AI Passive Planning
+## v0.3.1 · Full Bilingual Spectres Spirit Atlas, BD Card Fixes & Update Recovery
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.0/PoE2-Foundry-v0.3.0-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.0) · Game data 1.0.1
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.1/PoE2-Foundry-v0.3.1-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.1) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
-- **Local BD Cards** Paste a PoB2 export code, a pobb.in link, or a WeGame share link to inspect gear, skills, passives, and preliminary checks. Save notes and attach multiple cards to chat for comparison. For poe.ninja, select **Copy PoB code** on the character page and paste the code.
-- **Passive planning** Import a card’s tree, switch weapon sets, choose attributes, and inspect jewel radii. Save multiple plans or attach one to chat. Ask the AI to edit the current tree, review the changes in the planner, and undo them if needed.
-- **Bilingual 1.0.1 data** Updated items, skills, passives, and endgame records. Fixed links for item-granted skills and overlapping names, and removed unavailable supports from compatibility lists. Thanks for the feedback in [#9](https://github.com/11wonder/poe2-foundry/issues/9).
+- **Full Bilingual Spectres & Tame Beasts Atlas** Expanded to **825** monsters (up from 270), including **787** Bind Spectre monsters with exact Spirit costs, 4-element resistances, spawn areas, attack time, monster skills, and multi-variant breakdowns (plus 270 Tame Beasts). Search and filter by Spirit ceiling, category, area, or skill in both the Web UI and AI/MCP tools.
+- **Local BD Cards & Companion Fixes** Added Weapon Master 3rd weapon set support, fixed Ascendancy portrait matching, and separated Knight Squire active/support gems and gear sets (with manual entry fallback).
+- **Single-Instance Reuse & Safe Update Recovery** Added `p2f_runtime.py` for per-directory single-instance reuse and automatic rollback on interrupted updates; updater verifies official bundle SHA-256, preflights bilingual databases, and confirms startup on the original port.
+- **Local BD Cards & AI Passive Planning (from v0.3.0)** Paste PoB2 export codes, pobb.in, or WeGame share links to inspect gear, skills, passives, and diagnostics; import trees into the interactive planner and let AI adjust allocations with 1-click undo.
 
 **Data sharing** Cards are stored locally. Importing links contacts the source website. Sending cards or plans to chat or letting the AI read your current tree shares the relevant build data with your configured model provider.
 

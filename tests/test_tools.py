@@ -538,5 +538,52 @@ class V027PackTests(unittest.TestCase):
         self.assertGreater(dispatched["matched_count"], 0)
 
 
+class SpectresBilingualTests(unittest.TestCase):
+    def test_spectres_spirit_and_bilingual_parity(self):
+        import json
+        db_zh = agent_demo.ModDatabase(lang="zh")
+        db_en = agent_demo.ModDatabase(lang="en")
+        self.assertGreaterEqual(len(db_zh.spectres), 750)
+        self.assertEqual(len(db_zh.spectres), len(db_en.spectres))
+
+        # Bind Spectre 筛选必须能命中带精魂消耗的怪物
+        sp_zh = db_zh.search_spectres(only_spectre=True, limit=20)
+        sp_en = db_en.search_spectres(only_spectre=True, limit=20)
+        self.assertGreaterEqual(sp_zh["matched_count"], 700)
+        self.assertEqual(sp_zh["matched_count"], sp_en["matched_count"])
+        for it in sp_zh["items"]:
+            self.assertTrue(it.get("spectre_spirit"))
+            self.assertIsInstance(it.get("spectre_spirit_min"), int)
+            self.assertGreater(it["spectre_spirit_min"], 0)
+
+        # 热门灵体：瓦尔军卫 / Vaal Guard
+        vg_zh = db_zh.search_spectres(keywords=["瓦尔军卫"], only_spectre=True)
+        self.assertGreaterEqual(vg_zh["matched_count"], 1)
+        vg = next(x for x in vg_zh["items"] if x["slug"] == "Vaal_Guard")
+        self.assertEqual(vg["spectre_spirit_min"], 50)
+        self.assertIn("乌扎尔", vg.get("areas") or [])
+        self.assertTrue(vg.get("skills"))
+
+        vg_en = db_en.search_spectres(keywords=["Vaal Guard"], only_spectre=True)
+        self.assertTrue(any(x["slug"] == "Vaal_Guard" and x["spectre_spirit_min"] == 50 for x in vg_en["items"]))
+
+        # 按精魂上限、类别、区域筛选
+        low_sp = db_zh.search_spectres(max_spirit=50, limit=50)
+        self.assertGreater(low_sp["matched_count"], 50)
+        for it in low_sp["items"]:
+            self.assertLessEqual(it["spectre_spirit_min"], 50)
+
+        by_area = db_en.search_spectres(area="Utzaal", category="Humanoid", only_spectre=True)
+        self.assertGreater(by_area["matched_count"], 0)
+        self.assertTrue(any(x["slug"] == "Vaal_Guard" for x in by_area["items"]))
+
+        # dispatch_tool 精简返回
+        dispatched = json.loads(agent_demo.dispatch_tool(
+            db_zh, "search_spectres", {"keywords": ["瓦尔军卫"], "max_spirit": 60, "limit": 5}
+        ))
+        self.assertGreaterEqual(dispatched["matched_count"], 1)
+        self.assertTrue(dispatched["items"][0].get("spectre_spirit"))
+
+
 if __name__ == "__main__":
     unittest.main()
