@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const test = require('node:test');
 
 const source = fs.readFileSync(path.join(__dirname, '../assets/affix-tip.js'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '../assets/affix-tip.css'), 'utf8');
 
 class Element {
   constructor(tag = 'div') {
@@ -174,7 +175,7 @@ function fixture() {
     },
   };
   return {
-    api: window.AffixTip, tip, detail, anchor, item, document,
+    api: window.AffixTip, tip, detail, anchor, item, document, window,
     tick(delay) {
       now += delay;
       for (const [id, timer] of [...timers]) {
@@ -198,31 +199,43 @@ function sourceButton(f, index = 0) {
 test('exports the PR1 API without build-center globals or edit branches', () => {
   const f = fixture();
   assert.deepEqual(Object.keys(f.api).sort(), ['close', 'leave', 'pinned', 'show', 'toggle']);
-  assert.doesNotMatch(source, /CardLive|bdJumpUnique|__BD_ITEMS_MAP|ACTIVE_LANG|liveSlot|data-affix-edit/);
+  assert.doesNotMatch(source, /CardLive|__BD_ITEMS_MAP|ACTIVE_LANG|liveSlot|data-affix-edit/);
 });
 
-test('renders equipment, grouped affixes, skills, and readable missing-image source text in Chinese', () => {
+test('keeps the v030 visual structure and a text fallback with an accessible source name', () => {
+  assert.match(css, /header\{display:flex/);
+  assert.match(css, /width:min\(307px,calc\(100vw - 12px\)\)/);
+  assert.match(css, /grid-template-columns:44px minmax\(0,1fr\) 75px/);
+  assert.match(css, /@media\(max-width:470px\)/);
+  assert.doesNotMatch(css, /at-block-title|at-touch-hint|at-base|pointer:coarse/);
+
   const f = fixture();
   show(f);
   assert.equal(f.tip.hidden, false);
-  assert.match(f.tip.innerHTML, /授予技能/);
-  assert.match(f.tip.innerHTML, /显式词缀/);
+  assert.match(f.tip.innerHTML, /class="at-block granted_skills"/);
+  assert.match(f.tip.innerHTML, /class="at-block explicits"/);
+  assert.doesNotMatch(f.tip.innerHTML, /at-block-title|授予技能|显式词缀/);
   assert.match(f.tip.innerHTML, /已腐化/);
   assert.match(f.tip.innerHTML, /&lt;Arc &amp; Veil&gt;/);
-  assert.match(f.tip.innerHTML, /at-source-text">&lt;Essence &amp; Thing&gt;/);
+  const essence = f.tip.buttons.find(button => button.classList.contains('at-icon') && button.getAttribute('aria-label').includes('Essence'));
+  assert.equal(essence.textContent, '&lt;');
+  assert.match(essence.getAttribute('aria-label'), /Essence &amp; Thing/);
   assert.doesNotMatch(f.tip.innerHTML, /<Essence/);
   assert.equal(f.tip.querySelector('[data-pin]').textContent, '固定');
   assert.equal(f.tip.querySelector('[data-pin]').getAttribute('aria-pressed'), 'false');
   assert.equal((f.tip.innerHTML.match(/at-row/g) || []).length, 2);
   assert.match(f.tip.innerHTML, /\+20 to Intelligence/);
   assert.match(f.tip.innerHTML, /10% increased Fire Damage/);
+  f.tip.onpointerover({ target: essence });
+  assert.match(f.detail.innerHTML, /<details class="at-desc"><summary>查看工艺原文与适用范围<\/summary>/);
 });
 
 test('renders complete English labels and English source guidance without Chinese craft text', () => {
   const f = fixture();
   show(f, true);
-  assert.match(f.tip.innerHTML, /Granted skills/);
-  assert.match(f.tip.innerHTML, /Explicit modifiers/);
+  assert.match(f.tip.innerHTML, /class="at-block granted_skills"/);
+  assert.match(f.tip.innerHTML, /class="at-block explicits"/);
+  assert.doesNotMatch(f.tip.innerHTML, /Granted skills|Explicit modifiers|at-block-title/);
   assert.match(f.tip.innerHTML, /Item level: /);
   assert.match(f.tip.innerHTML, /Requires: /);
   assert.match(f.tip.innerHTML, /Estimated/);
@@ -231,7 +244,7 @@ test('renders complete English labels and English source guidance without Chines
   f.tip.onpointerover({ target: essence });
   assert.equal(f.detail.hidden, false);
   assert.match(f.detail.innerHTML, /Possible source · not craft history/);
-  assert.match(f.detail.innerHTML, /Upgrades a magic item to rare/);
+  assert.match(f.detail.innerHTML, /Upgrade a magic item to rare/);
   assert.match(f.detail.innerHTML, /Mod level 3/);
   assert.doesNotMatch(f.detail.innerHTML, /中文工艺原文|可用来源|词缀等级/);
 });
@@ -260,12 +273,26 @@ test('toggle supports pinned replacement, same-item dismissal, and event.target 
   assert.equal(f.api.toggle({ target: f.anchor }, f.item, true), true);
   assert.equal(f.api.pinned(), true);
   show(f); // Locked hover must not replace the pinned card.
-  assert.match(f.tip.innerHTML, /Explicit modifiers/);
+  assert.match(f.tip.innerHTML, /class="at-block explicits"/);
   const other = new Element('button');
   assert.equal(f.api.toggle({ currentTarget: other }, { rarity: 'Magic', name: 'Other' }, false), true);
   assert.match(f.tip.innerHTML, /Other/);
   assert.equal(f.api.pinned(), true);
   assert.equal(f.api.toggle({ currentTarget: other }, f.item, false), false);
+  assert.equal(f.tip.hidden, true);
+});
+
+test('restores the unique-atlas footer action without making it a hard dependency', () => {
+  const f = fixture();
+  const calls = [];
+  f.window.bdJumpUnique = slug => calls.push(slug);
+  f.item.db_slug = 'test-unique';
+  show(f, true);
+  const atlas = f.tip.querySelector('[data-atlas]');
+  assert.ok(atlas);
+  assert.match(atlas.textContent, /Unique details/);
+  atlas.onclick();
+  assert.deepEqual(calls, ['test-unique']);
   assert.equal(f.tip.hidden, true);
 });
 
@@ -335,7 +362,8 @@ test('accepts safe local icons and rejects remote or traversal URLs', () => {
   f.api.close();
   show(f);
   assert.doesNotMatch(f.tip.innerHTML, /example\.invalid|\/secret\.png|<img[^>]+src="\/assets/);
-  assert.match(f.tip.innerHTML, /at-source-text/);
+  const essence = f.tip.buttons.find(button => button.classList.contains('at-icon') && button.getAttribute('aria-label').includes('Essence'));
+  assert.equal(essence.textContent, '&lt;');
 });
 
 test('missing optional metadata and sparse arrays degrade to text instead of throwing', () => {
@@ -346,7 +374,7 @@ test('missing optional metadata and sparse arrays degrade to text instead of thr
     affix_details: { explicits: [null, undefined] },
   }, true);
   assert.equal(f.tip.hidden, false);
-  assert.match(f.tip.innerHTML, /Explicit modifiers/);
+  assert.match(f.tip.innerHTML, /class="at-block explicits"/);
   assert.match(f.tip.innerHTML, /\+10 to Life/);
   assert.match(f.tip.innerHTML, /Level 1 Spark/);
   assert.equal(f.tip.querySelector('[data-info]'), null);

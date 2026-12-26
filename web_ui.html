@@ -10476,7 +10476,7 @@ function positionBdTooltip(ev) {
 }
 
 function showBdItemTooltip(ev, item) {
-  if(window.AffixTip){window.AffixTip.show(ev,item,ACTIVE_LANG==='us');return;}
+  if(window.AffixTip){hideBdTooltip();window.AffixTip.show(ev,item,ACTIVE_LANG==='us');return;}
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
   const tt = document.getElementById("bd-lumen-tooltip");
@@ -10518,6 +10518,17 @@ function showBdItemTooltip(ev, item) {
   tt.innerHTML = `<div class="bd-tt-hd" style="color:${titleColor}">${escHtml(title)}</div>${sub ? `<div class="bd-tt-sub">${escHtml(sub)}</div>` : ""}${blocks.join("")}`;
   tt.style.display = "block";
   positionBdTooltip(ev);
+}
+
+// Preserve the original card's click-to-pin behavior; unique cards still
+// navigate to the atlas when clicked. Keyboard users can inspect either kind.
+function bdPinItem(ev, id) {
+  if (ev.type === 'keydown') {
+    if (!['Enter', ' '].includes(ev.key) || ev.target !== ev.currentTarget) return;
+    ev.preventDefault();
+  }
+  hideBdTooltip();
+  window.AffixTip?.toggle(ev, window.__BD_ITEMS_MAP?.[id], ACTIVE_LANG === 'us');
 }
 
 /* Rich full PoE2 Gem Hover Card (matching ninja-to-html skill showGemTooltip) */
@@ -11047,6 +11058,10 @@ function renderBdCardDetail(rec) {
     return id;
   }
 
+  function pinAttrs(id, unique) {
+    return ` tabindex="0" role="button" onkeydown="bdPinItem(event,'${id}')"${unique ? '' : ` onclick="bdPinItem(event,'${id}')"`}`;
+  }
+
   function renderDollSlot(slotKey, label, sizeCls, badge) {
     const it = bySlot[slotKey] || null;
     const badgeHtml = badge ? `<span class="bd-slot-badge${badge === "III" ? " set3" : badge === "II" ? " set2" : ""}">${badge}</span>` : "";
@@ -11058,7 +11073,7 @@ function renderBdCardDetail(rec) {
     const rCls = _bdRarityClass(it.rarity);
     const clickAttr = it.db_slug ? ` onclick="bdJumpUnique('${escAttr(it.db_slug)}')"` : "";
     return `
-      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}"${clickAttr}
+      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}"${clickAttr}${pinAttrs(iid, it.db_slug)}
            onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
            onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
         <div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div>
@@ -11091,7 +11106,7 @@ function renderBdCardDetail(rec) {
       ${squireLinks ? `<div style="font-size:13px">${squireLinks}</div>` : ""}
       ${squireItems.length ? `<div class="bd-mini-strip">${squireItems.map(item => {
         const id = regItem(item);
-        return `<div class="bd-mini-slot" onmouseenter="showBdItemTooltip(event,window.__BD_ITEMS_MAP['${id}'])" onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
+        return `<div class="bd-mini-slot"${pinAttrs(id, false)} onmouseenter="showBdItemTooltip(event,window.__BD_ITEMS_MAP['${id}'])" onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
           <div class="lbl">${escHtml(isEn ? item.slot : (squireSlots[item.slot] || item.slot))}</div>
           ${item.icon ? `<img src="${escAttr(item.icon)}" alt=""/>` : ""}
           <div class="nm ${_bdRarityClass(item.rarity)}">${escHtml(item.db_name || item.name || item.base_type)}</div></div>`;
@@ -11114,7 +11129,7 @@ function renderBdCardDetail(rec) {
                 ? (isEn ? "Life Flask" : "生命药剂")
                 : (isEn ? `Flask ${i + 1}` : `药剂 ${i + 1}`)));
           const nm = (isEn && fl.name) ? fl.name : (fl.db_name || fl.name || fl.base_type || "");
-          return `<div class="bd-mini-slot ${rCls}${fl.db_slug ? " clickable" : ""}"${fl.db_slug ? ` onclick="bdJumpUnique('${escAttr(fl.db_slug)}')"` : ""}
+          return `<div class="bd-mini-slot ${rCls}${fl.db_slug ? " clickable" : ""}"${fl.db_slug ? ` onclick="bdJumpUnique('${escAttr(fl.db_slug)}')"` : ""}${pinAttrs(iid, fl.db_slug)}
             onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
             onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
             <div class="lbl">${escHtml(lbl)}</div>
@@ -11133,7 +11148,7 @@ function renderBdCardDetail(rec) {
           const iid = regItem(jw);
           const rCls = _bdRarityClass(jw.rarity);
           const nm = (isEn && jw.name) ? jw.name : (jw.db_name || jw.name || jw.base_type || (isEn ? "Jewel" : "珠宝"));
-          return `<div class="bd-mini-slot ${rCls}${jw.db_slug ? " clickable" : ""}"${jw.db_slug ? ` onclick="bdJumpUnique('${escAttr(jw.db_slug)}')"` : ""}
+          return `<div class="bd-mini-slot ${rCls}${jw.db_slug ? " clickable" : ""}"${jw.db_slug ? ` onclick="bdJumpUnique('${escAttr(jw.db_slug)}')"` : ""}${pinAttrs(iid, jw.db_slug)}
             onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
             onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
             <div class="lbl">${isEn ? "Jewel" : "珠宝"}</div>

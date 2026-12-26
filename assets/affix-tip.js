@@ -71,23 +71,10 @@
   function place(el, rect, dy = 0) {
     const width = el.offsetWidth;
     const height = el.offsetHeight;
-    let left = rect.left - width - 8;
-    if (left < 6) left = rect.right + 8;
-    if (left + width > innerWidth - 6) left = clamp(left, innerWidth - width);
+    let left = rect.left - width - 5;
+    if (left < 6) left = rect.right + 5;
     el.style.left = `${left}px`;
-    el.style.top = `${clamp(rect.top + rect.height / 2 + dy - height / 2, innerHeight - height)}px`;
-  }
-
-  function placeBeside(el, preferredRect, fallbackRect) {
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    let left = preferredRect.right + 8;
-    if (left + width > innerWidth - 6) left = preferredRect.left - width - 8;
-    if (left < 6) left = clamp(fallbackRect.left, innerWidth - width);
-    let top = preferredRect.top + preferredRect.height / 2 - height / 2;
-    if (top + height > innerHeight - 6 && preferredRect.top - height - 8 >= 6) top = preferredRect.top - height - 8;
-    el.style.left = `${left}px`;
-    el.style.top = `${clamp(top, innerHeight - height)}px`;
+    el.style.top = `${clamp(rect.top + dy, innerHeight - height)}px`;
   }
 
   function clearDetail() {
@@ -135,24 +122,10 @@
     return `<button type="button" class="${className}" aria-label="${escAttr(label)}" data-info="${index}">${body}</button>`;
   }
 
-  const fieldNames = {
-    granted_skills: () => t('授予技能', 'Granted skills'),
-    rune_mods: () => t('镶嵌词缀', 'Socketable modifiers'),
-    enchants: () => t('附魔', 'Enchantments'),
-    implicits: () => t('隐含词缀', 'Implicit modifiers'),
-    desecrated: () => t('亵渎词缀', 'Desecrated modifiers'),
-    explicits: () => t('显式词缀', 'Explicit modifiers'),
-  };
-
-  function fieldName(field) {
-    return fieldNames[field] ? fieldNames[field]() : field;
-  }
-
   function group(lines, meta, field) {
     if (!list(lines).length) return '';
-    const heading = `<div class="at-block-title">${esc(fieldName(field))}</div>`;
     if (field === 'granted_skills') {
-      return `<div class="at-block granted_skills" aria-label="${escAttr(fieldName(field))}">${heading}${lines.map((line, index) => {
+      return `<div class="at-block granted_skills">${lines.map((line, index) => {
         const gem = meta?.[index];
         return gem
           ? action({ gem }, `${safeIcon(gem.icon)}<span>${esc(line)}</span>`, `${t('查看技能', 'View skill')}${colon()}${line}`, 'at-grant')
@@ -172,38 +145,32 @@
         const pct = Math.max(0, Math.min(100, Number(roll.pct) || 0));
         return `<i style="--roll:${pct}%" class="${pct === 100 ? 'max' : ''}"></i>`;
       }).join('');
-      const modLabel = [typeName(tier), mod?.pattern].filter(Boolean).join(' · ') || fieldName(field);
+      const modLabel = [typeName(tier), mod?.pattern].filter(Boolean).join(' · ') || t('词缀', 'Modifier');
       const left = mod
         ? action({ ...mod, rolls }, `<b>${esc(tier) || '·'}</b>${bars}`, modLabel, 'at-tier')
         : `<span class="at-tier">${esc(tier)}</span>`;
       const sources = list(mod?.sources).map(source => {
         const name = sourceName(source);
         const image = safeIcon(source.icon);
-        const body = image || `<span class="at-source-text">${esc(name)}</span>`;
-        return action({ source, mod }, body, `${t('查看来源', 'View source')}${colon()}${name}`, `at-icon${image ? '' : ' is-text'}`);
+        const body = image || `<span>${esc(name.slice(0, 1))}</span>`;
+        return action({ source, mod }, body, `${t('查看来源', 'View source')}${colon()}${name}`, 'at-icon');
       }).join('');
       return `<div class="at-row" data-tier="${escAttr(tier)}">${left}<div class="at-lines">${indices.map(other => `<div>${esc(lines[other])}</div>`).join('')}</div><div class="at-icons">${sources}</div></div>`;
     }).join('');
-    return `<div class="at-block ${field}" aria-label="${escAttr(fieldName(field))}">${heading}${rows}</div>`;
+    return `<div class="at-block ${field}">${rows}</div>`;
   }
 
   function sourceGuide(source) {
-    const kind = String(source?.type || '').toLowerCase().replace(/[ _-]/g, '');
-    if (kind === 'essence') return t('将魔法物品升级为稀有物品，并保证获得对应类型的词缀。', 'Upgrades a magic item to rare and guarantees a modifier of this type.');
-    if (kind === 'perfectessence') {
-      if (!english && String(source?.description || '').startsWith('Removes a random modifier')) return t('从稀有物品上移除一条随机词缀，再添加一条指定类型的词缀。', 'Removes a random modifier from a rare item, then adds a modifier of this type.');
-      return t('特殊工艺词缀，效果取决于物品类别。', 'A special crafting modifier whose effects depend on the item class.');
-    }
-    if (kind === 'desecrated') return t('用于亵渎此装备类别；揭示结果不保证出现这条词缀。', 'Desecrates equipment in this class; this outcome is not guaranteed.');
-    if (kind === 'soulcore') return t('嵌入对应类别的灵魂核心插槽后生效。', 'Socket into a compatible soul core socket.');
-    if (kind === 'idol') return t('放入对应类别的神像插槽后生效。', 'Place in a compatible idol socket.');
-    if (kind === 'abyssaleye') return t('放入对应类别的深渊之眼插槽后生效。', 'Place in a compatible abyssal eye socket.');
-    if (kind === 'congealedmist') return t('放入对应类别的凝结之雾插槽后生效。', 'Place in a compatible congealed mist socket.');
-    if (['rune', 'uniquerune'].includes(kind)) return t('镶入对应类别的装备插槽后生效。', 'Socket into a compatible equipment slot.');
-    if (['corrupted', 'corruptionupgrade'].includes(kind)) return t('由装备腐化产生的隐含词缀。', 'An implicit modifier granted by corrupting equipment.');
-    if (kind === 'bonded') return t('来自带有绑定词缀的装备。', 'A modifier from equipment with bonded affixes.');
-    if (kind === 'normal') return t('普通词缀，可来自对应类别的掉落装备。', 'A regular modifier that can drop on equipment in this category.');
-    return t('此来源可用于对应类别的装备。', 'This source can be used on equipment in the matching category.');
+    const kind = source?.type;
+    if (kind === 'essence') return t('将魔法物品升级为稀有物品，保证获得对应类型的词缀。', 'Upgrade a magic item to rare with a guaranteed modifier.');
+    if (kind === 'perfect_essence') return t(
+      String(source?.description || '').startsWith('Removes a random modifier')
+        ? '从稀有物品上移除一条随机词缀，再添加一条指定类型的词缀。'
+        : '特殊工艺词缀，按物品类别显示可获得的效果。',
+      'Special crafting modifier for this item class.',
+    );
+    if (kind === 'desecrated') return t('用于亵渎此装备类别；揭示结果不保证出现这条词缀。', 'Desecrates this class; this outcome is not guaranteed.');
+    return t('镶入对应类别的装备插槽后生效。', 'Socket into a compatible equipment slot.');
   }
 
   function skillStats(hover) {
@@ -232,7 +199,7 @@
     const gem = entry.gem;
     const title = gem
       ? `${gem.name || t('未知技能', 'Unknown skill')} · Lv.${gem.level ?? '?'}`
-      : source ? sourceName(source) : [typeName(mod.tier), mod.side, mod.name].filter(Boolean).join(' · ') || fieldName('explicits');
+      : source ? sourceName(source) : [typeName(mod.tier), mod.side, mod.name].filter(Boolean).join(' · ') || t('词缀', 'Modifier');
     let body = '';
 
     if (gem) {
@@ -247,7 +214,7 @@
         mods.map(line => `<p>${esc(line)}</p>`).join('') +
         `<small>${t('装备授予 · 技能图鉴数值，未计角色加成', 'Item-granted · skill atlas values before character modifiers')}</small>`;
     } else if (source) {
-      body += `<small>${source.confirmed ? t('已在装备上确认', 'Confirmed on this item') : t('可用来源 · 非制作记录', 'Possible source · not craft history')}</small>`;
+      body += `<small>${source.confirmed ? t('已镶嵌', 'Socketed') : t('可用来源 · 非制作记录', 'Possible source · not craft history')}</small>`;
       if (source.en && source.en !== source.name) body += `<div class="at-en">${esc(source.en)}</div>`;
       body += `<p>${esc(source.category || t('来源类别未提供', 'Source category unavailable'))}${source.level != null && source.level !== '' ? ` · ${t('词缀等级', 'Mod level')} ${esc(source.level)}` : ''}</p>`;
       const effects = list(source.effects);
@@ -256,7 +223,9 @@
       // Backend craft descriptions are Chinese source text. In English mode use
       // an explicit English field when available rather than leaking Chinese UI.
       const description = english ? source.description_en : source.description;
-      if (description) body += `<div class="at-desc">${esc(description)}</div>`;
+      if (description) body += english || source.type === 'desecrated'
+        ? `<div class="at-desc">${esc(description)}</div>`
+        : `<details class="at-desc"><summary>${t('查看工艺原文与适用范围', 'View crafting source and requirements')}</summary>${esc(description)}</details>`;
       body += safeIcon(source.icon);
     } else {
       body += `<small>${t('本地词缀库匹配', 'Local database match')}${mod.level != null && mod.level !== '' ? ` · ${t('词缀等级', 'Mod level')} ${esc(mod.level)}` : ''}</small>`;
@@ -275,10 +244,10 @@
     if (persist) pin(true);
     const tipRect = tip.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
-    placeBeside(detail, tipRect, buttonRect);
+    place(detail, { left: tipRect.left, right: tipRect.right, top: buttonRect.top }, -30);
   }
 
-  function render(item, target) {
+  function render(item, target, event) {
     const rarity = String(item.rarity || '').toLowerCase();
     const unique = ['unique', '暗金', '传奇', '傳奇'].includes(rarity);
     const name = (unique && (english ? item.name_en : '') || item.name) || item.db_name || item.name || item.base_type || t('未命名装备', 'Unnamed equipment');
@@ -302,12 +271,21 @@
       field,
     )).join('');
     tip.dataset.rarity = rarity;
-    tip.innerHTML = `<header><strong id="affix-tip-title">${esc(name)}${base && base !== name ? `<br><span class="at-base">${esc(base)}</span>` : ''}</strong><button data-pin type="button"></button><button data-close type="button" aria-label="${t('关闭装备详情', 'Close equipment details')}">×</button></header>${text}${blocks}${item.corrupted ? `<p>${t('已腐化', 'Corrupted')}</p>` : ''}<footer>${buttons.length ? `<span class="at-hover-hint">${t('悬停查看详情 · 点击固定', 'Hover for details · click to pin')}</span><span class="at-touch-hint">${t('点击来源查看详情 · 再次点击装备关闭', 'Tap a source for details · tap the item again to close')}</span>` : ''}</footer>`;
+    tip.innerHTML = `<header><strong id="affix-tip-title">${esc(name)}${base && base !== name ? `<br>${esc(base)}` : ''}</strong><button data-pin type="button"></button><button data-close type="button" aria-label="${t('关闭装备详情', 'Close equipment details')}">×</button></header>${text}${blocks}${item.corrupted ? `<p>${t('已腐化', 'Corrupted')}</p>` : ''}<footer>${buttons.length ? t('悬停查看详情 · 点击固定', 'Hover for details · click to pin') : ''}${item.db_slug ? `<button type="button" data-atlas>${t('查看暗金图鉴', 'Unique details')} ↗</button>` : ''}</footer>`;
     tip.hidden = false;
     tip.scrollTop = 0;
     pin(false);
     const rect = target?.getBoundingClientRect?.() || { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, height: 0 };
-    place(tip, rect);
+    place(tip, rect, Math.min(0, rect.height / 2 - tip.offsetHeight / 2));
+    if (rect.left < tip.offsetWidth + 10 && innerWidth - rect.right < tip.offsetWidth + 10) {
+      const x = event?.clientX || rect.left;
+      tip.style.left = `${clamp(x > innerWidth / 2 ? x - tip.offsetWidth - 10 : x + 10, innerWidth - tip.offsetWidth)}px`;
+    }
+    const atlas = tip.querySelector('[data-atlas]');
+    if (atlas) atlas.onclick = () => {
+      close();
+      window.bdJumpUnique?.(item.db_slug);
+    };
   }
 
   function show(event, item, isEnglish = false) {
@@ -320,7 +298,7 @@
     close();
     anchor = target;
     english = Boolean(isEnglish);
-    render(item, target);
+    render(item, target, event);
   }
 
   function toggle(event, item, isEnglish = false) {
@@ -335,7 +313,7 @@
     close();
     anchor = target;
     english = Boolean(isEnglish);
-    render(item, target);
+    render(item, target, event);
     pin(true);
     return true;
   }

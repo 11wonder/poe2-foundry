@@ -111,9 +111,11 @@ def _bones(row, english, ilvl):
                   for match in [re.search(r"\d+", prop)] if match and "最低词缀等级" in prop]
         if levels and ilvl and ilvl < levels[0]:
             continue
+        filename = Path(bone.get('image_file') or '').name
+        icon = f'/crafting-images/{filename}' if filename and (ASSETS.parent / 'output/crafting/images' / filename).is_file() else ''
         yield {
             "type": "desecrated", "name": bone.get("name_en") if english else bone.get("name"),
-            "en": bone.get("name_en") or "", "icon": "",
+            "en": bone.get("name_en") or "", "icon": icon,
             "effects": bone.get("explicit_mods") or [],
             "description": " · ".join(list(bone.get("properties") or []) + [bone.get("description") or ""]).strip(" ·"),
             "category": bone.get("restriction"), "candidate": True,
