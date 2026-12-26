@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="/assets/pob-card-edit.css" />
+<script defer src="/assets/pob-card-edit.js"></script>
 <title>P2F · PoE2 Foundry — 装备图鉴 & AI Agent</title>
 <link rel="icon" type="image/jpeg" href="/assets/p2f-icon-embossed.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10626,7 +10628,7 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
 
   const cardsHtml = BD_CARDS.list.length
     ? `<div class="bd-gallery-grid">` + BD_CARDS.list.map(c => {
-        const resStr = `${c.fire_res}/${c.cold_res}/${c.lightning_res}/${c.chaos_res}%`;
+        const resStr = c.stats_stale ? '—' : `${c.fire_res}/${c.cold_res}/${c.lightning_res}/${c.chaos_res}%`;
         const iconsHtml = (c.unique_icons || []).slice(0, 4).map(u => `<img src="${escAttr(u.icon)}" title="${escAttr(u.name)}" loading="lazy" />`).join("");
         const ascDisp = (isEn && c.ascendancy_en) ? c.ascendancy_en : (c.ascendancy || (isEn ? "Exile" : "流放者"));
         const avHtml = c.avatar
@@ -10654,7 +10656,7 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
                 </div>
               </div>
               <div class="bd-card-metrics">
-                <div class="bd-card-metric"><span>${isEn ? "Life/ES" : "血/盾"}</span><b>${escHtml(String(c.life || 0))}/${escHtml(String(c.energy_shield || 0))}</b></div>
+                <div class="bd-card-metric"><span>${isEn ? "Life/ES" : "血/盾"}</span><b>${c.stats_stale ? '—' : escHtml(`${c.life || 0}/${c.energy_shield || 0}`)}</b></div>
                 <div class="bd-card-metric"><span>${isEn ? "Res" : "抗性"}</span><b>${escHtml(resStr)}</b></div>
               </div>
               <div class="bd-card-foot">
@@ -11046,14 +11048,14 @@ function renderBdCardDetail(rec) {
     const it = bySlot[slotKey] || null;
     const badgeHtml = badge ? `<span class="bd-slot-badge${badge === "III" ? " set3" : badge === "II" ? " set2" : ""}">${badge}</span>` : "";
     if (!it) {
-      return `<div class="bd-slot ${sizeCls}"><div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div><div class="bd-slot-empty">—</div></div>`;
+      return `<div class="bd-slot ${sizeCls}" data-pob-slot="${slotKey}"><div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div><div class="bd-slot-empty">—</div></div>`;
     }
     const iid = regItem(it);
     const title = isEn ? (it.db_name || it.name || it.base_type_en || it.base_type || "") : (it.db_name || it.name || it.base_type || "");
     const rCls = _bdRarityClass(it.rarity);
     const clickAttr = it.db_slug ? ` onclick="bdJumpUnique('${escAttr(it.db_slug)}')"` : "";
     return `
-      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}"${clickAttr}
+      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}" data-pob-slot="${slotKey}"${clickAttr}
            onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
            onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
         <div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div>
@@ -11390,6 +11392,12 @@ function renderBdCardDetail(rec) {
     </div>
   `;
 
+  if (s.stats_stale) {
+    vw.querySelectorAll('.bd-hero-attr .v').forEach(el => el.textContent = '—');
+    vw.querySelector('#bd-sec-stats .bd-stats-grid').textContent = isEn
+      ? 'Edited build. Export to PoB2 to recalculate stats.' : '构筑已修改。导出到 PoB2 后可重新计算面板。';
+  }
+  window.PobCardEdit?.mount(vw, rec, isEn, wset);
   initBdStarMap(s);
 }
 
