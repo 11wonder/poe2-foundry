@@ -184,6 +184,30 @@ def _item_text_for_slot(slot: ET.Element, definitions: Dict[str, ET.Element]) ->
     return item.text or ""
 
 
+def spares(root: ET.Element) -> Dict[str, ET.Element]:
+    """Definitions not used by any slot, alternate set, squire or tree socket."""
+    items = _optional_child(root, 'Items')
+    if items is None:
+        return {}
+    used = {element.get('itemId') for element in root.iter()}
+    return {key: item for key, item in _item_definitions(items).items()
+            if key != '0' and key not in used}
+
+
+def re_equip(root: ET.Element, name: str, item_id: str) -> None:
+    items = _one_child(root, 'Items')
+    item_set = _set_or_parent(items, 'ItemSet', 'activeItemSet')
+    slots, names = _slot_map(item_set)
+    if not isinstance(name, str) or name not in names:
+        raise _error('Unknown or invalid slot name')
+    if not isinstance(item_id, str) or item_id not in spares(root):
+        raise ValueError('That item is not in spare gear / 该物品不在备用装备里')
+    dest = slots.get(name)
+    if dest is None:
+        dest = ET.SubElement(item_set, 'Slot', {'name': name})
+    dest.set('itemId', item_id)
+
+
 def _gem_name(gem: ET.Element) -> str:
     name = gem.get("nameSpec") or gem.get("skillId") or gem.get("gemId")
     if not name:
@@ -324,6 +348,7 @@ def _validate_operation(op: object) -> Tuple[str, Dict[str, object]]:
     schemas = {
         "level": {"kind", "level"},
         "item": {"kind", "slot", "item"},
+        "replace_item": {"kind", "slot", "item"},
         "gem": {"kind", "group", "gem", "level", "quality", "enabled"},
     }
     if not isinstance(kind, str) or kind not in schemas:
@@ -351,7 +376,7 @@ def apply(root: ET.Element, op: Dict[str, object]) -> None:
         _set_int(build, "level", level)
         return
 
-    if kind == "item":
+    if kind in ('item', 'replace_item'):
         items = _optional_child(root, "Items")
         if items is None:
             raise _error("Items element is required for item edits")
@@ -371,6 +396,14 @@ def apply(root: ET.Element, op: Dict[str, object]) -> None:
             slot = ET.SubElement(item_set, "Slot", {"name": slot_name})
         if not text:
             slot.set("itemId", "0")
+            return
+
+        if kind == 'replace_item':
+            # Atlas replacement creates a new entry. The displaced original is
+            # still available even after undo history is pruned or exported.
+            new_id = _new_item_id(items, root)
+            ET.SubElement(items, 'Item', {'id': new_id}).text = text
+            slot.set('itemId', new_id)
             return
 
         # Count references across every item set, including the squire's set

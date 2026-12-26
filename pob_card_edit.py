@@ -33,8 +33,10 @@ def _decode(code):
 def _encode(root):
     build = root.find('Build')
     for child in list(build):
-        if child.tag in ('PlayerStat', 'MinionStat', 'FullDPSSkill'):
+        if child.tag in ('PlayerStat', 'MinionStat', 'FullDPSSkill', 'Buffs'):
             build.remove(child)
+    # Same marker as the original PR13 codec. It survives XML/code round trips.
+    build.set('p2fStale', 'true')
     raw = ET.tostring(root, encoding='utf-8')
     if len(raw) > bd.MAX_POB_XML_BYTES:
         raise ValueError('Build exceeds 10 MiB / 构筑超过 10 MiB')
@@ -70,11 +72,19 @@ def _slot_item(root, name):
 
 def _apply_gear(root, op):
     kind, slot = op['kind'], op.get('slot')
+    write_kind = 'item'
     if kind == 'unequip' and set(op) == {'kind', 'slot'}:
         text = ''
     elif kind == 'equip' and set(op) == {'kind', 'slot', 'item', 'ilvl', 'roll', 'mods'}:
         from pob_item_catalog import make_item
         text = make_item(slot, op['item'], op['ilvl'], op['roll'], op['mods'])
+        write_kind = 'replace_item'
+    elif kind == 'equip_spare' and set(op) == {'kind', 'slot', 'item'}:
+        item_id = op['item']
+        if not isinstance(item_id, str) or item_id not in _compatible_spares(root, slot):
+            raise ValueError('Spare item is unavailable for this slot / 此栏位不能装备该备用物品')
+        pob_card_fields.re_equip(root, slot, item_id)
+        return
     elif kind == 'item_values' and set(op) == {'kind', 'slot', 'quality', 'changes'}:
         from pob_item_values import edit
         raw = _slot_item(root, slot)
@@ -83,7 +93,25 @@ def _apply_gear(root, op):
         text = edit(raw, op['quality'], op['changes'])
     else:
         raise ValueError('Invalid equipment operation / 装备操作无效')
-    pob_card_fields.apply(root, {'kind': 'item', 'slot': slot, 'item': text})
+    pob_card_fields.apply(root, {'kind': write_kind, 'slot': slot, 'item': text})
+
+
+def _compatible_spares(root, slot):
+    from pob_item_catalog import spare_fits
+    items = {key: bd._parse_pob_item_text(element.text or '')
+             for key, element in pob_card_fields.spares(root).items()}
+    return {key: item for key, item in items.items() if spare_fits(slot, item)}
+
+
+def _spare_view(root, slot, db):
+    from pob_item_values import _localized_name
+    items = _compatible_spares(root, slot)
+    return [{
+        'id': key,
+        'name': _localized_name(db.uniques, item.get('name') or item['base_type']),
+        'base': _localized_name(db.bases, item['base_type']),
+        'rarity': item['rarity'].lower(),
+    } for key, item in items.items()]
 
 
 def _snapshot(card, code, db, edited):
@@ -124,7 +152,7 @@ def _write(card_id, revision, op, db):
         prior = ET.tostring(root)
         if kind == 'tree' and set(op) == {'kind', 'plan'}:
             apply_tree(root, op['plan'], db)
-        elif kind in ('equip', 'unequip', 'item_values'):
+        elif kind in ('equip', 'unequip', 'item_values', 'equip_spare'):
             _apply_gear(root, op)
         elif kind == 'item':
             raise ValueError('Choose equipment from the atlas / 请从图鉴选择装备')
@@ -172,8 +200,9 @@ def execute(body, db):
         slot = params.get('slot')
         _, root = _decode(work['current'])
         text = _slot_item(root, slot)
+        spares = _spare_view(root, slot, db)
         if not text.strip():
-            return {'item': None}
+            return {'item': None, 'spares': spares}
         item = project(text, db)
         display_slots = {'Weapon 1':'Weapon', 'Weapon 2':'Offhand', 'Weapon 1 Swap':'Weapon2',
                          'Weapon 2 Swap':'Offhand2', 'Weapon 1 Set 3':'Weapon3', 'Weapon 2 Set 3':'Offhand3',
@@ -182,7 +211,7 @@ def execute(body, db):
             display = next((entry for entry in card['snapshot'].get('items', [])
                             if entry.get('slot') == display_slots.get(slot, slot)), {})
             item['icon'] = display.get('icon', '')
-        return {'item': item}
+        return {'item': item, 'spares': spares}
     if action in ('gear_search', 'gear_modifiers'):
         from pob_item_catalog import modifiers, search
         _check(work, body.get('revision'))

@@ -8,6 +8,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +78,21 @@ class CardEditHttpTests(unittest.TestCase):
         self.assertEqual(self.edit(other, initial, 'level', level=94)[0], 409)
         status, card = self.request(other, f'/api/builds/{self.card_id}')
         self.assertEqual((status, card['snapshot']['character']['level'], card['snapshot']['stats_stale']), (200, 93, True))
+        status, stale = self.request(port, '/api/builds/editor', 'POST', {'id': self.card_id, 'revision': edited['revision'], 'action': 'export', 'lang': 'zh'})
+        self.assertEqual(status, 200)
+        self.assertIn('p2fStale="true"', stale['xml'])
+        status, reimported = self.request(port, '/api/build/import', 'POST', {'input': stale['code'], 'lang': 'en', 'save': False})
+        self.assertEqual(status, 200)
+        self.assertTrue(reimported['snapshot']['stats_stale'])
+        self.assertEqual(reimported['snapshot']['stats'], {})
+        self.assertEqual(reimported['checks'], [])
+        self.assertNotIn('Life 0', reimported['prompt'])
+        recalculated = ET.fromstring(stale['xml'])
+        ET.SubElement(recalculated.find('Build'), 'PlayerStat', {'stat': 'Life', 'value': '0'})
+        recalc_code = base64.urlsafe_b64encode(zlib.compress(ET.tostring(recalculated))).decode()
+        recalc = bd.parse_pob_code(recalc_code)
+        self.assertFalse(recalc['stats_stale'])
+        self.assertEqual(recalc['stats']['life'], 0)
         status, undone = self.edit(other, edited['revision'], 'undo')
         self.assertEqual((status, undone['level'], undone['redo']), (200, 92, 1))
         status, redone = self.edit(port, undone['revision'], 'redo')
@@ -141,6 +157,21 @@ class CardEditHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         revision = state['revision']
         self.assertEqual(call('gear', slot=slot)[1]['item']['ilvl'], 82)
+        status, info = call('gear', slot=slot)
+        self.assertEqual(status, 200)
+        old = next(row for row in info['spares'] if row['name'] == '信仰之锤')
+        self.assertNotRegex(json.dumps(old), r'Unique ID:|Rarity:|\{(?:tags|range):')
+        status, exported = call('export')
+        self.assertEqual(status, 200)
+        source = ET.fromstring(exported['xml'])
+        old_item = next(node for node in source.findall('Items/Item') if node.get('id') == old['id'])
+        self.assertIn('Quality: +29%', old_item.text.splitlines())
+        self.assertIn('The Hammer of Faith', old_item.text)
+        status, switched = self.edit(port, revision, 'equip_spare', slot=slot, item=old['id'])
+        self.assertEqual(status, 200, switched)
+        revision = switched['revision']
+        self.assertEqual(call('gear', slot=slot)[1]['item']['quality'], 29)
+        self.assertEqual(self.edit(port, revision, 'equip_spare', slot=slot, item=old['id'])[0], 400)
         status, state = self.edit(port, revision, 'unequip', slot=slot)
         self.assertEqual(status, 200)
         revision = state['revision']

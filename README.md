@@ -49,7 +49,9 @@ This example comes from the author's own character. Stats reflect the exported s
 
 **Edit and export a card.** Import a PoB2 code or pobb.in link. Open a slot to adjust quality and supported modifier values, choose compatible gear from the atlas, or unequip it. The item source format is not an editing interface. You can also change character level and gem level, quality or enabled state. To change passives, select **Load in Tree**, adjust your plan, then return to the card and review **Apply tree**. Check removed nodes: disconnected nodes may have been pruned. Tree write-back requires a matching class, ascendancy and tree version; anoints and radius edits are unsupported. Export XML or copy the PoB2 code to recalculate in PoB2.
 
-Saving updates this card. Its full source (including notes), current version and up to 20 undo steps are stored in `output/local_builds.json`. Keep it private and back it up before deleting cards or changing installations. **Restore** returns to the original import; reimporting the same original code does not overwrite edits. Old cards without source need a fresh code import. Snapshot-only sources remain read-only.
+Saving updates this card. Displaced items are retained in the build and its export; open a compatible slot to equip them again from **Spare items**. Exporting and reimporting an uncalculated build still shows missing stats, not zeros.
+
+The full source (including notes), current version and up to 20 undo steps are stored in `output/local_builds.json`. Keep it private and back it up before deleting cards or changing installations. **Restore** returns to the original import; reimporting the same original code does not overwrite edits. Old cards without source need a fresh code import. Snapshot-only sources remain read-only. Experimental browser drafts from PR #13 are not migrated; export their PoB2 codes from the old version first.
 
 ![Master at Arms with the Redblade warband selected](assets/screenshots/ascendancy-us.jpg)
 

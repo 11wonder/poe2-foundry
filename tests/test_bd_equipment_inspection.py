@@ -58,6 +58,21 @@ class StatParserTests(unittest.TestCase):
         self.assertEqual(pob_stats(lines), {"Str": 68, "Energy Shield": "497", "Quality": 20, "Level": 62})
         self.assertEqual(pob_stats(["需求：62 等级, 115 智慧"]), {"Level": 62, "Int": 115})
 
+    def test_standard_pob_requirement_keys_and_exact_values_override_base(self):
+        # Standard PoB exports use separate *Req lines, not a combined Requires line.
+        self.assertEqual(pob_stats(["StrengthReq: 68", "DexterityReq: 42", "IntelligenceReq: 115"]),
+                         {"Str": 68, "Dex": 42, "Int": 115})
+        item = {"slot": "Weapon", "base_type": "Reaping Staff", "rarity": "Rare",
+                "panel_values": pob_stats(["LevelReq: 62", "StrengthReq: 68", "IntelligenceReq: 115"])}
+        bases = {(False, "reaping staff"): {"Level": 1, "Str": 1, "Dex": 1, "Int": 1}}
+        with patch("equipment_panel._bases", return_value=bases):
+            self.assertEqual(panel(item, english=True)["requirements"], [
+                {"label": "Level", "value": 62, "origin": "item"},
+                {"label": "Str", "value": 68, "origin": "item"},
+                {"label": "Dex", "value": 1, "origin": "base"},
+                {"label": "Int", "value": 115, "origin": "item"},
+            ])
+
     def test_wegame_exact_values_and_malformed_rows(self):
         raw = {"properties": [{"name": "品质", "values": [["+20%", 1]]},
                               {"name": "能量护盾", "values": [["497", 1]]}],

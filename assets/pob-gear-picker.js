@@ -30,6 +30,22 @@ window.PobGearPicker = function (dialog, body, submit, {data, selected, en, slot
     if(item.base && item.name!==item.base) caption.append(el('small',item.base));
     head.append(caption); where.append(head);
   }
+  function showSpares(where, items, name) {
+    if(!items?.length) return;
+    const group=el('section','','pce-spares');
+    group.append(el('small',t('备用物品','Spare items'),'pce-gear-meta'));
+    const list=el('div','','pce-spare-list');
+    for(const item of items) {
+      const button=addButton(list,'',async()=>{
+        button.disabled=true;alert.textContent='';
+        try{await save({kind:'equip_spare',slot:name,item:item.id});}
+        catch(err){error(err);}
+        finally{if(button.isConnected)button.disabled=false;}
+      },'pce-spare');
+      title(button,item,item.icon);
+    }
+    group.append(list);where.append(group);
+  }
   function num(where,label,value,min,max,step) {
     const n=control(where,label,'input'); n.type='number'; n.value=value; n.min=min; n.max=max; n.step=step; n.required=true; return n;
   }
@@ -38,11 +54,11 @@ window.PobGearPicker = function (dialog, body, submit, {data, selected, en, slot
     const epoch=reset(), name=slot.value;
     pane.textContent=t('正在读取装备…','Loading equipment…');
     try {
-      const {item}=await request('gear',{slot:name});
+      const {item,spares}=await request('gear',{slot:name});
       if(epoch!==generation || !dialog.isConnected) return;
       pane.replaceChildren();
       addButton(actions,item?t('更换装备','Replace item'):t('选择装备','Choose item'),choose);
-      if(!item){pane.textContent=t('此栏位未装备','Nothing equipped in this slot');return;}
+      if(!item){pane.textContent=t('此栏位未装备','Nothing equipped in this slot');showSpares(pane,spares,name);return;}
       title(pane,item,item.icon);
       const stats=el('p',`${t('物品等级','Item level')} ${item.ilvl || '—'} · ${t('插槽','Sockets')} ${item.sockets_total}`,'pce-gear-meta');
       if(item.corrupted) stats.append(el('span',t(' · 已腐化',' · Corrupted'),'pce-corrupted'));
@@ -76,6 +92,7 @@ window.PobGearPicker = function (dialog, body, submit, {data, selected, en, slot
           .filter(x=>x.values.some((v,i)=>v!==x.fields[i].value)).map(({id,values})=>({id,values}))});
       submit.hidden=false;submit.disabled=false;
       addButton(actions,t('卸下装备','Unequip'),()=>save({kind:'unequip',slot:name}));
+      showSpares(pane,spares,name);
     }catch(err){if(epoch===generation){pane.replaceChildren();error(err);}}
   }
   function choose() {
