@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="/assets/pob-card-edit.css" />
+<script defer src="/assets/pob-gear-picker.js"></script>
 <script defer src="/assets/pob-card-edit.js"></script>
 <title>P2F · PoE2 Foundry — 装备图鉴 & AI Agent</title>
 <link rel="icon" type="image/jpeg" href="/assets/p2f-icon-embossed.jpg" />
@@ -11055,10 +11056,10 @@ function renderBdCardDetail(rec) {
     const rCls = _bdRarityClass(it.rarity);
     const clickAttr = it.db_slug ? ` onclick="bdJumpUnique('${escAttr(it.db_slug)}')"` : "";
     return `
-      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}" data-pob-slot="${slotKey}"${clickAttr}
+      <div class="bd-slot ${sizeCls} ${rCls}${it.db_slug ? " clickable" : ""}"${clickAttr}
            onmouseenter="showBdItemTooltip(event, window.__BD_ITEMS_MAP['${iid}'])"
            onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
-        <div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div>
+        <div class="bd-slot-lbl" data-pob-slot="${slotKey}"><span>${escHtml(label)}</span>${badgeHtml}</div>
         <div class="bd-slot-art">
           ${it.icon ? `<img class="bd-slot-img" src="${escAttr(it.icon)}" alt="" loading="lazy" />` : `<span class="bd-slot-empty">${escHtml((isEn && it.base_type_en) || it.base_type || "")}</span>`}
         </div>

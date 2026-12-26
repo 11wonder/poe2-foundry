@@ -10,8 +10,37 @@
 .pce-dialog h3 {margin:0 0 16px;font-size:16px}
 .pce-dialog section {display:grid;gap:14px;white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}
 .pce-dialog label {display:block;min-width:0;font-size:12px;color:#b9bbc2}
-.pce-dialog :is(input:not([type=checkbox]),textarea,select) {display:block;width:100%;margin-top:5px;border:1px solid #414247;border-radius:6px;background:#0d0e10;color:#f2f2f2;padding:9px;box-sizing:border-box;font-size:13px}
+.pce-dialog :is(input:not([type=checkbox]),select) {display:block;width:100%;margin-top:5px;border:1px solid #414247;border-radius:6px;background:#0d0e10;color:#f2f2f2;padding:9px;box-sizing:border-box;font-size:13px}
 .pce-dialog input[type=checkbox] {accent-color:#c29b61;width:auto;vertical-align:middle;margin-left:8px}
-.pce-dialog textarea {min-height:min(310px,40vh);resize:vertical;line-height:1.5;font-family:var(--font-mono)}
 .pce-dialog [role=alert] {color:#ff9d90;overflow-wrap:anywhere}
 .pce-dialog footer {display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.pce-gear-dialog {width:min(660px,94vw);padding:18px}
+.pce-gear-dialog:has(.pce-picker-grid) {width:min(790px,94vw)}
+.pce-gear-dialog :is(button,[hidden])[hidden] {display:none!important}
+.pce-gear {background:#11141a;border:1px solid #78634688;border-radius:9px;padding:10px;line-height:1.5;min-width:0}
+.pce-item-title {display:flex;gap:10px;align-items:center;min-width:0;font-size:15px;color:#e2e5ef}
+.pce-item-title strong {overflow-wrap:anywhere}
+.pce-item-title img {width:36px;height:36px;object-fit:contain;flex:none}
+.pce-item-title small {display:block;font-size:12px;color:#9fa6b2}
+.pce-item-title[data-rarity=unique] {color:#f5a465}
+.pce-item-title[data-rarity=rare] {color:#ffeb86}
+.pce-item-title[data-rarity=magic] {color:#a1b3ff}
+.pce-gear-meta {font-size:12px;color:#a7aebd;margin:4px 0}
+.pce-corrupted {color:#f68073}
+.pce-gear>.pce-mod-group {display:block;border-top:1px solid #78634666;padding:6px 0;margin-top:6px}
+.pce-mod-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;color:#a1b4ff}
+.pce-mod-group:is([data-field=rune_mods],[data-field=granted_skills],[data-field=desecrated]) .pce-mod-row {color:#c6b6ec}
+.pce-mod-values {display:flex;gap:4px;flex-shrink:0}
+.pce-dialog .pce-mod-values input {width:72px;margin:0;padding:4px 5px}
+.pce-dialog .pce-gear input[type=range] {accent-color:#c29b61;padding:0}
+.pce-gear-actions,.pce-picks {display:flex;gap:6px;flex-wrap:wrap}
+.pce-filters,.pce-picker-grid {display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;margin-bottom:8px}
+.pce-picker-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:0}
+.pce-picker-results,.pce-picker-preview {max-height:min(46vh,450px);overflow:auto;overscroll-behavior:contain;padding:4px}
+.pce-picker-preview {background:#18191c;border:1px solid #32343d;border-radius:7px;padding:8px}
+.pce-picker-preview label {margin:6px 0}
+.pce-result {display:block;text-align:left;width:100%;padding:6px;margin-bottom:5px;border:1px solid #30333a;border-radius:7px;background:#0e1116;cursor:pointer}
+.pce-result:is(:hover,:focus-visible,.selected) {border-color:#9e8056;background:#28251f}
+.pce-result .pce-item-title {font-size:13px}
+.pce-atlas-line {color:#a1b4ff;margin:3px 0}
+@media(max-width:600px){.pce-picker-grid{grid-template-columns:1fr}.pce-picker-results{max-height:25vh}.pce-picker-preview{max-height:36vh}.pce-mod-row{flex-wrap:wrap}}

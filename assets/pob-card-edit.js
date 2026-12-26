@@ -82,16 +82,11 @@ window.PobCardEdit = (() => {
         const level=number(t('等级 · 1–100','Level · 1–100'),data.level,1);
         operation=()=>({kind,level:level.valueAsNumber});
       } else if(kind==='item') {
-        const slot=field(t('装备栏位','Equipment slot'),'select');
-        const text=field(t('PoB2 物品文本（Rarity: …）· 清空即卸下','PoB2 item text (Rarity: …) · clear to unequip'),'textarea');
-        text.spellcheck=false; text.maxLength=65536;
-        for(const {name,item} of data.slots){
-          const label=en?name:zh[name]||name.replace(/^Ring /,'戒指 ').replace(/^Charm /,'咒符 ').replace(/^Flask /,'药剂 ');
-          slot.add(new Option(label+(item?'':' —'),name));
-        }
-        slot.value=selected || data.slots.find(x=>x.item)?.name || slot.options[0].value;
-        slot.onchange=()=>{text.value=data.slots[slot.selectedIndex]?.item.trim()||'';};slot.onchange();
-        operation=()=>({kind,slot:slot.value,item:text.value});
+        dialog.classList.add('pce-gear-dialog');
+        const slotName=name=>en?name:zh[name]||name.replace(/^Ring /,'戒指 ').replace(/^Charm /,'咒符 ').replace(/^Flask /,'药剂 ');
+        operation=PobGearPicker(dialog, body, form.querySelector('button[type=submit]'), {
+          data,selected,en,slotName,request,save:op=>change(op,dialog)
+        });
       } else if(kind==='gem') {
         const choice=field(t('技能组 / 宝石','Group / gem'),'select');
         const gems=[];
@@ -134,7 +129,7 @@ window.PobCardEdit = (() => {
           return {kind,plan:next};
         };
       }
-      form.onsubmit=e=>{e.preventDefault();change(operation(),dialog);};
+      form.onsubmit=e=>{e.preventDefault();const op=operation();if(op) change(op,dialog);};
       form.querySelector('button').onclick=()=>dialog.close();
       dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
     }
@@ -162,7 +157,7 @@ window.PobCardEdit = (() => {
       const name=slots[slot.dataset.pobSlot]||slot.dataset.pobSlot;
       if(!data.slots.some(s=>s.name===name)) continue;
       const edit=button('✎',()=>open('item',name),'pce-field');
-      edit.title=t('编辑 ','Edit ')+(en?name:zh[name]||name);edit.setAttribute('aria-label',edit.title);slot.append(edit);
+      edit.title=t('编辑 ','Edit ')+(en?name:zh[name]||name);edit.setAttribute('aria-label',edit.title);slot.closest('.bd-slot')?.append(edit);
     }
     const shown=data.groups.filter(g=>g.display.length);
     view.querySelectorAll('#bd-sec-skills .bd-skill-card').forEach((el,i)=>{

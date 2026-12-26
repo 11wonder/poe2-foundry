@@ -42,7 +42,9 @@ def _encode(root):
 
 
 def _state(work, root):
-    return dict(pob_card_fields.fields(root), revision=work['revision'],
+    state = pob_card_fields.fields(root)
+    state['slots'] = [{'name': s['name'], 'filled': bool(s['item'].strip())} for s in state['slots']]
+    return dict(state, revision=work['revision'],
                 edited=work['current'] != work['original'],
                 undo=len(work['past']), redo=len(work['future']))
 
@@ -57,6 +59,31 @@ def _entry(records, card_id):
 def _check(work, rev):
     if not work or work['revision'] != rev:
         raise Conflict('Card changed. Reopen it before editing. / 卡片已变化，请重新打开后再编辑。')
+
+
+def _slot_item(root, name):
+    for slot in pob_card_fields.fields(root)['slots']:
+        if slot['name'] == name:
+            return slot['item']
+    raise ValueError('Unknown equipment slot / 装备栏位无效')
+
+
+def _apply_gear(root, op):
+    kind, slot = op['kind'], op.get('slot')
+    if kind == 'unequip' and set(op) == {'kind', 'slot'}:
+        text = ''
+    elif kind == 'equip' and set(op) == {'kind', 'slot', 'item', 'ilvl', 'roll', 'mods'}:
+        from pob_item_catalog import make_item
+        text = make_item(slot, op['item'], op['ilvl'], op['roll'], op['mods'])
+    elif kind == 'item_values' and set(op) == {'kind', 'slot', 'quality', 'changes'}:
+        from pob_item_values import edit
+        raw = _slot_item(root, slot)
+        if not raw:
+            raise ValueError('Nothing is equipped in this slot / 该栏位未装备物品')
+        text = edit(raw, op['quality'], op['changes'])
+    else:
+        raise ValueError('Invalid equipment operation / 装备操作无效')
+    pob_card_fields.apply(root, {'kind': 'item', 'slot': slot, 'item': text})
 
 
 def _snapshot(card, code, db, edited):
@@ -97,6 +124,10 @@ def _write(card_id, revision, op, db):
         prior = ET.tostring(root)
         if kind == 'tree' and set(op) == {'kind', 'plan'}:
             apply_tree(root, op['plan'], db)
+        elif kind in ('equip', 'unequip', 'item_values'):
+            _apply_gear(root, op)
+        elif kind == 'item':
+            raise ValueError('Choose equipment from the atlas / 请从图鉴选择装备')
         else:
             pob_card_fields.apply(root, op)
         code = before if prior == ET.tostring(root) else _encode(root)
@@ -122,7 +153,8 @@ def execute(body, db):
     action = body.get('action')
     if action == 'edit' and isinstance(body.get('op'), dict):
         return _write(card_id, body.get('revision'), body['op'], db)
-    work = _entry(bd._load_saved_store(), card_id).get('_pob')
+    card = _entry(bd._load_saved_store(), card_id)
+    work = card.get('_pob')
     if action == 'inspect':
         if not work:
             return {'readonly': True}
@@ -131,4 +163,34 @@ def execute(body, db):
         _check(work, body.get('revision'))
         code = work['current']
         return {'code': code, 'xml': _decode(code)[0]}
+    if action == 'gear':
+        from pob_item_values import project
+        _check(work, body.get('revision'))
+        params = body.get('op')
+        if not isinstance(params, dict):
+            raise ValueError('Invalid equipment slot / 装备栏位无效')
+        slot = params.get('slot')
+        _, root = _decode(work['current'])
+        text = _slot_item(root, slot)
+        if not text.strip():
+            return {'item': None}
+        item = project(text, db)
+        display_slots = {'Weapon 1':'Weapon', 'Weapon 2':'Offhand', 'Weapon 1 Swap':'Weapon2',
+                         'Weapon 2 Swap':'Offhand2', 'Weapon 1 Set 3':'Weapon3', 'Weapon 2 Set 3':'Offhand3',
+                         'Helmet':'Helm', 'Body Armour':'BodyArmour', 'Ring 1':'Ring', 'Ring 2':'Ring2', 'Ring 3':'Ring3'}
+        if not slot.startswith(('Flask ', 'Charm ')):
+            display = next((entry for entry in card['snapshot'].get('items', [])
+                            if entry.get('slot') == display_slots.get(slot, slot)), {})
+            item['icon'] = display.get('icon', '')
+        return {'item': item}
+    if action in ('gear_search', 'gear_modifiers'):
+        from pob_item_catalog import modifiers, search
+        _check(work, body.get('revision'))
+        params = body.get('op') or {}
+        if not isinstance(params, dict):
+            raise ValueError('Invalid search / 搜索参数无效')
+        slot, query, offset = params.get('slot'), params.get('query', ''), params.get('offset', 0)
+        if action == 'gear_modifiers':
+            return modifiers(slot, params.get('item'), query, offset, db.lang)
+        return search(slot, query, params.get('rarity', 'all'), offset, db.lang)
     raise ValueError('Invalid card action / 卡片操作无效')

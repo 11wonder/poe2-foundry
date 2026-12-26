@@ -106,10 +106,42 @@ class CardEditHttpTests(unittest.TestCase):
         for private in (CODE, exported['code'], '"_pob"', '"past"', '"future"', '"original"'):
             self.assertNotIn(private, public)
 
-        self.assertEqual(self.request(port, '/api/builds/editor', 'POST', {'id': self.card_id, 'revision': checked['revision'], 'action': 'inspect', 'lang': 'zh'}, origin=False)[0], 403)
+        self.assertEqual(self.request(port, '/api/builds/editor', 'POST', origin=False)[0], 403)
         before = self.store.read_bytes()
         with patch.object(bd, '_write_saved_store', side_effect=OSError('synthetic disk failure')):
             self.assertEqual(self.edit(other, checked['revision'], 'level', level=95)[0], 503)
         self.assertEqual(self.store.read_bytes(), before)
         status, after = self.request(port, '/api/builds/editor', 'POST', {'id': self.card_id, 'revision': checked['revision'], 'action': 'export', 'lang': 'zh'})
         self.assertEqual((status, after['xml']), (200, XML))
+
+    def test_equipment_uses_atlas_ids_and_numeric_fields_not_source_text(self):
+        port = self.servers[0].server_port
+        code = (ROOT / 'examples/ritualist-94.txt').read_text(encoding='utf-8').strip()
+        _, card = self.request(port, '/api/build/import', 'POST', {'input': code, 'lang': 'zh'})
+        self.card_id = card['id']
+        revision = card['edit_revision']
+        def call(action, **op):
+            return self.request(port, '/api/builds/editor', 'POST',
+                                dict(id=self.card_id, revision=revision, action=action, op=op, lang='zh'))
+        slot = 'Weapon 1 Swap'
+        for action in ('inspect', 'gear'):
+            status, result = call(action, slot=slot)
+            self.assertEqual(status, 200)
+            self.assertNotRegex(json.dumps(result), r'Unique ID:|Rarity:|\{(?:tags|range):')
+        self.assertEqual(result['item']['name'], '信仰之锤')
+        self.assertEqual(self.edit(port, revision, 'item', slot=slot, item='Rarity: NORMAL\nTest')[0], 400)
+        status, state = self.edit(port, revision, 'item_values', slot=slot, quality=29, changes=[])
+        self.assertEqual(status, 200)
+        revision = state['revision']
+        self.assertEqual(call('gear', slot=slot)[1]['item']['quality'], 29)
+        status, found = call('gear_search', slot=slot, query='伟岸巨锤', rarity='base')
+        self.assertEqual(status, 200)
+        self.assertTrue(found['items'])
+        status, state = self.edit(port, revision, 'equip', slot=slot, item=found['items'][0]['id'], ilvl=82, roll=50, mods=[])
+        self.assertEqual(status, 200)
+        revision = state['revision']
+        self.assertEqual(call('gear', slot=slot)[1]['item']['ilvl'], 82)
+        status, state = self.edit(port, revision, 'unequip', slot=slot)
+        self.assertEqual(status, 200)
+        revision = state['revision']
+        self.assertIsNone(call('gear', slot=slot)[1]['item'])
