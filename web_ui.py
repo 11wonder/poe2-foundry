@@ -800,6 +800,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
+        if self.path.partition('?')[0] == '/api/build/import' and length > 18 * 1024 * 1024:
+            raise ValueError('Build import exceeds 18 MiB / 构筑导入请求超过 18 MiB')
         if self.path.partition('?')[0] in ('/api/chat', '/api/vision/parse') and length > 18 * 1024 * 1024:
             raise ValueError('Chat request exceeds 18 MiB')
         raw = self.rfile.read(length) if length > 0 else b"{}"
@@ -1071,14 +1073,17 @@ class Handler(BaseHTTPRequestHandler):
             from build_diagnosis import list_saved_builds
             items = list_saved_builds(db=db)
             self._send_json({"total": len(items), "items": items})
+        elif path_only == "/api/builds/squire":
+            self._send_json({"error": "Squire gear editing is available on the latest card view."}, 404)
         elif path_only.startswith("/api/builds/"):
             from build_diagnosis import get_saved_build
+            from build_affixes import decorate
             bid = urllib.parse.unquote(path_only[len("/api/builds/"):]).strip("/")
             rec = get_saved_build(bid, db=db)
             if not rec:
                 self._send_json({"error": f"Local BD card not found: {bid}" if lang == "en" else f"未找到本地 BD 卡片: {bid}"}, 404)
             else:
-                self._send_json(rec)
+                self._send_json(decorate(rec, lang))
         elif path_only == "/api/passive_graph":
             self._send_json(get_passive_payload(lang))
         elif self.path == "/api/passive_atlas":
@@ -1264,15 +1269,19 @@ class Handler(BaseHTTPRequestHandler):
         if path_only == "/api/build/import":
             try:
                 from build_diagnosis import import_build_for_diagnosis
-                raw_input = (body.get("input") or body.get("url") or "").strip()
+                from build_affixes import decorate
+                raw_input = body.get("input") or body.get("url") or ""
+                if not isinstance(raw_input, str):
+                    raise ValueError("Expected build text / 请提供构筑文本")
                 goal = (body.get("goal") or "").strip()
                 save = body.get("save", True) is not False
                 result = import_build_for_diagnosis(raw_input, db, goal=goal, save=save)
-                self._send_json(result)
+                self._send_json(decorate(result, lang))
             except ValueError as exc:
                 self._send_json({"error": str(exc)}, 400)
             except Exception as exc:
-                self._send_json({"error": f"角色解析失败: {exc}"}, 502)
+                prefix = "Build import failed" if lang == "en" else "角色解析失败"
+                self._send_json({"error": f"{prefix}: {exc}"}, 502)
             return
 
         if path_only == "/api/builds/delete":

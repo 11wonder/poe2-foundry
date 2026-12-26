@@ -1,0 +1,46 @@
+#affix-tip,#affix-source{position:fixed;z-index:1300;box-sizing:border-box;max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#101318;color:#d8dce6;border:1px solid #786346;border-radius:9px;box-shadow:0 15px 46px #000b;font-size:13px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+#affix-tip{width:min(458px,calc(100vw - 12px));--rarity:#e4d195}
+#affix-tip[data-rarity=rare]{--rarity:#ffeb86;border-color:#aa9653}
+#affix-tip[data-rarity=unique]{--rarity:#f5a465;border-color:#99532c}
+#affix-tip[data-rarity=magic]{--rarity:#a1b3ff;border-color:#53649a}
+:is(#affix-tip,#affix-source)[hidden]{display:none!important}
+:is(#affix-tip,#affix-source) header{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:650;padding:8px 10px;color:var(--rarity,#e5c78d);background:#28251f;border-bottom:1px solid #78634688;justify-content:center}
+#affix-tip header strong{flex:1;text-align:center;padding-left:min(66px,15vw);line-height:1.35}
+#affix-tip .at-stats,#affix-tip .at-req{color:#aab2c1;padding:6px 8px;line-height:1.6;font-size:13px}
+#affix-tip .at-stats:empty{display:none}
+#affix-tip .at-stats b{color:#aabaff;font-weight:500}
+#affix-tip .at-stats em{font-size:11px;font-style:normal;color:#a8a18c}
+#affix-tip .at-req{border-top:1px solid #cba96036;margin:0 9px}
+#affix-tip .at-req b{color:#f0eee6;font-weight:500}
+#affix-tip .at-grant{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#77d8c9;font-size:13px}
+#affix-tip .at-grant span{border-bottom:1px dotted currentColor}
+#affix-tip .at-grant img{width:23px;height:23px;object-fit:contain}
+#affix-source .at-gem{display:flex;align-items:center;justify-content:center;gap:9px;color:#77d8c9;padding:10px 10px 0}
+#affix-source .at-gem img{width:39px;height:39px;object-fit:contain}
+:is(#affix-tip,#affix-source) small{display:block;color:#a7aab3;padding:6px 10px;font-size:12px}
+:is(#affix-tip,#affix-source) button{cursor:pointer;background:transparent;border:0;color:#b9c1ce;line-height:1.3;border-radius:4px;padding:4px 7px;font-size:12px}
+:is(#affix-tip,#affix-source) button:is(:hover,:focus-visible,.viewing,[aria-pressed=true]){color:#f5d399;background:#dbae6326;outline:1px solid #bf955e80}
+:is(#affix-tip,#affix-source) button:is([data-close],[data-dismiss]){font-size:18px;padding:0 5px}
+#affix-tip footer{border-top:1px solid #ffffff15;padding:7px;color:#949dab;font-size:11px}
+#affix-tip :is(footer,small):empty{display:none}
+#affix-tip .at-block{margin:0 9px;padding:5px 0;border-top:1px solid #cba96036;color:#a1b4ff}
+#affix-tip .granted_skills{color:#68ccbd}#affix-tip .rune_mods{color:#d4ceff}#affix-tip :is(.desecrated,.enchants){color:#d7aeff}#affix-tip .implicits{color:#75cddd}#affix-tip>p{color:#f68073}
+.at-row{display:grid;grid-template-columns:44px minmax(0,1fr) 75px;align-items:center;gap:6px;min-height:29px;padding:2px 0}
+.at-row:hover{background:#b4bddd0c}
+.at-lines>div+div{margin-top:3px}
+#affix-tip .at-tier{color:#929fb7;display:grid;font:12px/1.2 var(--font-mono,monospace);gap:4px;padding:4px;align-content:center}
+#affix-tip [data-tier=T1] .at-tier{color:#f3d483}#affix-tip [data-tier=T2] .at-tier{color:#89c2fa}#affix-tip [data-tier=C] .at-tier{color:#bfa3ff}
+#affix-tip .at-tier i{height:3px;background:linear-gradient(90deg,currentColor var(--roll),#363c45 var(--roll));border-radius:2px}
+#affix-tip .at-tier i.max{color:#ffd055}
+.at-icons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px}
+#affix-tip .at-icon{padding:1px;width:24px;height:25px;background:#090c11;border:1px solid #76624759;font-size:11px;color:#e4c89d}
+#affix-tip .at-icon img{width:100%;height:100%;object-fit:contain}
+#affix-source{z-index:1301;width:min(307px,calc(100vw - 12px));padding-bottom:11px;border-color:#998463}
+#affix-source header{justify-content:space-between}#affix-source p{margin:5px 12px;color:#bcc4cf}#affix-source b{color:#f9d06e}#affix-source p span{color:#97baff}
+#affix-source .at-en{font-size:12px;color:#af9b76}
+#affix-source .at-effect{border-block:1px solid #cba96033;margin:8px 12px;padding:9px 0;color:#aab5ff}
+#affix-source .at-desc{margin:7px 12px;color:#98a0ae;font-size:12px;white-space:pre-line}
+#affix-source>img{width:65px;height:65px;object-fit:contain;margin-top:7px}
+#affix-source summary,[data-affix-item]{cursor:pointer}
+#affix-source details[open]{max-height:180px;overflow:auto}
+@media(max-width:470px){#affix-tip{font-size:12px}.at-row{grid-template-columns:37px minmax(0,1fr) 50px;gap:4px}#affix-source{max-height:55dvh}}

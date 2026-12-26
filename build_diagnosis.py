@@ -153,9 +153,14 @@ def _normalize_rarity(rarity: str) -> str:
 
 def detect_source(raw_input: str) -> Dict[str, Any]:
     """Identify the build input type and extract routing metadata."""
-    text = (raw_input or "").strip()
+    text = (raw_input or "").strip().lstrip("\ufeff").strip()
     if not text:
         return {"kind": "empty"}
+    # Route local documents before looking for share links in their contents.
+    if text.startswith("<"):
+        return {"kind": "pob_xml", "xml": text}
+    if text.startswith(("{", "[")):
+        return {"kind": "ninja_build", "document": text}
 
     m = _WEGAME_SHARE_RE.search(text)
     if m:
@@ -357,6 +362,7 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
         subkind = ""
         if slot == "Flask":
             subkind = "charm" if ("咒符" in base_type or "Charm" in base_type) else "flask"
+        from equipment_panel import wegame_stats
         destination = items if index < len(equipments_raw) else squire_items
         destination.append({
             "slot": slot,
@@ -365,6 +371,7 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
             "name": name,
             "base_type": base_type,
             "ilvl": _safe_int(eq.get("ilvl")),
+            "panel_values": wegame_stats(eq),
             "corrupted": bool(eq.get("corrupted")),
             "implicits": implicits,
             "enchants": enchants,
@@ -520,12 +527,18 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
 
 # ==================== PoB2 / pobb.in Parser ====================
 
+MAX_POB_XML_BYTES = 10 * 1024 * 1024
+
+
 def _try_decode_pob_xml(code: str) -> Optional[str]:
     try:
         padded = code + "=" * ((4 - len(code) % 4) % 4)
         raw = base64.urlsafe_b64decode(padded.encode("ascii"))
-        xml_bytes = zlib.decompress(raw)
-        xml_text = xml_bytes.decode("utf-8", "replace")
+        decoder = zlib.decompressobj()
+        xml_bytes = decoder.decompress(raw, MAX_POB_XML_BYTES + 1)
+        if not decoder.eof or decoder.unused_data or len(xml_bytes) > MAX_POB_XML_BYTES:
+            return None
+        xml_text = xml_bytes.decode("utf-8-sig")
         if "<PathOfBuilding" in xml_text:
             return xml_text
     except Exception:
@@ -876,6 +889,8 @@ def _resolve_pob_ranges(line: str) -> str:
 
 
 def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
+    from equipment_panel import pob_stats
+
     lines = [ln.strip() for ln in (raw_text or "").splitlines() if ln.strip()]
     rarity = "Normal"
     name = ""
@@ -963,6 +978,7 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
         "name": name,
         "base_type": base_type,
         "ilvl": ilvl,
+        "panel_values": pob_stats(lines[idx:]),
         "corrupted": corrupted,
         "implicits": implicits,
         "enchants": enchants,
@@ -981,10 +997,24 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
     compact = re.sub(r"\s+", "", code)
     xml_text = _try_decode_pob_xml(compact)
     if not xml_text:
-        raise ValueError("无法解码 PoB2 导出码，请确认粘贴的是完整的导出字符串。")
+        raise ValueError("Invalid PoB2 export code / 无效的 PoB2 导出码")
+    digest = hashlib.sha256(compact.encode("ascii")).hexdigest()[:12]
+    return parse_pob_xml(xml_text, source_label, source_key or f"pob:{digest}")
 
-    root = ET.fromstring(xml_text)
+
+def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str = "") -> Dict[str, Any]:
+    """Read a PoB2 document without evaluating its contents or fetching links."""
+    if len(xml_text.encode("utf-8")) > MAX_POB_XML_BYTES:
+        raise ValueError("PoB2 XML exceeds 10 MiB / PoB2 XML 超过 10 MiB")
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", xml_text, re.I):
+        raise ValueError("DTD and entity declarations are not allowed / 不支持 DTD 和实体声明")
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError("Invalid PoB2 XML / 无效的 PoB2 XML") from exc
     build_el = root.find("Build")
+    if root.tag not in ("PathOfBuilding2", "PathOfBuilding") or build_el is None:
+        raise ValueError("Expected a PoB2 build document / 请选择有效的 PoB2 构筑文件")
     stats_map: Dict[str, float] = {}
     if build_el is not None:
         for ps in build_el.findall("PlayerStat"):
@@ -1047,6 +1077,8 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                     "rarity": item_copy.get("rarity") or "Rare",
                     "name": item_copy.get("name") or "",
                     "base_type": item_copy.get("base_type") or "",
+                    "ilvl": item_copy.get("ilvl", 0),
+                    "panel_values": item_copy.get("panel_values") or {},
                     "icon": "",
                     "mods": item_copy.get("enchants", []) + item_copy.get("implicits", []) + item_copy.get("desecrated", []) + item_copy.get("explicits", []),
                 })
@@ -1176,6 +1208,8 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                         "rarity": it.get("rarity") or "Rare",
                         "name": it.get("name") or "",
                         "base_type": it.get("base_type") or "",
+                        "ilvl": it.get("ilvl", 0),
+                        "panel_values": it.get("panel_values") or {},
                         "icon": "",
                         "mods": it.get("enchants", []) + it.get("implicits", []) + it.get("desecrated", []) + it.get("explicits", []),
                     })
@@ -1196,11 +1230,10 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
         or 0
     )
 
-    digest = hashlib.sha256(compact.encode("ascii")).hexdigest()[:12]
     return {
         "source": "pob",
         "source_label": source_label,
-        "source_key": source_key or f"pob:{digest}",
+        "source_key": source_key or "pob-xml:" + hashlib.sha256(xml_text.encode("utf-8")).hexdigest(),
         "active_weapon_set": active_weapon_set,
         "squire_items": squire_items,
         "character": {
@@ -1646,6 +1679,8 @@ def precheck_build(snapshot: Dict[str, Any], lang: str = "zh") -> List[Dict[str,
     is_en = lang == "en"
     checks: List[Dict[str, str]] = []
     stats = snapshot.get("stats") or {}
+    if "stats" in (snapshot.get("unavailable_fields") or []):
+        return []
     char = snapshot.get("character") or {}
     level = _safe_int(char.get("level"))
     ps = snapshot.get("passives_summary") or {}
@@ -2541,15 +2576,25 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
         snapshot = parse_pob_code(raw_code, source_label=f"pobb.in/{detected['code_id']}", source_key=f"pobbin:{detected['code_id']}")
     elif kind == "pob_code":
         snapshot = parse_pob_code(detected["code"], source_label="PoB2 Code" if is_en else "PoB2 导出码")
+    elif kind == "pob_xml":
+        snapshot = parse_pob_xml(detected["xml"])
+    elif kind == "ninja_build":
+        from ninja_build_import import parse_ninja_build
+        try:
+            snapshot = parse_ninja_build(detected["document"])
+        except ValueError as exc:
+            if is_en:
+                raise ValueError("Invalid poe.ninja .build file. Select an original UTF-8 export (up to 10 MiB).") from exc
+            raise
     else:
         raise ValueError(
-            "Unrecognized link or code. Supported: WeGame share URL, pobb.in URL, PoB2 export code."
+            "Unrecognized input. Use a WeGame/pobb.in link, a PoB2 code/XML, or a poe.ninja .build file."
             if is_en else
-            "未能识别该链接或导出码。支持：WeGame 分享链接、pobb.in 链接、PoB2 导出码（poe.ninja 点 Copy PoB code）。"
+            "请提供 WeGame/pobb.in 链接、PoB2 导出码/XML 或 poe.ninja .build 文件。"
         )
 
     snapshot = normalize_with_db(snapshot, db)
-    checks = precheck_build(snapshot, lang=lang)
+    checks = [] if snapshot.get('source') == 'ninja_build' else precheck_build(snapshot, lang=lang)
     prompt = format_diagnosis_prompt(snapshot, checks, goal=goal, lang=lang)
 
     # Strip non-JSON-serializable sets before saving/returning
