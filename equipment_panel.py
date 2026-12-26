@@ -14,6 +14,7 @@ LABELS = {
 KEYS = {label.casefold(): key for key, value in LABELS.items() for label in (key, value)}
 KEYS.update({
     "levelreq": "Level", "evasion rating": "Evasion", "critical strike chance": "Critical Hit Chance",
+    "strengthreq": "Str", "dexterityreq": "Dex", "intelligencereq": "Int",
     "intelligence": "Int", "dexterity": "Dex", "strength": "Str", "闪避": "Evasion",
     "能量護盾": "Energy Shield", "暴击几率": "Critical Hit Chance", "等級": "Level",
     "品質": "Quality", "護甲": "Armour", "es": "Energy Shield",

@@ -42,5 +42,11 @@
 .pce-result {display:block;text-align:left;width:100%;padding:6px;margin-bottom:5px;border:1px solid #30333a;border-radius:7px;background:#0e1116;cursor:pointer}
 .pce-result:is(:hover,:focus-visible,.selected) {border-color:#9e8056;background:#28251f}
 .pce-result .pce-item-title {font-size:13px}
+.pce-gear>.pce-spares {display:grid;gap:6px;border-top:1px solid #78634666;margin-top:10px;padding-top:8px}
+.pce-spare-list {display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
+.pce-dialog .pce-spare {margin:0;padding:7px;border:1px solid #30333a;border-radius:7px;background:#0e1116;text-align:left}
+.pce-dialog .pce-spare:is(:hover,:focus-visible) {border-color:#9e8056;background:#28251f}
+.pce-dialog .pce-spare:disabled {opacity:.45;cursor:default}
+.pce-spare .pce-item-title {font-size:13px}
 .pce-atlas-line {color:#a1b4ff;margin:3px 0}
 @media(max-width:600px){.pce-picker-grid{grid-template-columns:1fr}.pce-picker-results{max-height:25vh}.pce-picker-preview{max-height:36vh}.pce-mod-row{flex-wrap:wrap}}

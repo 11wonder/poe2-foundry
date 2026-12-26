@@ -290,6 +290,21 @@ class TestNinjaBuildImport(unittest.TestCase):
         self.assertIn(notable_id, normalized["tree_build"]["weapon_set_2"])
         self.assertEqual(normalized["passives_summary"]["weapon_set_2_count"], 1)
 
+    def test_partial_import_does_not_turn_unknown_stats_into_zeros(self):
+        db = SimpleNamespace(lang='en', skills=[], uniques=[], bases=[], ascendancies=[])
+        raw = '{"name":"Partial build","passives":[],"skills":[]}'
+        record = bd.import_build_for_diagnosis(raw, db, save=False)
+        summary = bd._summarize_build_record(record)
+        self.assertIn('stats', summary['unavailable_fields'])
+        self.assertEqual(record['snapshot']['stats'], {})
+        self.assertEqual(record['checks'], [])
+        for lang in ('zh', 'en'):
+            outputs = (bd.format_diagnosis_prompt(record['snapshot'], [], lang=lang),
+                       bd.format_full_build_for_llm(record, db, lang=lang))
+            for output in outputs:
+                self.assertIn('unavailable' if lang == 'en' else '暂无角色面板', output)
+                self.assertNotRegex(output, r'Life 0|生命\s+0|STR 0|力量\s+0')
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10125,6 +10125,80 @@ const BD_CARDS = {
   treeView: null,   // canvas pan/zoom/mode/search/hover state
 };
 
+const BD_IMPORT_FILE_MAX_BYTES = 10 * 1024 * 1024;
+const BD_UNAVAILABLE_LABELS = {
+  items: ["equipment", "装备"],
+  jewels: ["jewels", "天赋珠宝"],
+  stats: ["character stats", "角色面板"],
+  active_weapon_set: ["weapon set selection", "武器组"],
+  passives: ["passives", "天赋"],
+  passives_summary: ["passive summary", "天赋汇总"],
+  skills: ["skills", "技能"],
+};
+
+function bdUnavailableFields(rec, snapshot) {
+  const summary = rec?.summary || {};
+  const candidates = [
+    snapshot?.unavailable_fields,
+    rec?.snapshot?.unavailable_fields,
+    summary.unavailable_fields,
+    rec?.unavailable_fields,
+    snapshot?.import_summary?.unavailable_fields,
+    rec?.import_summary?.unavailable_fields,
+    summary.import_summary?.unavailable_fields,
+  ];
+  const fields = new Set();
+  for (const list of candidates) {
+    if (Array.isArray(list)) for (const field of list) {
+      if (typeof field === "string" && field.trim()) fields.add(field.trim());
+    }
+  }
+  return fields;
+}
+
+function bdUnavailableText(fields, isEn) {
+  const labels = Object.keys(BD_UNAVAILABLE_LABELS)
+    .filter(key => fields.has(key))
+    .map(key => BD_UNAVAILABLE_LABELS[key][isEn ? 0 : 1]);
+  if ([...fields].some(key => !BD_UNAVAILABLE_LABELS[key])) labels.push(isEn ? "other data" : "其他数据");
+  return labels.join(isEn ? ", " : "、");
+}
+
+function bdStatText(value, unavailable, key, isEn) {
+  if (unavailable.has("stats") || unavailable.has(key) || value === null || value === undefined || value === "") return "—";
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toLocaleString(isEn ? "en-US" : "zh-CN") : "—";
+}
+
+function bdImportWarningInfo(rec, snapshot) {
+  const summary = rec?.summary || {};
+  const lists = [
+    snapshot?.import_warnings,
+    rec?.snapshot?.import_warnings,
+    rec?.import_warnings,
+    summary.import_warnings,
+    snapshot?.import_summary?.import_warnings,
+    rec?.import_summary?.import_warnings,
+    summary.import_summary?.import_warnings,
+  ];
+  const warnings = lists.find(list => Array.isArray(list) && list.length) || [];
+  const counts = [
+    summary.warning_count,
+    summary.import_summary?.warning_count,
+    snapshot?.import_summary?.warning_count,
+    rec?.import_summary?.warning_count,
+  ].filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)) && Number(value) >= 0).map(Number);
+  const ids = [];
+  const seen = new Set();
+  for (const warning of warnings) {
+    const id = warning?.id || warning?.raw_id || warning?.original_id;
+    if (typeof id !== "string" || !id.trim() || seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+  }
+  return { count: Math.max(warnings.length, ...counts, 0), ids };
+}
+
 function ensureBdLumenAssets() {
   if (!document.getElementById("bd-p2f-style")) {
     const oldStyle = document.getElementById("bd-lumen-style");
@@ -10209,6 +10283,8 @@ function ensureBdLumenAssets() {
       .bd-card-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-family:var(--font-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
       .bd-card-metric{background:rgba(13,14,16,.76);border:1px solid var(--bd-border);border-radius:5px;padding:3px 7px;display:flex;justify-content:space-between;gap:4px}
       .bd-card-metric span:first-child{color:var(--bd-muted)}
+      .bd-card-unavailable{margin-top:5px;color:var(--bd-gold-strong);font-size:10.5px;line-height:1.4}
+      .bd-card-warning{margin-top:4px;color:var(--bd-muted);font-size:10.5px;line-height:1.4}
       .bd-card-icons{display:flex;align-items:center;gap:5px;min-height:22px;flex-wrap:wrap}
       .bd-card-icons img{width:22px;height:22px;object-fit:contain;border-radius:4px;background:var(--bd-bg-deep);border:1px solid rgba(201,126,70,.38);padding:1px}
       .bd-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--bd-muted)}
@@ -10354,6 +10430,13 @@ function ensureBdLumenAssets() {
       .bd-res-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--bd-panel);border:1px solid var(--bd-border)}
       .bd-res-chip.bad{color:#f07167;border-color:rgba(240,113,103,.42);background:rgba(240,113,103,.08)}
       .bd-res-chip.ok{color:var(--bd-gold-strong)}
+      .bd-res-chip.missing{color:var(--bd-muted);border-style:dashed}
+      .bd-unavailable-note{padding:9px 11px;border-radius:8px;background:var(--bd-gold-dim);border:1px solid var(--bd-gold-border);color:var(--bd-text);font-size:12px;line-height:1.55}
+      .bd-unavailable-inline{padding:8px 10px;color:var(--bd-gold-strong);font-size:11.5px;line-height:1.5}
+      .bd-import-warnings{padding:9px 11px;border-radius:8px;background:var(--bd-panel);border:1px solid var(--bd-border);font-size:12px;line-height:1.55}
+      .bd-import-warnings summary{cursor:pointer;color:var(--bd-gold-strong);font-weight:600}
+      .bd-warning-ids{display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow:auto;margin-top:7px}
+      .bd-warning-ids code{padding:2px 6px;border-radius:4px;background:var(--bd-bg);border:1px solid var(--bd-border);color:var(--bd-muted);font-size:10.5px;overflow-wrap:anywhere}
 
       /* Skills Grid (Clean Gem Socket Cards) */
       .bd-skills-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -10645,7 +10728,8 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
 
   const cardsHtml = BD_CARDS.list.length
     ? `<div class="bd-gallery-grid">` + BD_CARDS.list.map(c => {
-        const resStr = c.stats_stale ? '—' : `${c.fire_res}/${c.cold_res}/${c.lightning_res}/${c.chaos_res}%`;
+        const unknownStats = c.stats_stale || c.stats_missing || c.unavailable_fields?.includes('stats');
+        const resStr = unknownStats ? '—' : `${c.fire_res}/${c.cold_res}/${c.lightning_res}/${c.chaos_res}%`;
         const iconsHtml = (c.unique_icons || []).slice(0, 4).map(u => `<img src="${escAttr(u.icon)}" title="${escAttr(u.name)}" loading="lazy" />`).join("");
         const ascDisp = (isEn && c.ascendancy_en) ? c.ascendancy_en : (c.ascendancy || (isEn ? "Exile" : "流放者"));
         const avHtml = c.avatar
@@ -10654,6 +10738,9 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
         const subBits = [c.note && c.name ? c.name : "", c.main_skill, c.source_label].filter(Boolean).join(" · ");
         const dispTitle = (c.note || "").trim() || c.name || (isEn ? "Unnamed" : "未命名角色");
         const isAttached = pendingChatBuilds.some(b => b.id === c.id);
+        const unavailable = bdUnavailableFields(c, c.snapshot);
+        const unavailableText = bdUnavailableText(unavailable, isEn);
+        const warningInfo = bdImportWarningInfo(c, c.snapshot);
         return `
           <div class="bd-card-item" onclick="openSavedBdCard('${escAttr(c.id)}')">
             <div class="bd-card-av">${avHtml}</div>
@@ -10662,7 +10749,7 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
                 <div style="min-width:0;flex:1">
                   <div class="bd-card-title-wrap">
                     <span class="bd-card-name" title="${escAttr(dispTitle)}">${escHtml(dispTitle)}</span>
-                    <span class="bd-card-pill">${escHtml(ascDisp)} Lv.${escHtml(String(c.level || "?"))}</span>
+                    <span class="bd-card-pill">${escHtml(ascDisp)} Lv.${escHtml(c.level === null || c.level === undefined || c.level === "" ? "?" : String(c.level))}</span>
                   </div>
                   <div class="bd-card-sub">${escHtml(subBits || "-")}</div>
                 </div>
@@ -10673,26 +10760,30 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
                 </div>
               </div>
               <div class="bd-card-metrics">
-                <div class="bd-card-metric"><span>${isEn ? "Life/ES" : "血/盾"}</span><b>${c.stats_stale ? '—' : escHtml(`${c.life || 0}/${c.energy_shield || 0}`)}</b></div>
+                <div class="bd-card-metric"><span>${isEn ? "Life/ES" : "血/盾"}</span><b>${unknownStats ? '—' : escHtml(`${c.life || 0}/${c.energy_shield || 0}`)}</b></div>
                 <div class="bd-card-metric"><span>${isEn ? "Res" : "抗性"}</span><b>${escHtml(resStr)}</b></div>
               </div>
+              ${unavailable.size ? `<div class="bd-card-unavailable">${isEn ? "Not included: " : "未提供："}${escHtml(unavailableText)}</div>` : ""}
+              ${warningInfo.count ? `<div class="bd-card-warning">${warningInfo.count} ${isEn ? "mapping warnings · open card for original IDs" : "条映射提示 · 打开卡片查看原始 ID"}</div>` : ""}
               <div class="bd-card-foot">
                 <div class="bd-card-icons">${iconsHtml}</div>
-                <span class="mono-num">${isEn ? "Passives" : "天赋"} ${escHtml(String(c.passives_count || 0))} + ${escHtml(String(c.ascendancy_count || 0))}</span>
+                <span class="mono-num">${isEn ? "Passives" : "天赋"} ${escHtml(bdStatText(c.passives_count, unavailable, "passives_summary", isEn))} + ${escHtml(bdStatText(c.ascendancy_count, unavailable, "passives_summary", isEn))}</span>
               </div>
             </div>
           </div>`;
       }).join("") + `</div>`
     : `<div class="bd-empty">${isEn
-        ? `No local BD cards yet.<br/>Paste a <b>WeGame share URL</b>, <b>pobb.in link</b>, or <b>PoB2 export code</b> (click Copy PoB code on poe.ninja) above to save and inspect it here.`
-        : `暂无本地 BD 卡片。<br/>在上方粘贴 <b>WeGame 分享链接</b>、<b>pobb.in 链接</b> 或 <b>PoB2 导出码</b>（poe.ninja 页面点右上角 Copy PoB code），解析后自动保存为角色卡片。`}</div>`;
+        ? `No local BD cards yet.<br/>Paste a <b>WeGame share URL</b>, <b>pobb.in link</b>, or <b>PoB2 export code</b>, or import a <b>.build/.xml/.txt</b> file above.`
+        : `暂无本地 BD 卡片。<br/>在上方粘贴 <b>WeGame 分享链接</b>、<b>pobb.in 链接</b> 或 <b>PoB2 导出码</b>，也可导入 <b>.build/.xml/.txt</b> 文件。`}</div>`;
 
   vw.innerHTML = `
     <div class="bd-shell">
       <div class="bd-import-bar">
         <div class="bd-import-row">
-          <textarea id="bd-import-input" placeholder="${isEn ? "Paste a WeGame share URL, pobb.in link, or PoB2 export code…" : "粘贴 WeGame 分享链接、pobb.in 链接或 PoB2 导出码…"}"></textarea>
+          <textarea id="bd-import-input" placeholder="${isEn ? "Paste a WeGame share URL, pobb.in link, PoB2 export code, or import a .build/.xml/.txt file…" : "粘贴 WeGame 分享链接、pobb.in 链接、PoB2 导出码，或导入 .build/.xml/.txt 文件…"}"></textarea>
           <button class="btn btn-primary" id="bd-import-btn" type="button" onclick="importNewBdCard()" style="min-width:110px">${isEn ? "Import BD Card" : "导入生成卡片"}</button>
+          <button class="btn" id="bd-file-btn" type="button" onclick="document.getElementById('bd-file-input').click()">${isEn ? "Import file" : "导入文件"}</button>
+          <input id="bd-file-input" type="file" accept=".build,.xml,.txt,application/xml,text/plain" hidden onchange="importBdFile(this)" />
         </div>
         <div id="bd-import-msg" class="bd-import-msg ${escAttr(noticeKind || "")}" style="display:${noticeMsg ? "block" : "none"}">${noticeMsg ? escHtml(noticeMsg).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>") : ""}</div>
       </div>
@@ -10701,15 +10792,45 @@ function renderBdCardsGallery(noticeMsg, noticeKind) {
   `;
 }
 
-async function importNewBdCard() {
+async function importBdFile(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const isEn = ACTIVE_LANG === "us";
+  const msgEl = document.getElementById("bd-import-msg");
+  const showError = message => {
+    if (!msgEl) return;
+    msgEl.className = "bd-import-msg err";
+    msgEl.textContent = message;
+    msgEl.style.display = "block";
+  };
+  try {
+    if (!/\.(build|xml|txt)$/i.test(file.name)) {
+      throw new Error(isEn ? "Choose a .build, .xml, or .txt file." : "请选择 .build、.xml 或 .txt 文件。");
+    }
+    if (!file.size) throw new Error(isEn ? "The selected file is empty." : "所选文件为空。");
+    if (file.size > BD_IMPORT_FILE_MAX_BYTES) {
+      throw new Error(isEn ? "The file exceeds the 10 MiB import limit." : "文件超过 10 MiB 导入大小限制。");
+    }
+    if (BD_CARDS.busy) throw new Error(isEn ? "Another import is already in progress." : "已有导入任务正在进行，请稍候。");
+    const text = (await file.text()).replace(/^\uFEFF/, "").trim();
+    if (!text) throw new Error(isEn ? "The selected file has no build text." : "所选文件没有可导入的构筑文本。");
+    await importNewBdCard(text);
+  } catch (err) {
+    showError((isEn ? "Import failed: " : "导入失败：") + (err?.message || String(err)));
+  } finally {
+    input.value = "";
+  }
+}
+
+async function importNewBdCard(fileText) {
   if (BD_CARDS.busy) return;
   const isEn = ACTIVE_LANG === "us";
   const inp = document.getElementById("bd-import-input");
   const btn = document.getElementById("bd-import-btn");
   const msgEl = document.getElementById("bd-import-msg");
-  const raw = (inp?.value || "").trim();
+  const raw = (typeof fileText === "string" ? fileText : (inp?.value || "")).trim();
   if (!raw) {
-    if (msgEl) { msgEl.className = "bd-import-msg err"; msgEl.textContent = isEn ? "Paste a build link or PoB2 export code first." : "请先粘贴链接或 PoB2 导出码。"; msgEl.style.display = "block"; }
+    if (msgEl) { msgEl.className = "bd-import-msg err"; msgEl.textContent = isEn ? "Paste a build link or PoB2 export code, or choose a .build/.xml/.txt file first." : "请先粘贴链接或 PoB2 导出码，或选择 .build/.xml/.txt 文件。"; msgEl.style.display = "block"; }
     return;
   }
   BD_CARDS.busy = true;
@@ -11034,6 +11155,9 @@ function renderBdCardDetail(rec) {
   const c = s.character || {};
   const st = s.stats || {};
   const ps = s.passives_summary || {};
+  const unavailable = bdUnavailableFields(rec, s);
+  const unavailableText = bdUnavailableText(unavailable, isEn);
+  const warningInfo = bdImportWarningInfo(rec, s);
   const items = s.items || [];
   const skills = s.skills || [];
   const jewels = s.jewels || [];
@@ -11166,8 +11290,19 @@ function renderBdCardDetail(rec) {
   if (skills.length) {
     mainSkill = skills.slice().sort((a, b) => ((b.supports || []).length - (a.supports || []).length) || ((b.level || 0) - (a.level || 0)))[0];
   }
-  const poolTotal = (st.life || 0) + (st.energy_shield || 0);
-  const resChip = (lbl, val, cap) => `<span class="bd-res-chip ${val < cap ? "bad" : "ok"}">${lbl} ${val}%</span>`;
+  const statText = (value, key) => bdStatText(value, unavailable, key, isEn);
+  const percentText = (value, key) => {
+    const text = statText(value, key);
+    return text === "—" ? text : `${text}%`;
+  };
+  const hasValue = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+  const hasEhp = hasValue(st.ehp);
+  const poolTotal = hasValue(st.life) && hasValue(st.energy_shield) ? Number(st.life) + Number(st.energy_shield) : null;
+  const resChip = (lbl, val, cap, key) => {
+    const text = statText(val, key);
+    const state = text === "—" ? "missing" : Number(val) < cap ? "bad" : "ok";
+    return `<span class="bd-res-chip ${state}">${lbl} ${text}${text === "—" ? "" : "%"}</span>`;
+  };
 
   window.__BD_GEMS_MAP = {};
   let _gidx = 0;
@@ -11235,6 +11370,17 @@ function renderBdCardDetail(rec) {
     : `<div class="bd-card-av-fallback">${escHtml((ascDisp || c.name || "?").slice(0, 1))}</div>`;
   const isAttached = pendingChatBuilds.some(b => b.id === rec.id);
   const mainSkillName = mainSkill ? ((isEn && mainSkill.hover && mainSkill.hover.en) ? mainSkill.hover.en : (mainSkill.db_name || mainSkill.name)) : "—";
+  const unavailableNotice = unavailable.size
+    ? `<div class="bd-unavailable-note">${isEn ? "Not included in this import: " : "本次导入未提供："}<b>${escHtml(unavailableText)}</b>. ${isEn ? "Unavailable values are shown as —, not as zero." : "缺失值显示为 —，不会按 0 处理。"}</div>`
+    : "";
+  const warningNotice = warningInfo.count
+    ? `<details class="bd-import-warnings"><summary>${warningInfo.count} ${isEn ? "mapping warnings" : "条映射提示"}</summary>
+        <div>${isEn ? "Some imported skills or passives could not be fully matched against the local references. Original IDs, when provided, are listed below." : "部分导入的技能或天赋未能与本地参考完整匹配。若导入结果提供了原始 ID，列在下方。"}</div>
+        ${warningInfo.ids.length
+          ? `<div class="bd-warning-ids">${warningInfo.ids.map(id => `<code>${escHtml(id)}</code>`).join("")}</div>`
+          : `<div style="margin-top:6px;color:var(--bd-muted)">${isEn ? "No original IDs were provided for these warnings." : "这些提示未提供原始 ID。"}</div>`}
+      </details>`
+    : "";
 
   vw.innerHTML = `
     <div class="bd-topbar">
@@ -11262,25 +11408,28 @@ function renderBdCardDetail(rec) {
           <div style="min-width:0">
             <div class="bd-hero-id-row">
               <span class="bd-hero-name">${escHtml((rec.note || "").trim() || c.name || (isEn ? "Unnamed" : "未命名角色"))}</span>
-              <span class="bd-hero-asc">${escHtml(ascDisp)} · Lv.${escHtml(String(c.level || "?"))}</span>
+              <span class="bd-hero-asc">${escHtml(ascDisp)} · Lv.${escHtml(c.level === null || c.level === undefined || c.level === "" ? "?" : String(c.level))}</span>
               ${rec.id ? `<button class="bd-note-btn${rec.note ? " has-note" : ""}" type="button" title="${isEn ? "Edit custom note (shown first in chat chips)" : "编辑自定义备注（导入对话时优先显示备注）"}" onclick="openBdNoteInline(this,'${escAttr(rec.id)}','detail')">${rec.note ? (isEn ? "✎ Edit Note" : "✎ 修改备注") : (isEn ? "+ Add Note" : "+ 添加备注")}</button>` : ""}
             </div>
             <div class="bd-hero-meta">
               ${rec.note && c.name && rec.note !== c.name ? `<span>${isEn ? "Name: " : "原名："}${escHtml(c.name)}</span>` : ""}
               <span>${isEn ? "Source: " : "来源："}${escHtml(s.source_label || "-")}</span>
               <span>${isEn
-                ? `Passives ${ps.total_allocated || 0} + Asc ${ps.ascendancy_allocated || 0}${ws1Count || ws2Count || ws3Count ? ` (Set I ${ws1Count} / II ${ws2Count}${hasWs3 ? ` / III ${ws3Count}` : ""})` : ""}`
-                : `天赋 ${ps.total_allocated || 0} + 升华 ${ps.ascendancy_allocated || 0}${ws1Count || ws2Count || ws3Count ? `（套I ${ws1Count} / 套II ${ws2Count}${hasWs3 ? ` / 套III ${ws3Count}` : ""}）` : ""}`}</span>
+                ? `Passives ${statText(ps.total_allocated, "total_allocated")} + Asc ${statText(ps.ascendancy_allocated, "ascendancy_allocated")}${ws1Count || ws2Count || ws3Count ? ` (Set I ${statText(ws1Count, "weapon_set_1_count")} / II ${statText(ws2Count, "weapon_set_2_count")}${hasWs3 ? ` / III ${statText(ws3Count, "weapon_set_3_count")}` : ""})` : ""}`
+                : `天赋 ${statText(ps.total_allocated, "total_allocated")} + 升华 ${statText(ps.ascendancy_allocated, "ascendancy_allocated")}${ws1Count || ws2Count || ws3Count ? `（套I ${statText(ws1Count, "weapon_set_1_count")} / 套II ${statText(ws2Count, "weapon_set_2_count")}${hasWs3 ? ` / 套III ${statText(ws3Count, "weapon_set_3_count")}` : ""}）` : ""}`}</span>
               ${ps.anoint ? `<span>${isEn ? "Anoint: " : "涂油："}${escHtml(ps.anoint)}</span>` : ""}
             </div>
           </div>
           <div class="bd-hero-attrs">
-            <div class="bd-hero-attr"><span class="k">${isEn ? "STR" : "力"}</span><span class="v" style="color:var(--bd-str)">${escHtml(String(st.strength || 0))}</span></div>
-            <div class="bd-hero-attr"><span class="k">${isEn ? "DEX" : "敏"}</span><span class="v" style="color:var(--bd-dex)">${escHtml(String(st.dexterity || 0))}</span></div>
-            <div class="bd-hero-attr"><span class="k">${isEn ? "INT" : "智"}</span><span class="v" style="color:var(--bd-int)">${escHtml(String(st.intelligence || 0))}</span></div>
+            <div class="bd-hero-attr"><span class="k">${isEn ? "STR" : "力"}</span><span class="v" style="color:var(--bd-str)">${escHtml(statText(st.strength, "strength"))}</span></div>
+            <div class="bd-hero-attr"><span class="k">${isEn ? "DEX" : "敏"}</span><span class="v" style="color:var(--bd-dex)">${escHtml(statText(st.dexterity, "dexterity"))}</span></div>
+            <div class="bd-hero-attr"><span class="k">${isEn ? "INT" : "智"}</span><span class="v" style="color:var(--bd-int)">${escHtml(statText(st.intelligence, "intelligence"))}</span></div>
           </div>
         </div>
       </div>
+
+      ${unavailableNotice}
+      ${warningNotice}
 
       <!-- Section 1: 精密对齐装备人偶 + 核心面板 STATS -->
       <div id="bd-sec-paperdoll" class="bd-sec-grid">
@@ -11293,6 +11442,7 @@ function renderBdCardDetail(rec) {
               ${hasWs3 ? `<button type="button" class="bd-wset-btn set3${wset === 3 ? " active" : ""}" onclick="bdSetWeaponSet(3)">${isEn ? "Set III" : "武器套 III"}</button>` : ""}
             </div>
           </div>
+          ${unavailable.has("items") ? `<div class="bd-unavailable-inline">${isEn ? "Equipment data is not included in this import; empty slots do not mean the character is unequipped." : "本次导入未提供装备数据；空槽位不代表未穿戴装备。"}</div>` : ""}
 
           <div class="bd-doll-stage">
             <div class="bd-doll-top">
@@ -11328,20 +11478,20 @@ function renderBdCardDetail(rec) {
           <div class="bd-stats-grid">
             <div class="bd-stat-box">
               <div class="k">${isEn ? "Life / ES / Mana" : "生命 / 护盾 / 魔力"}</div>
-              <div class="v">${(st.life || 0).toLocaleString()} / ${(st.energy_shield || 0).toLocaleString()} / ${(st.mana || 0).toLocaleString()}</div>
-              <div class="sub">${isEn ? "Spirit" : "精魂"} ${st.spirit || 0}</div>
+              <div class="v">${statText(st.life, "life")} / ${statText(st.energy_shield, "energy_shield")} / ${statText(st.mana, "mana")}</div>
+              <div class="sub">${isEn ? "Spirit" : "精魂"} ${statText(st.spirit, "spirit")}</div>
             </div>
             <div class="bd-stat-box">
-              <div class="k">${st.ehp ? (isEn ? "Effective HP (EHP)" : "有效血池 EHP") : (isEn ? "Life + ES Pool" : "生命 + 护盾总池")}</div>
-              <div class="v">${st.ehp ? st.ehp.toLocaleString() + " EHP" : poolTotal.toLocaleString()}</div>
-              <div class="sub">${st.dps ? `${isEn ? "DPS" : "面板 DPS"} ${st.dps.toLocaleString()}` : "—"}</div>
+              <div class="k">${hasEhp ? (isEn ? "Effective HP (EHP)" : "有效血池 EHP") : (isEn ? "Life + ES Pool" : "生命 + 护盾总池")}</div>
+              <div class="v">${hasEhp ? `${statText(st.ehp, "ehp")} EHP` : statText(poolTotal, "pool")}</div>
+              <div class="sub">${hasValue(st.dps) ? `${isEn ? "DPS" : "面板 DPS"} ${statText(st.dps, "dps")}` : "—"}</div>
             </div>
             <div class="bd-stat-box">
               <div class="k">${isEn ? "Armour / Evasion / Block" : "护甲 / 闪避 / 格挡"}</div>
-              <div class="v">${st.armour ? `${isEn ? "AR" : "甲"} ${st.armour.toLocaleString()}` : `${isEn ? "EV" : "闪"} ${(st.evasion || 0).toLocaleString()}`}</div>
+              <div class="v">${hasValue(st.armour) ? `${isEn ? "AR" : "甲"} ${statText(st.armour, "armour")}` : hasValue(st.evasion) ? `${isEn ? "EV" : "闪"} ${statText(st.evasion, "evasion")}` : "—"}</div>
               <div class="sub">${isEn
-                ? `PDR ${st.phys_reduction || 0}% · Evade ${st.evasion_chance || 0}% · Block ${st.block_chance || 0}%${st.movement_speed ? ` · MS ${st.movement_speed}%` : ""}`
-                : `减伤 ${st.phys_reduction || 0}% · 闪避 ${st.evasion_chance || 0}% · 格挡 ${st.block_chance || 0}%${st.movement_speed ? ` · 移速 ${st.movement_speed}%` : ""}`}</div>
+                ? `PDR ${percentText(st.phys_reduction, "phys_reduction")} · Evade ${percentText(st.evasion_chance, "evasion_chance")} · Block ${percentText(st.block_chance, "block_chance")}${hasValue(st.movement_speed) ? ` · MS ${percentText(st.movement_speed, "movement_speed")}` : ""}`
+                : `减伤 ${percentText(st.phys_reduction, "phys_reduction")} · 闪避 ${percentText(st.evasion_chance, "evasion_chance")} · 格挡 ${percentText(st.block_chance, "block_chance")}${hasValue(st.movement_speed) ? ` · 移速 ${percentText(st.movement_speed, "movement_speed")}` : ""}`}</div>
             </div>
             <div class="bd-stat-box">
               <div class="k">${isEn ? "Main Skill" : "主要技能"}</div>
@@ -11351,10 +11501,10 @@ function renderBdCardDetail(rec) {
             <div class="bd-stat-box" style="grid-column:1 / -1">
               <div class="k">${isEn ? "Resistances" : "元素与混沌抗性"}</div>
               <div class="bd-res-row">
-                ${resChip(isEn ? "Fire" : "火", st.fire_res || 0, 75)}
-                ${resChip(isEn ? "Cold" : "冰", st.cold_res || 0, 75)}
-                ${resChip(isEn ? "Light" : "电", st.lightning_res || 0, 75)}
-                ${resChip(isEn ? "Chaos" : "混", st.chaos_res || 0, 0)}
+                ${resChip(isEn ? "Fire" : "火", st.fire_res, 75, "fire_res")}
+                ${resChip(isEn ? "Cold" : "冰", st.cold_res, 75, "cold_res")}
+                ${resChip(isEn ? "Light" : "电", st.lightning_res, 75, "lightning_res")}
+                ${resChip(isEn ? "Chaos" : "混", st.chaos_res, 0, "chaos_res")}
               </div>
               ${ps.anoint ? `<div class="sub" style="margin-top:4px">${isEn ? "Amulet Anoint: " : "项链涂油："}${escHtml(ps.anoint)}</div>` : ""}
             </div>
@@ -11380,11 +11530,11 @@ function renderBdCardDetail(rec) {
         <div class="bd-tree-bar">
           <div class="bd-tree-modes" id="bd-tree-modes">
             <button type="button" class="bd-tbtn active" data-mode="all" onclick="bdSetTreeMode('all')">${isEn ? "All Passives" : "全部天赋"}</button>
-            <button type="button" class="bd-tbtn m-set1" data-mode="set1" onclick="bdSetTreeMode('set1')">${isEn ? "Weapon Set I" : "第一套武器"} (${ws1Count})</button>
-            <button type="button" class="bd-tbtn m-set2" data-mode="set2" onclick="bdSetTreeMode('set2')">${isEn ? "Weapon Set II" : "第二套武器"} (${ws2Count})</button>
-            ${hasWs3 ? `<button type="button" class="bd-tbtn m-set3" data-mode="set3" onclick="bdSetTreeMode('set3')">${isEn ? "Weapon Set III" : "第三套武器"} (${ws3Count})</button>` : ""}
+            <button type="button" class="bd-tbtn m-set1" data-mode="set1" onclick="bdSetTreeMode('set1')">${isEn ? "Weapon Set I" : "第一套武器"} (${statText(ws1Count, "weapon_set_1_count")})</button>
+            <button type="button" class="bd-tbtn m-set2" data-mode="set2" onclick="bdSetTreeMode('set2')">${isEn ? "Weapon Set II" : "第二套武器"} (${statText(ws2Count, "weapon_set_2_count")})</button>
+            ${hasWs3 ? `<button type="button" class="bd-tbtn m-set3" data-mode="set3" onclick="bdSetTreeMode('set3')">${isEn ? "Weapon Set III" : "第三套武器"} (${statText(ws3Count, "weapon_set_3_count")})</button>` : ""}
             ${(ws1Count || ws2Count || ws3Count) ? `<button type="button" class="bd-tbtn" data-mode="diff" onclick="bdSetTreeMode('diff')">${isEn ? "Set Diff" : "武器套差异"}</button>` : ""}
-            <button type="button" class="bd-tbtn m-asc" data-mode="asc" onclick="bdSetTreeMode('asc')">${isEn ? "Ascendancy" : "升华树"} (${ps.ascendancy_allocated || 0})</button>
+            <button type="button" class="bd-tbtn m-asc" data-mode="asc" onclick="bdSetTreeMode('asc')">${isEn ? "Ascendancy" : "升华树"} (${statText(ps.ascendancy_allocated, "ascendancy_allocated")})</button>
           </div>
           <div class="bd-tree-tools">
             <input id="bd-tree-search" class="bd-tree-search" type="text" placeholder="${isEn ? "Search passive name or stat…" : "搜索天赋名或词条…"}" oninput="bdSetTreeSearch(this.value)" />
@@ -11395,11 +11545,11 @@ function renderBdCardDetail(rec) {
           <div class="bd-tree-canvas-wrap" id="bd-tree-wrap">
             <canvas id="bd-tree-canvas"></canvas>
             <div class="bd-tree-legend">
-              <span><b style="color:#e5b968">●</b> ${isEn ? "Main" : "主干"} (${ps.total_allocated || 0})</span>
+              <span><b style="color:#e5b968">●</b> ${isEn ? "Main" : "主干"} (${statText(ps.total_allocated, "total_allocated")})</span>
               ${ws1Count ? `<span><b style="color:#ff5c57">●</b> ${isEn ? "Set I" : "武器套 I"} (${ws1Count})</span>` : ""}
               ${ws2Count ? `<span><b style="color:#2ee59d">●</b> ${isEn ? "Set II" : "武器套 II"} (${ws2Count})</span>` : ""}
               ${ws3Count ? `<span><b style="color:#56CCF2">●</b> ${isEn ? "Set III" : "武器套 III"} (${ws3Count})</span>` : ""}
-              <span><b style="color:#b388ff">●</b> ${escHtml(ascDisp)} (${ps.ascendancy_allocated || 0})</span>
+              <span><b style="color:#b388ff">●</b> ${escHtml(ascDisp)} (${statText(ps.ascendancy_allocated, "ascendancy_allocated")})</span>
             </div>
             <div class="bd-tree-ctrls">
               <button class="bd-tb-btn" type="button" onclick="bdZoomStar(1.25)">＋</button>
@@ -11413,10 +11563,10 @@ function renderBdCardDetail(rec) {
     </div>
   `;
 
-  if (s.stats_stale) {
+  if (s.stats_stale || s.stats_missing) {
     vw.querySelectorAll('.bd-hero-attr .v').forEach(el => el.textContent = '—');
     vw.querySelector('#bd-sec-stats .bd-stats-grid').textContent = isEn
-      ? 'Edited build. Export to PoB2 to recalculate stats.' : '构筑已修改。导出到 PoB2 后可重新计算面板。';
+      ? 'No calculated stats. Export to PoB2 to calculate them.' : '暂无计算面板，请导出到 PoB2 后计算。';
   }
   window.PobCardEdit?.mount(vw, rec, isEn, wset);
   initBdStarMap(s);

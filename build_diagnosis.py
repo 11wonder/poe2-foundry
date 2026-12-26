@@ -1026,6 +1026,10 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
             stat_name = ps.attrib.get("stat") or ""
             if stat_name:
                 stats_map[stat_name] = _safe_float(ps.attrib.get("value"))
+    # A fresh PoB2 recalculation supplies PlayerStat again. If there are no
+    # calculated stats, don't turn the absent panel into zeros on reimport.
+    missing_stats = not stats_map
+    stats_stale = missing_stats and build_el is not None and build_el.get('p2fStale') == 'true'
 
     char_level = _safe_int(build_el.attrib.get("level") if build_el is not None else 0)
     asc_name = (build_el.attrib.get("ascendClassName") if build_el is not None else "") or ""
@@ -1248,7 +1252,9 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
             "ascendancy_raw": asc_name or class_name,
             "league": "",
         },
-        "stats": {
+        "stats_stale": stats_stale,
+        "stats_missing": missing_stats,
+        "stats": {} if missing_stats else {
             "life": int(stats_map.get("Life", 0)),
             "energy_shield": int(stats_map.get("EnergyShield", 0)),
             "mana": int(stats_map.get("Mana", 0)),
@@ -1681,6 +1687,8 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
 
 def precheck_build(snapshot: Dict[str, Any], lang: str = "zh") -> List[Dict[str, str]]:
     """Run zero-hallucination deterministic health checks on a normalized snapshot."""
+    if snapshot.get('stats_stale') or snapshot.get('stats_missing'):
+        return []
     is_en = lang == "en"
     checks: List[Dict[str, str]] = []
     stats = snapshot.get("stats") or {}
@@ -1787,9 +1795,10 @@ def format_diagnosis_prompt(
     slot_labels = SLOT_LABELS_EN if is_en else SLOT_LABELS_ZH
 
     lines: List[str] = []
-    if snapshot.get('stats_stale'):
-        lines.append(f"{char.get('name')} · Lv.{char.get('level')} · {char.get('ascendancy')}")
-        lines.append('Edited build: no current stats.' if is_en else '构筑已修改，暂无有效面板。')
+    if snapshot.get('stats_stale') or snapshot.get('stats_missing') or 'stats' in (snapshot.get('unavailable_fields') or []):
+        lines.append(f"{char.get('name') or '—'} · Lv.{char.get('level') or '?'} · {char.get('ascendancy') or '—'}")
+        lines.append('Character stats are unavailable; do not infer missing values.'
+                     if is_en else '暂无角色面板，不要推断缺失数值。')
     elif is_en:
         lines.append(f"Please diagnose this PoE2 build strictly from the imported data below. Goal: {goal or 'Comprehensive build diagnosis'}.")
         lines.append("")
@@ -1943,7 +1952,8 @@ def format_full_build_for_llm(
             meta_parts.append(f"Account: {char['account']}")
         if char.get("league"):
             meta_parts.append(f"League: {char['league']}")
-        meta_parts.append(f"Active Weapon Set: Set {snapshot.get('active_weapon_set') or 1}")
+        if 'active_weapon_set' not in (snapshot.get('unavailable_fields') or []):
+            meta_parts.append(f"Active Weapon Set: Set {snapshot.get('active_weapon_set') or 1}")
         lines.append("- Profile: " + " | ".join(meta_parts))
     else:
         if note:
@@ -1955,13 +1965,15 @@ def format_full_build_for_llm(
             meta_parts.append(f"账号: {char['account']}")
         if char.get("league"):
             meta_parts.append(f"赛季: {char['league']}")
-        meta_parts.append(f"当前激活武器套: Set {snapshot.get('active_weapon_set') or 1}")
+        if 'active_weapon_set' not in (snapshot.get('unavailable_fields') or []):
+            meta_parts.append(f"当前激活武器套: Set {snapshot.get('active_weapon_set') or 1}")
         lines.append("- 基本信息: " + " | ".join(meta_parts))
 
     # 1. Complete Stats Panel
     pool_total = _safe_int(st.get("life")) + _safe_int(st.get("energy_shield"))
-    if snapshot.get('stats_stale'):
-        lines.append('Edited build: stats unavailable until recalculated.' if is_en else '构筑已修改，未重算，面板属性未知。')
+    if snapshot.get('stats_stale') or snapshot.get('stats_missing') or 'stats' in (snapshot.get('unavailable_fields') or []):
+        lines.append('Character stats are unavailable; do not infer missing values.'
+                     if is_en else '暂无角色面板，不要推断缺失数值。')
     elif is_en:
         lines.append(
             f"- Pool & Resources: Life {st.get('life', 0)} / ES {st.get('energy_shield', 0)} (Life+ES={pool_total}) / "
@@ -2300,7 +2312,10 @@ def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
         "updated_at": rec.get("updated_at") or 0,
         "source": s.get("source") or "",
         "stats_stale": bool(s.get("stats_stale")),
+        "stats_missing": bool(s.get("stats_missing")),
         "source_label": s.get("source_label") or "",
+        "unavailable_fields": s.get("unavailable_fields") or [],
+        "import_summary": s.get("import_summary") or {},
         "name": c.get("name") or "未命名角色",
         "level": c.get("level") or 0,
         "ascendancy": c.get("ascendancy") or "",

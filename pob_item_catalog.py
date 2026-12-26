@@ -296,6 +296,22 @@ def _fits(slot: str, item: dict) -> bool:
     return item["category"] in _SLOT_TYPES[slot]
 
 
+@lru_cache(maxsize=1)
+def _bases_by_name():
+    return {item['baseEn'].casefold(): item for item in _catalog()['items']
+            if not item['unique'] and item['baseEn']}
+
+
+def spare_fits(slot, item):
+    """Match a saved item's actual base; don't offer it in an unrelated slot."""
+    base = _bases_by_name().get((item.get('base_type') or '').casefold())
+    try:
+        key = _slot_key(slot)
+    except ValueError:
+        return False
+    return bool(base and _fits(key, base))
+
+
 def _page_args(query: object, rarity: object, offset: object, lang: object):
     if not isinstance(query, str):
         raise ValueError("搜索条件无效。")
