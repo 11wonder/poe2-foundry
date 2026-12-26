@@ -15,8 +15,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import urllib.request
-import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -217,15 +215,9 @@ def create_desktop_shortcut(
 
 def launch_app(port: int = 8765) -> int:
     """智能启动：若本地服务已在运行则直接打开浏览器，否则启动 web_ui.py。"""
-    url = f"http://127.0.0.1:{port}"
-    try:
-        with urllib.request.urlopen(f"{url}/api/config", timeout=1.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if isinstance(data, dict) and "version" in data:
-                webbrowser.open(url)
-                return 0
-    except Exception:
-        pass
+    # All launchers use the same installation lock and verified instance endpoint.
+    if port != 8765:
+        os.environ["PORT"] = str(port)
     os.execv(sys.executable, [sys.executable, "-u", str(WEB_UI)])
     return 0
 

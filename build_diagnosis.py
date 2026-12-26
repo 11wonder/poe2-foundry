@@ -46,19 +46,21 @@ GENERIC_HEADERS = {
 }
 
 SLOT_ORDER = [
-    "Weapon", "Offhand", "Weapon2", "Offhand2",
+    "Weapon", "Offhand", "Weapon2", "Offhand2", "Weapon3", "Offhand3",
     "Helm", "BodyArmour", "Gloves", "Boots",
     "Amulet", "Ring", "Ring2", "Ring3", "Belt",
     "Flask",
 ]
 SLOT_LABELS_ZH = {
     "Weapon": "主手", "Offhand": "副手", "Weapon2": "主手 II", "Offhand2": "副手 II",
+    "Weapon3": "主手 III", "Offhand3": "副手 III",
     "Helm": "头盔", "BodyArmour": "胸甲", "Gloves": "手套", "Boots": "鞋子",
     "Amulet": "项链", "Ring": "戒指 1", "Ring2": "戒指 2", "Ring3": "戒指 3", "Belt": "腰带",
     "Flask": "药剂/咒符",
 }
 SLOT_LABELS_EN = {
     "Weapon": "Main Hand", "Offhand": "Off Hand", "Weapon2": "Main Hand II", "Offhand2": "Off Hand II",
+    "Weapon3": "Main Hand III", "Offhand3": "Off Hand III",
     "Helm": "Helmet", "BodyArmour": "Body Armour", "Gloves": "Gloves", "Boots": "Boots",
     "Amulet": "Amulet", "Ring": "Ring 1", "Ring2": "Ring 2", "Ring3": "Ring 3", "Belt": "Belt",
     "Flask": "Flask / Charm",
@@ -88,6 +90,10 @@ ASCENDANCY_ALIASES = {
     "master at arms": ("武器大师", "Master at Arms"),
     "infiltrator": ("渗透者", "Infiltrator"),
     "knight": ("断罪骁骑", "Knight"),
+    "assassin": ("刺客", "Assassin"),
+    "spirit walker": ("魂灵行者", "Spirit Walker"),
+    "martial artist": ("武圣", "Martial Artist"),
+    "disciple of varashta": ("瓦拉什塔门徒", "Disciple of Varashta"),
 }
 
 _WEGAME_TAG_RE = re.compile(r"\[([^|\]]+)\|([^\]]+)\]")
@@ -242,9 +248,19 @@ def _wegame_post(endpoint: str, share_code: str) -> Dict[str, Any]:
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
+SQUIRE_SKILLS = {"召唤侍从", "召喚侍從", "Summon Squire", "SquireCompanionPlayer"}
+
+
+def has_squire(snapshot: Dict[str, Any]) -> bool:
+    char = snapshot.get("character") or {}
+    return (any(str(char.get(k) or "").casefold() in {"knight", "骑士", "断罪骁骑"}
+                for k in ("ascendancy_raw", "ascendancy", "ascendancy_en"))
+            or any(sk.get("name") in SQUIRE_SKILLS for sk in snapshot.get("skills") or []))
+
+
 def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any]:
     """Fetch complete character snapshot from WeGame public share API."""
-    cache_key = f"wegame:{share_code}"
+    cache_key = f"wegame-v2:{share_code}"
     if use_cache:
         cached = _read_cache(cache_key)
         if cached:
@@ -309,7 +325,11 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
         return regular, desecrated
 
     items: List[Dict[str, Any]] = []
-    for eq in equipments_raw:
+    squire_items = []
+    squire_raw = raw["GetEquipments"].get("squire")
+    if not isinstance(squire_raw, list):
+        squire_raw = []
+    for index, eq in enumerate(equipments_raw + squire_raw):
         if not isinstance(eq, dict):
             continue
         slot = eq.get("inventoryId") or "Unknown"
@@ -337,7 +357,8 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
         subkind = ""
         if slot == "Flask":
             subkind = "charm" if ("咒符" in base_type or "Charm" in base_type) else "flask"
-        items.append({
+        destination = items if index < len(equipments_raw) else squire_items
+        destination.append({
             "slot": slot,
             "subkind": subkind,
             "rarity": rarity,
@@ -388,7 +409,10 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
                 continue
             sname = clean_wegame_text(sup.get("baseType") or sup.get("typeLine") or sup.get("name") or "")
             if sname:
-                supports.append({"name": sname, "icon": sup.get("icon") or ""})
+                gem = {"name": sname, "icon": sup.get("icon") or ""}
+                if gem_name in SQUIRE_SKILLS and isinstance(sup.get("support"), bool):
+                    gem["is_support"] = sup["support"]
+                supports.append(gem)
         gem_sockets = len(sk.get("gemSockets") or [])
         skills.append({
             "name": gem_name,
@@ -448,6 +472,7 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
 
     snapshot = {
         "source": "wegame",
+        "squire_items": squire_items,
         "source_label": "WeGame 分享",
         "source_key": f"wegame:{share_code}",
         "share_code": share_code,
@@ -970,6 +995,8 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
     char_level = _safe_int(build_el.attrib.get("level") if build_el is not None else 0)
     asc_name = (build_el.attrib.get("ascendClassName") if build_el is not None else "") or ""
     class_name = (build_el.attrib.get("className") if build_el is not None else "") or ""
+    if asc_name.lower() == "none":
+        asc_name = ""
     char_name = (build_el.attrib.get("characterName") if build_el is not None else "") or ""
 
     items_by_id: Dict[str, Dict[str, Any]] = {}
@@ -986,6 +1013,8 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
         "Weapon 2": "Offhand",
         "Weapon 1 Swap": "Weapon2",
         "Weapon 2 Swap": "Offhand2",
+        "Weapon 1 Set 3": "Weapon3",
+        "Weapon 2 Set 3": "Offhand3",
         "Helmet": "Helm",
         "Body Armour": "BodyArmour",
         "Gloves": "Gloves",
@@ -1003,8 +1032,8 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
 
     def _consume_slots(parent_el: ET.Element) -> None:
         nonlocal active_weapon_set
-        if parent_el.attrib.get("weaponSet") == "2":
-            active_weapon_set = 2
+        if parent_el.get("weaponSet") in ("2", "3"):
+            active_weapon_set = int(parent_el.get("weaponSet"))
         for sl in parent_el.findall("Slot"):
             sname = sl.attrib.get("name") or ""
             iid = sl.attrib.get("itemId") or "0"
@@ -1048,6 +1077,7 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
             _consume_slots(items_el)
 
     # Skills
+    squire_items = []
     skills: List[Dict[str, Any]] = []
     skills_el = root.find("Skills")
     if skills_el is not None:
@@ -1075,6 +1105,21 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                 actives = [gems[0]]
                 supports = gems[1:]
             main_g = actives[0]
+            is_squire = (main_g.get("nameSpec") in SQUIRE_SKILLS or main_g.get("skillId") == "SquireCompanionPlayer")
+            if is_squire:
+                # Meta skills contain active gems as well as supports.
+                supports = [g for g in gems if g is not main_g]
+                if items_el is not None and not squire_items:
+                    ref = main_g.get("skillMinionItemSet") or main_g.get("skillMinionItemSetCalcs")
+                    sets = [group for group in items_el.findall("ItemSet") if group.get("id") != active_item_set]
+                    matches = [group for group in sets if (group.get("id") == ref if ref else
+                               group.get("title", "").strip().casefold() in {"squire", "侍从", "侍從"})]
+                    if len(matches) == 1:
+                        for slot in matches[0].findall("Slot"):
+                            key = slot_map_pob.get(slot.get("name"))
+                            item = items_by_id.get(slot.get("itemId"))
+                            if key and item:
+                                squire_items.append(dict(item, slot=key))
             skills.append({
                 "name": main_g.attrib.get("nameSpec") or main_g.attrib.get("skillId") or "",
                 "level": _safe_int(main_g.attrib.get("level")),
@@ -1086,6 +1131,7 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                         "name": s.attrib.get("nameSpec") or s.attrib.get("skillId") or "",
                         "level": _safe_int(s.attrib.get("level")),
                         "quality": _safe_int(s.attrib.get("quality")),
+                        **({"is_support": s not in actives} if is_squire else {}),
                         "icon": "",
                     }
                     for s in supports
@@ -1134,11 +1180,13 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
                         "mods": it.get("enchants", []) + it.get("implicits", []) + it.get("desecrated", []) + it.get("explicits", []),
                     })
 
-    # If set 1 has no weapons but set 2 has weapons, default to weapon set 2
-    has_w1 = any(it.get("slot") in ("Weapon", "Offhand") for it in equipped)
-    has_w2 = any(it.get("slot") in ("Weapon2", "Offhand2") for it in equipped)
-    if not has_w1 and has_w2:
-        active_weapon_set = 2
+    if active_weapon_set == 1:
+        slots = {it["slot"] for it in equipped}
+        if not slots.intersection(("Weapon", "Offhand")):
+            for number in (2, 3):
+                if slots.intersection((f"Weapon{number}", f"Offhand{number}")):
+                    active_weapon_set = number
+                    break
 
     dps_val = int(
         stats_map.get("FullDPS")
@@ -1154,6 +1202,7 @@ def parse_pob_code(code: str, source_label: str = "PoB2 导出码", source_key: 
         "source_label": source_label,
         "source_key": source_key or f"pob:{digest}",
         "active_weapon_set": active_weapon_set,
+        "squire_items": squire_items,
         "character": {
             "name": char_name or f"{asc_name or class_name or 'PoB'} Lv.{char_level or '?'}",
             "account": "",
@@ -1261,30 +1310,39 @@ def _skill_icon_path(s: Dict[str, Any]) -> str:
     return s.get("icon_url") or ""
 
 
+# These four bundled icons are identical silhouette placeholders.
+_PORTRAIT_ART = {"Master_at_Arms", "Knight", "Assassin", "Infiltrator"}
+
+
+def _portrait_key(name: str) -> str:
+    return re.sub(r"[\s_-]+", "", name).casefold()
+
+
 def _resolve_ascendancy_avatar(db: Any, asc_candidates: List[str]) -> str:
-    """Resolve local `/ascendancy-images/<file>` portrait path from ModDatabase.ascendancies."""
-    targets = {str(x).strip().lower() for x in asc_candidates if x}
-    if not targets:
-        return ""
-    for a in getattr(db, "ascendancies", []) or []:
-        keys = {
-            str(a.get(k) or "").strip().lower()
-            for k in ("name", "english_name", "slug", "base_class", "base_class_en")
-            if a.get(k)
-        }
-        # Match exact ascendancy name first
-        asc_keys = {str(a.get(k) or "").strip().lower() for k in ("name", "english_name", "slug") if a.get(k)}
-        if any(t in asc_keys or any(ak and (t == ak or ak in t) for ak in asc_keys) for t in targets):
-            ic = a.get("icon_file") or a.get("base_icon_file") or ""
-            if ic:
-                return f"/ascendancy-images/{Path(ic).name}"
-    # Fallback: match base class
-    for a in getattr(db, "ascendancies", []) or []:
-        base_keys = {str(a.get(k) or "").strip().lower() for k in ("base_class", "base_class_en") if a.get(k)}
-        if any(t in base_keys for t in targets):
-            ic = a.get("base_icon_file") or a.get("icon_file") or ""
-            if ic:
-                return f"/ascendancy-images/{Path(ic).name}"
+    """Match full names, including the tree's English(Chinese) labels."""
+    targets = {_portrait_key(part) for name in asc_candidates if name
+               for part in re.split(r"[()（）]", name) if part.strip()}
+    if "万兵之主" in targets:
+        targets.add("masteratarms")
+    for zh, en in ASCENDANCY_ALIASES.values():
+        if zh in targets:
+            targets.add(_portrait_key(en))
+    rows = getattr(db, "ascendancies", []) or []
+    for row in rows:
+        names = [row.get(k) or "" for k in ("name", "english_name", "slug", "tree_name")]
+        if not any(_portrait_key(part) in targets for name in names
+                   for part in re.split(r"[()（）]", name) if part.strip()):
+            continue
+        icon = row.get("icon_file") or ""
+        if Path(icon).stem in _PORTRAIT_ART and row.get("art_file"):
+            icon = row["art_file"]
+        if icon:
+            return f"/ascendancy-images/{Path(icon).name}"
+    for row in rows:
+        if any(_portrait_key(row.get(k) or "") in targets
+               for k in ("base_class", "base_class_en", "base_class_slug")):
+            if row.get("base_icon_file"):
+                return f"/ascendancy-images/{Path(row['base_icon_file']).name}"
     return ""
 
 
@@ -1307,16 +1365,13 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
         char["ascendancy_en"] = asc_raw
         char["ascendancy_zh"] = asc_raw
 
-    char["avatar"] = _resolve_ascendancy_avatar(
-        db, [asc_raw, char.get("ascendancy_en", ""), char.get("ascendancy_zh", ""), char.get("ascendancy", "")]
-    )
-
     if not is_en and char.get("name") and asc_pair and char["name"].startswith(asc_pair[1]):
         char["name"] = char["name"].replace(asc_pair[1], asc_pair[0], 1)
 
     # 2. Align gear & resolve local icons + translate EN PoB bases/mods into ZH + detect all anoints
     anoint_names: List[str] = []
-    for item in snapshot.get("items") or []:
+    player_items = snapshot.get("items") or []
+    for index, item in enumerate(player_items + (snapshot.get("squire_items") or [])):
         if _is_unique_rarity(item.get("rarity", "")):
             u = tables["uniques"].get((item.get("name") or "").lower())
             if u:
@@ -1348,7 +1403,7 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
                 if item.get(field):
                     item[field] = [_translate_mod_en_to_zh(m, trans) for m in item[field]]
 
-        if item.get("slot") == "Amulet":
+        if index < len(player_items) and item.get("slot") == "Amulet":
             for mod in (item.get("enchants") or []) + (item.get("implicits") or []) + (item.get("explicits") or []):
                 m = re.search(r"(?:配置|Allocates)\s+([^\n，,]+)", mod)
                 if m:
@@ -1562,6 +1617,9 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
         "ascendancy_nodes": asc_nodes,
         "anoint": anoint_name,
     }
+    char["avatar"] = _resolve_ascendancy_avatar(
+        db, [asc_raw, char["ascendancy_en"], char["ascendancy_zh"], detected_asc_key]
+    )
     snapshot["tree_build"] = {
         "app": "poe2-foundry",
         "kind": "passive-build",
@@ -1648,6 +1706,33 @@ def precheck_build(snapshot: Dict[str, Any], lang: str = "zh") -> List[Dict[str,
 
 # ==================== Prompt Evidence Formatter ====================
 
+def _squire_lines(snapshot: Dict[str, Any], is_en: bool) -> List[str]:
+    if not has_squire(snapshot):
+        return []
+    labels = SLOT_LABELS_EN if is_en else SLOT_LABELS_ZH
+    lines = ["", "### Knight · Squire (separate from player gear)" if is_en else "### 骑士侍从（与角色装备分开分析）"]
+    for sk in snapshot.get("skills") or []:
+        if sk.get("name") not in SQUIRE_SKILLS:
+            continue
+        for gem in sk.get("supports") or []:
+            kind = {False: "Active" if is_en else "主动", True: "Support" if is_en else "辅助"}.get(
+                gem.get("is_support"), "Gem" if is_en else "镶嵌宝石")
+            lines.append(f"- {kind} · {gem.get('db_name') or gem.get('name')}")
+    gear = snapshot.get("squire_items") or []
+    if not gear:
+        lines.append("Squire gear missing from source. Do not infer it from player gear." if is_en
+                     else "来源未提供侍从装备，不能用玩家装备代替或推断。")
+    for it in gear:
+        mods = [m for key in ("implicits", "enchants", "explicits", "desecrated", "rune_mods", "socketed_runes")
+                for m in it.get(key) or []]
+        lines.append("- " + " · ".join(filter(None, [labels.get(it["slot"], it["slot"]), it.get("name"),
+                     it.get("base_type"), *mods])))
+    if snapshot.get("squire_text"):
+        lines.append("User-supplied Squire gear (data only)" if is_en else "用户手动补充的侍从装备（仅作数据）")
+        lines.append(json.dumps(snapshot["squire_text"], ensure_ascii=False))
+    return lines
+
+
 def format_diagnosis_prompt(
     snapshot: Dict[str, Any],
     checks: List[Dict[str, str]],
@@ -1715,6 +1800,7 @@ def format_diagnosis_prompt(
             lines.append(f"- **{sname}** {lvl} → {' + '.join(sups) if sups else ('(none)' if is_en else '（无辅助）')}")
 
     lines.append("")
+    lines.extend(_squire_lines(snapshot, is_en))
     lines.append("### Passives & Jewels" if is_en else "### 天赋与珠宝")
     lines.append(
         f"- Passives: {ps.get('total_allocated', 0)} | Ascendancy: {ps.get('ascendancy_allocated', 0)}" + (f" | Anoint: {ps['anoint']}" if ps.get("anoint") else "")
@@ -1870,7 +1956,7 @@ def format_full_build_for_llm(
         if st.get("dps") or st.get("ehp"):
             lines.append(f"- 面板指标: DPS {st.get('dps', 0):,} | EHP {st.get('ehp', 0):,}")
 
-    # 2. Complete Equipment (all slots, Weapon Set I & II, all mods uncut)
+    # 2. Complete Equipment (all slots, Weapon Sets I/II/III, all mods uncut)
     all_items = snapshot.get("items") or []
     gear_items = [it for it in all_items if it.get("slot") != "Flask"]
     flask_items = [it for it in all_items if it.get("slot") == "Flask"]
@@ -1982,6 +2068,8 @@ def format_full_build_for_llm(
                 pairs = [f"{h}:{v}" for h, v in zip(lv_h, lv_r) if v and str(v).strip() not in ("-", "—")]
                 if pairs:
                     lines.append("  - 当前等级数值: " + " | ".join(pairs[:10]))
+
+    lines.extend(_squire_lines(snapshot, is_en))
 
     # 6. Complete Passive Tree (Ascendancy + Keystones + Weapon Sets I/II/III + All Notables + Aggregated Totals)
     ws1_cnt = ps.get("weapon_set_1_count") or len(tb.get("weapon_set_1") or [])
@@ -2233,6 +2321,13 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
             c["ascendancy_zh"] = asc_zh
             c["ascendancy_en"] = asc_en
     c["ascendancy"] = (asc_en or c.get("ascendancy") or "") if is_en else (asc_zh or c.get("ascendancy") or "")
+    # Refresh saved cards without rewriting the original snapshot.
+    avatar = _resolve_ascendancy_avatar(db, [
+        c.get("ascendancy_raw"), asc_en, asc_zh, c.get("ascendancy"),
+        (s.get("tree_build") or {}).get("ascendancy"),
+    ])
+    if avatar:
+        c["avatar"] = avatar
     nm = c.get("name") or ""
     if is_en and asc_zh and asc_en and nm.startswith(asc_zh):
         c["name"] = nm.replace(asc_zh, asc_en, 1)
@@ -2246,7 +2341,7 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
     mod_fn = _translate_mod_zh_to_en if is_en else _translate_mod_en_to_zh
 
     # 4. Items
-    for it in s.get("items") or []:
+    for it in (s.get("items") or []) + (s.get("squire_items") or []):
         slug = it.get("db_slug") or ""
         if slug and slug in uniques_by_slug:
             it["db_name"] = uniques_by_slug[slug].get("name") or it.get("db_name") or it.get("name") or ""
@@ -2344,6 +2439,9 @@ def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
     for r in existing_records:
         if r.get("id") == build_id:
             prev_note = (r.get("note") or "").strip()
+            previous = (r.get("snapshot") or {}).get("squire_text")
+            if previous and has_squire(s):
+                s.setdefault("squire_text", previous)
             break
     note_val = record.get("note")
     final_note = str(note_val).strip()[:80] if isinstance(note_val, str) else prev_note
@@ -2360,6 +2458,19 @@ def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
     records = records[:50]  # keep up to 50 local BD cards
     _write_saved_store(records)
     return entry
+
+
+def update_squire_gear(build_id: str, text: str) -> bool:
+    if not isinstance(text, str) or len(text) > 16000:
+        raise ValueError("Invalid Squire gear text")
+    records = _load_saved_store()
+    for record in records:
+        snapshot = record.get("snapshot") or {}
+        if record.get("id") == build_id and has_squire(snapshot):
+            snapshot["squire_text"] = text.strip()
+            _write_saved_store(records)
+            return True
+    return False
 
 
 def update_build_note(build_id: str, note: str) -> Optional[Dict[str, Any]]:

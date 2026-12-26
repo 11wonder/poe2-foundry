@@ -7,7 +7,12 @@ P2F (PoE2 Foundry) 零依赖内置自动更新模块（Python 3.9+ 标准库）
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
+import sys
+import time
+import p2f_runtime as runtime
 import os
 import re
 import shutil
@@ -18,7 +23,6 @@ import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Callable
 
 ROOT = Path(__file__).resolve().parent
 VERSION_FILE = ROOT / "VERSION"
@@ -59,8 +63,10 @@ def get_local_version() -> str:
 
 
 def parse_version(v: str) -> tuple[int, ...]:
-    nums = [int(x) for x in re.findall(r"\d+", (v or "").strip())]
-    return tuple(nums) if nums else (0,)
+    match = re.fullmatch(r"[vV]?(\d+)\.(\d+)\.(\d+)", (v or "").strip())
+    if not match:
+        raise ValueError("版本格式无效，仅支持正式版 x.y.z")
+    return tuple(map(int, match.groups()))
 
 
 def _build_api_headers() -> dict[str, str]:
@@ -82,6 +88,7 @@ def _build_update_payload(
     release_url: str = "",
     published_at: str = "",
     source: str = "github_api",
+    digest: str = "",
 ) -> dict:
     clean_tag = (tag or "").strip()
     latest = clean_tag.lstrip("vV") or current
@@ -100,6 +107,8 @@ def _build_update_payload(
         "asset_size": asset_size,
         "published_at": published_at,
         "source": source,
+        "digest": digest,
+        "verified_asset": bool(re.fullmatch(r"sha256:[0-9a-f]{64}", digest)),
     }
 
 
@@ -109,22 +118,14 @@ def _fetch_from_github_api(current: str, timeout: int) -> dict:
         data = json.loads(resp.read().decode("utf-8"))
 
     tag = (data.get("tag_name") or "").strip()
-    latest = tag.lstrip("vV") or current
 
-    # 优先选择挂载的 all-in-one.zip 附件，其次回退 GitHub 自动生成的 zipball
-    download_url = ""
-    asset_name = ""
-    asset_size = 0
-    for asset in (data.get("assets") or []):
-        aname = (asset.get("name") or "").strip()
-        if aname.lower().endswith(".zip"):
-            download_url = asset.get("browser_download_url") or ""
-            asset_name = aname
-            asset_size = int(asset.get("size") or 0)
-            break
-    if not download_url:
-        download_url = data.get("zipball_url") or ""
-        asset_name = f"poe2-foundry-{tag or latest}.zip"
+    parse_version(tag)
+    asset_name = f"PoE2-Foundry-{tag}-all-in-one.zip"
+    asset = next((a for a in data.get("assets", []) if a.get("name") == asset_name), {})
+    if not asset:
+        raise RuntimeError("正式版整合包尚未上传")
+    download_url = asset["browser_download_url"]
+    asset_size = int(asset.get("size") or 0)
 
     return _build_update_payload(
         current=current,
@@ -137,6 +138,7 @@ def _fetch_from_github_api(current: str, timeout: int) -> dict:
         release_url=data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases",
         published_at=data.get("published_at") or "",
         source="github_api",
+        digest=asset.get("digest") or "",
     )
 
 
@@ -152,25 +154,18 @@ def _fetch_from_web_redirect(current: str, timeout: int) -> dict:
         raise RuntimeError(f"无法从重定向地址解析版本标签：{final_url}")
     tag = urllib.parse.unquote(m.group(1)).strip()
 
-    download_url = ""
-    asset_name = ""
-    # 尝试从 expanded_assets 页面找到官方挂载的 .zip 整合包
-    try:
-        assets_url = f"https://github.com/{GITHUB_REPO}/releases/expanded_assets/{urllib.parse.quote(tag)}"
-        areq = urllib.request.Request(assets_url, headers=web_headers)
-        with urllib.request.urlopen(areq, timeout=timeout) as aresp:
-            html = aresp.read().decode("utf-8", errors="ignore")
-        am = re.search(r'href="(/' + re.escape(GITHUB_REPO) + r'/releases/download/[^"]+\.zip)"', html, re.IGNORECASE)
-        if am:
-            rel_href = am.group(1)
-            download_url = f"https://github.com{rel_href}"
-            asset_name = urllib.parse.unquote(rel_href.rsplit("/", 1)[-1])
-    except Exception:
-        pass
-
-    if not download_url:
-        download_url = f"https://github.com/{GITHUB_REPO}/archive/refs/tags/{urllib.parse.quote(tag)}.zip"
-        asset_name = f"poe2-foundry-{tag}.zip"
+    parse_version(tag)
+    asset_name = f"PoE2-Foundry-{tag}-all-in-one.zip"
+    href = f"/{GITHUB_REPO}/releases/download/{tag}/{asset_name}"
+    assets_url = f"https://github.com/{GITHUB_REPO}/releases/expanded_assets/{tag}"
+    with urllib.request.urlopen(urllib.request.Request(assets_url, headers=web_headers), timeout=timeout) as resp:
+        html = resp.read().decode("utf-8")
+    marker = f'href="{href}"'
+    if marker not in html:
+        raise RuntimeError("发布页面未找到对应整合包")
+    section = html.split(marker, 1)[1].split("</li>", 1)[0]
+    digest = re.search(r"sha256:[0-9a-f]{64}", section)
+    download_url = "https://github.com" + href
 
     return _build_update_payload(
         current=current,
@@ -180,6 +175,7 @@ def _fetch_from_web_redirect(current: str, timeout: int) -> dict:
         release_name=tag,
         release_url=f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}",
         source="github_web",
+        digest=digest.group() if digest else "",
     )
 
 
@@ -189,8 +185,7 @@ def _fetch_from_mirror_version(current: str, timeout: int) -> dict:
     req = urllib.request.Request(mirror_url, headers={"User-Agent": "PoE2-Foundry-Updater/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw_ver = resp.read().decode("utf-8", errors="ignore").strip()
-    if not raw_ver or not re.search(r"\d+\.\d+", raw_ver):
-        raise RuntimeError(f"镜像返回的 VERSION 内容无效：{raw_ver!r}")
+    parse_version(raw_ver)
     latest = raw_ver.lstrip("vV")
     tag = f"v{latest}"
     download_url = f"https://github.com/{GITHUB_REPO}/archive/refs/tags/{tag}.zip"
@@ -210,7 +205,15 @@ def check_for_update(timeout: int = 12) -> dict:
     current = get_local_version()
     api_err = ""
     try:
-        return _fetch_from_github_api(current, timeout)
+        info = _fetch_from_github_api(current, timeout)
+        if info["has_update"] and not info["verified_asset"]:
+            try:
+                web = _fetch_from_web_redirect(current, timeout)
+                if web["tag_name"] == info["tag_name"] and web["verified_asset"]:
+                    info.update(digest=web["digest"], verified_asset=True)
+            except Exception:
+                pass
+        return info
     except urllib.error.HTTPError as e:
         api_err = f"GitHub API HTTP {e.code}"
     except Exception as e:
@@ -219,8 +222,8 @@ def check_for_update(timeout: int = 12) -> dict:
     # API 失败（如共享代理触发 HTTP 403 限流）时，自动回退免限流的网页重定向渠道
     try:
         return _fetch_from_web_redirect(current, timeout)
-    except Exception:
-        pass
+    except Exception as exc:
+        api_err += f"；发布页：{exc}"
 
     # 若直连 github.com 也不可达，继续尝试国内镜像读取 VERSION
     try:
@@ -233,119 +236,168 @@ def check_for_update(timeout: int = 12) -> dict:
         }
 
 
-def _download_with_fallback(
-    url: str,
-    dest: Path,
-    on_status: Callable[[str], None] | None = None,
-) -> None:
-    """优先直连 GitHub 下载，失败时自动尝试国内加速镜像兜底。"""
-    candidates = [
-        ("直连 GitHub", url),
-        ("加速镜像", f"https://ghfast.top/{url}"),
-    ]
-    last_err: Exception | None = None
-    for label, target in candidates:
+MAX_ARCHIVE = 512 * 1024 * 1024
+MAX_EXPANDED = 2 * 1024 * 1024 * 1024
+
+
+def _download_with_fallback(info, dest, on_status):
+    tag = info["tag_name"]
+    url = f"https://github.com/{GITHUB_REPO}/releases/download/{tag}/PoE2-Foundry-{tag}-all-in-one.zip"
+    digest = info.get("digest", "")
+    if info["download_url"] != url or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise RuntimeError("无法核实官方整合包及 SHA-256，请稍后重试或从 GitHub Releases 下载。")
+    errors = []
+    for label, target in (("GitHub", url), ("加速镜像", MIRROR_PREFIX + url)):
         try:
-            if on_status:
-                on_status(f"正在通过 {label} 下载更新包…")
-            req = urllib.request.Request(target, headers={"User-Agent": "PoE2-Foundry-Updater/1.0"})
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                total = int(resp.headers.get("Content-Length") or 0)
-                downloaded = 0
-                with dest.open("wb") as f:
-                    while True:
-                        chunk = resp.read(128 * 1024)
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                        downloaded += len(chunk)
-                        if on_status and total > 0:
-                            pct = min(99, int(downloaded * 100 / total))
-                            on_status(f"正在下载更新包（{pct}% · {downloaded / 1048576:.1f}/{total / 1048576:.1f} MB）…")
-            if dest.stat().st_size > 10_000 and zipfile.is_zipfile(dest):
-                return
-            last_err = RuntimeError("下载的文件不是有效的 zip 压缩包")
-        except Exception as e:
-            last_err = e
-    raise RuntimeError(f"更新包下载失败：{last_err}")
+            on_status(f"正在通过 {label} 下载更新包…")
+            start = time.monotonic()
+            h = hashlib.sha256()
+            req = urllib.request.Request(target, headers={"User-Agent": HEADERS["User-Agent"]})
+            with urllib.request.urlopen(req, timeout=45) as resp, dest.open("wb") as out:
+                total = info.get("asset_size") or int(resp.headers.get("Content-Length") or 0)
+                if total > MAX_ARCHIVE:
+                    raise ValueError("压缩包超过大小限制")
+                while True:
+                    chunk = resp.read(256 * 1024)
+                    if not chunk:
+                        break
+                    if time.monotonic() - start > 360:
+                        raise TimeoutError("下载超时")
+                    if out.tell() + len(chunk) > (total or MAX_ARCHIVE):
+                        raise ValueError("压缩包长度异常")
+                    out.write(chunk)
+                    h.update(chunk)
+                    on_status(f"{label} 已下载 {out.tell()/1048576:.1f} MB" +
+                              (f" / {total/1048576:.1f} MB" if total else ""))
+                if total and out.tell() != total:
+                    raise ValueError("下载不完整")
+            if "sha256:" + h.hexdigest() != digest:
+                raise ValueError("SHA-256 校验失败")
+            return
+        except Exception as exc:
+            errors.append(f"{label}：{exc}")
+    raise RuntimeError("更新包下载失败，" + "；".join(errors))
 
 
-def apply_update(
-    download_url: str | None = None,
-    preserve_user_files: bool = True,
-    on_status: Callable[[str], None] | None = None,
-) -> dict:
-    """下载并安全原地覆盖更新当前项目文件。"""
-    if not download_url:
-        info = check_for_update()
-        if not info.get("ok"):
-            raise RuntimeError(info.get("error") or "检查更新失败")
-        download_url = info.get("download_url") or ""
-        if not download_url:
-            raise RuntimeError("未找到可下载的更新压缩包")
+def _stage(archive, dest, version):
+    with zipfile.ZipFile(archive) as z:
+        entries = z.infolist()
+        size = sum(e.file_size for e in entries)
+        if size > MAX_EXPANDED or len(entries) > 50000:
+            raise ValueError("更新包展开后过大")
+        if shutil.disk_usage(dest.parent).free < size + 32 * 1024**2:
+            raise OSError("磁盘空间不足，无法解压更新包")
+        seen = set()
+        for e in entries:
+            name = e.filename.rstrip("/")
+            parts = name.split("/")
+            if (any(not part or part.endswith((" ", ".")) or ":" in part or "\\" in part
+                    or re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part) for part in parts)
+                    or stat.S_ISLNK(e.external_attr >> 16) or name.casefold() in seen):
+                raise ValueError(f"更新包路径无效或重复：{name}")
+            seen.add(name.casefold())
+        z.extractall(dest)
+    roots = list(dest.iterdir())
+    src = roots[0] if len(roots) == 1 and roots[0].is_dir() else dest
+    required = ["web_ui.py", "web_ui.html", "updater.py", "p2f_runtime.py", "VERSION",
+                "agent_demo.py", "skill_links.py", "build_diagnosis.py", "shortcut.py"]
+    for prefix in ("output/", "output/en/"):
+        required.extend(prefix + path for path in ("poe2_mods.jsonl", "skills/poe2_skills.jsonl",
+                        "uniques/poe2_uniques.jsonl", "passive_tree/poe2_passive_graph.json"))
+    for name in required:
+        if not (src / name).is_file() or not (src / name).stat().st_size:
+            raise ValueError(f"更新包缺少 {name}")
+    if (src / "VERSION").read_text(encoding="utf-8").strip().lstrip("vV") != version:
+        raise ValueError("包内版本号与所选版本不一致")
+    # Use only the staged modules. Importing web_ui does not launch the HTTP server.
+    preflight = ("import sys; sys.path.insert(0, '.'); import web_ui, build_diagnosis; "
+                 "web_ui.get_db('en'); web_ui.get_db('zh')")
+    test = subprocess.run([sys.executable, "-I", "-B", "-c", preflight], cwd=src,
+                          capture_output=True, timeout=90)
+    if test.returncode:
+        raise RuntimeError("新版启动预检失败：" + test.stderr.decode("utf8", "replace")[-400:])
+    return src
 
-    with tempfile.TemporaryDirectory(prefix="p2f_update_") as tmp_str:
-        tmp_dir = Path(tmp_str)
-        zip_path = tmp_dir / "release.zip"
-        _download_with_fallback(download_url, zip_path, on_status=on_status)
 
-        if on_status:
-            on_status("正在校验压缩包完整性…")
-        extract_dir = tmp_dir / "extracted"
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            names = [n for n in zf.namelist() if n and not n.startswith("__MACOSX/")]
-            if not any(n.endswith("web_ui.py") for n in names):
-                raise RuntimeError("更新包校验失败：缺少核心文件 web_ui.py，已取消覆盖。")
-            zf.extractall(extract_dir)
+def _same(a, b):
+    if not b.is_file() or a.stat().st_size != b.stat().st_size:
+        return False
+    with a.open("rb") as left, b.open("rb") as right:
+        while True:
+            chunk = left.read(262144)
+            if chunk != right.read(262144):
+                return False
+            if not chunk:
+                return True
 
-        # 剥离顶层单一文件夹（如 PoE2-Foundry-v0.2.0/）
-        top_entries = [p for p in extract_dir.iterdir() if p.name != "__MACOSX"]
-        src_root = top_entries[0] if (len(top_entries) == 1 and top_entries[0].is_dir()) else extract_dir
-        if not (src_root / "web_ui.py").exists():
-            raise RuntimeError("解压目录结构异常，未找到 web_ui.py，已取消更新。")
 
-        if on_status:
-            on_status("正在安全写入新版本文件（保护你的本地配置）…")
-
-        updated_count = 0
-        preserved: list[str] = []
-
-        for src_file in src_root.rglob("*"):
-            if not src_file.is_file():
+def _install(src, job, port, version, on_status):
+    if runtime.JOURNAL.exists():
+        raise RuntimeError("上次更新待恢复，请重启工作台")
+    changes, preserved = [], []
+    protected = {name.casefold() for name in USER_PRESERVE_FILES}
+    for path in src.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(src).as_posix()
+        lower = rel.casefold()
+        if lower.startswith((".p2f/", ".env", "dist/")) or any(
+                ("/" + prefix) in ("/" + lower) for prefix in SKIP_PREFIXES):
+            continue
+        if lower in protected:
+            preserved.append(rel)
+            if lower not in ("output/custom_logic.md", "output/custom_logic.en.md"):
                 continue
-            rel = src_file.relative_to(src_root).as_posix()
-            if any(rel.startswith(pref) or f"/{pref}" in rel for pref in SKIP_PREFIXES):
-                continue
+            if (ROOT / rel).exists():
+                rel = rel[:-3] + ".latest.md"
+        dst = ROOT / rel
+        if dst.resolve() != dst or dst.is_symlink() or (dst.exists() and not dst.is_file()):
+            raise ValueError(f"目标路径异常：{rel}")
+        if not _same(path, dst):
+            changes.append((rel, path, dst.exists()))
+    changes.sort(key=lambda row: row[0] == "VERSION")
+    required = sum((ROOT / rel).stat().st_size for rel, _, exists in changes if exists)
+    if shutil.disk_usage(ROOT).free < required + 32 * 1024**2:
+        raise OSError("磁盘空间不足，无法备份旧版本")
+    on_status("正在备份旧版本…")
+    for rel, path, exists in changes:
+        if exists:
+            backup = runtime.BACKUP / rel
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, backup)
+        if rel == "start.command" and os.name != "nt":
+            path.chmod(0o755)
+    result = dict(ok=True, new_version=version, updated_files=len(changes), preserved_files=preserved)
+    runtime.write(runtime.JOURNAL, dict(job=job, port=port, result=result,
+                  files=[[rel, exists] for rel, _, exists in changes]))
+    try:
+        for index, (rel, path, _) in enumerate(changes, 1):
+            on_status(f"正在安装 {index}/{len(changes)} · {rel}")
+            dst = ROOT / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            runtime.replace(path, dst)
+    except Exception as exc:
+        runtime.rollback()
+        raise RuntimeError(f"写入 {rel} 失败，已恢复原版。{exc}") from exc
+    return result
 
-            dest_file = ROOT / rel
-            if preserve_user_files and rel in USER_PRESERVE_FILES and dest_file.exists():
-                preserved.append(rel)
-                # 如果是 custom_logic.md，把官方最新版另存一份供参考
-                if rel == "output/custom_logic.md":
-                    ref_path = ROOT / "output" / "custom_logic.latest.md"
-                    ref_path.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(src_file, ref_path)
-                continue
 
-            dest_file.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src_file, dest_file)
-            updated_count += 1
-
-        # 恢复 macOS 启动脚本可执行权限
-        start_cmd = ROOT / "start.command"
-        if start_cmd.exists() and os.name != "nt":
-            try:
-                start_cmd.chmod(start_cmd.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-            except Exception:
-                pass
-
-        new_ver = get_local_version()
-        if on_status:
-            on_status(f"更新完成（v{new_ver}，共更新 {updated_count} 个文件），正在重启服务…")
-
-        return {
-            "ok": True,
-            "new_version": new_ver,
-            "updated_files": updated_count,
-            "preserved_files": preserved,
-        }
+def apply_update(*, job, port, expected, on_status, before_install):
+    """Only install a fresh, verified release. The next boot commits the journal."""
+    on_status("正在核对官方发布版本…")
+    info = check_for_update()
+    if not info.get("ok"):
+        raise RuntimeError(info["error"])
+    if not info["has_update"] or info["latest_version"] != expected:
+        raise RuntimeError("版本信息已变化，请重新检查更新")
+    runtime.STATE.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="stage-", dir=runtime.STATE))
+    try:
+        archive = tmp / "release.zip"
+        _download_with_fallback(info, archive, on_status)
+        on_status("正在校验文件并试载中英文数据库…")
+        src = _stage(archive, tmp / "files", expected)
+        before_install()
+        return _install(src, job, port, expected, on_status)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

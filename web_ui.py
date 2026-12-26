@@ -22,6 +22,11 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import p2f_runtime as runtime
+
+if __name__ == "__main__":
+    sys.exit(runtime.launch())
+
 from agent_demo import (
     CUSTOM_LOGIC_EN_PATH,
     CUSTOM_LOGIC_PATH,
@@ -52,6 +57,8 @@ from updater import apply_update, check_for_update, get_local_version
 
 ROOT = Path(__file__).resolve().parent
 HTML_PATH = ROOT / "web_ui.html"
+START_VERSION = get_local_version()
+START_HTML = HTML_PATH.read_bytes()
 UNIQUE_IMG_DIR = ROOT / "output" / "uniques" / "images"
 SKILL_ICON_DIR = ROOT / "output" / "skills" / "icons"
 ASC_IMG_DIR = ROOT / "output" / "ascendancies" / "images"
@@ -93,18 +100,45 @@ UPDATE_LOCK = threading.Lock()
 UPDATE_STATE: dict = {"running": False, "status": "", "error": "", "done": False, "result": None}
 
 
-def _schedule_self_restart(delay: float = 1.2):
-    """更新完成后延迟热重启服务，保持当前端口不变且不重复弹新浏览器标签。"""
-    def _do_restart():
-        time.sleep(delay)
-        args = [sys.executable, "-u", str(ROOT / "web_ui.py"), "--no-browser"]
-        if os.name == "nt":
-            import subprocess
-            subprocess.Popen(args, cwd=str(ROOT))
-            os._exit(0)
-        else:
-            os.execv(sys.executable, args)
-    threading.Thread(target=_do_restart, daemon=True).start()
+# Pause new work during the short file swap and drain requests already executing.
+REQUESTS = threading.Condition()
+ACTIVE_REQUESTS = 0
+MAINTENANCE = False
+RESTART_JOB = ""
+UPDATE_WORKER = None
+
+
+def _begin_install():
+    global MAINTENANCE
+    with REQUESTS:
+        MAINTENANCE = True
+        if not REQUESTS.wait_for(lambda: ACTIVE_REQUESTS == 0, timeout=15):
+            raise RuntimeError("仍有请求在处理中，请等待对话或导入完成后再更新。")
+
+
+def _run_update(server, job, expected):
+    global MAINTENANCE, RESTART_JOB
+    def status(msg):
+        with UPDATE_LOCK:
+            UPDATE_STATE["status"] = msg
+    try:
+        runtime.write(runtime.RESULT, dict(UPDATE_STATE))
+        apply_update(job=job, port=server.server_port, expected=expected,
+                     on_status=status, before_install=_begin_install)
+        status("安装完成，正在原端口重启并验证新版…")
+        RESTART_JOB = job
+        server.shutdown()
+    except Exception as exc:
+        try:
+            runtime.rollback()
+        except Exception as recovery:
+            exc = RuntimeError(f"{exc}；恢复失败，请检查目录权限后重启。{recovery}")
+        with REQUESTS:
+            MAINTENANCE = runtime.JOURNAL.exists()
+        with UPDATE_LOCK:
+            UPDATE_STATE.update(running=False, error=str(exc), status="")
+            runtime.failure(job, exc)
+
 
 # 天赋规划器：节点图按语言懒加载缓存（5,000+ 节点，逐请求重建太浪费）
 PASSIVE_SKIP_TYPES = {"专精", "Mastery"}
@@ -772,6 +806,34 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(raw.decode("utf-8"))
 
     def do_GET(self):
+        if self.path == "/api/instance":
+            return self._send_json({"boot": runtime.BOOT_ID, "version": START_VERSION,
+                                    "port": self.server.server_port})
+        if self.path == "/api/update_status":
+            with UPDATE_LOCK:
+                state = dict(UPDATE_STATE)
+            return self._send_json(dict(state, boot=runtime.BOOT_ID, version=START_VERSION))
+        self._dispatch(self._get)
+
+    def do_POST(self):
+        self._dispatch(self._post)
+
+    def _dispatch(self, handler):
+        global ACTIVE_REQUESTS
+        with REQUESTS:
+            paused = MAINTENANCE
+            if not paused:
+                ACTIVE_REQUESTS += 1
+        if paused:
+            return self._send_json({"error": "正在安装更新，请稍候。"}, 503)
+        try:
+            return handler()
+        finally:
+            with REQUESTS:
+                ACTIVE_REQUESTS -= 1
+                REQUESTS.notify_all()
+
+    def _get(self):
         path_only, _, query_str = self.path.partition("?")
         query = urllib.parse.parse_qs(query_str)
         req_lang = (query.get("lang", [""])[0] or "").strip() or None
@@ -779,11 +841,14 @@ class Handler(BaseHTTPRequestHandler):
         lang = db.lang
 
         if path_only in ("/", "/index.html"):
-            self._send_body(HTML_PATH.read_bytes(), "text/html; charset=utf-8")
+            self._send_body(START_HTML, "text/html; charset=utf-8")
         elif path_only == "/api/config":
             env_key = os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             self._send_json({
-                "version": get_local_version(),
+                "version": START_VERSION,
+                "disk_version": get_local_version(),
+                "boot": runtime.BOOT_ID,
+                "port": self.server.server_port,
                 "lang": lang,
                 "available_langs": available_langs(),
                 "default_base_url": os.environ.get("BASE_URL") or os.environ.get("OPENAI_BASE_URL", "https://api.deepseek.com/v1"),
@@ -872,10 +937,10 @@ class Handler(BaseHTTPRequestHandler):
                 "defaults": DEFAULT_RUNTIME_SETTINGS,
             })
         elif self.path == "/api/update_check":
-            self._send_json(check_for_update())
-        elif self.path == "/api/update_status":
-            with UPDATE_LOCK:
-                self._send_json(dict(UPDATE_STATE))
+            if START_VERSION != get_local_version():
+                self._send_json({"ok": False, "error": "当前运行版本与磁盘不一致，请先重启 P2F。"})
+            else:
+                self._send_json(dict(check_for_update(), boot=runtime.BOOT_ID))
         elif self.path.startswith("/api/chat_progress/"):
             req_id = urllib.parse.unquote(self.path[len("/api/chat_progress/"):]).strip("/")
             with PROGRESS_LOCK:
@@ -1127,7 +1192,38 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_error(404)
 
-    def do_POST(self):
+    def _post(self):
+        global UPDATE_WORKER
+        if self.path == "/api/update_apply":
+            host = self.headers.get("Host")
+            allowed = {f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")}
+            if (self.client_address[0] != "127.0.0.1" or host not in allowed
+                    or self.headers.get("Origin") != f"http://{host}"
+                    or self.headers.get_content_type() != "application/json"):
+                return self._send_json({"ok": False, "error": "请在本机 P2F 页面更新。"}, 403)
+            try:
+                if not 0 < int(self.headers.get("Content-Length", "0")) <= 1024:
+                    raise ValueError()
+                body = self._read_json()
+                if (not isinstance(body, dict) or set(body) != {"boot", "version"}
+                        or not isinstance(body["version"], str) or body["boot"] != runtime.BOOT_ID
+                        or START_VERSION != get_local_version()):
+                    raise ValueError()
+            except (ValueError, TypeError):
+                return self._send_json({"ok": False, "error": "页面或版本信息已变化，请刷新后重试。"}, 409)
+            with UPDATE_LOCK:
+                if UPDATE_STATE["running"]:
+                    return self._send_json({"ok": False, "error": "正在更新中，请稍候…"}, 409)
+                job = os.urandom(16).hex()
+                UPDATE_STATE.update(job=job, running=True, status="准备更新…", error="", done=False, result=None)
+                try:
+                    UPDATE_WORKER = threading.Thread(target=_run_update, args=(self.server, job, body["version"]))
+                    UPDATE_WORKER.start()
+                except RuntimeError as exc:
+                    UPDATE_STATE.update(running=False, error=str(exc))
+                    return self._send_json({"ok": False, "error": str(exc)}, 500)
+            return self._send_json({"ok": True, "started": True, "job": job}, 202)
+
         if self.path.partition('?')[0] == '/api/vision/parse':
             origin = self.headers.get('Origin')
             allowed = {f'http://{host}:{self.server.server_port}' for host in ('127.0.0.1','localhost')}
@@ -1184,6 +1280,23 @@ class Handler(BaseHTTPRequestHandler):
             bid = (body.get("id") or "").strip()
             ok = delete_saved_build(bid) if bid else False
             self._send_json({"ok": ok, "id": bid})
+            return
+
+        if path_only == "/api/builds/squire":
+            from build_diagnosis import update_squire_gear
+            origin = self.headers.get("Origin")
+            if self.headers.get_content_type() != "application/json" or (origin and origin not in {
+                f"http://{host}:{self.server.server_port}" for host in ("127.0.0.1", "localhost")
+            }):
+                self._send_json({"error": "Local requests only"}, 403)
+                return
+            try:
+                if update_squire_gear(body.get("id"), body.get("text")):
+                    self._send_json({"ok": True})
+                else:
+                    self._send_json({"error": "Knight card not found"}, 404)
+            except (ValueError, OSError) as exc:
+                self._send_json({"error": str(exc)}, 400)
             return
 
         if path_only == "/api/builds/note":
@@ -1474,37 +1587,6 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, 500)
 
-        elif self.path == "/api/update_apply":
-            with UPDATE_LOCK:
-                if UPDATE_STATE["running"]:
-                    self._send_json({"ok": False, "error": "正在更新中，请稍候…"}, 409)
-                    return
-                UPDATE_STATE.update({"running": True, "status": "准备下载更新包…", "error": "", "done": False, "result": None})
-
-            dl_url = (body.get("download_url") or "").strip() or None
-            preserve = body.get("preserve_user_files", True) is not False
-
-            def _worker():
-                def _on_status(msg: str):
-                    with UPDATE_LOCK:
-                        UPDATE_STATE["status"] = msg
-                try:
-                    res = apply_update(download_url=dl_url, preserve_user_files=preserve, on_status=_on_status)
-                    with UPDATE_LOCK:
-                        UPDATE_STATE.update({
-                            "running": False,
-                            "done": True,
-                            "result": res,
-                            "status": f"已更新至 v{res['new_version']}（更新 {res['updated_files']} 个文件），正在重启服务…",
-                        })
-                    _schedule_self_restart(1.4)
-                except Exception as e:
-                    with UPDATE_LOCK:
-                        UPDATE_STATE.update({"running": False, "done": False, "error": str(e), "status": ""})
-
-            threading.Thread(target=_worker, daemon=True).start()
-            self._send_json({"ok": True, "started": True})
-
         elif self.path == "/api/unique_tags":
             try:
                 slug = (body.get("slug") or "").strip()
@@ -1596,13 +1678,45 @@ def main() -> int:
     import sys
     import webbrowser
 
-    preferred_port = int(os.environ.get("PORT", "8765"))
-    try:
+    pending = runtime.read(runtime.JOURNAL)
+    last_port = runtime.read(runtime.INSTANCE).get("port", 8765)
+    preferred_port = pending["port"] if pending else int(os.environ.get("PORT") or last_port)
+    if pending:
+        if pending["result"]["new_version"] != START_VERSION:
+            raise RuntimeError("运行版本与更新目标不符")
+        get_db("en")
+        deadline = time.monotonic() + 12
+        while True:
+            try:
+                server, port = create_http_server(preferred_port, max_attempts=1)
+                break
+            except RuntimeError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(.25)
+    else:
         server, port = create_http_server(preferred_port)
-    except RuntimeError as e:
-        print(f"[错误] {e}")
-        print("提示：可换一个端口启动，例如 PORT=9000 python web_ui.py")
-        return 1
+    runtime.write(runtime.INSTANCE, {"boot": runtime.BOOT_ID, "port": port, "pid": os.getpid()})
+    UPDATE_STATE.update(runtime.read(runtime.RESULT))
+    if pending:
+        # Verify through the actual bound socket before committing the transaction.
+        global MAINTENANCE
+        MAINTENANCE = True
+        server.timeout = .2
+        observed = {}
+        def ping():
+            observed.update(runtime.probe(port))
+        check = threading.Thread(target=ping)
+        check.start()
+        while check.is_alive():
+            server.handle_request()
+        if observed.get("boot") != runtime.BOOT_ID or observed.get("version") != START_VERSION:
+            server.server_close()
+            raise RuntimeError("新版服务未通过本机连接检查")
+        UPDATE_STATE.update(job=pending["job"], running=False, done=True, error="",
+                            status=f"已更新至 v{START_VERSION}", result=pending["result"])
+        runtime.commit(UPDATE_STATE)
+        MAINTENANCE = False
 
     url = f"http://127.0.0.1:{port}"
     if port != preferred_port:
@@ -1626,8 +1740,13 @@ def main() -> int:
         print("\n已停止服务。")
     finally:
         server.server_close()
+    if UPDATE_WORKER and UPDATE_WORKER.is_alive():
+        UPDATE_WORKER.join()
+    if RESTART_JOB:
+        try:
+            runtime.restart(RESTART_JOB, port)
+        except OSError as exc:
+            runtime.rollback()
+            runtime.failure(RESTART_JOB, f"无法重启，已恢复旧版，请手动启动。{exc}")
+            raise
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

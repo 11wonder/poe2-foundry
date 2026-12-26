@@ -1949,7 +1949,7 @@
             </div>
           </div>
           <label style="display:flex;align-items:flex-start;gap:7px;margin:0;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.5">
-            <input id="upd-preserve" type="checkbox" checked style="width:auto;margin-top:2px;flex-shrink:0" />
+            <input id="upd-preserve" type="checkbox" checked disabled style="width:auto;margin-top:2px;flex-shrink:0" />
             <span data-i18n="preserveFilesLabel">更新时保护我的个人文件（.env / 运行参数 / 暗金标签 / custom_logic.md）</span>
           </label>
           <div id="upd-status" style="font-size:12px;color:var(--muted);line-height:1.55"></div>
@@ -4203,12 +4203,13 @@ async function init() {
   if (urlParams.get("settings") === "1") {
     openSettings(true);
   }
-  checkAppUpdate(true);
+  resumeAppUpdate();
 }
 
 let LAST_UPDATE_INFO = null;
 
 async function checkAppUpdate(silent = false) {
+  if (watchingUpdate) return;
   const btn = document.getElementById("upd-check-btn");
   const applyBtn = document.getElementById("upd-apply-btn");
   const badge = document.getElementById("upd-latest-badge");
@@ -4220,13 +4221,23 @@ async function checkAppUpdate(silent = false) {
   if (!silent && st) st.textContent = "正在连接 GitHub 检查最新版本…";
 
   try {
-    const info = await fetch("/api/update_check").then(r => r.json());
+    const info = await updateRequest("/api/update_check", {}, 75000);
+    if (watchingUpdate) return;
     LAST_UPDATE_INFO = info;
     if (!info.ok) {
-      if (!silent && st) st.innerHTML = `<span style="color:var(--danger)">${escHtml(info.error || "检查失败")}</span>`;
+      applyBtn.style.display = "none";
+      if (pill) pill.style.display = "none";
+      if (st) st.innerHTML = `<span style="color:var(--danger)">${escHtml(info.error || "检查失败")}</span>`;
       return;
     }
     document.getElementById("upd-cur-ver").textContent = "v" + info.current_version;
+    if (info.has_update && !info.verified_asset) {
+      applyBtn.style.display = "none";
+      if (pill) pill.style.display = "none";
+      badge.textContent = "待核验 · v" + info.latest_version;
+      st.innerHTML = '暂时无法核验官方整合包，请稍后重试或查看 <a href="https://github.com/11wonder/poe2-foundry/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>。';
+      return;
+    }
     if (info.has_update) {
       badge.innerHTML = `→ 最新 <strong style="color:var(--ok)">v${escHtml(info.latest_version)}</strong>`;
       applyBtn.style.display = "inline-flex";
@@ -4314,72 +4325,90 @@ async function createDesktopShortcut() {
   }
 }
 
-async function applyAppUpdate() {
+const UPDATE_SESSION_KEY = "p2f.pendingUpdate";
+let watchingUpdate = false;
+
+async function updateRequest(url, options = {}, timeout = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(url, {...options, cache:"no-store", signal:controller.signal});
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resumeAppUpdate() {
+  let pending;
+  try { pending = JSON.parse(sessionStorage.getItem(UPDATE_SESSION_KEY)); } catch (_) {}
+  if (pending?.job) {
+    openSettings(true);
+    switchSettingsPane("stats");
+    await applyAppUpdate(pending);
+  } else {
+    await checkAppUpdate(true);
+  }
+}
+
+async function applyAppUpdate(pending = null) {
+  if (watchingUpdate) return;
   const applyBtn = document.getElementById("upd-apply-btn");
   const checkBtn = document.getElementById("upd-check-btn");
   const st = document.getElementById("upd-status");
-  const preserve = document.getElementById("upd-preserve").checked;
-
-  applyBtn.disabled = true;
-  checkBtn.disabled = true;
-  st.textContent = "正在启动更新任务…";
-
+  watchingUpdate = true;
+  applyBtn.disabled = checkBtn.disabled = true;
+  st.textContent = pending ? "正在恢复更新进度…" : "正在启动更新任务…";
   try {
-    const startRes = await fetch("/api/update_apply", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        download_url: LAST_UPDATE_INFO ? LAST_UPDATE_INFO.download_url : "",
-        preserve_user_files: preserve,
-      }),
-    }).then(r => r.json());
-
-    if (!startRes.ok) {
-      st.innerHTML = `<span style="color:var(--danger)">${escHtml(startRes.error || "启动更新失败")}</span>`;
-      applyBtn.disabled = false;
-      checkBtn.disabled = false;
-      return;
-    }
-
-    const timer = setInterval(async () => {
-      try {
-        const s = await fetch("/api/update_status").then(r => r.json());
-        if (s.status) st.textContent = s.status;
-        if (s.error) {
-          clearInterval(timer);
-          st.innerHTML = `<span style="color:var(--danger)">更新失败：${escHtml(s.error)}</span>`;
-          applyBtn.disabled = false;
-          checkBtn.disabled = false;
-          return;
-        }
-        if (s.done) {
-          clearInterval(timer);
-          st.innerHTML = `<span class="badge-ok">${escHtml(s.status || "更新完成，正在自动刷新页面…")}</span>`;
-          // 等待后端热重启完成后自动刷新页面
-          let retries = 0;
-          const waitAlive = setInterval(async () => {
-            retries++;
-            try {
-              const r = await fetch("/api/config", { cache: "no-store" });
-              if (r.ok && retries >= 2) {
-                clearInterval(waitAlive);
-                location.reload();
-              }
-            } catch (_) {}
-            if (retries > 25) {
-              clearInterval(waitAlive);
-              st.innerHTML = `<span class="badge-ok">更新已完成，请手动刷新页面。</span>`;
-            }
-          }, 800);
-        }
-      } catch (_) {
-        // 服务正在重启瞬间可能短暂断连，继续等待恢复
+    if (!pending) {
+      const info = LAST_UPDATE_INFO;
+      if (!info?.has_update || !info.verified_asset || !info.boot) {
+        throw Error("请重新检查更新，确认官方完整包可用。");
       }
-    }, 600);
-  } catch (e) {
-    st.innerHTML = `<span style="color:var(--danger)">更新请求异常：${escHtml(e.message)}</span>`;
-    applyBtn.disabled = false;
-    checkBtn.disabled = false;
+      const start = await updateRequest("/api/update_apply", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({boot:info.boot, version:info.latest_version})
+      });
+      if (!start.ok || !start.job) throw Error(start.error || "启动更新失败");
+      pending = {job:start.job, boot:info.boot, version:info.latest_version};
+      try { sessionStorage.setItem(UPDATE_SESSION_KEY, JSON.stringify(pending)); } catch (_) {}
+    }
+    const deadline = Date.now() + 20 * 60 * 1000;
+    let offlineAt = 0;
+    while (Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      let state;
+      try {
+        state = await updateRequest("/api/update_status");
+      } catch (_) {
+        offlineAt ||= Date.now();
+        if (Date.now() - offlineAt > 90000) throw Error("原端口未恢复，请检查启动日志并重新打开 P2F。");
+        st.textContent = "正在等待原端口恢复…";
+        continue;
+      }
+      offlineAt = 0;
+      if (state.job !== pending.job) throw Error("更新任务已变化，请刷新页面核对版本。");
+      if (state.error) throw Error(state.error);
+      if (state.status) st.textContent = state.status;
+      if (state.done) {
+        if (!state.boot || state.boot === pending.boot || state.version !== pending.version ||
+            state.result?.new_version !== pending.version) {
+          throw Error("未能验证新版服务，请重新打开 P2F 核对版本。");
+        }
+        try { sessionStorage.removeItem(UPDATE_SESSION_KEY); } catch (_) {}
+        st.textContent = "已确认新版启动，正在刷新…";
+        location.reload();
+        return;
+      }
+      if (!state.running) throw Error("更新任务已中断，请重新检查更新。");
+    }
+    throw Error("等待超时，尚未确认更新完成。请检查服务状态。");
+  } catch (err) {
+    try { sessionStorage.removeItem(UPDATE_SESSION_KEY); } catch (_) {}
+    st.textContent = "更新未完成 · " + err.message;
+  } finally {
+    watchingUpdate = false;
+    applyBtn.disabled = checkBtn.disabled = false;
   }
 }
 
@@ -9945,7 +9974,7 @@ const BD_CARDS = {
   busy: false,
   list: [],
   active: null,     // full saved build record when viewing detail
-  weaponSet: 1,     // 1 or 2
+  weaponSet: 1,     // 1, 2 or 3
   graph: null,      // cached {nodes, edges, group_centers}
   treeView: null,   // canvas pan/zoom/mode/search/hover state
 };
@@ -10127,6 +10156,8 @@ function ensureBdLumenAssets() {
       .bd-slot-lbl{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--bd-muted);line-height:1;z-index:1}
       .bd-slot-badge{font-size:9.5px;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-weight:700;background:rgba(255,92,87,.18);color:#ff9490}
       .bd-slot-badge.set2{background:rgba(46,229,157,.16);color:#6ef0bc}
+      .bd-wset-btn.set3.active,.bd-slot-badge.set3{background:rgba(86,204,242,.16);color:#56ccf2}
+      .bd-card-av img[src$="_art.webp"],.bd-hero-av img[src$="_art.webp"]{object-position:50% 32%;scale:1.75;transform-origin:50% 32%}
       .bd-slot-art{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;padding:2px 0}
       .bd-slot-img{max-width:88%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.75));display:block}
       .bd-slot.weapon .bd-slot-img{max-height:142px}
@@ -10644,7 +10675,7 @@ function toggleBdFullscreen() {
 }
 
 function bdSetWeaponSet(num) {
-  BD_CARDS.weaponSet = num === 2 ? 2 : 1;
+  BD_CARDS.weaponSet = [2, 3].includes(num) ? num : 1;
   if (BD_CARDS.active) renderBdCardDetail(BD_CARDS.active);
 }
 
@@ -10801,6 +10832,40 @@ function _bdShortNodeName(name) {
   return m ? m[1] : String(name || "");
 }
 
+function editSquireGear() {
+  const card = BD_CARDS.active;
+  if (!card?.id) return;
+  const isEn = ACTIVE_LANG === "us";
+  const dialog = document.createElement("dialog");
+  dialog.style.cssText = "width:min(520px,90vw);border:1px solid #555;border-radius:12px;background:#181b20;color:#eee;padding:20px";
+  dialog.innerHTML = `<strong>${isEn ? "Squire gear" : "补充侍从装备"}</strong>
+    <p class="sub">${isEn ? "Paste copied items with slot names. Saved locally and shared with AI when you attach this card. Clear to remove." : "按部位粘贴游戏内复制的装备文本，可一次粘贴多件。保存在本地，引用这张卡片时会发给 AI。清空后保存即可删除。"}</p>
+    <textarea aria-label="${isEn ? "Squire gear" : "侍从装备"}" maxlength="16000" rows="12" style="width:100%;box-sizing:border-box;resize:vertical;background:#101215;color:inherit;padding:10px" placeholder="${isEn ? "Weapon, helmet, body armour…" : "主手、头盔、胸甲等装备名称和词缀…"}"></textarea>
+    <p role="alert"></p><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn">${isEn ? "Cancel" : "取消"}</button><button class="btn btn-gold-outline">${isEn ? "Save" : "保存"}</button></div>`;
+  const input = dialog.querySelector("textarea");
+  input.value = card.snapshot.squire_text || "";
+  const [cancel, save] = dialog.querySelectorAll("button");
+  cancel.onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  save.onclick = async () => {
+    const text = input.value.trim();
+    save.disabled = cancel.disabled = input.disabled = true;
+    try {
+      const response = await fetch("/api/builds/squire", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:card.id, text})});
+      if (!response.ok) throw Error(String(response.status));
+      card.snapshot.squire_text = text;
+      dialog.close();
+      if (BD_CARDS.active === card) renderBdCardDetail(card);
+    } catch (err) {
+      dialog.querySelector("[role=alert]").textContent = (isEn ? "Save failed · " : "保存失败 · ") + err.message;
+      save.disabled = cancel.disabled = input.disabled = false;
+    }
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+  input.focus();
+}
+
 function renderBdCardDetail(rec) {
   ensureBdLumenAssets();
   const isEn = ACTIVE_LANG === "us";
@@ -10813,7 +10878,13 @@ function renderBdCardDetail(rec) {
   const items = s.items || [];
   const skills = s.skills || [];
   const jewels = s.jewels || [];
-  const wset = BD_CARDS.weaponSet === 2 ? 2 : 1;
+  const ws3Count = ps.weapon_set_3_count || s.tree_build?.weapon_set_3?.length || s.weapon_set_3_hashes?.length || 0;
+  const hasWs3 = ws3Count > 0 || Number(s.active_weapon_set) === 3 ||
+    items.some(it => it.slot === "Weapon3" || it.slot === "Offhand3") ||
+    [c.ascendancy, c.ascendancy_en, c.ascendancy_raw, s.tree_build?.ascendancy].some(name =>
+      /master[ _-]*at[ _-]*arms|万兵之主|武器大师/i.test(name || ""));
+  const selectedSet = Number(BD_CARDS.weaponSet);
+  const wset = selectedSet === 3 && hasWs3 ? 3 : selectedSet === 2 ? 2 : 1;
   const ascDisp = (isEn && c.ascendancy_en) ? c.ascendancy_en : (c.ascendancy || (isEn ? "Exile" : "流放者"));
 
   const bySlot = {};
@@ -10833,7 +10904,7 @@ function renderBdCardDetail(rec) {
 
   function renderDollSlot(slotKey, label, sizeCls, badge) {
     const it = bySlot[slotKey] || null;
-    const badgeHtml = badge ? `<span class="bd-slot-badge${badge === "II" ? " set2" : ""}">${badge}</span>` : "";
+    const badgeHtml = badge ? `<span class="bd-slot-badge${badge === "III" ? " set3" : badge === "II" ? " set2" : ""}">${badge}</span>` : "";
     if (!it) {
       return `<div class="bd-slot ${sizeCls}"><div class="bd-slot-lbl"><span>${escHtml(label)}</span>${badgeHtml}</div><div class="bd-slot-empty">—</div></div>`;
     }
@@ -10853,10 +10924,35 @@ function renderBdCardDetail(rec) {
       </div>`;
   }
 
-  const mainHandKey = wset === 2 ? "Weapon2" : "Weapon";
-  const offHandKey = wset === 2 ? "Offhand2" : "Offhand";
-  const setBadge = wset === 2 ? "II" : "I";
+  const mainHandKey = "Weapon" + (wset === 1 ? "" : wset);
+  const offHandKey = "Offhand" + (wset === 1 ? "" : wset);
+  const setBadge = ["", "I", "II", "III"][wset];
   const hasRing3 = Boolean(bySlot["Ring3"]);
+
+  const squire = skills.find(sk => ["Summon Squire", "召唤侍从", "召喚侍從", "SquireCompanionPlayer"].includes(sk.name));
+  const knight = squire || [c.ascendancy_raw, c.ascendancy_en, c.ascendancy].some(n => /^(knight|骑士|断罪骁骑)$/i.test(n));
+  const squireItems = s.squire_items || [];
+  const squireSlots = {Weapon:"主手", Offhand:"副手", Helm:"头盔", BodyArmour:"胸甲", Gloves:"手套", Boots:"鞋子", Amulet:"项链", Ring:"戒指 1", Ring2:"戒指 2", Belt:"腰带"};
+  const squireLinks = (squire?.supports || []).map(g => {
+    const label = g.is_support === false ? (isEn ? "Active" : "主动") : g.is_support === true ? (isEn ? "Support" : "辅助") : "";
+    return `<span style="display:inline-block;margin:3px 12px 3px 0"><span class="sub">${label}</span> ${escHtml(g.db_name || g.name)}</span>`;
+  }).join("");
+  const squireHtml = knight ? `
+    <div id="bd-sec-squire" class="bd-panel">
+      <div class="bd-panel-hd">
+        <span class="bd-panel-title">${isEn ? "Knight · Squire" : "骑士 · 侍从"}${squire?.level ? (isEn ? " · Summon Squire Lv." : " · 召唤侍从 Lv.") + escHtml(String(squire.level)) : ""}</span>
+        ${rec.id ? `<button type="button" class="bd-nav-pill" onclick="editSquireGear()">${s.squire_text ? (isEn ? "Edit gear notes" : "编辑补录") : (isEn ? "Add gear text" : "补充侍从装备")}</button>` : ""}
+      </div>
+      ${squireLinks ? `<div style="font-size:13px">${squireLinks}</div>` : ""}
+      ${squireItems.length ? `<div class="bd-mini-strip">${squireItems.map(item => {
+        const id = regItem(item);
+        return `<div class="bd-mini-slot" onmouseenter="showBdItemTooltip(event,window.__BD_ITEMS_MAP['${id}'])" onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
+          <div class="lbl">${escHtml(isEn ? item.slot : (squireSlots[item.slot] || item.slot))}</div>
+          ${item.icon ? `<img src="${escAttr(item.icon)}" alt=""/>` : ""}
+          <div class="nm ${_bdRarityClass(item.rarity)}">${escHtml(item.db_name || item.name || item.base_type)}</div></div>`;
+      }).join("")}</div>` : `<div class="sub">${isEn ? "No Squire gear in this import. Add copied item text for AI analysis." : "导入数据未提供侍从装备。可粘贴装备文本，随卡片一起分析。"}</div>`}
+      ${s.squire_text ? `<details open><summary>${isEn ? "Manually added gear" : "手动补录的装备"}</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:13px;line-height:1.6">${escHtml(s.squire_text)}</div></details>` : ""}
+    </div>` : "";
 
   const flasksHtml = flasks.length ? `
     <div class="bd-sub-sec">
@@ -10926,7 +11022,8 @@ function renderBdCardDetail(rec) {
         const metaParts = [];
         if (sk.level) metaParts.push(`Lv.${sk.level}`);
         if (sk.quality) metaParts.push(isEn ? `${sk.quality}% Q` : `${sk.quality}%品`);
-        metaParts.push(isEn ? `${sups.length} Supports` : `${sups.length} 辅助`);
+        metaParts.push(sk === squire ? (isEn ? `${sups.length} Socketed gems` : `${sups.length} 颗镶嵌宝石`) :
+          (isEn ? `${sups.length} Supports` : `${sups.length} 辅助`));
         const activePill = `
           <div class="bd-gem-pill active-gem" onclick="bdJumpSkill('${escAttr(sk.db_slug || "")}')"
                onmouseenter="showBdGemTooltip(event, window.__BD_GEMS_MAP['${aid}'].gem, false)"
@@ -10939,17 +11036,19 @@ function renderBdCardDetail(rec) {
             </div>
           </div>`;
         const supPills = sups.map(sup => {
-          const sid = regGem(sup, true);
+          const isSupport = sup.is_support !== false;
+          const kind = !isSupport ? (isEn ? "Active" : "主动") : sk === squire && sup.is_support == null ? (isEn ? "Gem" : "宝石") : (isEn ? "Support" : "辅助");
+          const sid = regGem(sup, isSupport);
           const supName = (isEn && sup.hover && sup.hover.en) ? sup.hover.en : (sup.db_name || sup.name);
           return `<span class="bd-gem-plus">+</span>
             <div class="bd-gem-pill" onclick="bdJumpSkill('${escAttr(sup.db_slug || "")}')"
-                 onmouseenter="showBdGemTooltip(event, window.__BD_GEMS_MAP['${sid}'].gem, true)"
+                 onmouseenter="showBdGemTooltip(event, window.__BD_GEMS_MAP['${sid}'].gem, ${isSupport})"
                  onmousemove="positionBdTooltip(event)" onmouseleave="hideBdTooltip()">
               <span class="bd-gem-dot" style="background:${_bdGemColorDot(sup.gem_color)}"></span>
               ${sup.icon ? `<img src="${escAttr(sup.icon)}" alt="" loading="lazy" />` : ""}
               <div class="bd-gem-info">
                 <span class="bd-gem-name">${escHtml(supName)}</span>
-                <span class="bd-gem-sub">${isEn ? "Support" : "辅助"}${sup.level ? ` · Lv.${sup.level}` : ""}</span>
+                <span class="bd-gem-sub">${kind}${sup.level ? ` · Lv.${sup.level}` : ""}</span>
               </div>
             </div>`;
         }).join("");
@@ -10968,8 +11067,6 @@ function renderBdCardDetail(rec) {
   const canTree = Boolean(s.tree_build && s.tree_build.class_start && (s.tree_build.passives || []).length);
   const ws1Count = ps.weapon_set_1_count || ((s.tree_build && s.tree_build.weapon_set_1) || []).length;
   const ws2Count = ps.weapon_set_2_count || ((s.tree_build && s.tree_build.weapon_set_2) || []).length;
-  const ws3Count = ps.weapon_set_3_count || ((s.tree_build && s.tree_build.weapon_set_3) || []).length;
-  const hasWs3 = ws3Count > 0 || /master at arms|万兵之主|武器大师/i.test(`${c.ascendancy || ""} ${c.ascendancy_en || ""} ${(s.tree_build && s.tree_build.ascendancy) || ""}`);
   const heroAvHtml = c.avatar
     ? `<img src="${escAttr(c.avatar)}" alt="${escAttr(ascDisp)}" />`
     : `<div class="bd-card-av-fallback">${escHtml((ascDisp || c.name || "?").slice(0, 1))}</div>`;
@@ -11030,6 +11127,7 @@ function renderBdCardDetail(rec) {
             <div class="bd-wset-tabs">
               <button type="button" class="bd-wset-btn${wset === 1 ? " active" : ""}" onclick="bdSetWeaponSet(1)">${isEn ? "Set I" : "武器套 I"}</button>
               <button type="button" class="bd-wset-btn set2${wset === 2 ? " active" : ""}" onclick="bdSetWeaponSet(2)">${isEn ? "Set II" : "武器套 II"}</button>
+              ${hasWs3 ? `<button type="button" class="bd-wset-btn set3${wset === 3 ? " active" : ""}" onclick="bdSetWeaponSet(3)">${isEn ? "Set III" : "武器套 III"}</button>` : ""}
             </div>
           </div>
 
@@ -11100,6 +11198,8 @@ function renderBdCardDetail(rec) {
           </div>
         </div>
       </div>
+
+      ${squireHtml}
 
       <!-- Section 2: 技能连线 -->
       <div id="bd-sec-skills" class="bd-panel">

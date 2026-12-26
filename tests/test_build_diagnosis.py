@@ -1,6 +1,10 @@
 """Unit tests for build_diagnosis.py (offline, zero network calls)."""
 
 import base64
+import json
+import tempfile
+from unittest.mock import patch
+from types import SimpleNamespace
 import unittest
 import zlib
 
@@ -157,6 +161,96 @@ class TestBuildDiagnosis(unittest.TestCase):
         self.assertEqual(snap["weapon_set_2_hashes"], ["3001"])
         self.assertEqual(snap["weapon_set_3_hashes"], ["4001", "4002", "4003"])
         self.assertIn("4003", snap["passive_hashes"])
+
+    def test_third_weapon_pair_and_active_set(self):
+        xml = """<PathOfBuilding2><Build className="Duelist" ascendClassName="Master at Arms"/>
+          <Items activeItemSet="2">
+            <Item id="1">Rarity: NORMAL
+Sword</Item>
+            <Item id="2">Rarity: NORMAL
+Shield</Item>
+            <ItemSet id="1"><Slot name="Weapon 2 Swap" itemId="2"/></ItemSet>
+            <ItemSet id="2" weaponSet="3">
+              <Slot name="Weapon 1" itemId="2"/>
+              <Slot name="Weapon 1 Swap" itemId="2"/>
+              <Slot name="Weapon 1 Set 3" itemId="1"/>
+              <Slot name="Weapon 2 Set 3" itemId="2"/>
+            </ItemSet>
+          </Items></PathOfBuilding2>"""
+        snap = bd.parse_pob_code(_encode_pob(xml))
+        self.assertEqual(snap["active_weapon_set"], 3)
+        self.assertEqual({it["slot"]: it["base_type"] for it in snap["items"]},
+                         {"Weapon": "Shield", "Weapon2": "Shield", "Weapon3": "Sword", "Offhand3": "Shield"})
+        only_third = xml.replace(' weaponSet="3"', '').replace('itemId="2"', 'itemId="0"')
+        self.assertEqual(bd.parse_pob_code(_encode_pob(only_third))["active_weapon_set"], 3)
+
+    def test_card_portraits_and_old_snapshot(self):
+        root = bd.BASE_DIR / "output" / "ascendancies"
+        rows = [json.loads(line) for line in (root / "poe2_ascendancies.jsonl").read_text(encoding="utf8").splitlines()]
+        db = SimpleNamespace(ascendancies=rows, lang="zh")
+        for row in rows:
+            name = row["english_name"]
+            path = bd._resolve_ascendancy_avatar(db, [name])
+            self.assertTrue(path, name)
+            self.assertEqual(bd._resolve_ascendancy_avatar(db, [row["name"]]), path)
+            if row.get("tree_name"):
+                self.assertEqual(bd._resolve_ascendancy_avatar(db, [row["tree_name"]]), path)
+            image = (root / "images" / path.split("/")[-1]).read_bytes()
+            self.assertNotEqual(image, (root / "images/Duelist.webp").read_bytes(), name)
+        self.assertEqual(bd._resolve_ascendancy_avatar(db, ["Abyssal Lich"]), "/ascendancy-images/Abyssal_Lich.webp")
+        old = {"snapshot": {"character": {"ascendancy_raw": "万兵之主", "avatar": "old"}}}
+        updated = bd.localize_build_record(old, db)
+        self.assertEqual(updated["snapshot"]["character"]["avatar"], "/ascendancy-images/Master_at_Arms_art.webp")
+        self.assertEqual(old["snapshot"]["character"]["avatar"], "old")
+
+    def test_knight_squire_separate_equipment_and_meta_gems(self):
+        xml = """<PathOfBuilding2><Build ascendClassName="Knight"/>
+          <Items activeItemSet="1">
+            <Item id="1">Rarity: NORMAL
+Player Sword</Item>
+            <Item id="2">Rarity: NORMAL
+Squire Sword
+Implicits: 0
++42 to Strength</Item>
+            <ItemSet id="1"><Slot name="Weapon 1" itemId="1"/></ItemSet>
+            <ItemSet id="2" title="Squire"><Slot name="Weapon 1" itemId="2"/></ItemSet>
+          </Items>
+          <Skills><Skill><Gem nameSpec="Summon Squire" skillMinionItemSet="2"/>
+          <Gem nameSpec="Shadow Assault" level="20"/>
+          <Gem nameSpec="Feeding Frenzy II" gemId="SupportGemFeedingFrenzyTwo"/></Skill></Skills>
+        </PathOfBuilding2>"""
+        snap = bd.parse_pob_code(_encode_pob(xml))
+        self.assertEqual([i["base_type"] for i in snap["items"]], ["Player Sword"])
+        self.assertEqual([i["base_type"] for i in snap["squire_items"]], ["Squire Sword"])
+        self.assertEqual([g["is_support"] for g in snap["skills"][0]["supports"]], [False, True])
+        self.assertIn("+42 to Strength", bd.format_full_build_for_llm(snap))
+        same = xml.replace('skillMinionItemSet="2"', 'skillMinionItemSet="1"')
+        self.assertFalse(bd.parse_pob_code(_encode_pob(same))["squire_items"])
+        named = xml.replace('skillMinionItemSet="2"', '')
+        self.assertTrue(bd.parse_pob_code(_encode_pob(named))["squire_items"])
+        other = named.replace('title="Squire"', 'title="Boss"')
+        self.assertFalse(bd.parse_pob_code(_encode_pob(other))["squire_items"])
+
+    def test_wegame_squire_manual_gear_and_chat(self):
+        skills = [{"baseType": "召唤侍从", "socketedItems": [
+            {"baseType": "冰裂掌", "support": False}, {"baseType": "弹射 II", "support": True}]}]
+        responses = {"GetRoleInfo": {"result": {"error_code": 0}, "role": {"class_name": "Knight"}},
+                     "GetSkills": {"skills": skills}}
+        with patch.object(bd, "_wegame_post", side_effect=lambda ep, key: responses.get(ep, {})), patch.object(bd, "_write_cache"):
+            snap = bd.fetch_wegame_build("fixture", use_cache=False)
+        self.assertFalse(snap["squire_items"])
+        self.assertIn("主动 · 冰裂掌", bd.format_diagnosis_prompt(snap, []))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(bd, "SAVED_BUILDS_PATH", bd.Path(tmp) / "cards.json"):
+            bid = bd.save_build_record({"snapshot": snap})["id"]
+            self.assertTrue(bd.update_squire_gear(bid, "侍从主手 +123"))
+            bd.save_build_record({"snapshot": snap})
+            card = bd.get_saved_build(bid)
+            self.assertIn("侍从主手 +123", bd.format_full_build_for_llm(card))
+            self.assertFalse(card["snapshot"]["items"])
+            self.assertTrue(bd.update_squire_gear(bid, ""))
+            self.assertNotIn("侍从主手 +123", bd.format_full_build_for_llm(bd.get_saved_build(bid)))
+            other = bd.save_build_record({"snapshot": {"source_key": "other", "character": {"ascendancy": "Titan"}}})
+            self.assertFalse(bd.update_squire_gear(other["id"], "other"))
 
     def test_full_llm_formatter_and_multi_build_injection(self):
         snap_a = bd.parse_pob_code(_encode_pob(SAMPLE_POB_XML))
