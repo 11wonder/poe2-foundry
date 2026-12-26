@@ -1,0 +1,134 @@
+"""Local-only operations on a saved PoB2 card. No engine or model calls."""
+from __future__ import annotations
+
+import base64
+import os
+import re
+import time
+import xml.etree.ElementTree as ET
+import zlib
+
+import build_diagnosis as bd
+import pob_card_fields
+from pob_card_tree import apply_tree
+
+
+class Conflict(ValueError):
+    pass
+
+
+def _decode(code):
+    xml = bd._try_decode_pob_xml(code)
+    if not xml:
+        raise ValueError('Cannot decode PoB2 source / 无法解码 PoB2 原档')
+    try:
+        root = ET.fromstring(xml, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+    except ET.ParseError as exc:
+        raise ValueError('Invalid PoB2 XML / 无效的 PoB2 XML') from exc
+    if root.tag not in ('PathOfBuilding', 'PathOfBuilding2') or root.find('Build') is None:
+        raise ValueError('Expected a PoB2 build / 需要有效的 PoB2 构筑')
+    return xml, root
+
+
+def _encode(root):
+    build = root.find('Build')
+    for child in list(build):
+        if child.tag in ('PlayerStat', 'MinionStat', 'FullDPSSkill'):
+            build.remove(child)
+    raw = ET.tostring(root, encoding='utf-8')
+    if len(raw) > bd.MAX_POB_XML_BYTES:
+        raise ValueError('Build exceeds 10 MiB / 构筑超过 10 MiB')
+    return base64.urlsafe_b64encode(zlib.compress(raw)).decode('ascii')
+
+
+def _state(work, root):
+    return dict(pob_card_fields.fields(root), revision=work['revision'],
+                edited=work['current'] != work['original'],
+                undo=len(work['past']), redo=len(work['future']))
+
+
+def _entry(records, card_id):
+    card = next((r for r in records if r['id'] == card_id), None)
+    if not card:
+        raise Conflict('Card removed. Reload the list. / 卡片已删除，请刷新列表。')
+    return card
+
+
+def _check(work, rev):
+    if not work or work['revision'] != rev:
+        raise Conflict('Card changed. Reopen it before editing. / 卡片已变化，请重新打开后再编辑。')
+
+
+def _snapshot(card, code, db, edited):
+    old = card['snapshot']
+    snap = bd.parse_pob_code(code, source_label=old.get('source_label', 'PoB2'), source_key=old['source_key'])
+    if 'squire_text' in old:
+        snap['squire_text'] = old['squire_text']
+    snap = bd.normalize_with_db(snap, db)
+    for group in snap.get('skills', []):
+        if isinstance(group.get('supported_by'), set):
+            group['supported_by'] = None
+    if edited:
+        snap['stats'] = {}
+        snap['stats_stale'] = True
+    checks = [] if edited else bd.precheck_build(snap, lang=db.lang)
+    card.update(snapshot=snap, checks=checks, updated_at=int(time.time()),
+                prompt=bd.format_diagnosis_prompt(snap, checks, lang=db.lang))
+
+
+@bd._card_writer
+def _write(card_id, revision, op, db):
+    records = bd._load_saved_store()
+    card = _entry(records, card_id)
+    work = card.get('_pob')
+    _check(work, revision)
+    kind = op.get('kind')
+    before = work['current']
+    _, root = _decode(before)
+    if kind in ('undo', 'redo', 'restore'):
+        if set(op) != {'kind'}:
+            raise ValueError('Invalid history action / 历史操作参数无效')
+        stack = work['future' if kind == 'redo' else 'past']
+        if kind != 'restore' and not stack:
+            raise ValueError('No more history / 没有可用的历史版本')
+        code = work['original'] if kind == 'restore' else stack.pop()
+        _, root = _decode(code)
+    else:
+        prior = ET.tostring(root)
+        if kind == 'tree' and set(op) == {'kind', 'plan'}:
+            apply_tree(root, op['plan'], db)
+        else:
+            pob_card_fields.apply(root, op)
+        code = before if prior == ET.tostring(root) else _encode(root)
+    if code == before:
+        return _state(work, root)
+    if kind not in ('undo', 'redo'):
+        work['future'].clear()
+    dest = work['future' if kind == 'undo' else 'past']
+    dest.append(before)
+    while len(dest) > 20 or sum(map(len, dest)) > 8 * 1024 * 1024:
+        dest.pop(0)
+    _snapshot(card, code, db, code != work['original'])
+    work.update(current=code, revision=os.urandom(12).hex())
+    result = _state(work, root)
+    bd._write_saved_store(records)
+    return result
+
+
+def execute(body, db):
+    if not isinstance(body, dict) or not re.fullmatch('[0-9a-f]{12}', str(body.get('id', ''))):
+        raise ValueError('Invalid card ID / 卡片 ID 无效')
+    card_id = body['id']
+    action = body.get('action')
+    if action == 'edit' and isinstance(body.get('op'), dict):
+        return _write(card_id, body.get('revision'), body['op'], db)
+    work = _entry(bd._load_saved_store(), card_id).get('_pob')
+    if action == 'inspect':
+        if not work:
+            return {'readonly': True}
+        return _state(work, _decode(work['current'])[1])
+    if action == 'export':
+        _check(work, body.get('revision'))
+        code = work['current']
+        return {'code': code, 'xml': _decode(code)[0]}
+    raise ValueError('Invalid card action / 卡片操作无效')
