@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import base64
 import copy
+import functools
+import os
+import tempfile
 import hashlib
 import json
 import math
@@ -540,6 +543,8 @@ def _try_decode_pob_xml(code: str) -> Optional[str]:
             return None
         xml_text = xml_bytes.decode("utf-8-sig")
         if "<PathOfBuilding" in xml_text:
+            if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", xml_text, re.I):
+                return None
             return xml_text
     except Exception:
         return None
@@ -1782,7 +1787,10 @@ def format_diagnosis_prompt(
     slot_labels = SLOT_LABELS_EN if is_en else SLOT_LABELS_ZH
 
     lines: List[str] = []
-    if is_en:
+    if snapshot.get('stats_stale'):
+        lines.append(f"{char.get('name')} · Lv.{char.get('level')} · {char.get('ascendancy')}")
+        lines.append('Edited build: no current stats.' if is_en else '构筑已修改，暂无有效面板。')
+    elif is_en:
         lines.append(f"Please diagnose this PoE2 build strictly from the imported data below. Goal: {goal or 'Comprehensive build diagnosis'}.")
         lines.append("")
         lines.append(f"### Character ({snapshot.get('source_label', '')})")
@@ -1952,7 +1960,9 @@ def format_full_build_for_llm(
 
     # 1. Complete Stats Panel
     pool_total = _safe_int(st.get("life")) + _safe_int(st.get("energy_shield"))
-    if is_en:
+    if snapshot.get('stats_stale'):
+        lines.append('Edited build: stats unavailable until recalculated.' if is_en else '构筑已修改，未重算，面板属性未知。')
+    elif is_en:
         lines.append(
             f"- Pool & Resources: Life {st.get('life', 0)} / ES {st.get('energy_shield', 0)} (Life+ES={pool_total}) / "
             f"Mana {st.get('mana', 0)} / Spirit {st.get('spirit', 0)}"
@@ -2223,21 +2233,49 @@ def inject_builds_into_messages(
 
 # ==================== Local Persistent BD Cards Store ====================
 
+_CARD_LOCK = threading.RLock()
+
+
+def _card_writer(fn):
+    """Serialize the entire read-modify-replace operation, including other ports."""
+    @functools.wraps(fn)
+    def write(*args, **kwargs):
+        from p2f_runtime import FileLock
+        with _CARD_LOCK:
+            lock = FileLock(SAVED_BUILDS_PATH.with_suffix('.lock'))
+            if not lock.acquire():
+                raise ValueError('Card store is busy. Retry. / 卡片库正在写入，请稍后重试。')
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                lock.close()
+    return write
+
+
 def _load_saved_store() -> List[Dict[str, Any]]:
     if not SAVED_BUILDS_PATH.exists():
         return []
     try:
         data = json.loads(SAVED_BUILDS_PATH.read_text(encoding="utf-8"))
-        return data if isinstance(data, list) else []
-    except Exception:
-        return []
+        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+            raise ValueError()
+        return data
+    except (OSError, ValueError) as exc:
+        raise ValueError('Cannot read local cards. Check the backup. / 无法读取卡片库，请检查备份。') from exc
 
 
 def _write_saved_store(records: List[Dict[str, Any]]) -> None:
     SAVED_BUILDS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SAVED_BUILDS_PATH.with_suffix(".tmp")
-    tmp.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(SAVED_BUILDS_PATH)
+    tmp = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=SAVED_BUILDS_PATH.parent,
+                                      prefix='local_builds.', suffix='.tmp', delete=False)
+    try:
+        with tmp:
+            json.dump(records, tmp, ensure_ascii=False, indent=2)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp.name, SAVED_BUILDS_PATH)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
 
 
 def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -2261,6 +2299,7 @@ def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
         "note": (rec.get("note") or "").strip(),
         "updated_at": rec.get("updated_at") or 0,
         "source": s.get("source") or "",
+        "stats_stale": bool(s.get("stats_stale")),
         "source_label": s.get("source_label") or "",
         "name": c.get("name") or "未命名角色",
         "level": c.get("level") or 0,
@@ -2461,11 +2500,15 @@ def list_saved_builds(db: Any = None) -> List[Dict[str, Any]]:
 def get_saved_build(build_id: str, db: Any = None) -> Optional[Dict[str, Any]]:
     for r in _load_saved_store():
         if r.get("id") == build_id:
+            work = r.pop('_pob', None)  # source and history are never returned to chat or normal GETs
+            if work:
+                r['edit_revision'] = work['revision']
             return localize_build_record(r, db) if db is not None else r
     return None
 
 
-def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
+@_card_writer
+def save_build_record(record: Dict[str, Any], *, pob_code: str = "") -> Dict[str, Any]:
     s = record.get("snapshot") or {}
     source_key = s.get("source_key") or hashlib.sha256(json.dumps(s.get("character") or {}, sort_keys=True).encode("utf-8")).hexdigest()[:12]
     build_id = hashlib.sha256(source_key.encode("utf-8")).hexdigest()[:12]
@@ -2473,6 +2516,10 @@ def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
     prev_note = ""
     for r in existing_records:
         if r.get("id") == build_id:
+            if r.get('_pob', {}).get('original') == pob_code and pob_code:
+                return dict({k: v for k, v in r.items() if k != '_pob'}, edit_revision=r['_pob']['revision'])
+            if r.get('_pob', {}).get('past') or r.get('_pob', {}).get('future'):
+                raise ValueError('Export your edits before replacing this source. / 替换原卡前请先导出你的修改。')
             prev_note = (r.get("note") or "").strip()
             previous = (r.get("snapshot") or {}).get("squire_text")
             if previous and has_squire(s):
@@ -2488,13 +2535,21 @@ def save_build_record(record: Dict[str, Any]) -> Dict[str, Any]:
         "checks": record.get("checks") or [],
         "prompt": record.get("prompt") or "",
     }
+    if pob_code:
+        entry['_pob'] = {'original': pob_code, 'current': pob_code, 'revision': os.urandom(12).hex(),
+                         'past': [], 'future': []}
     records = [r for r in existing_records if r.get("id") != build_id]
     records.insert(0, entry)
+    if any(r.get('_pob', {}).get('past') or r.get('_pob', {}).get('future') for r in records[50:]):
+        raise ValueError('Export or remove cards before importing more. / 卡片已满，请先导出或清理卡片。')
     records = records[:50]  # keep up to 50 local BD cards
     _write_saved_store(records)
+    if pob_code:
+        entry['edit_revision'] = entry.pop('_pob')['revision']
     return entry
 
 
+@_card_writer
 def update_squire_gear(build_id: str, text: str) -> bool:
     if not isinstance(text, str) or len(text) > 16000:
         raise ValueError("Invalid Squire gear text")
@@ -2508,6 +2563,7 @@ def update_squire_gear(build_id: str, text: str) -> bool:
     return False
 
 
+@_card_writer
 def update_build_note(build_id: str, note: str) -> Optional[Dict[str, Any]]:
     """Update the user custom remark (`note`) on a saved local BD card."""
     records = _load_saved_store()
@@ -2520,6 +2576,7 @@ def update_build_note(build_id: str, note: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+@_card_writer
 def delete_saved_build(build_id: str) -> bool:
     records = _load_saved_store()
     kept = [r for r in records if r.get("id") != build_id]
@@ -2609,7 +2666,14 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
         "prompt": prompt,
     }
     if save:
-        saved = save_build_record(result)
+        source_code = detected.get('code', '') if kind == 'pob_code' else ''
+        if kind == 'pobbin':
+            source_code = raw_code
+        elif kind == 'pob_xml':  # raw XML imports when the separate inspection feature is present
+            source_code = base64.urlsafe_b64encode(zlib.compress(detected['xml'].encode('utf-8'))).decode('ascii')
+        saved = save_build_record(result, pob_code=re.sub(r'\s+', '', source_code))
+        if source_code:
+            result.update(localize_build_record(saved, db))
         result["id"] = saved["id"]
         result["note"] = saved.get("note") or ""
         result["updated_at"] = saved["updated_at"]

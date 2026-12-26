@@ -830,6 +830,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json({"error": "正在安装更新，请稍候。"}, 503)
         try:
             return handler()
+        except (ValueError, OSError) as exc:
+            if self.path.partition('?')[0].startswith('/api/builds') and not isinstance(exc, ConnectionError):
+                return self._send_json({'error': 'Card store unavailable / 卡片库不可用，请检查目录与备份'}, 503)
+            raise
         finally:
             with REQUESTS:
                 ACTIVE_REQUESTS -= 1
@@ -1199,6 +1203,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self):
         global UPDATE_WORKER
+        if self.path == '/api/builds/editor':
+            from pob_card_edit import Conflict, execute
+            host = self.headers.get('Host')
+            if (self.client_address[0] != '127.0.0.1'
+                    or host not in (f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}')
+                    or self.headers.get('Origin') != f'http://{host}'
+                    or self.headers.get_content_type() != 'application/json'):
+                return self._send_json({'error': 'Local page only / 仅限本机页面'}, 403)
+            lang = 'zh'
+            try:
+                if not 0 < int(self.headers.get('Content-Length', '0')) <= 512 * 1024:
+                    raise ValueError('Invalid edit size / 编辑请求大小无效')
+                body = self._read_json()
+                if not isinstance(body, dict) or body.get('lang') not in ('zh', 'en'):
+                    raise ValueError('Invalid edit / 编辑请求无效')
+                lang = body['lang']
+                result = execute(body, get_db(lang))
+            except Conflict as exc:
+                return self._send_json({'error': str(exc)}, 409)
+            except (ValueError, TypeError, RecursionError, OverflowError) as exc:
+                parts = str(exc).split(' / ', 1)
+                error = parts[1 if lang == 'zh' else 0] if len(parts) == 2 else 'Invalid edit / 编辑请求无效'
+                return self._send_json({'error': error}, 400)
+            return self._send_json(result)
         if self.path == "/api/update_apply":
             host = self.headers.get("Host")
             allowed = {f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")}

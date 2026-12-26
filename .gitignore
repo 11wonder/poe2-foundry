@@ -28,6 +28,8 @@ dist/
 # Local settings, builds and planner state
 output/runtime_settings.json
 output/local_builds.json
+output/local_builds.lock
+output/local_builds.*.tmp
 output/planner_tree_state.json
 output/custom_logic.latest.md
 
