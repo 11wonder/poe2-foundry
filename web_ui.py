@@ -1135,17 +1135,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        elif self.path.startswith("/assets/"):
-            fname = Path(urllib.parse.unquote(self.path[len("/assets/"):])).name
+        elif path_only.startswith("/assets/"):
+            fname = Path(urllib.parse.unquote(path_only[len("/assets/"):])).name
             img_path = ROOT / "assets" / fname
             if not img_path.exists() or not img_path.is_file():
                 self.send_error(404)
                 return
             data = img_path.read_bytes()
-            ctype, _ = mimetypes.guess_type(str(img_path))
+            ext = img_path.suffix.lower()
+            ctype = {
+                ".js": "text/javascript; charset=utf-8",
+                ".css": "text/css; charset=utf-8",
+            }.get(ext) or mimetypes.guess_type(str(img_path))[0]
             self.send_response(200)
             self.send_header("Content-Type", ctype or "application/octet-stream")
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "no-store" if ext in (".js", ".css") else "public, max-age=86400")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
