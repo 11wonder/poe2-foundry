@@ -1,0 +1,62 @@
+/* All rules are scoped to the skill-picker's own psp-* namespace. */
+.psp-manager[hidden],.psp-editor[hidden],.psp-button[hidden],.psp-result[hidden] {display:none!important}
+.psp-manager,.psp-editor {display:grid;gap:12px;min-width:0;color:#dfe2ea;line-height:1.5}
+.psp-manager:has(.psp-group),.psp-editor:has(.psp-atlas-layout) {max-height:min(64vh,620px);overflow:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;scrollbar-gutter:stable}
+.psp-intro,.psp-empty {margin:0;color:#a7aebd;font-size:12px}
+.psp-empty {padding:18px;border:1px dashed #45464a;border-radius:8px;text-align:center}
+.psp-group {display:grid;gap:10px;padding:12px;border:1px solid #78634688;border-radius:10px;background:#11141a;min-width:0}
+.psp-group.is-disabled {border-style:dashed}
+.psp-group.is-selected,.psp-gem.is-selected {border-color:#b99660;box-shadow:0 0 0 1px #b9966055}
+.psp-group-head {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.psp-group-head h3 {margin:0;font-size:14px;line-height:1.4;color:#e8c181;overflow-wrap:anywhere}
+.psp-badges {display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.psp-badge {display:inline-flex;align-items:center;width:fit-content;padding:1px 6px;border:1px solid #414650;border-radius:999px;color:#aeb5c2;font-size:10px;line-height:1.6;white-space:nowrap}
+.psp-badge.is-primary {border-color:#886739;color:#e8c181;background:#2b2419}
+.psp-group-actions,.psp-row-actions {display:flex;gap:6px;flex-wrap:wrap}
+.psp-gems {display:grid;gap:8px}
+.psp-gem {display:grid;gap:9px;padding:10px;border:1px solid #30343d;border-radius:8px;background:#18191c;min-width:0}
+.psp-gem-head {display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.psp-title {display:flex;align-items:center;gap:9px;min-width:0}
+.psp-title img {width:34px;height:34px;object-fit:contain;flex:none}
+.psp-title strong {display:block;color:#e2e5ef;font-size:13px;overflow-wrap:anywhere}
+.psp-title small {display:block;margin-top:2px;color:#9fa6b2;font-size:11px;overflow-wrap:anywhere}
+.psp-gem-fields {display:grid;grid-template-columns:minmax(80px,1fr) minmax(80px,1fr) auto;align-items:end;gap:8px}
+.psp-field {display:grid;gap:4px;min-width:0;color:#b9bbc2;font-size:11px}
+.psp-field :is(input:not([type=checkbox]),select) {display:block;width:100%;min-width:0;margin:0;border:1px solid #414247;border-radius:6px;background:#0d0e10;color:#f2f2f2;padding:7px 8px;box-sizing:border-box;font:inherit;font-size:13px}
+.psp-field :is(input:not([type=checkbox]),select):disabled {opacity:.55;cursor:not-allowed}
+.psp-field :is(input,select):focus-visible,.psp-button:focus-visible,.psp-result:focus-visible {outline:2px solid #d3ad70;outline-offset:2px}
+.psp-check {display:flex;align-items:center;gap:6px;min-height:32px;color:#b9bbc2;font-size:12px;white-space:nowrap}
+.psp-check input {accent-color:#c29b61;width:auto;margin:0}
+.psp-check input:disabled {cursor:not-allowed}
+.psp-button {display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-height:30px;margin:0;padding:5px 10px;border:1px solid #45464a;border-radius:6px;background:#1c1e22;color:#d9dce4;font:inherit;font-size:12px;line-height:1.3;cursor:pointer}
+.psp-button:hover:not(:disabled) {border-color:#9e8056;background:#28251f;color:#f4e7d1}
+.psp-button:disabled {opacity:.45;cursor:default}
+.psp-button.is-primary {border-color:#886739;background:#342a1c;color:#f0d4a5}
+.psp-button.is-danger {color:#e9a198;border-color:#70443f}
+.psp-button.is-add {border-style:dashed;color:#e8c181}
+.psp-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) auto;align-items:end;gap:8px;padding:10px;border:1px solid #32343d;border-radius:8px;background:#11141a}
+.psp-search-button {min-height:33px}
+.psp-atlas-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.9fr);gap:10px;min-height:220px}
+.psp-results,.psp-preview {max-height:min(46vh,450px);overflow:auto;overscroll-behavior:contain;min-width:0;padding:4px}
+.psp-preview {display:grid;align-content:start;gap:10px;padding:10px;border:1px solid #32343d;border-radius:8px;background:#18191c;color:#a7aebd;font-size:12px}
+.psp-result {display:block;width:100%;margin:0 0 6px;padding:8px;border:1px solid #30333a;border-radius:7px;background:#0e1116;text-align:left;cursor:pointer}
+.psp-result:is(:hover,:focus-visible,.is-selected) {border-color:#9e8056;background:#28251f}
+.psp-result .psp-title strong {font-size:12px}
+.psp-result-description {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;color:#9fa6b2;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.psp-description {margin:0;color:#b0b6c2;white-space:pre-line;overflow-wrap:anywhere}
+.psp-preview-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.psp-preview-fields .psp-check {grid-column:1/-1}
+.psp-more {display:flex;width:100%}
+@media(max-width:620px) {
+  .psp-atlas-layout {grid-template-columns:1fr}
+  .psp-filters {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .psp-filters .psp-field:first-child {grid-column:1/-1}
+  .psp-search-button {grid-column:1/-1;width:100%}
+  .psp-results {max-height:25vh}
+  .psp-preview {max-height:34vh}
+  .psp-gem-fields {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .psp-gem-fields .psp-check {grid-column:1/-1;min-height:24px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .psp-button,.psp-result {transition:border-color .12s ease,background-color .12s ease}
+}

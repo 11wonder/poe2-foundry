@@ -1,6 +1,7 @@
 """Independent, offline tests for the PoB2 build-card field functions."""
 from __future__ import annotations
 
+import copy
 import re
 import sys
 import unittest
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pob_card_fields import apply, fields
+from pob_card_fields import apply, apply_gem_batch, apply_skill_group, fields
 
 
 def build_xml() -> ET.Element:
@@ -199,6 +200,54 @@ class PobCardFieldsTests(unittest.TestCase):
         gem = fields(root)["groups"][2]["gems"][0]
         self.assertEqual((gem["level"], gem["quality"], gem["enabled"]), (20, 20, False))
         self.assertEqual(fields(root)["groups"][1]["gems"][0]["level"], 20)
+
+    def test_skill_catalog_mutations_touch_only_active_set_and_remap_calcs(self):
+        root = build_xml()
+        root.find('Build').set('mainSkillIndex', '2')
+        calcs=ET.SubElement(root, 'Calcs')
+        input_node=ET.SubElement(calcs, 'Input', {'name':'skill_number','number':'3'})
+        source=ET.tostring(root.find("Items/ItemSet[@id='3']"))
+        resolve=lambda key, role: ({'gemId':'VerifiedA','nameSpec':'Alt Active','skillId':'SkillA'}
+                                   if role=='active' else
+                                   {'gemId':'VerifiedS','nameSpec':'Added Fire I','skillId':'SkillS'})
+        apply_skill_group(root, {'kind':'primary_group','group':1}, resolve)
+        self.assertEqual(root.find('Build').get('mainSocketGroup'),'2')
+        self.assertIsNone(root.find('Build').get('mainSkillIndex'))
+        self.assertEqual(input_node.get('number'),'2')
+        apply_skill_group(root, {'kind':'add_support','group':1,'id':'s','level':18,'quality':2,'enabled':True}, resolve)
+        self.assertEqual(fields(root)['groups'][1]['gems'][-1]['name'],'Added Fire I')
+        apply_skill_group(root, {'kind':'replace_gem','group':1,'gem':0,'id':'a','level':20,'quality':0,'enabled':True}, resolve)
+        self.assertEqual(fields(root)['groups'][1]['gems'][0]['name'],'Alt Active')
+        apply_skill_group(root, {'kind':'remove_group','group':1}, resolve)
+        self.assertEqual(root.find('Build').get('mainSocketGroup'),'1')
+        self.assertEqual(input_node.get('number'),'1')
+        self.assertEqual(ET.tostring(root.find("Items/ItemSet[@id='3']")),source)
+
+    def test_gem_change_batch_is_atomic_when_later_entry_is_invalid(self):
+        root=build_xml();before=ET.tostring(root)
+        operations=[{'kind':'gem','group':1,'gem':0,'level':23,'quality':2,'enabled':True},
+                    {'kind':'gem','group':99,'gem':0,'level':20,'quality':0,'enabled':True}]
+        with self.assertRaises(ValueError):
+            apply_gem_batch(root,operations)
+        self.assertEqual(ET.tostring(root),before)
+
+    def test_main_group_remaps_when_an_earlier_group_is_deleted(self):
+        root=build_xml();build=root.find('Build');build.set('mainSocketGroup','3')
+        cs=ET.SubElement(root,'Calcs');calc=ET.SubElement(cs,'Input',{'name':'skill_number','number':'2'})
+        resolve=lambda *_:{'gemId':'x','nameSpec':'X','skillId':'X'}
+        apply_skill_group(root,{'kind':'remove_group','group':0},resolve)
+        self.assertEqual(build.get('mainSocketGroup'),'2')
+        self.assertEqual(calc.get('number'),'2')
+        self.assertEqual([g['index'] for g in fields(root)['groups']],[0,1,2])
+
+    def test_disabled_and_protected_groups_keep_raw_identity_when_selected_main(self):
+        root=build_xml();build=root.find('Build');build.set('mainSkillIndex','2')
+        protected=copy.deepcopy(root.find("Skills/SkillSet[@id='2']/Skill[@enabled='false']"))
+        apply_skill_group(root,{'kind':'primary_group','group':0},lambda *_:{})
+        self.assertEqual(build.get('mainSocketGroup'),'1')
+        self.assertIsNone(build.get('mainSkillIndex'))
+        current=root.find("Skills/SkillSet[@id='2']/Skill[@enabled='false']")
+        self.assertEqual(ET.tostring(protected),ET.tostring(current))
 
     def test_unknown_attributes_and_unedited_subtrees_survive(self):
         root = build_xml()

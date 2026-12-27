@@ -50,6 +50,8 @@ This example comes from the author's own character. Stats reflect the exported s
 
 Saving updates this card. Displaced items are retained in the build and its export; open a compatible slot to equip them again from **Spare items**. Exporting and reimporting an uncalculated build still shows missing stats, not zeros.
 
+In a source-backed PoB2 card, **Skill groups** changes only the active skill set. Replace active or support gems from the local atlas, add or remove supports and groups, or choose the primary group. Generated groups and Knight Squire links are read-only. The atlas offers only gems with verified PoB2 identifiers; this is not an in-game link validity check.
+
 The full source (including notes), current version and up to 20 undo steps are stored in `output/local_builds.json`. Keep it private and back it up before deleting cards or changing installations. **Restore** returns to the original import; reimporting the same original code does not overwrite edits. Old cards without source need a fresh code import. Snapshot-only sources remain read-only. Experimental browser drafts from PR #13 are not migrated; export their PoB2 codes from the old version first.
 
 ![Master at Arms with the Redblade warband selected](assets/screenshots/ascendancy-us.jpg)

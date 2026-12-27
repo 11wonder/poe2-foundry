@@ -13,6 +13,11 @@ import pob_card_fields
 from pob_card_tree import apply_tree
 
 
+def _resolve_gem(db, key, role):
+    from pob_gem_catalog import resolve
+    return resolve(db, key, role)
+
+
 class Conflict(ValueError):
     pass
 
@@ -152,6 +157,10 @@ def _write(card_id, revision, op, db):
         prior = ET.tostring(root)
         if kind == 'tree' and set(op) == {'kind', 'plan'}:
             apply_tree(root, op['plan'], db)
+        elif isinstance(kind, str) and kind in pob_card_fields.GEM_GROUP_OPERATIONS:
+            pob_card_fields.apply_skill_group(root, op, lambda key, role: _resolve_gem(db, key, role))
+        elif kind == 'gem_values' and set(op) == {'kind', 'changes'}:
+            pob_card_fields.apply_gem_batch(root, op['changes'])
         elif kind in ('equip', 'unequip', 'item_values', 'equip_spare'):
             _apply_gear(root, op)
         elif kind == 'item':
@@ -191,6 +200,13 @@ def execute(body, db):
         _check(work, body.get('revision'))
         code = work['current']
         return {'code': code, 'xml': _decode(code)[0]}
+    if action == 'gem_search':
+        from pob_gem_catalog import search
+        _check(work, body.get('revision'))
+        params = body.get('op')
+        if not isinstance(params, dict):
+            raise ValueError('Invalid search / 搜索参数无效')
+        return search(db, params.get('query', ''), params.get('role'), params.get('offset', 0))
     if action == 'gear':
         from pob_item_values import project
         _check(work, body.get('revision'))

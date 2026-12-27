@@ -1118,8 +1118,10 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
             _consume_slots(items_el)
 
     # Skills
+    from pob_card_fields import main_group_number, skill_groups
     squire_items = []
     skills: List[Dict[str, Any]] = []
+    primary_index = main_group_number(build_el) - 1
     skills_el = root.find("Skills")
     if skills_el is not None:
         skill_sets = skills_el.findall("SkillSet")
@@ -1129,10 +1131,10 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
             if ss.attrib.get("id") == active_ss_id:
                 target_parent = ss
                 break
-        for sk in target_parent.findall("Skill"):
-            if sk.attrib.get("enabled", "true").lower() == "false":
+        for group_index, sk in enumerate(skill_groups(target_parent)):
+            if sk.attrib.get("enabled", "true").lower() in ('false', '0'):
                 continue
-            gems = [g for g in sk.findall("Gem") if g.attrib.get("enabled", "true").lower() != "false"]
+            gems = [g for g in sk.findall("Gem") if g.attrib.get("enabled", "true").lower() not in ('false', '0')]
             if not gems:
                 continue
             actives = [
@@ -1162,6 +1164,8 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
                             if key and item:
                                 squire_items.append(dict(item, slot=key))
             skills.append({
+                "group_index": group_index,
+                "primary": group_index == primary_index,
                 "name": main_g.attrib.get("nameSpec") or main_g.attrib.get("skillId") or "",
                 "level": _safe_int(main_g.attrib.get("level")),
                 "quality": _safe_int(main_g.attrib.get("quality")),
@@ -2304,7 +2308,8 @@ def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
     skills = s.get("skills") or []
     main_skill = ""
     if skills:
-        best_sk = max(skills, key=lambda x: (len(x.get("supports") or []), _safe_int(x.get("level"))))
+        best_sk = next((sk for sk in skills if sk.get('primary')), None) or max(
+            skills, key=lambda x: (len(x.get("supports") or []), _safe_int(x.get("level"))))
         main_skill = best_sk.get("db_name") or best_sk.get("name") or ""
     return {
         "id": rec.get("id") or "",

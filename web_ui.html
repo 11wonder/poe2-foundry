@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="/assets/pob-card-edit.css" />
 <script defer src="/assets/pob-gear-picker.js"></script>
+<script defer src="/assets/pob-skill-picker.js"></script>
 <script defer src="/assets/pob-card-edit.js"></script>
+<link rel="stylesheet" href="/assets/pob-skill-picker.css" />
 <title>P2F · PoE2 Foundry — 装备图鉴 & AI Agent</title>
 <link rel="icon" type="image/jpeg" href="/assets/p2f-icon-embossed.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11288,7 +11290,7 @@ function renderBdCardDetail(rec) {
 
   let mainSkill = null;
   if (skills.length) {
-    mainSkill = skills.slice().sort((a, b) => ((b.supports || []).length - (a.supports || []).length) || ((b.level || 0) - (a.level || 0)))[0];
+    mainSkill = skills.find(sk => sk.primary) || skills.slice().sort((a, b) => ((b.supports || []).length - (a.supports || []).length) || ((b.level || 0) - (a.level || 0)))[0];
   }
   const statText = (value, key) => bdStatText(value, unavailable, key, isEn);
   const percentText = (value, key) => {
@@ -11318,6 +11320,7 @@ function renderBdCardDetail(rec) {
         const sups = sk.supports || [];
         const skName = (isEn && sk.hover && sk.hover.en) ? sk.hover.en : (sk.db_name || sk.name);
         const metaParts = [];
+        if (sk.primary) metaParts.push(isEn ? "Primary group" : "主技能组");
         if (sk.level) metaParts.push(`Lv.${sk.level}`);
         if (sk.quality) metaParts.push(isEn ? `${sk.quality}% Q` : `${sk.quality}%品`);
         metaParts.push(sk === squire ? (isEn ? `${sups.length} Socketed gems` : `${sups.length} 颗镶嵌宝石`) :
@@ -11351,7 +11354,7 @@ function renderBdCardDetail(rec) {
             </div>`;
         }).join("");
         return `
-          <div class="bd-skill-card">
+          <div class="bd-skill-card" data-pob-skill-group="${Number.isInteger(sk.group_index) ? sk.group_index : ''}">
             <div class="bd-skill-hd">
               <div class="bd-skill-title">${escHtml(skName)}</div>
               <span class="bd-skill-meta">${escHtml(metaParts.join(" · "))}</span>

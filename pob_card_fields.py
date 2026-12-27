@@ -222,6 +222,27 @@ def _gem_is_support(gem: ET.Element) -> bool:
             or (gem.get("nameSpec") or "").endswith("Support"))
 
 
+def skill_groups(skill_set):
+    # PoB excludes removed generated groups from its one-based group indexes.
+    return [group for group in skill_set.findall('Skill') if group.get('removed') != 'true'] if skill_set is not None else []
+
+
+def main_group_number(build):
+    if build is not None:
+        for key in ('mainSkillIndex', 'mainSocketGroup'):
+            number = build.get(key) or ''
+            if number.isascii() and number.isdecimal() and len(number) <= 8 and int(number) >= 1:
+                return int(number)
+    return 1
+
+
+def _protected_group(group):
+    return bool((group.get('source') or '').strip() or (group.get('sourceItem') or '').strip()
+                or (group.get('sourceNode') or '').strip() or any(
+        gem.get('nameSpec') in _SQUIRE_SKILLS or 'SquireCompanion' in (gem.get('skillId') or '')
+        or (gem.get('gemId') or '').endswith('/SkillGemSummonSquire') for gem in group.findall('Gem')))
+
+
 def _display_gem_indices(group: ET.Element) -> List[int]:
     """Original gem indices used by parse_pob_code's card for this group."""
     if not _boolean_attr(group, "enabled", True):
@@ -279,12 +300,13 @@ def fields(root: ET.Element) -> Dict[str, object]:
     skill_set = (_set_or_parent(skills, "SkillSet", "activeSkillSet")
                  if skills is not None else None)
     groups: List[Dict[str, object]] = []
-    for group_index, group in enumerate(skill_set.findall("Skill") if skill_set is not None else []):
+    for group_index, group in enumerate(skill_groups(skill_set)):
         gems: List[Dict[str, object]] = []
         for gem_index, gem in enumerate(group.findall("Gem")):
             gems.append({
                 "index": gem_index,
                 "name": _gem_name(gem),
+                "role": 'support' if _gem_is_support(gem) else 'active',
                 "level": _integer_attr(gem, "level", 20, 1, 100),
                 "quality": _integer_attr(gem, "quality", 0, 0, 100),
                 "enabled": _boolean_attr(gem, "enabled", True),
@@ -293,6 +315,8 @@ def fields(root: ET.Element) -> Dict[str, object]:
             "index": group_index,
             "label": group.get("label") or "",
             "enabled": _boolean_attr(group, "enabled", True),
+            "protected": _protected_group(group),
+            "primary": main_group_number(build) == group_index + 1,
             "gems": gems,
             "display": _display_gem_indices(group),
         })
@@ -339,6 +363,146 @@ def _set_int(el: ET.Element, name: str, value: int) -> None:
     serialized = str(value)
     if el.get(name) != serialized:
         el.set(name, serialized)
+
+
+GEM_GROUP_OPERATIONS = {
+    'replace_gem': {'group', 'gem', 'id', 'level', 'quality', 'enabled'},
+    'add_support': {'group', 'id', 'level', 'quality', 'enabled'},
+    'remove_support': {'group', 'gem'},
+    'add_group': {'id', 'level', 'quality', 'enabled'},
+    'remove_group': {'group'},
+    'primary_group': {'group'},
+}
+
+
+def apply_gem_batch(root: ET.Element, changes: List[Dict[str, object]]) -> None:
+    """Apply several field edits atomically; duplicate IDs fail safely."""
+    if not isinstance(root, ET.Element) or root.tag not in ('PathOfBuilding', 'PathOfBuilding2'):
+        raise _error('Expected a PathOfBuilding root')
+    if not isinstance(changes, list) or not 1 <= len(changes) <= 128:
+        raise _error('Invalid fields for operation: gem_values')
+    trial = copy.deepcopy(root)
+    seen = set()
+    for change in changes:
+        if not isinstance(change, dict) or change.get('kind') != 'gem':
+            raise _error('Invalid fields for operation: gem_values')
+        key = (change.get('group'), change.get('gem'))
+        if key in seen:
+            raise _error('Duplicate gem edit in batch')
+        seen.add(key)
+        apply(trial, change)
+    root.attrib.clear()
+    root.attrib.update(trial.attrib)
+    root[:] = list(trial)
+
+
+def _gem_values(op):
+    level, quality, enabled = op['level'], op['quality'], op['enabled']
+    if type(level) is not int or not 1 <= level <= 100:
+        raise _error('Gem level must be a positive integer')
+    if type(quality) is not int or not 0 <= quality <= 100:
+        raise _error('Gem quality must be a non-negative integer')
+    if type(enabled) is not bool:
+        raise _error('Gem enabled must be a boolean')
+    return {'level': str(level), 'quality': str(quality), 'enabled': 'true' if enabled else 'false'}
+
+
+def _indexed(rows, index, message):
+    if type(index) is not int or not 0 <= index < len(rows):
+        raise _error(message)
+    return rows[index]
+
+
+def _set_primary(build, index):
+    build.set('mainSocketGroup', str(index))
+    build.attrib.pop('mainSkillIndex', None)
+
+
+def apply_skill_group(root, op, resolve):
+    """Change the active PoB skill set. resolve(id, role) returns trusted catalog attributes."""
+    kind = op.get('kind')
+    schema = GEM_GROUP_OPERATIONS.get(kind)
+    if schema is None or set(op) != schema | {'kind'}:
+        raise _error('Invalid fields for operation: skill group')
+    build = _one_child(root, 'Build')
+    skills = _optional_child(root, 'Skills')
+    active = _set_or_parent(skills, 'SkillSet', 'activeSkillSet') if skills is not None else None
+    groups = skill_groups(active)
+    calcs = root.findall('./Calcs/Input[@name="skill_number"]')
+
+    def catalog_gem(role):
+        values = _gem_values(op)
+        attrs = resolve(op['id'], role)
+        return ET.Element('Gem', dict(attrs, **values))
+
+    if kind in ('add_group', 'replace_gem'):
+        if kind == 'replace_gem':
+            gems = _indexed(groups, op['group'], 'Skill group index out of range').findall('Gem')
+            old = _indexed(gems, op['gem'], 'Gem index out of range')
+            if _protected_group(groups[op['group']]):
+                raise ValueError('Generated and Squire skill groups are read-only / 生成型和侍从技能组只读')
+            gem = catalog_gem('support' if _gem_is_support(old) else 'active')
+            gem.tail = old.tail
+            group = groups[op['group']]
+            position = list(group).index(old)
+            group.remove(old)
+            group.insert(position, gem)
+            # A replaced active may change its available effects. Reset to the
+            # first safe effect index only for this individual group.
+            if not _gem_is_support(old):
+                group.set('mainActiveSkill', '1')
+                group.set('mainActiveSkillCalcs', '1')
+            return
+        gem = catalog_gem('active')
+        if active is None:
+            skills = ET.SubElement(root, 'Skills', {'activeSkillSet': '1'})
+            active = ET.SubElement(skills, 'SkillSet', {'id': '1'})
+        group = ET.Element('Skill', {'enabled': 'true', 'mainActiveSkill': '1',
+                                     'set1': 'true', 'set2': 'true', 'set3': 'true'})
+        group.append(gem)
+        # Place before generated tombstones, whose order and contents remain unchanged.
+        if groups:
+            active.insert(list(active).index(groups[-1]) + 1, group)
+        else:
+            active.insert(0, group)
+            _set_primary(build, 1)
+        return
+
+    group = _indexed(groups, op['group'], 'Skill group index out of range')
+    index = op['group'] + 1
+    if kind == 'primary_group':
+        gems = group.findall('Gem')
+        if not any(not _gem_is_support(gem) for gem in gems):
+            raise ValueError('Choose a group with an active gem / 请选择包含主动宝石的技能组')
+        _set_primary(build, index)
+        for node in calcs:
+            node.set('number', str(index))
+        return
+    if _protected_group(group):
+        raise ValueError('Generated and Squire skill groups are read-only / 生成型和侍从技能组只读')
+    if kind == 'remove_group':
+        # Match the old editor's fallback to group 1 when its selected group
+        # was removed, then retain the PR13 contract of keeping Build and
+        # Calcs on the same selected group after edits.
+        def remap(number):
+            if number == index:
+                return 1
+            if number > index:
+                number -= 1
+            return max(1, min(number, len(groups) - 1))
+        main = remap(main_group_number(build))
+        _set_primary(build, main)
+        for node in calcs:
+            node.set('number', str(main))
+        active.remove(group)
+    elif kind == 'add_support':
+        group.append(catalog_gem('support'))
+    elif kind == 'remove_support':
+        gems = group.findall('Gem')
+        old = _indexed(gems, op['gem'], 'Gem index out of range')
+        if not _gem_is_support(old):
+            raise ValueError('Only support gems can be removed here / 此处只能移除辅助宝石')
+        group.remove(old)
 
 
 def _validate_operation(op: object) -> Tuple[str, Dict[str, object]]:
@@ -445,26 +609,12 @@ def apply(root: ET.Element, op: Dict[str, object]) -> None:
     if skills is None:
         raise _error("Skills element is required for gem edits")
     skill_set = _set_or_parent(skills, "SkillSet", "activeSkillSet")
-    groups = skill_set.findall("Skill")
+    groups = skill_groups(skill_set)
     group_index = values["group"]
     gem_index = values["gem"]
-    level = values["level"]
-    quality = values["quality"]
-    enabled = values["enabled"]
-    if type(group_index) is not int or not 0 <= group_index < len(groups):
-        raise _error("Skill group index out of range")
-    gems = groups[group_index].findall("Gem")
-    if type(gem_index) is not int or not 0 <= gem_index < len(gems):
-        raise _error("Gem index out of range")
-    if type(level) is not int or not 1 <= level <= 100:
-        raise _error("Gem level must be a positive integer")
-    if type(quality) is not int or not 0 <= quality <= 100:
-        raise _error("Gem quality must be a non-negative integer")
-    if type(enabled) is not bool:
-        raise _error("Gem enabled must be a boolean")
-    gem = gems[gem_index]
-    if not _gem_name(gem):
-        raise _error("Gem is missing its name")
-    _set_int(gem, "level", level)
-    _set_int(gem, "quality", quality)
-    _set_bool(gem, "enabled", enabled)
+    group = _indexed(groups, group_index, 'Skill group index out of range')
+    gem = _indexed(group.findall('Gem'), gem_index, 'Gem index out of range')
+    _gem_name(gem)
+    if _protected_group(group):
+        raise ValueError('Generated and Squire skill groups are read-only / 生成型和侍从技能组只读')
+    gem.attrib.update(_gem_values(values))

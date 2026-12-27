@@ -176,3 +176,77 @@ class CardEditHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         revision = state['revision']
         self.assertIsNone(call('gear', slot=slot)[1]['item'])
+
+    def test_skill_group_catalog_replace_add_remove_primary_and_export(self):
+        xml = '''<PathOfBuilding2><Build level="92" className="Witch" ascendClassName="Infernalist" mainSkillIndex="2"/>
+          <Items activeItemSet="1"><ItemSet id="1"/></Items>
+          <Skills activeSkillSet="1"><SkillSet id="1" title="Player">
+            <Skill enabled="true" label="Player skills" mainActiveSkill="1" set1="true" set2="false" set3="true"><Gem gemId="Metadata/Items/Gems/SkillGemFireball" nameSpec="Fireball" level="20" quality="10"/></Skill>
+            <Skill removed="true" source="Item" label="Generated removal marker"/>
+            <Skill enabled="true" label="Second player group" mainActiveSkill="1"><Gem gemId="Metadata/Items/Gems/SkillGemTemporalChains" nameSpec="Temporal Chains" level="10"/></Skill>
+            <Skill enabled="false" source="Item" label="Item granted"><Gem skillId="FakeItemSkill" nameSpec="Item skill"/></Skill>
+            <Skill enabled="true" label="Squire links"><Gem skillId="SquireCompanionPlayer" nameSpec="Summon Squire" skillMinionItemSet="2"/><Gem skillId="CompanionActive" nameSpec="Companion skill"/><Gem skillId="SupportCompanion" nameSpec="Companion support"/></Skill>
+          </SkillSet><SkillSet id="2" title="Inactive"><Skill enabled="true"><Gem gemId="Metadata/Items/Gems/SkillGemFireball" nameSpec="Fireball"/></Skill></SkillSet></Skills>
+          <Calcs><Input name="skill_number" number="3"/></Calcs></PathOfBuilding2>'''
+        code = base64.urlsafe_b64encode(zlib.compress(xml.encode())).decode()
+        port = self.servers[0].server_port
+        status, card = self.request(port, '/api/build/import', 'POST', {'input': code, 'lang': 'zh'})
+        self.assertEqual(status, 200, card)
+        self.card_id = card['id']; revision=card['edit_revision'];self._revision=revision
+        original_squire=ET.fromstring(xml).find('./Skills/SkillSet/Skill[@label="Squire links"]')
+        def call(action, **op):
+            return self.request(port, '/api/builds/editor', 'POST',
+                                dict(id=self.card_id, revision=self._revision, action=action, op=op, lang='zh'))
+        status, info=call('inspect')
+        self.assertEqual(status, 200)
+        self.assertEqual([g['index'] for g in info['groups']], [0,1,2,3])
+        self.assertTrue(info['groups'][1]['primary'])
+        self.assertTrue(info['groups'][3]['protected'])
+        self.assertEqual(self.edit(port,revision,'remove_group',group=3)[0],400)
+        status, page=call('gem_search', query='Temporal Chains', role='active', offset=0)
+        self.assertEqual(status, 200)
+        temporal=next((row for row in page['items'] if row['english_name']=='Temporal Chains'),None)
+        self.assertIsNotNone(temporal)
+        status,state=self.edit(port,revision,'replace_gem',group=0,gem=0,id=temporal['id'],level=18,quality=5,enabled=True)
+        self.assertEqual(status,200,state)
+        revision=state['revision']
+        self._revision=revision
+        status,page=call('gem_search',query='Rapid Casting',role='support',offset=0)
+        self.assertEqual(status,200)
+        rapid=next(row for row in page['items'] if row['english_name']=='Rapid Casting I')
+        status,state=self.edit(port,revision,'add_support',group=0,id=rapid['id'],level=18,quality=5,enabled=True)
+        self.assertEqual(status,200,state);revision=state['revision'];self._revision=revision
+        status,state=self.edit(port,revision,'remove_support',group=0,gem=1)
+        self.assertEqual(status,200,state);revision=state['revision'];self._revision=revision
+        status,actives=call('gem_search',query='Fireball',role='active',offset=0)
+        self.assertEqual(status,200)
+        new_active=next(row for row in actives['items'] if row['english_name']=='Fireball')
+        status,after=self.request(port,'/api/builds/editor','POST',
+            {'id':self.card_id,'revision':revision,'action':'edit','op':{'kind':'add_group','id':new_active['id'],'level':20,'quality':0,'enabled':True},'lang':'zh'})
+        self.assertEqual(status,200,after);revision=after['revision'];self._revision=revision
+        status,info=call('inspect');self.assertEqual(status,200)
+        self.assertEqual([g['index'] for g in info['groups']], [0,1,2,3,4])
+        self.assertTrue(info['groups'][1]['primary'])
+        self.assertEqual(self.edit(port,revision,'remove_support',group=0,gem=0)[0],400)
+        status,result=self.request(port,'/api/builds/editor','POST',
+            {'id':self.card_id,'revision':revision,'action':'edit','op':{'kind':'primary_group','group':4},'lang':'zh'})
+        self.assertEqual(status,200,result);revision=result['revision'];self._revision=revision
+        status,result=self.request(port,'/api/builds/editor','POST',
+            {'id':self.card_id,'revision':revision,'action':'edit','op':{'kind':'remove_group','group':1},'lang':'zh'})
+        self.assertEqual(status,200,result);revision=result['revision'];self._revision=revision
+        status,exported=self.request(port,'/api/builds/editor','POST',
+            {'id':self.card_id,'revision':revision,'action':'export','lang':'zh'})
+        self.assertEqual(status,200,exported)
+        root=ET.fromstring(exported['xml'])
+        active=root.find('Skills/SkillSet[@id="1"]')
+        self.assertEqual(root.find('Skills/SkillSet[@id="2"]').find('Skill/Gem').get('nameSpec'),'Fireball')
+        self.assertEqual(sum(1 for group in active.findall('Skill') if group.get('removed')!='true'),4)
+        self.assertEqual(root.find('Calcs/Input').get('number'),'4')
+        self.assertEqual(root.find('Build').get('mainSocketGroup'),'4')
+        self.assertIsNone(root.find('Build').get('mainSkillIndex'))
+        self.assertEqual(active.findall('Skill')[0].get('set2'),'false')
+        self.assertEqual(sum(1 for g in active.findall('Skill') if g.get('removed')=='true'),1)
+        self.assertEqual(ET.tostring(active.find('Skill[@label="Squire links"]')),ET.tostring(original_squire))
+        status, reimport=self.request(port,'/api/build/import','POST',{'input':exported['code'],'save':False,'lang':'en'})
+        self.assertEqual(status,200,reimport)
+        self.assertEqual(next(g['name'] for g in reimport['snapshot']['skills'] if g['primary']),'Fireball')

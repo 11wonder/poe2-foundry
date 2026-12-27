@@ -63,11 +63,47 @@ window.PobCardEdit = (() => {
         if(dialog?.open){dialog.querySelector('[role=alert]').textContent=err.message;dialog.querySelector('button[type=submit]').disabled=false;}
       } finally { busy=false; }
     }
+    async function saveSkills(op, dialog) {
+      if(busy||!bar.isConnected) return;
+      busy=true; status.textContent=t('正在保存…','Saving…');
+      try {
+        await request('edit',op);
+        if(!bar.isConnected) return;
+        const result=await fetch(apiUrl('/api/builds/'+card.id));
+        if(!result.ok) throw new Error(t('已保存，请重新打开卡片。','Saved. Reopen this card.'));
+        const next=await result.json();
+        if(!bar.isConnected) return;
+        const scroll=view.scrollTop;
+        BD_CARDS.active=next;BD_CARDS.weaponSet=weaponSet;
+        if(dialog?.open) dialog.close();
+        renderBdCardDetail(next);view.scrollTop=scroll;
+      }catch(err){
+        const alert=dialog?.querySelector('[role=alert]');if(alert)alert.textContent=err.message;
+        else status.textContent=err.message;
+      }finally{busy=false;}
+    }
+    function openSkills(selected) {
+      if(busy || !window.PobSkillPicker) return;
+      hideBdTooltip(); window.AffixTip?.close();
+      const dialog=document.createElement('dialog'); dialog.className='pce-dialog pce-skill-dialog';
+      const form=document.createElement('form'), heading=document.createElement('h3'), body=document.createElement('section'), alert=document.createElement('p'), footer=document.createElement('footer');
+      heading.textContent=en?'Skill groups':'技能组';alert.setAttribute('role','alert');
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent=en?'Close':'关闭';
+      const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.hidden=true;submit.textContent=en?'Save gem changes':'保存宝石修改';
+      footer.append(cancel,submit);form.append(heading,body,alert,footer);dialog.append(form);
+      let picker;
+      const skillRequest=(action,op)=>request(action,op);
+      const skillSave=async(op)=>saveSkills(op,dialog);
+      dialog.onclose=()=>dialog.remove();cancel.onclick=()=>dialog.close();
+       form.onsubmit=async e=>{e.preventDefault();try{const op=picker?.();if(op) await saveSkills(op,dialog);}catch(err){alert.textContent=err.message;}};
+      document.body.append(dialog);dialog.showModal();
+      picker=window.PobSkillPicker(dialog,body,submit,{data,selected,en,request:skillRequest,save:skillSave});
+    }
     function open(kind, selected) {
       if(busy) return;
       hideBdTooltip(); window.AffixTip?.close();
       const dialog=document.createElement('dialog'); dialog.className='pce-dialog';
-      const labels={level:t('角色等级','Character level'),gem:t('技能宝石','Skill gems'),item:t('装备与词缀','Equipment & modifiers'),tree:t('应用当前天赋规划','Apply current tree plan')};
+      const labels={level:t('角色等级','Character level'),item:t('装备与词缀','Equipment & modifiers'),tree:t('应用当前天赋规划','Apply current tree plan')};
       dialog.innerHTML=`<form><h3>${labels[kind]}</h3><section></section><p role="alert"></p><footer><button type="button" class="btn">${t('取消','Cancel')}</button><button type="submit" class="btn btn-primary">${t('保存到卡片','Save to card')}</button></footer></form>`;
       const form=dialog.querySelector('form'), body=form.querySelector('section');
       const field=(text,type)=>{
@@ -87,20 +123,6 @@ window.PobCardEdit = (() => {
         operation=PobGearPicker(dialog, body, form.querySelector('button[type=submit]'), {
           data,selected,en,slotName,request,save:op=>change(op,dialog)
         });
-      } else if(kind==='gem') {
-        const choice=field(t('技能组 / 宝石','Group / gem'),'select');
-        const gems=[];
-        for(const g of data.groups) for(const gem of g.gems){
-          const key=`${g.index}:${gem.index}`;
-          const disabled=g.enabled?'':t('（整组停用）',' (group disabled)');
-          choice.add(new Option(`${g.index+1}.${gem.index+1}  ${g.label||''} · ${gem.name}${disabled}`,key));
-          gems.push(gem);
-        }
-        if(selected) choice.value=selected;
-        const level=number(t('宝石等级','Level'),1,1),quality=number(t('品质 %','Quality %'),0,0);
-        const enabled=field(t('启用宝石','Enable gem'),'input');enabled.type='checkbox';
-        choice.onchange=()=>{const g=gems[choice.selectedIndex];level.value=g.level;quality.value=g.quality;enabled.checked=g.enabled;};choice.onchange();
-        operation=()=>{const [group,gem]=choice.value.split(':').map(Number);return {kind,group,gem,level:level.valueAsNumber,quality:quality.valueAsNumber,enabled:enabled.checked};};
       } else {
         if(!TREE.loaded){status.textContent=t('请先导入天赋树，在规划器中调整后返回卡片。','Load in Tree, adjust your plan and return here.');return;}
         const plan=treeBuildData();
@@ -138,7 +160,7 @@ window.PobCardEdit = (() => {
     };
     action('level',t('等级','Level'),()=>open('level'));
     action('item',t('装备','Gear'),()=>open('item'));
-    action('gem',t('宝石','Gems'),()=>open('gem'),!data.groups.some(g=>g.gems.length));
+    action('gem',t('技能组','Skill groups'),()=>openSkills(),false);
     action('tree',t('应用天赋规划','Apply tree'),()=>open('tree'));
     action('undo',t('撤销','Undo'),()=>change({kind:'undo'}),!data.undo);
     action('redo',t('重做','Redo'),()=>change({kind:'redo'}),!data.redo);
@@ -161,9 +183,11 @@ window.PobCardEdit = (() => {
     }
     const shown=data.groups.filter(g=>g.display.length);
     view.querySelectorAll('#bd-sec-skills .bd-skill-card').forEach((el,i)=>{
-      const g=shown[i];if(!g) return;
-      el.querySelector('.bd-skill-hd').append(button(t('编辑','Edit'),()=>open('gem',`${g.index}:${g.display[0]}`)));
+      const g=el.dataset.pobSkillGroup === '' ? shown[i] : data.groups.find(x=>x.index===Number(el.dataset.pobSkillGroup));
+      if(!g?.display.length || g.protected) return;
+      el.querySelector('.bd-skill-hd').append(button(t('编辑','Edit'),()=>openSkills(`${g.index}:${g.display[0]}`)));
     });
+    view.querySelector('#bd-sec-skills .bd-panel-hd')?.append(button(t('管理技能组','Manage skill groups'),()=>openSkills()));
   }
   return {mount};
 })();
