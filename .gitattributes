@@ -1,2 +1,13 @@
 # Local user data must not ship in release archives.
 output/uniques/unique_tags.json export-ignore
+
+userdata export-ignore
+userdata/** export-ignore
+.env export-ignore
+.p2f export-ignore
+output/local_builds* export-ignore
+output/runtime_settings.json export-ignore
+output/chatgpt_oauth.json export-ignore
+output/planner_tree_state.json export-ignore
+# Only the two tracked default templates ship. Personal rules live under userdata/.
+output/custom_logic*.latest.md export-ignore

@@ -145,6 +145,10 @@
         const pct = Math.max(0, Math.min(100, Number(roll.pct) || 0));
         return `<i style="--roll:${pct}%" class="${pct === 100 ? 'max' : ''}"></i>`;
       }).join('');
+      if (mod?.affinity) {
+        const effects = String(mod.pattern || '').split(' ｜ ').filter(Boolean);
+        return `<div class="at-row"><span class="at-tier">A</span><div class="at-lines"><div>${esc(mod.name)}</div><small>${esc(t('各档效果（未判定激活档位）', 'Effects by stage (activation unknown)'))}</small>${effects.map(effect => `<div>${esc(effect)}</div>`).join('')}</div></div>`;
+      }
       const modLabel = [typeName(tier), mod?.pattern].filter(Boolean).join(' · ') || t('词缀', 'Modifier');
       const left = mod
         ? action({ ...mod, rolls }, `<b>${esc(tier) || '·'}</b>${bars}`, modLabel, 'at-tier')

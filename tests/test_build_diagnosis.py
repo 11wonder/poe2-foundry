@@ -436,6 +436,12 @@ Implicits: 0
                 bd.save_live_planner_tree(initial_tree)
 
                 # 1. Remove OldNotable (should auto-trim dead-end smalls 2 & 3!) + add NewNotable (adds 5 & 6) + set default_attr='str'
+                before = bd.PLANNER_TREE_STATE_PATH.read_bytes()
+                preview = json.loads(dispatch_tool(fake_db, "edit_planner_tree",
+                    {"remove_targets":["旧大点"], "add_targets":["新大点"]}, planner_preview=True))
+                self.assertTrue(preview["ok"])
+                self.assertEqual(bd.PLANNER_TREE_STATE_PATH.read_bytes(), before)
+                self.assertEqual(set(preview["updated_tree"]["passives"]), {"5","6","7"})
                 res1 = json.loads(dispatch_tool(fake_db, "edit_planner_tree", {
                     "remove_targets": ["旧大点"],
                     "add_targets": ["新大点"],

@@ -22,14 +22,23 @@
 
 ---
 
-## v0.3.2 · Enhanced Equipment Tooltips, In-Place BD Card Editing & PoB2 Export
+## v0.3.3 · SQLite Build Library & Edit Previews
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.2/PoE2-Foundry-v0.3.2-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.2) · Game data 1.0.1
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.3/PoE2-Foundry-v0.3.3-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.3) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
+- **SQLite card library** Keep more than 50 builds. Lists load summaries on demand. Migration preserves notes, original and edited PoB2 codes, and undo history.
+- **Review before saving** Gem selection and skill group editing are restored thanks to @signseven’s [PR #17](https://github.com/11wonder/poe2-foundry/pull/17). Preview manual edits and supported AI suggestions, then undo a batch in one step. Planner changes also require confirmation.
+- **Weapon skills and artwork** Preserve socketed active gems and identify both hands across three weapon sets. Distinguish triggers from identically named supports. Fix flask, charm and jewel icons, Mageblood translations, and ascendancy artwork.
+- **Reliability** Guard against stale card and language responses, add download fallbacks, and expand offline catalog checks.
+
+**Before upgrading**, close the old app and back up the installation. Opening the library backs up legacy JSON under `userdata/backups/` and migrates cards to `userdata/p2f.db`. New edits are not synced to the old JSON. Do not run both versions together. If installing elsewhere, copy personal files to their corresponding paths before first launch. Keep `userdata/` and `.env` private.
+
+### Previously available
+
 - **Enhanced Equipment Inspection & File Import (PR #14, #16)** Bilingual poe.ninja-style equipment tooltips with affix tiers, roll bars, hybrid modifiers, pinnable crafting-source popovers, exact-level item-granted skill details, and imported PoB2 attribute requirements. Import `.build`, `.xml`, and `.txt` files directly alongside paste, with honest missing-stat indicators (`—`) and unmapped ID warnings.
-- **In-Place BD Card Editing & PoB2 Export (PR #15, #16)** Edit character level, swap gear from the offline atlas, adjust quality and modifier values, re-equip displaced items from **Spare items**, edit gem level/quality/enabled state, and apply Passive Tree Planner edits back to the card—while preserving Weapon Set III and Knight Squire gear. Includes 20-step undo/redo/restore persisted safely in `output/local_builds.json` with file locking and 409 conflict checks, plus 1-click PoB2 code copy and XML export.
+- **In-Place BD Card Editing & PoB2 Export (PR #15, #16)** Edit character level, swap gear from the offline atlas, adjust quality and modifier values, re-equip displaced items from **Spare items**, edit gem level/quality/enabled state, and apply Passive Tree Planner edits back to the card—while preserving Weapon Set III and Knight Squire gear. Includes 20-step undo/redo/restore persisted safely in `userdata/p2f.db` with file locking and 409 conflict checks, plus 1-click PoB2 code copy and XML export.
 - **Full Bilingual Spectres & Tame Beasts Atlas (from v0.3.1)** 825 monsters (787 Bind Spectre with exact Spirit costs + 270 Tame Beasts), 4-element resistances, spawn areas, monster skills, and variant breakdowns, plus `p2f_runtime.py` single-instance reuse and safe update recovery.
 
 **Data sharing** Cards are stored locally. Importing links contacts the source website. Sending cards or plans to chat or letting the AI read your current tree shares the relevant build data with your configured model provider.
@@ -52,7 +61,7 @@ Saving updates this card. Displaced items are retained in the build and its expo
 
 In a source-backed PoB2 card, **Skill groups** changes only the active skill set. Replace active or support gems from the local atlas, add or remove supports and groups, or choose the primary group. Generated groups and Knight Squire links are read-only. The atlas offers only gems with verified PoB2 identifiers; this is not an in-game link validity check.
 
-The full source (including notes), current version and up to 20 undo steps are stored in `output/local_builds.json`. Keep it private and back it up before deleting cards or changing installations. **Restore** returns to the original import; reimporting the same original code does not overwrite edits. Old cards without source need a fresh code import. Snapshot-only sources remain read-only. Experimental browser drafts from PR #13 are not migrated; export their PoB2 codes from the old version first.
+The full source (including notes), current version and up to 20 undo steps are stored in `userdata/p2f.db`. Keep it private and back it up before deleting cards or changing installations. **Restore** returns to the original import; reimporting the same original code does not overwrite edits. Old cards without source need a fresh code import. Snapshot-only sources remain read-only. Experimental browser drafts from PR #13 are not migrated; export their PoB2 codes from the old version first.
 
 ![Master at Arms with the Redblade warband selected](assets/screenshots/ascendancy-us.jpg)
 
@@ -92,7 +101,7 @@ The full source (including notes), current version and up to 20 undo steps are s
   - Attach, paste, or drag-and-drop up to 3 PoE2 screenshots (gear tooltips, character stats, skill gems, passive tree) directly into the chat composer.
   - Runs a single dedicated vision pass (OpenAI Chat Completions, OpenAI Responses / ChatGPT OAuth, or Anthropic Messages) with optional per-image review & local mod candidate matching before forwarding clean text evidence to the build specialists. Supports an optional dedicated Vision Base URL & API Key for text-only primary models like DeepSeek.
 - **Native Bilingual Support (Global `EN / 中` Switching)**
-  - Click **`EN`** in the top bar (or open `http://127.0.0.1:8765/?lang=en`) to switch the entire UI, all 9 offline atlas panels, passive tree, AI system prompt, specialist prompts, custom reasoning guide (`output/custom_logic.en.md`), and MCP Server to English **without restarting**.
+  - Click **`EN`** in the top bar (or open `http://127.0.0.1:8765/?lang=en`) to switch the entire UI, all 9 offline atlas panels, passive tree, AI system prompt, specialist prompts, custom reasoning guide (`userdata/custom_logic.en.md`), and MCP Server to English **without restarting**.
   - Chinese community slang normalization is automatically bypassed in English mode so standard PoE2 terms are never altered.
 - **Model-Agnostic AI & Multi-Specialist Engine**
   - **Single Agent**: Fast, precise lookup, mechanic Q&A, passive pathing, and crafting odds.
@@ -236,6 +245,9 @@ python3 data_health.py --quiet
 ```text
 poe2-foundry/
 ├── web_ui.py                 # Local HTTP server, bilingual DB pool & API routes
+├── frontend/                 # UI feature scripts and styles, ordered in __init__.py
+├── game_data.py              # Bilingual catalog indexes and icon resolution
+├── build_model.py            # Shared build and skill-group models
 ├── web_ui.html               # Three-pane Obsidian Foundry UI with instant ZH / EN switching
 ├── agent_demo.py             # Bilingual ModDatabase, 16 deterministic tools & single-agent loop
 ├── multi_agent.py            # 4-specialist parallel collaboration engine & synthesizer

@@ -59,6 +59,13 @@ ROOT = Path(__file__).resolve().parent
 HTML_PATH = ROOT / "web_ui.html"
 START_VERSION = get_local_version()
 START_HTML = HTML_PATH.read_bytes()
+from frontend import SCRIPTS, STYLES, bundle
+
+# Serve the same startup snapshot as the HTML, including during an update.
+FRONTEND = {
+    "/ui/app.js": (bundle(SCRIPTS), "text/javascript; charset=utf-8"),
+    "/ui/app.css": (bundle(STYLES), "text/css; charset=utf-8"),
+}
 UNIQUE_IMG_DIR = ROOT / "output" / "uniques" / "images"
 SKILL_ICON_DIR = ROOT / "output" / "skills" / "icons"
 ASC_IMG_DIR = ROOT / "output" / "ascendancies" / "images"
@@ -379,7 +386,8 @@ def run_chat(
             fn_name = tc["function"]["name"]
             fn_args = json.loads(tc["function"].get("arguments") or "{}")
             push_progress(request_id, f"[Single Agent] Calling {fn_name}..." if lg == "en" else f"[单 Agent] 调用 {fn_name}…")
-            result_str = dispatch_tool(db, fn_name, fn_args)
+            result_str = dispatch_tool(db, fn_name, fn_args, planner_preview=True,
+                                       draft=last_planner_tree_update)
             result_obj = json.loads(result_str)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):
                 last_passive_path = result_obj
@@ -841,6 +849,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get(self):
         path_only, _, query_str = self.path.partition("?")
+        if path_only in FRONTEND:
+            return self._send_body(*FRONTEND[path_only])
         query = urllib.parse.parse_qs(query_str)
         req_lang = (query.get("lang", [""])[0] or "").strip() or None
         db = get_db(req_lang)

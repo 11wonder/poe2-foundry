@@ -114,7 +114,16 @@ def _build_update_payload(
 
 def _fetch_from_github_api(current: str, timeout: int) -> dict:
     req = urllib.request.Request(LATEST_RELEASE_API, headers=_build_api_headers())
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    try:
+        response = urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (401, 403) or not req.has_header("Authorization"):
+            raise
+        # Public releases are also available without a stale local token.
+        exc.close()
+        response = urllib.request.urlopen(urllib.request.Request(LATEST_RELEASE_API, headers=HEADERS),
+                                          timeout=timeout)
+    with response as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
     tag = (data.get("tag_name") or "").strip()
@@ -127,7 +136,7 @@ def _fetch_from_github_api(current: str, timeout: int) -> dict:
     download_url = asset["browser_download_url"]
     asset_size = int(asset.get("size") or 0)
 
-    return _build_update_payload(
+    info = _build_update_payload(
         current=current,
         tag=tag,
         download_url=download_url,
@@ -140,6 +149,9 @@ def _fetch_from_github_api(current: str, timeout: int) -> dict:
         source="github_api",
         digest=asset.get("digest") or "",
     )
+    if type(asset.get("id")) is int and asset["id"] > 0:
+        info["asset_id"] = asset["id"]
+    return info
 
 
 def _fetch_from_web_redirect(current: str, timeout: int) -> dict:
@@ -247,12 +259,19 @@ def _download_with_fallback(info, dest, on_status):
     if info["download_url"] != url or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
         raise RuntimeError("无法核实官方整合包及 SHA-256，请稍后重试或从 GitHub Releases 下载。")
     errors = []
-    for label, target in (("GitHub", url), ("加速镜像", MIRROR_PREFIX + url)):
+    targets = [("GitHub", url)]
+    asset_id = info.get("asset_id")
+    if type(asset_id) is int and asset_id > 0:
+        targets.append(("GitHub API", f"https://api.github.com/repos/{GITHUB_REPO}/releases/assets/{asset_id}"))
+    targets.append(("加速镜像", MIRROR_PREFIX + url))
+    for label, target in targets:
         try:
             on_status(f"正在通过 {label} 下载更新包…")
             start = time.monotonic()
             h = hashlib.sha256()
-            req = urllib.request.Request(target, headers={"User-Agent": HEADERS["User-Agent"]})
+            # Never forward API credentials to redirects or mirrors.
+            req = urllib.request.Request(target, headers={"User-Agent": HEADERS["User-Agent"],
+                                                          "Accept": "application/octet-stream"})
             with urllib.request.urlopen(req, timeout=45) as resp, dest.open("wb") as out:
                 total = info.get("asset_size") or int(resp.headers.get("Content-Length") or 0)
                 if total > MAX_ARCHIVE:
@@ -275,7 +294,10 @@ def _download_with_fallback(info, dest, on_status):
                 raise ValueError("SHA-256 校验失败")
             return
         except Exception as exc:
-            errors.append(f"{label}：{exc}")
+            reason = str(exc)
+            if isinstance(exc, (TimeoutError, urllib.error.URLError)) and not isinstance(exc, urllib.error.HTTPError):
+                reason = f"网络连接失败，请检查网络或系统代理（{exc}）"
+            errors.append(f"{label}：{reason}")
     raise RuntimeError("更新包下载失败，" + "；".join(errors))
 
 
@@ -341,7 +363,7 @@ def _install(src, job, port, version, on_status):
             continue
         rel = path.relative_to(src).as_posix()
         lower = rel.casefold()
-        if lower.startswith((".p2f/", ".env", "dist/")) or any(
+        if lower.startswith((".p2f/", ".env", "dist/", "userdata/")) or any(
                 ("/" + prefix) in ("/" + lower) for prefix in SKIP_PREFIXES):
             continue
         if lower in protected:
@@ -390,6 +412,8 @@ def apply_update(*, job, port, expected, on_status, before_install):
         raise RuntimeError(info["error"])
     if not info["has_update"] or info["latest_version"] != expected:
         raise RuntimeError("版本信息已变化，请重新检查更新")
+    if info.get("source") == "mirror_version":
+        raise RuntimeError("只能从镜像读取版本号，未能连接 GitHub 核验整合包。请检查网络或系统代理后重试。")
     runtime.STATE.mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="stage-", dir=runtime.STATE))
     try:

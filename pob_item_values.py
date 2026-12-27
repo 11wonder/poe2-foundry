@@ -12,6 +12,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import build_diagnosis as bd
+from game_data import registry
 
 
 _RARITY_RE = re.compile(r"Rarity:\s*(Normal|Magic|Rare|Unique|Relic)\s*\Z", re.I)
@@ -163,19 +164,11 @@ def _known_templates(db: Any) -> set:
     return templates
 
 
-def _localized_name(records: Any, raw: str) -> str:
+def localized_name(db, kind, raw):
     if not raw:
         return ""
-    needle = raw.casefold()
-    for record in records or []:
-        if not isinstance(record, dict):
-            continue
-        english = str(record.get("name_en") or record.get("english_name") or "")
-        chinese = str(record.get("name") or "")
-        if english.casefold() == needle or chinese == raw:
-            value = chinese or english or raw
-            return _safe_label(value)
-    return _safe_label(raw)
+    row = getattr(registry(db), kind).resolve(raw)
+    return _safe_label((row or {}).get("name") or raw)
 
 
 def _fields_for_line(body: str) -> Tuple[List[_Field], bool]:
@@ -358,8 +351,8 @@ def _parse(raw: str, db: Any) -> _Item:
     newline = "\r\n" if any(line.ending == "\r\n" for line in lines) else "\n"
     return _Item(
         lines=lines,
-        name=_localized_name(getattr(db, "uniques", []), name),
-        base=_localized_name(getattr(db, "bases", []), base),
+        name=localized_name(db, "uniques", name),
+        base=localized_name(db, "bases", base),
         rarity=rarity,
         ilvl=ilvl,
         quality=quality,

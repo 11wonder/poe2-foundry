@@ -1,0 +1,48 @@
+  /* Harness-style Settings Center Modal */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(11, 12, 14, 0.72); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 700px; max-width: 94vw; max-height: 86dvh;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-elev);
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalIn 0.22s var(--ease-spring);
+  }
+  .modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--bg-deep); }
+  .modal-hdr h3 { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .settings-body { display: grid; grid-template-columns: 164px 1fr; flex: 1; min-height: 400px; overflow: hidden; }
+  .settings-nav { background: var(--bg-deep); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .settings-nav-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    text-align: left; padding: 8px 11px; border-radius: var(--radius); cursor: pointer;
+    font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .settings-nav-btn:hover { background: var(--panel); color: var(--text); }
+  .settings-nav-btn.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-strong); font-weight: 600; }
+  .settings-pane { display: none; padding: 18px 20px; overflow-y: auto; }
+  .settings-pane.active { display: block; animation: fadeSlideUp 0.18s var(--ease-spring); }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  /* 同一行里标签长短不一时，让输入框底部对齐，不然两列输入框会一高一低 */
+  .set-grid > div { display: flex; flex-direction: column; }
+  .set-grid > div > input { margin-top: auto; }
+  .set-note { margin-top: 7px; font-size: 11px; line-height: 1.65; color: var(--muted); }
+  .set-note b { color: var(--text); font-weight: 600; }
+  .set-note code { font-family: var(--font-mono); color: var(--gold-strong); }
+  .set-note a { color: var(--gold-strong); text-decoration: none; border-bottom: 1px dashed currentColor; }
+  .set-note a:hover { color: var(--gold); }
+  .set-group-title { font-size: 12px; color: var(--gold-strong); font-weight: 600; margin: 16px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--border); letter-spacing: 0.01em; }
+  .set-group-title:first-child { margin-top: 0; }
+  .modal-ftr { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-top: 1px solid var(--border); background: var(--bg-deep); gap: 10px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .badge-ok { color: var(--ok); font-weight: 500; }
+  .provider-chip { padding: 5px 11px; font-size: 12px; }
+  .provider-chip.chip-active { border-color: var(--gold-border); background: var(--gold-dim); color: var(--gold-strong); font-weight: 600; }
+  .provider-chip .chip-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-left: 5px; vertical-align: middle; }
+  .provider-chip.has-key .chip-dot { display: inline-block; }
+  .chip-wrap { display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: var(--radius); padding-right: 2px; }
+  .chip-wrap:hover { border-color: var(--border-subtle); }
+  .chip-wrap .chip-mini { padding: 4px 5px; width: 22px; height: 22px; opacity: 0.55; }
+  .chip-wrap .chip-mini:hover { opacity: 1; }
+  .chip-mini .ic { width: 11px; height: 11px; }
+  .provider-editor { display: none; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: var(--bg-deep); }

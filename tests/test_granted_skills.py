@@ -55,7 +55,8 @@ class GrantedSkillTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "前端渲染测试需要 Node.js")
     def test_render_complete_names_only_once(self):
-        html = (ROOT / "web_ui.html").read_text(encoding="utf-8")
+        from frontend import SCRIPTS, bundle
+        html = bundle(SCRIPTS).decode("utf-8")
         # 执行页面中的纯渲染函数，不需要 DOM 或第三方 JS 依赖。
         js = "\n".join(re.search(rf"^function {name}\(.*?^}}", html, re.M | re.S)[0]
                        for name in ("escHtml", "escAttr", "termPattern", "previewTerms", "linkifyEntitiesInHtml", "renderMarkdown"))

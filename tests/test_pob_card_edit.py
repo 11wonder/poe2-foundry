@@ -24,7 +24,7 @@ class CardEditHttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.store = Path(cls.tmp.name) / 'cards.json'
+        cls.store = Path(cls.tmp.name) / 'userdata' / 'p2f.db'
         cls.patches = [patch.object(agent_demo, 'load_dotenv'), patch.object(agent_demo, 'SETTINGS_PATH', Path(cls.tmp.name) / 'settings.json'), patch.object(bd, 'SAVED_BUILDS_PATH', cls.store)]
         for item in cls.patches:
             item.start()
@@ -64,6 +64,33 @@ class CardEditHttpTests(unittest.TestCase):
 
     def edit(self, port, revision, kind, **fields):
         return self.request(port, '/api/builds/editor', 'POST', {'id': self.card_id, 'revision': revision, 'action': 'edit', 'op': {'kind': kind, **fields}, 'lang': 'zh'})
+
+    def test_batch_preview_rollback_and_undo(self):
+        code = (ROOT / 'examples/ritualist-94.txt').read_text(encoding='utf8').strip()
+        port = self.servers[0].server_port
+        _, card = self.request(port, '/api/build/import', 'POST', {'input': code, 'lang': 'zh'})
+        revision = card['edit_revision']
+        self.card_id = card['id']
+
+        def call(action, ops):
+            return self.request(port, '/api/builds/editor', 'POST',
+                dict(id=self.card_id, revision=revision, lang='zh', action=action,
+                     op=dict(kind='batch', ops=ops)))
+
+        ops = [dict(kind='level', level=95),
+               dict(kind='item_values', slot='Weapon 1 Swap', quality=29, changes=[])]
+        before = self.store.read_bytes()
+        self.assertEqual(call('edit', ops + [dict(kind='level', level=200)])[0], 400)
+        self.assertEqual(call('preview', [dict(kind='undo')])[0], 400)
+        status, result = call('preview', ops)
+        self.assertEqual(status, 200, result)
+        self.assertEqual(len(result['changes']), 2)
+        self.assertEqual(self.store.read_bytes(), before)
+        status, result = call('edit', ops)
+        self.assertEqual((status, result['level'], result['undo']), (200, 95, 1))
+        self.assertEqual(call('edit', ops)[0], 409)
+        status, restored = self.edit(port, result['revision'], 'undo')
+        self.assertEqual((status, restored['level'], restored['edited']), (200, 94, False))
 
     def test_full_edit_lifecycle_and_privacy(self):
         port, other = [s.server_port for s in self.servers]
@@ -207,6 +234,11 @@ class CardEditHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         temporal=next((row for row in page['items'] if row['english_name']=='Temporal Chains'),None)
         self.assertIsNotNone(temporal)
+        status, preview = call('preview', kind='batch', ops=[
+            dict(kind='replace_gem', group=0, gem=0, id='Temporal Chains',
+                 level=18, quality=5, enabled=True)])
+        self.assertEqual(status, 200, preview)
+        self.assertIn('Temporal Chains', preview['changes'][0]['after'])
         status,state=self.edit(port,revision,'replace_gem',group=0,gem=0,id=temporal['id'],level=18,quality=5,enabled=True)
         self.assertEqual(status,200,state)
         revision=state['revision']

@@ -36,3 +36,5 @@ output/custom_logic.latest.md
 # Local instance lock and update recovery
 .p2f/
 output/custom_logic.en.latest.md
+
+/userdata/

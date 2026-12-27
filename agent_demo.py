@@ -27,10 +27,12 @@ from pathlib import Path
 
 from skill_links import clean_skill_links
 
+from p2f_runtime import user_file
+
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "output" / "poe2_mods.jsonl"
 UNIQUES_PATH = ROOT / "output" / "uniques" / "poe2_uniques.jsonl"
-UNIQUE_TAGS_PATH = ROOT / "output" / "uniques" / "unique_tags.json"
+UNIQUE_TAGS_PATH = user_file("uniques/unique_tags.json")
 SKILLS_PATH = ROOT / "output" / "skills" / "poe2_skills.jsonl"
 KEYWORDS_PATH = ROOT / "output" / "keywords" / "poe2_keywords.jsonl"
 PASSIVE_GRAPH_PATH = ROOT / "output" / "passive_tree" / "poe2_passive_graph.json"
@@ -42,9 +44,9 @@ VAAL_ENCHANTS_PATH = ROOT / "output" / "bases" / "poe2_vaal_enchants.jsonl"
 CRAFTING_PATH = ROOT / "output" / "crafting" / "poe2_crafting.jsonl"
 MONSTER_MODS_PATH = ROOT / "output" / "monsters" / "poe2_monster_mods.jsonl"
 BOSSES_PATH = ROOT / "output" / "bosses" / "poe2_bosses.jsonl"
-CUSTOM_LOGIC_PATH = ROOT / "output" / "custom_logic.md"
-CUSTOM_LOGIC_EN_PATH = ROOT / "output" / "custom_logic.en.md"
-SETTINGS_PATH = ROOT / "output" / "runtime_settings.json"
+CUSTOM_LOGIC_PATH = user_file("custom_logic.md")
+CUSTOM_LOGIC_EN_PATH = user_file("custom_logic.en.md")
+SETTINGS_PATH = user_file("runtime_settings.json")
 DOC_PATH = ROOT / "output" / "md" / "00_词缀数据说明.md"
 
 SUPPORTED_LANGS = ("zh", "en")
@@ -65,7 +67,7 @@ def get_data_paths(lang: str = "zh") -> dict[str, Path]:
     return {
         "mods": base / "poe2_mods.jsonl",
         "uniques": base / "uniques" / "poe2_uniques.jsonl",
-        "unique_tags": ROOT / "output" / "uniques" / "unique_tags.json",
+        "unique_tags": UNIQUE_TAGS_PATH,
         "skills": base / "skills" / "poe2_skills.jsonl",
         "keywords": base / "keywords" / "poe2_keywords.jsonl",
         "passive_graph": base / "passive_tree" / "poe2_passive_graph.json",
@@ -596,6 +598,8 @@ class ModDatabase:
         self.quest_rewards = self._load_jsonl(paths["quest_rewards"])
         self.waystones = self._load_jsonl(paths["waystones"])
         self.game_constants = self._load_jsonl(paths["game_constants"])
+        from game_data import GameData
+        self.game_data = GameData(self)
 
     @staticmethod
     def _load_jsonl(path: Path) -> list[dict]:
@@ -1590,10 +1594,8 @@ class ModDatabase:
         }
 
     def get_unique_by_slug(self, slug: str) -> dict | None:
-        for u in self.uniques:
-            if u.get("slug") == slug:
-                return self.format_unique_item(u)
-        return None
+        row = self.game_data.uniques.by_slug.get(slug)
+        return self.format_unique_item(row) if row else None
 
     def get_skill_detail(self, slug: str) -> dict | None:
         s = self.skills_by_slug.get(slug)
@@ -3280,7 +3282,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
     )
 
 
-def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
+def dispatch_tool(db: ModDatabase, name: str, args: dict, *, planner_preview=False, draft=None) -> str:
     rs = load_runtime_settings()
     args = dict(args or {})
     if name == "list_metadata":
@@ -3470,7 +3472,11 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict) -> str:
         res = get_live_planner_tree_tool_result(db=db, lang=getattr(db, "lang", "zh"))
     elif name == "edit_planner_tree":
         from build_diagnosis import edit_live_planner_tree
-        res = edit_live_planner_tree(db=db, lang=getattr(db, "lang", "zh"), **args)
+        params = {k:v for k,v in args.items() if k not in ("preview", "draft")}
+        res = edit_live_planner_tree(db=db, lang=getattr(db, "lang", "zh"),
+                                     preview=planner_preview, draft=draft, **params)
+        if planner_preview and res.get("ok"):
+            res["message"] = "Preview only. Awaiting user confirmation. / 仅生成预览，等待用户确认。"
     elif name == "get_ascendancy":
         res = db.get_ascendancy(**args)
         # Leave geometry and artwork out of the model context, preserving choices.

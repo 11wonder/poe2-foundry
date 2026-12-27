@@ -388,6 +388,158 @@ def check_assets(db, root: Path | None = None) -> list[Issue]:
     return []
 
 
+def check_catalog(root, assets=True):
+    """Validate the files before indexing, so duplicate rows retain line numbers."""
+    from collections import defaultdict
+    from math import isfinite
+    from pob_item_catalog import _mod_key
+
+    aliases = {"绑定词缀":"Bonded Modifiers", "符文":"Rune", "传奇 符文":"Unique Rune",
+               "灵核":"Soul Core", "被腐化":"Corrupted", "雕像":"Idol", "深渊之眼":"Abyssal Eye",
+               "科佩克之献祭宝珠":"Kopec's Orb of Sacrifice", "约马克之献祭宝珠":"Yaomac's Orb of Sacrifice",
+               "卡马萨之献祭宝珠":"Kamasa's Orb of Sacrifice", "凝结之雾":"Congealed Mist"}
+    issues = []
+    base = Path(root) / "output"
+
+    def problem(code, location, detail, fatal=False):
+        issues.append((_error if fatal else _warn)(code, f"{location} · {detail}"))
+
+    def rows(path):
+        file = base / path
+        if not file.is_file():
+            problem("catalog.missing", path, "文件缺失", True)
+            return
+        with file.open(encoding="utf-8-sig") as stream:
+            for n, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                loc = f"{path}:{n}"
+                try:
+                    row = json.loads(line)
+                    if not isinstance(row, dict):
+                        raise ValueError()
+                except ValueError:
+                    problem("catalog.invalid", loc, "无效记录", True)
+                    continue
+                yield row, loc
+
+    def geometry(row, loc):
+        points = {}
+        origin = row.get("origin")
+        if origin and (not isinstance(origin, list) or len(origin) != 2 or
+                       not all(type(v) in (float, int) and isfinite(v) for v in origin)):
+            problem("asc.origin", loc, "升华坐标原点无效", True)
+        for node in [row.get("start") or {}, *(row.get("nodes") or [])]:
+            coords = tuple(node.get(k) for k in (("x", "y") if origin else ("lx", "ly")))
+            ref = f"{loc} node={node.get('id')}"
+            if not all(type(v) in (float, int) and isfinite(v) for v in coords):
+                problem("asc.coordinate", ref, "世界或局部坐标无效", True)
+            elif coords in points and points[coords] != node.get("id"):
+                problem("asc.overlap", ref, f"与 {points[coords]} 重叠")
+            else:
+                points[coords] = node.get("id")
+
+    for kind in ("uniques", "bases", "skills", "ascendancies", "keywords"):
+        sides = []
+        for prefix in ("", "en/"):
+            index = defaultdict(list)
+            sides.append(index)
+            names = defaultdict(list)
+            for row, loc in rows(f"{prefix}{kind}/poe2_{kind}.jsonl"):
+                slug = row.get("slug")
+                if not slug:
+                    problem("id.missing", loc, "缺少 slug", True)
+                    continue
+                ref = f"{loc} {slug}"
+                key = (slug, row.get("category_slug"), row.get("name_en")) if kind == "bases" else slug
+                if index[key]:
+                    problem("id.duplicate", ref, f"重复键，另见 {index[key][0]}")
+                index[key].append(ref)
+                if kind == "bases":
+                    names[row.get("name")].append(ref)
+                if kind == "skills":
+                    levels = (row.get("level_effect") or {}).get("rows") or []
+                    last = 0
+                    for n, values in enumerate(levels, 1):
+                        value = str(values[0]).strip() if isinstance(values, list) and values else ""
+                        if not value.isdecimal() or not last < int(value) <= 100:
+                            problem("gem.level", ref, f"等级表第 {n} 行异常 {value!r}")
+                            break
+                        last = int(value)
+                if kind == "ascendancies":
+                    geometry(row, ref)
+                if assets:
+                    for field in ("image_file", "icon_file", "art_file", "base_icon_file"):
+                        path = row.get(field)
+                        if not path:
+                            continue
+                        folder = "icons" if kind == "skills" else "images"
+                        target = base / kind / folder / Path(path).name
+                        if not target.is_file() or not target.stat().st_size:
+                            problem("asset.missing", ref, f"{field}={path}")
+            for name, refs in names.items():
+                if name and len(refs) > 1:
+                    problem("base.ambiguous", " / ".join(refs), f"重名底材 {name}，需按类别和 ID 区分")
+        for source, target in (sides, sides[::-1]):
+            for key, refs in source.items():
+                for ref in refs[len(target.get(key, ())):]:
+                    problem("id.unpaired", ref, "另一语言缺少对应 ID")
+
+    # Match as multisets. Multiple tiers may share a family, so consume each row once.
+    mods = []
+    for prefix in ("", "en/"):
+        mods.append([(dict(row, affix_type=aliases.get(row.get("affix_type"), row.get("affix_type"))), f"{loc} {row.get('category_slug')} {row.get('name')}")
+                     for row, loc in rows(prefix + "poe2_mods.jsonl")])
+    for numbers in (True, False):
+        buckets = defaultdict(list)
+        for row, loc in mods[1]:
+            buckets[_mod_key(row, numbers)].append((row, loc))
+        unmatched = []
+        for row, loc in mods[0]:
+            bucket = buckets[_mod_key(row, numbers)]
+            if not bucket:
+                unmatched.append((row, loc))
+            else:
+                _, other = bucket.pop()
+                if not numbers:
+                    problem("mod.numbers", loc, f"词缀数字不同，核对 {other}")
+        mods = [unmatched, [pair for bucket in buckets.values() for pair in bucket]]
+    for side in mods:
+        for _, loc in side:
+            problem("mod.unpaired", loc, "未找到双语词缀配对")
+
+    graphs = []
+    for prefix in ("", "en/"):
+        path = prefix + "passive_tree/poe2_passive_graph.json"
+        try:
+            graph = json.loads((base / path).read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            problem("graph.invalid", path, "天赋图无法读取", True)
+            continue
+        nodes = graph.get("nodes") or {}
+        edges = set()
+        for n, edge in enumerate(graph.get("edges") or []):
+            a, b = edge.get("source"), edge.get("target")
+            if a not in nodes or b not in nodes or a == b:
+                problem("graph.edge", f"{path} edges[{n}]", f"无效连线 {a} → {b}", True)
+                continue
+            edges.add(tuple(sorted((a,b))))
+        graphs.append((set(nodes), edges))
+        for key, node in nodes.items():
+            for other in node.get("neighbors") or []:
+                if other not in nodes or key not in (nodes[other].get("neighbors") or []):
+                    problem("graph.neighbor", f"{path} nodes[{key}]", f"邻接关系异常 {other}")
+                elif tuple(sorted((key, other))) not in edges and key < other:
+                    problem("graph.link", f"{path} nodes[{key}]", f"缺少连线 {other}")
+    if len(graphs) == 2:
+        for i, label in enumerate(("node", "edge")):
+            for key in sorted(graphs[0][i] ^ graphs[1][i]):
+                problem("graph.unpaired", "passive_tree/poe2_passive_graph.json", f"双语 {label} 不一致 {key}")
+    return issues
+
+
+
+
 def run_checks(db, root: Path | None = None) -> list[Issue]:
     """跑全部检查，返回问题清单（error 在前）。"""
     issues: list[Issue] = []
@@ -398,6 +550,8 @@ def run_checks(db, root: Path | None = None) -> list[Issue]:
     ):
         issues.extend(check(db))
     issues.extend(check_assets(db, root))
+    if getattr(db, "catalog_root", None):
+        issues.extend(check_catalog(db.catalog_root, assets=root is not None))
     issues.sort(key=lambda i: 0 if i.level == ERROR else 1)
     return issues
 
@@ -408,7 +562,9 @@ def run_checks(db, root: Path | None = None) -> list[Issue]:
 def load_database():
     from agent_demo import DATA_PATH, UNIQUES_PATH, ModDatabase
 
-    return ModDatabase(DATA_PATH, UNIQUES_PATH)
+    db = ModDatabase(DATA_PATH, UNIQUES_PATH)
+    db.catalog_root = ROOT
+    return db
 
 
 def format_report(db, issues: list[Issue]) -> str:

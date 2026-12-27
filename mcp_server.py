@@ -144,7 +144,7 @@ class P2FMcpServer:
                     {
                         "uri": "p2f://custom-logic",
                         "name": "P2F 自定义 PoE2 构筑逻辑与避坑规则",
-                        "description": "output/custom_logic.md 中的个人/默认 PoE2 构筑规则",
+                        "description": "userdata/custom_logic.md 中的个人/默认 PoE2 构筑规则",
                         "mimeType": "text/markdown",
                     },
                     {
@@ -191,7 +191,7 @@ class P2FMcpServer:
     def _handle_resource_read(self, req_id: Any, params: dict[str, Any]) -> dict[str, Any]:
         uri = params.get("uri")
         if uri == "p2f://custom-logic":
-            p = ROOT / "output" / "custom_logic.md"
+            p = agent_demo.CUSTOM_LOGIC_PATH
             text = p.read_text(encoding="utf-8") if p.exists() else ""
             return self._result(req_id, {
                 "contents": [{"uri": uri, "mimeType": "text/markdown", "text": text}]

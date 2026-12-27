@@ -379,3 +379,18 @@ test('missing optional metadata and sparse arrays degrade to text instead of thr
   assert.match(f.tip.innerHTML, /Level 1 Spark/);
   assert.equal(f.tip.querySelector('[data-info]'), null);
 });
+
+test('shows selected jewel affinity stages without claiming they are active', () => {
+  const f = fixture();
+  delete f.item.explicits;
+  f.item.mods = ['获得 低阶灵巧亲和', 'unmatched'];
+  f.item.affix_details.explicits = [
+    { affinity: true, name: '低阶灵巧亲和', pattern: '1: 技能速度提高 4% ｜ 2: 移动速度提高 2%' },
+    null,
+  ];
+  show(f);
+  assert.match(f.tip.innerHTML, /低阶灵巧亲和/);
+  assert.match(f.tip.innerHTML, /未判定激活档位/);
+  assert.match(f.tip.innerHTML, /移动速度提高 2%/);
+  assert.match(f.tip.innerHTML, /unmatched/);
+});

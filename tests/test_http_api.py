@@ -95,6 +95,14 @@ class HttpApiTests(unittest.TestCase):
         self.assertIn(b"<!DOCTYPE html>", body)
         self.assertGreater(len(body), 10000)
 
+    def test_frontend_bundles(self):
+        for url, kind, marker in (("/ui/app.js", "javascript", b"function cardSkillGroups("),
+                                  ("/ui/app.css", "text/css", b"#bd-asc-art")):
+            status, headers, body = self.get(url)
+            self.assertEqual(status, 200)
+            self.assertIn(kind, headers.get("Content-Type", ""))
+            self.assertIn(marker, body)
+
     def test_config_reports_real_counts(self):
         status, cfg = self.get_json("/api/config")
         self.assertEqual(status, 200)

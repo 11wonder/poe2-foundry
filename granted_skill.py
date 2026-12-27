@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from pathlib import Path
+from game_data import Catalog, gem_hover, skill_icon
 import re
 
 from equipment_data import records
@@ -13,20 +13,31 @@ _LINE = re.compile(
 _SHORT_ALIASES = {"收割": "Reap"}
 
 
+@lru_cache(maxsize=2)
+def _index(lang):
+    prefix = "en/" if lang == "en" else ""
+    return Catalog("skills", records(prefix + "skills/poe2_skills.jsonl"))
+
+
 @lru_cache(maxsize=1)
-def _index():
-    skills = {}
-    for lang, relative in (("zh", "skills/poe2_skills.jsonl"), ("en", "en/skills/poe2_skills.jsonl")):
-        for record in records(relative):
-            skills.setdefault(record["slug"], {})[lang] = record
-    aliases = {}
-    for slug, translations in skills.items():
-        for record in translations.values():
-            for field in ("name", "english_name"):
-                name = record.get(field)
-                if isinstance(name, str) and name.strip():
-                    aliases.setdefault(name.strip().casefold(), set()).add(slug)
-    return skills, aliases
+def _granted_names():
+    names = set()
+    for path in ("uniques/poe2_uniques.jsonl", "en/uniques/poe2_uniques.jsonl"):
+        for item in records(path):
+            for skill in item.get("granted_skills") or ():
+                name = skill.get("name")
+                if name:
+                    names.add(name.strip().replace("’", "'").casefold())
+    return names
+
+
+def is_granted_name(name):
+    """Fallback for multi-active imports missing PoB's Item source marker."""
+    try:
+        return bool(name) and name.strip().replace("’", "'").casefold() in _granted_names()
+    except (OSError, ValueError):
+        # The optional name lookup must not block XML import.
+        return False
 
 
 def _has_level(record, level):
@@ -43,21 +54,13 @@ def resolve(line, lang="zh"):
         return None
     level = int(match.group(1))
     name = match.group(2).strip()
-    skills, aliases = _index()
-    matches = aliases.get(name.casefold()) or set()
-    if not matches and name in _SHORT_ALIASES:
-        matches = {_SHORT_ALIASES[name]}
-    if len(matches) != 1:
-        return None
-    slug = next(iter(matches))
-    record = skills[slug].get("en" if lang == "en" else "zh")
+    index = _index(lang)
+    record = index.resolve(name) or index.by_slug.get(_SHORT_ALIASES.get(name))
     if record is None or not _has_level(record, level):
         return None
-    from build_diagnosis import _build_gem_hover_from_rec
-    icon_file = record.get("icon_file") or ""
     return {
         "name": (record.get("english_name") or record.get("name")) if lang == "en" else record.get("name"),
         "level": level,
-        "icon": f"/skill-icons/{Path(icon_file).name}" if icon_file else "",
-        "hover": _build_gem_hover_from_rec(record, level),
+        "icon": skill_icon(record),
+        "hover": gem_hover(record, level),
     }

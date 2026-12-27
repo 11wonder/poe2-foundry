@@ -1,0 +1,12 @@
+  /* Responsive Collapse (< 960px single column, 44px touch targets) */
+  .mobile-switch { display: none; }
+  @media (max-width: 960px) {
+    .shell, .shell.sidebar-collapsed { grid-template-columns: 1fr; }
+    .pane { display: none; }
+    .pane.mobile-active { display: flex; }
+    .mobile-switch { display: inline-flex; }
+    .examples { grid-template-columns: 1fr; }
+    .settings-body { grid-template-columns: 1fr; }
+    .settings-nav { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .btn { min-height: 38px; }
+  }

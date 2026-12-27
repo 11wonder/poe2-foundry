@@ -161,11 +161,10 @@ def _skill_index(db: object) -> dict[str, dict]:
 
 
 def _row_role(row: dict) -> str:
-    category = _text(row.get("category"))
-    if category in ("辅助宝石", "Support Gem"):
-        return "support"
-    if category in ("技能宝石", "精神/增益宝石", "Skill Gem", "Spirit/Buff Gem"):
-        return "active"
+    from game_data import gem_role
+    role = gem_role(row)
+    if role != "unknown":
+        return role
     _fail("Gem database contains an unsupported skill category.",
           "宝石数据库包含不支持的技能分类。")
 

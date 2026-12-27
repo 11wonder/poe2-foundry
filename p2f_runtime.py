@@ -14,6 +14,36 @@ import uuid
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
+USERDATA = ROOT / "userdata"
+
+
+def user_file(relative, *, root=ROOT, credential=False):
+    """Seed once from the old installation. Publish only complete files."""
+    target = root / "userdata" / Path(relative).name
+    source = root / "output" / relative
+    if credential:
+        target = target.parent / "private" / target.name
+    # v0.3.2 runs "python -I -B -c ..." in the extracted package and
+    # installs every file it finds afterwards. Seeding userdata there
+    # would shadow the real installation's custom rules on first launch.
+    if sys.flags.isolated and sys.dont_write_bytecode and sys.argv[:1] == ["-c"]:
+        return target if target.exists() else source
+    if not target.exists() and source.is_file():
+        import tempfile
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as f:
+            tmp = Path(f.name)
+        try:
+            shutil.copyfile(source, tmp)
+            try:
+                os.link(tmp, target)
+            except FileExistsError:
+                pass
+        finally:
+            tmp.unlink(missing_ok=True)
+    return target
+
+
 STATE = ROOT / ".p2f"
 JOURNAL = STATE / "pending.json"
 BACKUP = STATE / "backup"
@@ -108,6 +138,8 @@ def rollback():
     # Backups remain intact until the whole rollback succeeds, so it is retryable.
     for name, existed in reversed(pending["files"]):
         dst = ROOT / name
+        if dst.resolve().is_relative_to((ROOT / "userdata").resolve()):
+            continue
         if dst.resolve() != dst or not dst.is_relative_to(ROOT) or ".." in Path(name).parts:
             raise ValueError("恢复清单包含无效路径")
         if existed:

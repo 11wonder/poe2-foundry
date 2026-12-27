@@ -1,4 +1,4 @@
-/* The editor sends one field change at a time. Never round-trip a rendered card. */
+/* Manual and assistant changes share one revision-bound preview and commit. */
 window.PobCardEdit = (() => {
   'use strict';
   const slots = {Weapon:'Weapon 1', Offhand:'Weapon 2', Weapon2:'Weapon 1 Swap', Offhand2:'Weapon 2 Swap',
@@ -18,6 +18,94 @@ window.PobCardEdit = (() => {
     a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
     a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }
+  async function review(request, op, title, en, valid) {
+    const preview = await request('preview',op);
+    if (!valid()) return false;
+    if (!preview.changed) throw Error(en?'No changes':'没有变化');
+    if (!preview.changes.length) throw Error(en?'Unable to preview changes':'无法生成变更预览');
+    const dialog=document.createElement('dialog');
+    dialog.className='pce-dialog pce-review';
+    const heading=document.createElement('h3');
+    heading.textContent=(en?'Review changes · ':'确认修改 · ')+title;
+    const body=document.createElement('section');
+    for (const row of preview.changes) {
+      const label=document.createElement('strong');
+      label.textContent=row.field;
+      body.append(label);
+      for (const [prefix,value] of [['− ',row.before],['+ ',row.after]]) {
+        const block=document.createElement('pre');
+        block.textContent=prefix+(value||'—');
+        block.style.color=prefix.startsWith('+')?'#9edeba':'#efa69e';
+        body.append(block);
+      }
+    }
+    const footer=document.createElement('footer');
+    footer.append(button(en?'Cancel':'取消',()=>dialog.close('cancel')),
+      button(en?'Apply changes':'确认应用',()=>dialog.close('apply'),'btn-primary'));
+    dialog.append(heading,body,footer);
+    document.body.append(dialog);
+    const confirmed=await new Promise(resolve=>{
+      dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='apply');};
+      dialog.showModal();
+    });
+    if (!confirmed || !valid()) return false;
+    await request('edit',op);
+    return true;
+  }
+
+  async function suggestionContext(builds) {
+    if (builds.length!==1) return null;
+    const {id,name,note}=builds[0];
+    const state=await editorCall(id,'inspect');
+    if (!state.revision) return null;
+    const prompt='If the user requests specific changes to this attached PoB, explain them and optionally append ONE fenced p2f-ops JSON array of 1-20 operations. Never claim to have saved changes. Use exact zero-based indices. Supported examples: '+
+      JSON.stringify([{kind:'level',level:92},{kind:'gem',group:0,gem:0,level:20,quality:20,enabled:true},
+        {kind:'replace_gem',group:0,gem:0,id:'exact gem name',level:20,quality:20,enabled:true},
+        {kind:'equip',slot:'Belt',item:'Mageblood',ilvl:82,roll:50,mods:[]}])+
+      '. Equipment item must be an atlas slug. Tree operation is {"kind":"tree","plan":FULL_PLANNER_OBJECT} only if a full poe2-foundry passive-build v1 plan is available. Never invent identifiers. Current groups: '+
+      JSON.stringify(state.groups.map(g=>[g.index,g.gems.map(x=>[x.index,x.name,x.level,x.quality,x.enabled])]));
+    return {id,revision:state.revision,title:(note||name||id)+' · '+id,prompt};
+  }
+
+  async function editorCall(id,action,revision,op) {
+    const resp=await fetch('/api/builds/editor',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,action,revision,op,lang:ACTIVE_LANG==='us'?'en':'zh'})});
+    const data=await resp.json();
+    if(!resp.ok) throw Error(data.error||resp.statusText);
+    return data;
+  }
+
+  function offer(wrap,reply,context) {
+    const match=context && /\x60{3}p2f-ops\s*([\s\S]*?)\x60{3}/i.exec(reply);
+    if (!match || !wrap) return;
+    let ops;
+    try { ops=JSON.parse(match[1]); } catch { return; }
+    if (!Array.isArray(ops)||!ops.length||ops.length>20) return;
+    const {id,revision,title}=context;
+    const en=ACTIVE_LANG==='us';
+    const status=document.createElement('span');
+    const btn=button((en?'Preview edits · ':'预览修改 · ')+title,async()=>{
+      if (BD_CARDS.id && BD_CARDS.id!==id) {
+        status.textContent=en?'Open the referenced card first.':'请先打开引用的角色卡片。';return;
+      }
+      const current=BD_CARDS.ticket();
+      const valid=()=>current() && wrap.isConnected;
+      btn.disabled=true;
+      status.textContent='';
+      try {
+        const request=(a,o)=>editorCall(id,a,revision,o);
+        if (!await review(request,{kind:'batch',ops},title,en,valid)) {btn.disabled=false;return;}
+        status.textContent=en?'Saved. Undo on the card.':'已保存，可在卡片中整批撤销。';
+        if (valid()) {
+          if (BD_CARDS.id===id) await openSavedBdCard(id);
+          else await ensureBdCardsLoaded(true);
+        }
+      } catch(e) {status.textContent=e.message;btn.disabled=false;}
+    });
+    wrap.append(btn,status);
+  }
+
+
   async function mount(view, card, en, weaponSet) {
     if (!card.id || card.snapshot?.source!=='pob') return;
     const t=(cn,us)=>en?us:cn;
@@ -40,6 +128,11 @@ window.PobCardEdit = (() => {
       return;
     }
     if(data.revision!==card.edit_revision){status.textContent=t('卡片已变化，请重新打开。','Card changed. Reopen to refresh.');return;}
+    const valid=()=>bar.isConnected && BD_CARDS.active===card && BD_CARDS.revision===data.revision;
+    const confirmChange=op=>{
+      const current=BD_CARDS.ticket();
+      return review(request,op,card.note||card.snapshot.character?.name||card.id,en,()=>valid()&&current());
+    };
     const hint=data.edited?t('已保存到本机 · 待重算','Saved locally · stats pending'):t('PoB2 · 原始版本','PoB2 · original');
     status.textContent=hint;
     async function change(op,dialog) {
@@ -47,16 +140,20 @@ window.PobCardEdit = (() => {
       busy=true; status.textContent=t('正在保存…','Saving…');
       if(dialog) dialog.querySelector('button[type=submit]').disabled=true;
       try {
-        await request('edit', op);
+        if (!await confirmChange(op)) {
+          status.textContent=hint;
+          if(dialog?.open) dialog.querySelector('button[type=submit]').disabled=false;
+          return;
+        }
         dialog?.close();
-        if(!bar.isConnected) return;
+        if(!valid()) return;
         status.textContent=t('已保存，正在刷新…','Saved. Refreshing…');
         const res=await fetch(apiUrl('/api/builds/'+card.id));
         if(!res.ok) throw new Error(t('已保存，请重新打开卡片。','Saved. Reopen this card.'));
         const next=await res.json();
-        if(!bar.isConnected) return;
+        if(!valid()) return;
         const scroll=view.scrollTop;
-        BD_CARDS.active=next; BD_CARDS.weaponSet=weaponSet;
+        BD_CARDS.select(next); BD_CARDS.weaponSet=weaponSet;
         renderBdCardDetail(next); view.scrollTop=scroll;
       } catch(err) {
         status.textContent=err.message;
@@ -67,14 +164,14 @@ window.PobCardEdit = (() => {
       if(busy||!bar.isConnected) return;
       busy=true; status.textContent=t('正在保存…','Saving…');
       try {
-        await request('edit',op);
-        if(!bar.isConnected) return;
+        if (!await confirmChange(op)) {status.textContent=hint;return;}
+        if(!valid()) return;
         const result=await fetch(apiUrl('/api/builds/'+card.id));
         if(!result.ok) throw new Error(t('已保存，请重新打开卡片。','Saved. Reopen this card.'));
         const next=await result.json();
-        if(!bar.isConnected) return;
+        if(!valid()) return;
         const scroll=view.scrollTop;
-        BD_CARDS.active=next;BD_CARDS.weaponSet=weaponSet;
+        BD_CARDS.select(next);BD_CARDS.weaponSet=weaponSet;
         if(dialog?.open) dialog.close();
         renderBdCardDetail(next);view.scrollTop=scroll;
       }catch(err){
@@ -189,5 +286,5 @@ window.PobCardEdit = (() => {
     });
     view.querySelector('#bd-sec-skills .bd-panel-hd')?.append(button(t('管理技能组','Manage skill groups'),()=>openSkills()));
   }
-  return {mount};
+  return {mount,offer,suggestionContext};
 })();

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import unicodedata
 
+from game_data import same_modifier
 from equipment_data import catalog, crafting_pictures, records
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -52,7 +53,7 @@ def index():
     zh_rows = list(records("poe2_mods.jsonl"))
     en_rows = list(records("en/poe2_mods.jsonl"))
     for zh, en in zip(zh_rows, en_rows):
-        if any(zh.get(key) != en.get(key) for key in ("category_slug", "source_key", "mod_family", "level")):
+        if not same_modifier(zh, en):
             en = {}
         source = zh.get("source_key")
         category = zh.get("category")
@@ -172,7 +173,137 @@ def _lines(item, field):
     return [line for line in value or [] if isinstance(line, str)]
 
 
+# Paired names from poe2db.tw/{us,cn}/Pale_Sovereigns_Demand.
+_AFFINITY_ZH = {
+    "Lesser Molten Affinity": "低阶熔火亲和",
+    "Lesser Glacial Affinity": "低阶冰川亲和",
+    "Lesser Fulmination Affinity": "低阶雷鸣亲和",
+    "Lesser Entropy Affinity": "低阶熵增亲和",
+    "Lesser Impact Affinity": "低阶冲击亲和",
+    "Lesser Leadership Affinity": "低阶统御亲和",
+    "Lesser Vitae Affinity": "低阶生机亲和",
+    "Lesser Anima Affinity": "低阶灵魄亲和",
+    "Lesser Resilience Affinity": "低阶坚韧亲和",
+    "Lesser Elusion Affinity": "低阶闪避亲和",
+    "Lesser Aegis Affinity": "低阶护盾亲和",
+    "Lesser Menace Affinity": "低阶威慑亲和",
+    "Lesser Agility Affinity": "低阶灵巧亲和",
+    "Lesser Influence Affinity": "低阶影响亲和",
+    "Lesser Assault Affinity": "低阶强袭亲和",
+    "Lesser Arcana Affinity": "低阶秘法亲和",
+    "Lesser Defiance Affinity": "低阶抗争亲和",
+    "Lesser Wasting Affinity": "低阶耗散亲和",
+    "Lesser Bewitchment Affinity": "低阶蛊惑亲和",
+    "Moderate Molten Affinity": "中阶熔火亲和",
+    "Moderate Scorching Affinity": "中阶酷热亲和",
+    "Moderate Infernal Affinity": "中阶狱炎亲和",
+    "Moderate Glacial Affinity": "中阶冰川亲和",
+    "Moderate Arctic Affinity": "中阶极地亲和",
+    "Moderate Gelid Affinity": "中阶冰寒亲和",
+    "Moderate Fulmination Affinity": "中阶雷鸣亲和",
+    "Moderate Static Affinity": "中阶静电亲和",
+    "Moderate Charged Affinity": "中阶充能亲和",
+    "Moderate Entropy Affinity": "中阶熵增亲和",
+    "Moderate Viscera Affinity": "中阶脏腑亲和",
+    "Moderate Lancing Affinity": "中阶突刺亲和",
+    "Moderate Subdual Affinity": "中阶压制亲和",
+    "Moderate Crushing Affinity": "中阶碾压亲和",
+    "Moderate Osteomancy Affinity": "中阶白骨法术亲和",
+    "Moderate Root Affinity": "中阶根须亲和",
+    "Moderate Leadership Affinity": "中阶统御亲和",
+    "Moderate Horde Affinity": "中阶部族亲和",
+    "Moderate Bond Affinity": "中阶羁绊亲和",
+    "Moderate Adjuration Affinity": "中阶号令亲和",
+    "Moderate Vitae Affinity": "中阶生机亲和",
+    "Moderate Thirst Affinity": "中阶渴求亲和",
+    "Moderate Hunger Affinity": "中阶饥饿亲和",
+    "Moderate Sanguimancy Affinity": "中阶血咒亲和",
+    "Moderate Anima Affinity": "中阶灵魄亲和",
+    "Moderate Welling Affinity": "中阶涌流亲和",
+    "Moderate Satiety Affinity": "中阶饱足亲和",
+    "Moderate Resilience Affinity": "中阶坚韧亲和",
+    "Moderate Elusion Affinity": "中阶闪避亲和",
+    "Moderate Aegis Affinity": "中阶护盾亲和",
+    "Moderate Initiative Affinity": "中阶先机亲和",
+    "Moderate Marksman Affinity": "中阶神射亲和",
+    "Moderate Reaper Affinity": "中阶收割亲和",
+    "Moderate Skulking Affinity": "中阶匿踪亲和",
+    "Moderate Agility Affinity": "中阶灵巧亲和",
+    "Moderate Tumble Affinity": "中阶翻滚亲和",
+    "Moderate Alacrity Affinity": "中阶迅捷亲和",
+    "Moderate Influence Affinity": "中阶影响亲和",
+    "Moderate Vigour Affinity": "中阶活力亲和",
+    "Moderate Morale Affinity": "中阶士气亲和",
+    "Moderate Enhancement Affinity": "中阶强化亲和",
+    "Moderate Bastion Affinity": "中阶堡垒亲和",
+    "Moderate Berserk Affinity": "中阶盛怒亲和",
+    "Moderate Flow Affinity": "中阶流转亲和",
+    "Moderate Boast Affinity": "中阶夸耀亲和",
+    "Moderate Monument Affinity": "中阶丰碑亲和",
+    "Moderate Siege Affinity": "中阶攻城亲和",
+    "Moderate Slinger Affinity": "中阶投射亲和",
+    "Moderate Idolatry Affinity": "中阶偶像崇拜亲和",
+    "Moderate Principle Affinity": "中阶信条亲和",
+    "Moderate Dispersion Affinity": "中阶弥散亲和",
+    "Moderate Insulation Affinity": "中阶隔绝亲和",
+    "Moderate Conduction Affinity": "中阶传导亲和",
+    "Moderate Order Affinity": "中阶秩序亲和",
+    "Moderate Virulence Affinity": "中阶毒力亲和",
+    "Moderate Anemia Affinity": "中阶贫血亲和",
+    "Moderate Bewitchment Affinity": "中阶蛊惑亲和",
+    "Moderate Ruination Affinity": "中阶毁灭亲和",
+    "Moderate Liturgy Affinity": "中阶圣礼亲和",
+    "Greater Molten Affinity": "高阶熔火亲和",
+    "Greater Glacial Affinity": "高阶冰川亲和",
+    "Greater Fulmination Affinity": "高阶雷鸣亲和",
+    "Greater Entropy Affinity": "高阶熵增亲和",
+    "Greater Impact Affinity": "高阶冲击亲和",
+    "Greater Leadership Affinity": "高阶统御亲和",
+    "Greater Vitae Affinity": "高阶生机亲和",
+    "Greater Anima Affinity": "高阶灵魄亲和",
+    "Greater Resilience Affinity": "高阶坚韧亲和",
+    "Greater Elusion Affinity": "高阶闪避亲和",
+    "Greater Aegis Affinity": "高阶护盾亲和",
+    "Greater Menace Affinity": "高阶威慑亲和",
+    "Greater Agility Affinity": "高阶灵巧亲和",
+    "Greater Influence Affinity": "高阶影响亲和",
+    "Greater Assault Affinity": "高阶强袭亲和",
+    "Greater Arcana Affinity": "高阶秘法亲和",
+    "Greater Defiance Affinity": "高阶抗争亲和",
+    "Greater Wasting Affinity": "高阶耗散亲和",
+    "Greater Bewitchment Affinity": "高阶蛊惑亲和",
+}
+
+
+@lru_cache(maxsize=1)
+def _affinities():
+    jewel = next((row for row in records("uniques/poe2_uniques.jsonl")
+                  if row.get("slug") == "Pale_Sovereigns_Demand"), {})
+    result = {}
+    for row in jewel.get("affinity_mods", []):
+        name = row.partition("】")[2].partition(" [")[0]
+        if name in _AFFINITY_ZH:
+            for alias in (name, _AFFINITY_ZH[name]):
+                result[alias.casefold()] = (name, row.partition(" — ")[2])
+    return result
+
+
+def _affinity_detail(line, english):
+    key = re.sub(r"^(?:Grants |获得|獲得)\s*", "", line.strip(), flags=re.I)
+    match = _affinities().get(key.casefold())
+    if not match:
+        return None
+    name, effects = match
+    return {"name": name if english else _AFFINITY_ZH[name], "tier": "A",
+            "pattern": effects, "affinity": True}
+
+
 def details(item, english=False):
+    if (item.get("db_slug") == "Pale_Sovereigns_Demand" or
+            item.get("name") in ("Pale Sovereign's Demand", "苍白王谕", "蒼白王諭")):
+        return {"explicits": [_affinity_detail(line, english)
+                               for line in _lines(item, "explicits")]}
+
     bases = index()[0]
     category = next((bases[str(key).casefold()]
                      for key in (item.get("base_type_en"), item.get("base_type"), item.get("name"))

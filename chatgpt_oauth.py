@@ -32,8 +32,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from p2f_runtime import user_file
+
 ROOT = Path(__file__).resolve().parent
-OAUTH_STATE_PATH = ROOT / "output" / "chatgpt_oauth.json"
+OAUTH_STATE_PATH = user_file("chatgpt_oauth.json", credential=True)
 
 SIWC_SENTINEL = "__chatgpt_oauth__"
 AGENT_NAME_HINT = "PoE2 Foundry"

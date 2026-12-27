@@ -13,7 +13,8 @@ import base64
 import copy
 import functools
 import os
-import tempfile
+import card_store
+from p2f_runtime import USERDATA, user_file
 import hashlib
 import json
 import math
@@ -29,10 +30,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from build_model import Build, SkillGroup, pob_source
+from game_data import (registry, same_modifier, base_icon, gem_hover, norm_tags,
+                       skill_icon)
+
 BASE_DIR = Path(__file__).resolve().parent
 CACHE_DIR = BASE_DIR / "cache" / "builds"
-SAVED_BUILDS_PATH = BASE_DIR / "output" / "local_builds.json"
-PLANNER_TREE_STATE_PATH = BASE_DIR / "output" / "planner_tree_state.json"
+SAVED_BUILDS_PATH = USERDATA / "p2f.db"
+PLANNER_TREE_STATE_PATH = user_file("planner_tree_state.json")
 CACHE_TTL_SEC = 600  # 10 minutes
 HTTP_TIMEOUT_SEC = 15
 
@@ -420,7 +425,7 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
             sname = clean_wegame_text(sup.get("baseType") or sup.get("typeLine") or sup.get("name") or "")
             if sname:
                 gem = {"name": sname, "icon": sup.get("icon") or ""}
-                if gem_name in SQUIRE_SKILLS and isinstance(sup.get("support"), bool):
+                if isinstance(sup.get("support"), bool):
                     gem["is_support"] = sup["support"]
                 supports.append(gem)
         gem_sockets = len(sk.get("gemSockets") or [])
@@ -447,6 +452,9 @@ def fetch_wegame_build(share_code: str, use_cache: bool = True) -> Dict[str, Any
                     cleaned = clean_wegame_text(str(v))
                     if cleaned:
                         mods.append(cleaned)
+        if not mods:
+            normal, desecrated = _extract_mods(jobj.get("explicitMods"))
+            mods = normal + desecrated
         rnum = jobj.get("rarity", 2)
         jrarity = "Unique" if rnum == 3 else ("Rare" if rnum == 2 else ("Magic" if rnum == 1 else "Normal"))
         jewels.append({
@@ -627,6 +635,19 @@ def _get_en_zh_translator(db: Any = None) -> Dict[str, Any]:
             if en_clean.count("#") == zt.count("#"):
                 mod_zh_en.setdefault(zt, en_clean)
 
+    # Mageblood rolls are keywords, not the generic unique template.
+    legacy_aliases = {"Mage's Legacy 继承": "法师遗产"}
+    keywords = BASE_DIR / "output/keywords/poe2_keywords.jsonl"
+    if keywords.exists():
+        for line in keywords.read_text(encoding="utf-8").splitlines():
+            if '"Legacy_of_' not in line:
+                continue
+            row = json.loads(line)
+            slug, name = row.get("slug", ""), row.get("name", "")
+            if slug.startswith("Legacy_of_") and name.endswith("遗产"):
+                _register_pair(slug.replace("_", " "), name)
+                legacy_aliases[name[:-2] + " 继承"] = name
+
     # 1. Bilingual uniques (516 1-to-1 by slug)
     zh_u_path = BASE_DIR / "output" / "uniques" / "poe2_uniques.jsonl"
     en_u_path = BASE_DIR / "output" / "en" / "uniques" / "poe2_uniques.jsonl"
@@ -664,6 +685,8 @@ def _get_en_zh_translator(db: Any = None) -> Dict[str, Any]:
                 for zl, el in zip(zh_lines, en_lines):
                     zm = json.loads(zl)
                     em = json.loads(el)
+                    if not same_modifier(zm, em):
+                        continue
                     zt = (zm.get("text") or "").strip()
                     et = (em.get("text") or "").strip()
                     if not zt or not et:
@@ -782,6 +805,7 @@ def _get_en_zh_translator(db: Any = None) -> Dict[str, Any]:
 
     _EN_ZH_TRANS_CACHE = {
         "mods": mod_map,
+        "legacy_aliases": legacy_aliases,
         "mods_zh_en": mod_zh_en,
         "anoints": anoint_map,
         "anoints_zh_en": anoint_zh_en,
@@ -796,6 +820,7 @@ def _get_en_zh_translator(db: Any = None) -> Dict[str, Any]:
 def _translate_mod_zh_to_en(line: str, trans: Dict[str, Any]) -> str:
     """Translate a Chinese mod line back into English while preserving exact numeric values."""
     s = (line or "").strip()
+    s = trans.get("legacy_aliases", {}).get(s, s)
     if not s or not re.search(r"[\u4e00-\u9fff]", s):
         return s
 
@@ -830,6 +855,7 @@ def _translate_mod_zh_to_en(line: str, trans: Dict[str, Any]) -> str:
 def _translate_mod_en_to_zh(line: str, trans: Dict[str, Any]) -> str:
     """Translate a single English PoB2 mod line into Chinese while preserving exact numeric values."""
     s = (line or "").strip()
+    s = trans.get("legacy_aliases", {}).get(s, s)
     if not s or re.search(r"[\u4e00-\u9fff]", s):
         return s
 
@@ -932,6 +958,15 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
         else:
             base_type = first
 
+    # PoB2 writes the entire variant pool, with one selected ID per group.
+    pale = name in ("Pale Sovereign's Demand", "苍白王谕", "蒼白王諭")
+    selected = {}
+    if pale:
+        for line in lines[idx:]:
+            match = re.fullmatch(r"Selected Variant Group:\s*(\d+)\s*=\s*(\d+)", line)
+            if match:
+                selected[match[1]] = match[2]
+        variants = [line.partition(":")[2].strip() for line in lines[idx:] if line.startswith("Variant:")]
     implicit_count = 0
     implicit_seen = 0
     in_mods = False
@@ -954,6 +989,12 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
         if line in ("Corrupted", "已腐化"):
             corrupted = True
             continue
+        if pale and "{variant:" in line:
+            group = re.search(r"\{group:(\d+)\}", line)
+            variant = re.search(r"\{variant:([0-9,]+)\}", line)
+            if not group or not variant or selected.get(group[1]) not in variant[1].split(","):
+                continue
+            in_mods = True
         if not in_mods:
             continue
         is_rune = "{rune}" in line
@@ -977,6 +1018,14 @@ def _parse_pob_item_text(raw_text: str) -> Dict[str, Any]:
             desecrated.append(cleaned)
         else:
             explicits.append(cleaned)
+
+    if pale:
+        for value in selected.values():
+            if len(value) <= 5 and 1 <= int(value) <= len(variants):
+                affinity = variants[int(value) - 1]
+                if affinity.endswith(" Affinity") and affinity != "No Greater Affinity":
+                    if not any(affinity in line for line in explicits):
+                        explicits.append("Grants " + affinity)
 
     return {
         "rarity": rarity,
@@ -1118,7 +1167,7 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
             _consume_slots(items_el)
 
     # Skills
-    from pob_card_fields import main_group_number, skill_groups
+    from pob_card_fields import _gem_is_support, displayed_gems, main_group_number, skill_groups
     squire_items = []
     skills: List[Dict[str, Any]] = []
     primary_index = main_group_number(build_el) - 1
@@ -1134,24 +1183,15 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
         for group_index, sk in enumerate(skill_groups(target_parent)):
             if sk.attrib.get("enabled", "true").lower() in ('false', '0'):
                 continue
-            gems = [g for g in sk.findall("Gem") if g.attrib.get("enabled", "true").lower() not in ('false', '0')]
-            if not gems:
+            positions, _ = displayed_gems(
+                sk, lambda gem: gem.get("enabled", "true").strip().lower() not in ("false", "0"))
+            if not positions:
                 continue
-            actives = [
-                g for g in gems
-                if "Support" not in (g.attrib.get("gemId") or "")
-                and "Support" not in (g.attrib.get("skillId") or "")
-                and not (g.attrib.get("nameSpec") or "").endswith("Support")
-            ]
-            supports = [g for g in gems if g not in actives]
-            if not actives:
-                actives = [gems[0]]
-                supports = gems[1:]
-            main_g = actives[0]
+            gems = sk.findall("Gem")
+            main_g = gems[positions[0]]
+            supports = [gems[i] for i in positions[1:]]
             is_squire = (main_g.get("nameSpec") in SQUIRE_SKILLS or main_g.get("skillId") == "SquireCompanionPlayer")
             if is_squire:
-                # Meta skills contain active gems as well as supports.
-                supports = [g for g in gems if g is not main_g]
                 if items_el is not None and not squire_items:
                     ref = main_g.get("skillMinionItemSet") or main_g.get("skillMinionItemSetCalcs")
                     sets = [group for group in items_el.findall("ItemSet") if group.get("id") != active_item_set]
@@ -1165,6 +1205,14 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
                                 squire_items.append(dict(item, slot=key))
             skills.append({
                 "group_index": group_index,
+                "skill_source": pob_source(sk, is_squire),
+                "source_slot": slot_map_pob.get(sk.get("slot"), ""),
+                "source_type": sk.get("source", "").partition(":")[0],
+                "skill_id": main_g.get("skillId", ""),
+                "gem_id": main_g.get("gemId", ""),
+                "unnamed": not (main_g.get("nameSpec") or "").strip(),
+                "role": "support" if _gem_is_support(main_g) else "active",
+                "gem_index": positions[0],
                 "primary": group_index == primary_index,
                 "name": main_g.attrib.get("nameSpec") or main_g.attrib.get("skillId") or "",
                 "level": _safe_int(main_g.attrib.get("level")),
@@ -1173,13 +1221,16 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
                 "icon": "",
                 "supports": [
                     {
+                        "skill_id": s.get("skillId", ""),
+                        "gem_id": s.get("gemId", ""),
                         "name": s.attrib.get("nameSpec") or s.attrib.get("skillId") or "",
                         "level": _safe_int(s.attrib.get("level")),
                         "quality": _safe_int(s.attrib.get("quality")),
-                        **({"is_support": s not in actives} if is_squire else {}),
+                        "is_support": _gem_is_support(s),
+                        "gem_index": position,
                         "icon": "",
                     }
-                    for s in supports
+                    for position, s in zip(positions[1:], supports)
                 ],
             })
 
@@ -1291,73 +1342,6 @@ def parse_pob_xml(xml_text: str, source_label: str = "PoB2 XML", source_key: str
 
 # ==================== Local P2F DB Alignment ====================
 
-def _build_lookup_tables(db: Any) -> Dict[str, Any]:
-    uniques_by_key: Dict[str, Dict[str, Any]] = {}
-    for u in getattr(db, "uniques", []) or []:
-        for k in (u.get("name"), u.get("english_name"), u.get("en_name"), u.get("slug")):
-            if k:
-                uniques_by_key[str(k).strip().lower()] = u
-
-    bases_by_key: Dict[str, Dict[str, Any]] = {}
-    for b in getattr(db, "bases", []) or []:
-        for k in (b.get("name"), b.get("name_en"), b.get("slug")):
-            if k:
-                bases_by_key[str(k).strip().lower()] = b
-
-    skills_by_key: Dict[str, Dict[str, Any]] = {}
-    for s in getattr(db, "skills", []) or []:
-        for k in (s.get("name"), s.get("english_name"), s.get("en_name"), s.get("slug")):
-            if k:
-                kl = str(k).strip().lower()
-                skills_by_key[kl] = s
-                if kl.endswith(" support"):
-                    skills_by_key.setdefault(kl[:-8].strip(), s)
-
-    return {
-        "uniques": uniques_by_key,
-        "bases": bases_by_key,
-        "skills": skills_by_key,
-        "passive_nodes": getattr(db, "passive_nodes", {}) or {},
-        "passive_class_options": getattr(db, "passive_class_options", []) or [],
-        "passive_ascendancy_starts": getattr(db, "passive_ascendancy_starts", {}) or {},
-    }
-
-
-def _match_skill(name: str, table: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    raw = (name or "").strip().lower()
-    if not raw:
-        return None
-    if raw in table:
-        return table[raw]
-    if raw.endswith(" support") and raw[:-8].strip() in table:
-        return table[raw[:-8].strip()]
-    slug_like = raw.replace(" ", "_").replace("'", "")
-    if slug_like in table:
-        return table[slug_like]
-    return None
-
-
-def _unique_icon_path(u: Dict[str, Any]) -> str:
-    img = u.get("image_file") or ""
-    if img:
-        return f"/unique-images/{Path(img).name}"
-    return u.get("image_url") or ""
-
-
-def _base_icon_path(b: Dict[str, Any]) -> str:
-    img = b.get("image_file") or ""
-    if img:
-        return f"/base-images/{Path(img).name}"
-    return b.get("image_url") or ""
-
-
-def _skill_icon_path(s: Dict[str, Any]) -> str:
-    ic = s.get("icon_file") or ""
-    if ic:
-        return f"/skill-icons/{Path(ic).name}"
-    return s.get("icon_url") or ""
-
-
 # These four bundled icons are identical silhouette placeholders.
 _PORTRAIT_ART = {"Master_at_Arms", "Knight", "Assassin", "Infiltrator"}
 
@@ -1394,9 +1378,35 @@ def _resolve_ascendancy_avatar(db: Any, asc_candidates: List[str]) -> str:
     return ""
 
 
+def _align_skill_groups(build, data, *, importing=False):
+    """Use the same identity, icon and tooltip for fresh imports and saved cards."""
+    for group in build.skill_groups:
+        for gem in (group.main, *group.socketed_gems):
+            row = gem.data
+            main = gem is group.main
+            match = data.skill(row)
+            if match:
+                row.update(db_name=match.get("name") or row.get("name", ""),
+                           db_slug=match.get("slug") or "",
+                           gem_color=match.get("gem_color") or "",
+                           tags=norm_tags(match.get("tags"))[:6 if main else 5],
+                           hover=gem_hover(match, _safe_int(gem.level)))
+                row["icon"] = skill_icon(match) or row.get("icon", "")
+                if main:
+                    row["category"] = match.get("category") or ""
+            elif importing:
+                row.update(db_name=row.get("name", ""), db_slug="", gem_color="", tags=[], hover=None)
+                if main:
+                    row["category"] = ""
+            if importing and main:
+                row["supported_by"] = set(match.get("supported_by") or []) if match else None
+
+
 def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
     """Align raw snapshot entities (items, jewels, skills, passives) against P2F's local ModDatabase."""
-    tables = _build_lookup_tables(db)
+    data = registry(db)
+    build = Build.read(snapshot, data)
+    build.project()
     is_en = getattr(db, "lang", "zh") == "en"
     trans = None if is_en else _get_en_zh_translator(db)
 
@@ -1419,19 +1429,15 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
     # 2. Align gear & resolve local icons + translate EN PoB bases/mods into ZH + detect all anoints
     anoint_names: List[str] = []
     player_items = snapshot.get("items") or []
-    for index, item in enumerate(player_items + (snapshot.get("squire_items") or [])):
+    for index, item in enumerate(build.all_equipment):
         if _is_unique_rarity(item.get("rarity", "")):
-            u = tables["uniques"].get((item.get("name") or "").lower())
-            if u:
-                item["db_name"] = u.get("name") or item["name"]
-                item["db_slug"] = u.get("slug") or ""
-                local_img = _unique_icon_path(u)
-                if local_img:
-                    item["icon"] = local_img
+            data.identify_unique(item)
+        else:
+            data.flask_image(item)
         if not item.get("icon"):
-            b = tables["bases"].get((item.get("base_type") or "").lower())
+            b = data.bases.resolve(item.get("base_type"))
             if b:
-                local_img = _base_icon_path(b)
+                local_img = base_icon(b)
                 if local_img:
                     item["icon"] = local_img
 
@@ -1461,19 +1467,13 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
     anoint_name = " / ".join(anoint_names)
 
     # 2b. Align jewels icons, unique slugs, base names & mods
-    for jw in snapshot.get("jewels") or []:
+    for jw in build.jewels:
         if _is_unique_rarity(jw.get("rarity", "")):
-            u = tables["uniques"].get((jw.get("name") or "").lower())
-            if u:
-                jw["db_name"] = u.get("name") or jw["name"]
-                jw["db_slug"] = u.get("slug") or ""
-                local_img = _unique_icon_path(u)
-                if local_img:
-                    jw["icon"] = local_img
+            data.identify_unique(jw)
         if not jw.get("icon"):
-            b = tables["bases"].get((jw.get("base_type") or "").lower())
+            b = data.bases.resolve(jw.get("base_type"))
             if b:
-                local_img = _base_icon_path(b)
+                local_img = base_icon(b)
                 if local_img:
                     jw["icon"] = local_img
         if trans:
@@ -1489,78 +1489,10 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
             if jw.get("mods"):
                 jw["mods"] = [_translate_mod_en_to_zh(m, trans) for m in jw["mods"]]
 
-    def _build_gem_hover(rec: Dict[str, Any], gem_level: int) -> Dict[str, Any]:
-        le = rec.get("level_effect")
-        lv_headers: List[str] = []
-        lv_row: List[str] = []
-        if isinstance(le, dict) and le.get("headers") and le.get("rows"):
-            lv_headers = list(le["headers"])
-            target = str(gem_level) if gem_level else ""
-            chosen = None
-            for row in le["rows"]:
-                if row and str(row[0]).strip() == target:
-                    chosen = row
-                    break
-            if chosen is None and le["rows"]:
-                chosen = le["rows"][-1]
-            if chosen:
-                lv_row = [str(x) for x in chosen]
-        return {
-            "en": rec.get("english_name") or "",
-            "category": rec.get("category") or rec.get("type_line") or "",
-            "color": rec.get("gem_color") or "",
-            "tags": list(rec.get("tags") or []),
-            "properties": list(rec.get("properties") or []),
-            "requirements": rec.get("requirements") or "",
-            "description": rec.get("description") or "",
-            "explicit_mods": list(rec.get("explicit_mods") or []),
-            "quality_mods": list(rec.get("quality_mods") or []),
-            "lv_headers": lv_headers,
-            "lv_row": lv_row,
-        }
-
-    # 3. Align skills & supports with icons, colors, slugs, tags & full hover details
-    for sk in snapshot.get("skills") or []:
-        s_rec = _match_skill(sk.get("name") or "", tables["skills"])
-        if s_rec:
-            sk["db_name"] = s_rec.get("name") or sk["name"]
-            sk["db_slug"] = s_rec.get("slug") or ""
-            sk["gem_color"] = s_rec.get("gem_color") or ""
-            sk["category"] = s_rec.get("category") or ""
-            sk["tags"] = (s_rec.get("tags") or [])[:6]
-            sk["hover"] = _build_gem_hover(s_rec, _safe_int(sk.get("level")))
-            sk["supported_by"] = set(s_rec.get("supported_by") or [])
-            local_ic = _skill_icon_path(s_rec)
-            if local_ic:
-                sk["icon"] = local_ic
-        else:
-            sk["db_name"] = sk["name"]
-            sk["db_slug"] = ""
-            sk["gem_color"] = ""
-            sk["category"] = ""
-            sk["tags"] = []
-            sk["hover"] = None
-            sk["supported_by"] = None
-        for sup in sk.get("supports") or []:
-            sup_rec = _match_skill(sup.get("name") or "", tables["skills"])
-            if sup_rec:
-                sup["db_name"] = sup_rec.get("name") or sup["name"]
-                sup["db_slug"] = sup_rec.get("slug") or ""
-                sup["gem_color"] = sup_rec.get("gem_color") or ""
-                sup["tags"] = (sup_rec.get("tags") or [])[:5]
-                sup["hover"] = _build_gem_hover(sup_rec, _safe_int(sup.get("level")))
-                local_ic = _skill_icon_path(sup_rec)
-                if local_ic:
-                    sup["icon"] = local_ic
-            else:
-                sup["db_name"] = sup["name"]
-                sup["db_slug"] = ""
-                sup["gem_color"] = ""
-                sup["tags"] = []
-                sup["hover"] = None
+    _align_skill_groups(build, data, importing=True)
 
     # 4. Align passive tree hashes (including Weapon Set 1 / 2 / 3) & build tree_build payload
-    pnodes = tables["passive_nodes"]
+    pnodes = data.passives
     ws1_set = set(str(x) for x in (snapshot.get("weapon_set_1_hashes") or []))
     ws2_set = set(str(x) for x in (snapshot.get("weapon_set_2_hashes") or []))
     ws3_set = set(str(x) for x in (snapshot.get("weapon_set_3_hashes") or []))
@@ -1619,7 +1551,7 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
                 if not in_ws:
                     notables.append(entry)
 
-    asc_starts = tables["passive_ascendancy_starts"]
+    asc_starts = data.ascendancy_starts
     asc_start_id = asc_starts.get(detected_asc_key, "") if detected_asc_key else ""
     class_key = ""
     asc_targets = {
@@ -1627,7 +1559,7 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
         for x in (detected_asc_key, char.get("ascendancy", ""), char.get("ascendancy_en", ""), char.get("ascendancy_zh", ""))
         if x
     }
-    for opt in tables["passive_class_options"]:
+    for opt in data.class_options:
         for a in opt.get("ascendancies") or []:
             a_name = a.get("name", "") if isinstance(a, dict) else str(a)
             a_low = a_name.lower()
@@ -1642,7 +1574,7 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
 
     if not detected_class_start and main_passives:
         alloc_set = set(main_passives)
-        for opt in tables["passive_class_options"]:
+        for opt in data.class_options:
             st = opt.get("start") or ""
             st_node = pnodes.get(st)
             if st_node and (st in alloc_set or any(str(nb) in alloc_set for nb in (st_node.get("neighbors") or []))):
@@ -1852,7 +1784,13 @@ def format_diagnosis_prompt(
         for sk in skills:
             sname = sk.get("db_name") or sk.get("name") or ""
             lvl = f"Lv.{sk['level']}" if sk.get("level") else ""
-            sups = [s.get("db_name") or s.get("name") for s in (sk.get("supports") or [])]
+            group = SkillGroup.read(sk, snapshot.get("source"))
+            sups = []
+            for gem in group.socketed_gems:
+                label = gem.data.get("db_name") or gem.data.get("name") or ""
+                if gem.role == "active":
+                    label = ("Active · " if is_en else "主动 · ") + label
+                sups.append(label)
             lines.append(f"- **{sname}** {lvl} → {' + '.join(sups) if sups else ('(none)' if is_en else '（无辅助）')}")
 
     lines.append("")
@@ -2105,11 +2043,12 @@ def format_full_build_for_llm(
                 meta.append(f"{sk['quality']}%品")
             if sk.get("tags"):
                 meta.append("[" + ",".join(sk["tags"]) + "]")
-            sups = sk.get("supports") or []
+            group = SkillGroup.read(sk, snapshot.get("source"))
             sup_strs = []
-            for sup in sups:
+            for gem in group.socketed_gems:
+                sup = gem.data
                 sn = sup.get("db_name") or sup.get("name") or ""
-                smeta = []
+                smeta = ["主动"] if gem.role == "active" else []
                 if sup.get("level"):
                     smeta.append(f"Lv.{sup['level']}")
                 if sup.get("quality"):
@@ -2268,30 +2207,16 @@ def _card_writer(fn):
     return write
 
 
-def _load_saved_store() -> List[Dict[str, Any]]:
-    if not SAVED_BUILDS_PATH.exists():
-        return []
-    try:
-        data = json.loads(SAVED_BUILDS_PATH.read_text(encoding="utf-8"))
-        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
-            raise ValueError()
-        return data
-    except (OSError, ValueError) as exc:
-        raise ValueError('Cannot read local cards. Check the backup. / 无法读取卡片库，请检查备份。') from exc
+def _load_saved_store(card_id=None, *, summary=False):
+    return card_store.load(SAVED_BUILDS_PATH, card_id, summary)
 
 
-def _write_saved_store(records: List[Dict[str, Any]]) -> None:
-    SAVED_BUILDS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=SAVED_BUILDS_PATH.parent,
-                                      prefix='local_builds.', suffix='.tmp', delete=False)
-    try:
-        with tmp:
-            json.dump(records, tmp, ensure_ascii=False, indent=2)
-            tmp.flush()
-            os.fsync(tmp.fileno())
-        os.replace(tmp.name, SAVED_BUILDS_PATH)
-    finally:
-        Path(tmp.name).unlink(missing_ok=True)
+def _card_records(card_id):
+    return _load_saved_store(card_id if SAVED_BUILDS_PATH.suffix == ".db" else None)
+
+
+def _write_saved_store(records):
+    card_store.save(SAVED_BUILDS_PATH, records)
 
 
 def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -2345,45 +2270,6 @@ def _summarize_build_record(rec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _norm_tags_list(raw_tags: Any) -> List[str]:
-    if isinstance(raw_tags, list):
-        return [str(x).strip() for x in raw_tags if str(x).strip()]
-    if isinstance(raw_tags, str):
-        return [x.strip() for x in re.split(r"[,，·|]", raw_tags) if x.strip()]
-    return []
-
-
-def _build_gem_hover_from_rec(rec: Dict[str, Any], gem_level: int) -> Dict[str, Any]:
-    le = rec.get("level_effect")
-    lv_headers: List[str] = []
-    lv_row: List[str] = []
-    if isinstance(le, dict) and le.get("headers") and le.get("rows"):
-        lv_headers = list(le["headers"])
-        target = str(gem_level) if gem_level else ""
-        chosen = None
-        for row in le["rows"]:
-            if row and str(row[0]).strip() == target:
-                chosen = row
-                break
-        if chosen is None and le["rows"]:
-            chosen = le["rows"][-1]
-        if chosen:
-            lv_row = [str(x) for x in chosen]
-    return {
-        "en": rec.get("english_name") or "",
-        "category": rec.get("category") or rec.get("type_line") or "",
-        "color": rec.get("gem_color") or "",
-        "tags": _norm_tags_list(rec.get("tags")),
-        "properties": list(rec.get("properties") or []),
-        "requirements": rec.get("requirements") or "",
-        "description": rec.get("description") or "",
-        "explicit_mods": list(rec.get("explicit_mods") or []),
-        "quality_mods": list(rec.get("quality_mods") or []),
-        "lv_headers": lv_headers,
-        "lv_row": lv_row,
-    }
-
-
 def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
     """Return a non-destructive copy of a saved build record projected into `db.lang` (zh or en)."""
     if not isinstance(record, dict) or db is None:
@@ -2429,16 +2315,18 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
         c["name"] = nm.replace(asc_en, asc_zh, 1)
 
     # 3. Lookup tables from target-language db
-    uniques_by_slug = {u.get("slug"): u for u in (getattr(db, "uniques", []) or []) if u.get("slug")}
-    skills_by_slug = {sk.get("slug"): sk for sk in (getattr(db, "skills", []) or []) if sk.get("slug")}
-    pnodes = getattr(db, "passive_nodes", {}) or {}
+    data = registry(db)
+    build = Build.read(s, data)
+    build.project()
+    pnodes = data.passives
     mod_fn = _translate_mod_zh_to_en if is_en else _translate_mod_en_to_zh
 
     # 4. Items
-    for it in (s.get("items") or []) + (s.get("squire_items") or []):
-        slug = it.get("db_slug") or ""
-        if slug and slug in uniques_by_slug:
-            it["db_name"] = uniques_by_slug[slug].get("name") or it.get("db_name") or it.get("name") or ""
+    for it in build.all_equipment:
+        if it.get("db_slug") or _is_unique_rarity(it.get("rarity", "")):
+            data.identify_unique(it)
+        else:
+            data.flask_image(it)
         if is_en:
             en_bt = it.get("base_type_en") or trans["bases_zh_en"].get((it.get("base_type") or "").strip())
             if en_bt:
@@ -2455,10 +2343,9 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
                 it[field] = [mod_fn(str(m), trans) for m in it[field]]
 
     # 5. Jewels
-    for jw in s.get("jewels") or []:
-        slug = jw.get("db_slug") or ""
-        if slug and slug in uniques_by_slug:
-            jw["db_name"] = uniques_by_slug[slug].get("name") or jw.get("db_name") or jw.get("name") or ""
+    for jw in build.jewels:
+        if jw.get("db_slug") or _is_unique_rarity(jw.get("rarity", "")):
+            data.identify_unique(jw)
         if is_en:
             en_bt = jw.get("base_type_en") or trans["bases_zh_en"].get((jw.get("base_type") or "").strip())
             if en_bt:
@@ -2471,22 +2358,7 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
         if jw.get("mods"):
             jw["mods"] = [mod_fn(str(m), trans) for m in jw["mods"]]
 
-    # 6. Skills & Supports (rebuild full hover card from target-lang db.skills!)
-    for sk in s.get("skills") or []:
-        s_rec = skills_by_slug.get(sk.get("db_slug") or "")
-        if s_rec:
-            sk["db_name"] = s_rec.get("name") or sk.get("db_name") or sk.get("name") or ""
-            sk["gem_color"] = s_rec.get("gem_color") or sk.get("gem_color") or ""
-            sk["category"] = s_rec.get("category") or sk.get("category") or ""
-            sk["tags"] = _norm_tags_list(s_rec.get("tags"))[:6]
-            sk["hover"] = _build_gem_hover_from_rec(s_rec, _safe_int(sk.get("level")))
-        for sup in sk.get("supports") or []:
-            sup_rec = skills_by_slug.get(sup.get("db_slug") or "")
-            if sup_rec:
-                sup["db_name"] = sup_rec.get("name") or sup.get("db_name") or sup.get("name") or ""
-                sup["gem_color"] = sup_rec.get("gem_color") or sup.get("gem_color") or ""
-                sup["tags"] = _norm_tags_list(sup_rec.get("tags"))[:5]
-                sup["hover"] = _build_gem_hover_from_rec(sup_rec, _safe_int(sup.get("level")))
+    _align_skill_groups(build, data)
 
     # 7. Passives summary (anoints + node names/stats)
     ps = s.get("passives_summary") or {}
@@ -2510,19 +2382,51 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
 
 
 def list_saved_builds(db: Any = None) -> List[Dict[str, Any]]:
-    records = _load_saved_store()
+    records = _load_saved_store(summary=True)
     records.sort(key=lambda r: r.get("updated_at") or 0, reverse=True)
     if db is not None:
         return [_summarize_build_record(localize_build_record(r, db)) for r in records]
     return [_summarize_build_record(r) for r in records]
 
 
+def _restore_skill_metadata(snapshot, code):
+    """Recover missing roles from old cards without modifying the stored history."""
+    groups = snapshot.get("skills") or []
+    if not code or not groups or all(g.get("skill_source") and "skill_id" in g for g in groups):
+        return
+    try:
+        parsed = parse_pob_code(code)["skills"]
+    except (ValueError, TypeError, KeyError, ET.ParseError, zlib.error):
+        return
+    by_index = {g["group_index"]: g for g in parsed}
+    for index, group in enumerate(groups):
+        candidate = by_index.get(group["group_index"]) if "group_index" in group else (
+            parsed[index] if len(groups) == len(parsed) else None)
+        if not candidate or candidate.get("name") != group.get("name"):
+            continue
+        for key in ("group_index", "skill_source", "role", "gem_index", "source_slot", "source_type", "skill_id", "gem_id", "unnamed"):
+            group[key] = candidate[key]
+        old = group.get("supports") or []
+        fresh = candidate["supports"]
+        # Old importers dropped nested active gems. Rebuild the links only
+        # when the saved list still agrees with the source's support order.
+        names = [g.get("name") for g in old]
+        if names == [g.get("name") for g in fresh]:
+            for saved, gem in zip(old, fresh):
+                saved.update(is_support=gem["is_support"], gem_index=gem["gem_index"],
+                             skill_id=gem["skill_id"], gem_id=gem["gem_id"])
+        elif names == [g.get("name") for g in fresh if g["is_support"]]:
+            group.update(supports=fresh, sockets_total=len(fresh))
+
+
 def get_saved_build(build_id: str, db: Any = None) -> Optional[Dict[str, Any]]:
-    for r in _load_saved_store():
+    for r in _load_saved_store(build_id):
         if r.get("id") == build_id:
             work = r.pop('_pob', None)  # source and history are never returned to chat or normal GETs
             if work:
                 r['edit_revision'] = work['revision']
+                if db is not None:
+                    _restore_skill_metadata(r.get("snapshot") or {}, work.get("current"))
             return localize_build_record(r, db) if db is not None else r
     return None
 
@@ -2532,7 +2436,7 @@ def save_build_record(record: Dict[str, Any], *, pob_code: str = "") -> Dict[str
     s = record.get("snapshot") or {}
     source_key = s.get("source_key") or hashlib.sha256(json.dumps(s.get("character") or {}, sort_keys=True).encode("utf-8")).hexdigest()[:12]
     build_id = hashlib.sha256(source_key.encode("utf-8")).hexdigest()[:12]
-    existing_records = _load_saved_store()
+    existing_records = _card_records(build_id)
     prev_note = ""
     for r in existing_records:
         if r.get("id") == build_id:
@@ -2560,9 +2464,6 @@ def save_build_record(record: Dict[str, Any], *, pob_code: str = "") -> Dict[str
                          'past': [], 'future': []}
     records = [r for r in existing_records if r.get("id") != build_id]
     records.insert(0, entry)
-    if any(r.get('_pob', {}).get('past') or r.get('_pob', {}).get('future') for r in records[50:]):
-        raise ValueError('Export or remove cards before importing more. / 卡片已满，请先导出或清理卡片。')
-    records = records[:50]  # keep up to 50 local BD cards
     _write_saved_store(records)
     if pob_code:
         entry['edit_revision'] = entry.pop('_pob')['revision']
@@ -2573,7 +2474,7 @@ def save_build_record(record: Dict[str, Any], *, pob_code: str = "") -> Dict[str
 def update_squire_gear(build_id: str, text: str) -> bool:
     if not isinstance(text, str) or len(text) > 16000:
         raise ValueError("Invalid Squire gear text")
-    records = _load_saved_store()
+    records = _card_records(build_id)
     for record in records:
         snapshot = record.get("snapshot") or {}
         if record.get("id") == build_id and has_squire(snapshot):
@@ -2586,7 +2487,7 @@ def update_squire_gear(build_id: str, text: str) -> bool:
 @_card_writer
 def update_build_note(build_id: str, note: str) -> Optional[Dict[str, Any]]:
     """Update the user custom remark (`note`) on a saved local BD card."""
-    records = _load_saved_store()
+    records = _card_records(build_id)
     clean_note = str(note or "").strip()[:80]
     for r in records:
         if r.get("id") == build_id:
@@ -2598,7 +2499,9 @@ def update_build_note(build_id: str, note: str) -> Optional[Dict[str, Any]]:
 
 @_card_writer
 def delete_saved_build(build_id: str) -> bool:
-    records = _load_saved_store()
+    if SAVED_BUILDS_PATH.suffix == ".db":
+        return card_store.delete(SAVED_BUILDS_PATH, build_id)
+    records = _card_records(build_id)
     kept = [r for r in records if r.get("id") != build_id]
     if len(kept) == len(records):
         return False
@@ -2693,7 +2596,13 @@ def import_build_for_diagnosis(raw_input: str, db: Any, goal: str = "", save: bo
             source_code = base64.urlsafe_b64encode(zlib.compress(detected['xml'].encode('utf-8'))).decode('ascii')
         saved = save_build_record(result, pob_code=re.sub(r'\s+', '', source_code))
         if source_code:
-            result.update(localize_build_record(saved, db))
+            if saved.get("edit_revision") and saved.get("snapshot") is not snapshot:
+                # Re-importing an unchanged code can return an older, edited card.
+                # Resolve its current XML rather than overwriting it with the original.
+                current = get_saved_build(saved["id"], db)
+                result.update(current or localize_build_record(saved, db))
+            else:
+                result.update(localize_build_record(saved, db))
         result["id"] = saved["id"]
         result["note"] = saved.get("note") or ""
         result["updated_at"] = saved["updated_at"]
@@ -3256,6 +3165,7 @@ def edit_live_planner_tree(
     default_attr: Optional[str] = None,
     plan_name: Optional[str] = None,
     lang: str = "zh",
+    *, preview=False, draft=None,
 ) -> Dict[str, Any]:
     """Graph-validated direct edit on the player's right-panel Passive Tree Planner.
 
@@ -3265,7 +3175,7 @@ def edit_live_planner_tree(
     """
     is_en = lang == "en"
     nodes_map: Dict[str, Dict[str, Any]] = getattr(db, "passive_nodes", None) or {}
-    t = load_live_planner_tree()
+    t = copy.deepcopy(draft) if draft else load_live_planner_tree()
     if not t or not t.get("class_start") or t["class_start"] not in nodes_map:
         return {
             "ok": False,
@@ -3528,7 +3438,7 @@ def edit_live_planner_tree(
     updated["attr_choices"] = attr_choices
     updated["jewel_radii"] = jewel_radii
     updated["anoint"] = anoint_id
-    saved = save_live_planner_tree(updated)
+    saved = _sanitize_planner_tree(updated) if preview else save_live_planner_tree(updated)
 
     after_all_main = (shared | ws1 | ws2 | ws3) - {class_start}
     after_asc = asc_set - ({asc_start} if asc_start else set())

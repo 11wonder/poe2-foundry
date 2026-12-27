@@ -362,7 +362,8 @@ def run_expert(
                     fn_args["scope"] = "skills"
                 elif expert_key == "gear":
                     fn_args["scope"] = "equipment"
-            result_str = dispatch_tool(db, fn_name, fn_args)
+            result_str = dispatch_tool(db, fn_name, fn_args, planner_preview=True,
+                                       draft=last_planner_tree_update)
             result_obj = json.loads(result_str)
             _extract_skill_refs(fn_name, result_obj, tool_skills)
             if fn_name == "shortest_passive_path" and not result_obj.get("error"):

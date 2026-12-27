@@ -50,3 +50,8 @@
 .pce-spare .pce-item-title {font-size:13px}
 .pce-atlas-line {color:#a1b4ff;margin:3px 0}
 @media(max-width:600px){.pce-picker-grid{grid-template-columns:1fr}.pce-picker-results{max-height:25vh}.pce-picker-preview{max-height:36vh}.pce-mod-row{flex-wrap:wrap}}
+
+dialog.pce-review {width:min(650px,92vw);max-height:85vh;padding:20px;overflow:auto}
+.pce-review section {max-height:55vh;overflow:auto}
+.pce-review pre {white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui;margin:6px 0 12px}
+.pce-review footer {display:flex;justify-content:flex-end;gap:10px;margin-top:15px}

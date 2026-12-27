@@ -243,28 +243,37 @@ def _protected_group(group):
         or (gem.get('gemId') or '').endswith('/SkillGemSummonSquire') for gem in group.findall('Gem')))
 
 
+def _has_socketed_actives(group, main, multiple):
+    # PoB normally serializes source="Item:<id>:<item name>", not sourceItem.
+    source = (group.get("source") or "").partition(":")[0].strip().casefold()
+    name = main.get("nameSpec", "").replace("’", "'")
+    if (source == "item" or (group.get("sourceItem") or "").strip()
+            or name in _SQUIRE_SKILLS or main.get("skillId") == "SquireCompanionPlayer"
+            or name in {"Thundergod's Wrath", "Thundergods Wrath", "雷霆神祇之怒", "雷霆神祗之怒"}
+            or "thundergod" in main.get("skillId", "").lower()):
+        return True
+    if multiple and not source and not group.get("sourceNode"):
+        from granted_skill import is_granted_name
+        return is_granted_name(name)
+    return False
+
+
+def displayed_gems(group, enabled):
+    """Return original XML positions and roles for both the card and its editor."""
+    gems = group.findall("Gem")
+    indices = [i for i, gem in enumerate(gems) if enabled(gem)]
+    if not indices:
+        return [], False
+    active = [i for i in indices if not _gem_is_support(gems[i])]
+    first = active[0] if active else indices[0]
+    linked = _has_socketed_actives(group, gems[first], len(active) > 1)
+    return [first] + [i for i in indices if i != first and (linked or _gem_is_support(gems[i]))], linked
+
+
 def _display_gem_indices(group: ET.Element) -> List[int]:
-    """Original gem indices used by parse_pob_code's card for this group."""
     if not _boolean_attr(group, "enabled", True):
         return []
-    gems = group.findall("Gem")
-    enabled = [index for index, gem in enumerate(gems)
-               if _boolean_attr(gem, "enabled", True)]
-    if not enabled:
-        return []
-    actives = [index for index in enabled if not _gem_is_support(gems[index])]
-    supports = [index for index in enabled if _gem_is_support(gems[index])]
-    if not actives:
-        main_index = enabled[0]
-        supports = enabled[1:]
-    else:
-        main_index = actives[0]
-    main = gems[main_index]
-    is_squire = (main.get("nameSpec") in _SQUIRE_SKILLS
-                 or main.get("skillId") == "SquireCompanionPlayer")
-    if is_squire:
-        return [main_index] + [index for index in enabled if index != main_index]
-    return [main_index] + supports
+    return displayed_gems(group, lambda gem: _boolean_attr(gem, "enabled", True))[0]
 
 
 def fields(root: ET.Element) -> Dict[str, object]:
