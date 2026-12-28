@@ -17,6 +17,8 @@ STYLES = (
     "styles/settings.css",
     "styles/responsive.css",
     "styles/cards.css",
+    "styles/workspace.css",
+    "styles/unique-card.css",
 )
 
 SCRIPTS = (

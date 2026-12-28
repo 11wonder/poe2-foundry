@@ -1,7 +1,7 @@
 async function runBaseSearch() {
   const tbody = document.getElementById("b-tbody");
   const meta = document.getElementById("b-meta");
-  meta.textContent = ACTIVE_LANG === "us" ? "Searching bases..." : "查询底材中…";
+  meta.textContent = ACTIVE_LANG === "us" ? "Searching bases..." : zhLabel("查询底材中…", "查詢底材中…");
   const res = await fetch("/api/search_bases", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

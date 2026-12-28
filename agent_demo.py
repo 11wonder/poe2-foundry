@@ -19,6 +19,7 @@ from itertools import chain
 import os
 import re
 import socket
+from functools import lru_cache
 import sys
 import urllib.error
 import urllib.request
@@ -49,12 +50,14 @@ CUSTOM_LOGIC_EN_PATH = user_file("custom_logic.en.md")
 SETTINGS_PATH = user_file("runtime_settings.json")
 DOC_PATH = ROOT / "output" / "md" / "00_词缀数据说明.md"
 
-SUPPORTED_LANGS = ("zh", "en")
+SUPPORTED_LANGS = ("zh", "en", "tw")
 
 
 def normalize_lang(lang: str | None) -> str:
-    """将语言标识归一化为 'zh' 或 'en'（同时兼容前端 'cn' / 'us'）。"""
+    """将语言标识归一化为 'zh'、'tw' 或 'en'（同时兼容前端 'cn' / 'us'）。"""
     s = (lang or "").strip().lower()
+    if s.replace("_", "-") in ("tw", "zh-tw", "zh-hant", "zh-hant-tw", "zh-hk", "zh-mo"):
+        return "tw"
     if s.startswith("en") or s == "us":
         return "en"
     return "zh"
@@ -63,7 +66,7 @@ def normalize_lang(lang: str | None) -> str:
 def get_data_paths(lang: str = "zh") -> dict[str, Path]:
     """按语言返回各离线数据文件路径（图片与图标目录中英共用，仅文本数据按语言隔离）。"""
     lg = normalize_lang(lang)
-    base = (ROOT / "output" / "en") if lg == "en" else (ROOT / "output")
+    base = (ROOT / "output" / lg) if lg in ("en", "tw") else (ROOT / "output")
     return {
         "mods": base / "poe2_mods.jsonl",
         "uniques": base / "uniques" / "poe2_uniques.jsonl",
@@ -188,7 +191,7 @@ def format_slang_prompt_block(lang: str = "zh") -> str:
     )
 
 DEFAULT_RUNTIME_SETTINGS = {
-    # —— 界面与数据语言（'zh' / 'en'）——
+    # —— 界面与数据语言（'zh' / 'en' / 'tw'）——
     "lang": "zh",
     # —— 模型 / 请求层（设置中心 → 模型与 API）——
     # context_window：模型真实能吃下的 token 数，用来裁剪历史与工具结果（不是 API 参数，只是本地预算）
@@ -481,6 +484,19 @@ def load_dotenv(path: Path):
 # ---------------------------------------------------------------------------
 # 2. 词缀数据库（内存加载，1.8 万条约 0.1 秒）
 # ---------------------------------------------------------------------------
+TW_INSTRUCTION = "使用臺灣繁體中文回答，採用《流亡黯道 2》台服名稱。查詢時使用繁中資料庫的分類與詞綴原文。\n"
+
+
+@lru_cache(maxsize=1)
+def catalog_aliases():
+    path = ROOT / "output/tw/aliases.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def search_names(kind, key):
+    return " ".join(catalog_aliases().get(kind, {}).get(key, {}).values())
+
+
 class ModDatabase:
     def __init__(
         self,
@@ -511,6 +527,8 @@ class ModDatabase:
             ]
         else:
             self.uniques = []
+        cards_path = u_path.with_name("poe2_unique_cards.json")
+        self.unique_cards = json.loads(cards_path.read_text(encoding="utf-8")) if cards_path.is_file() else {}
         self.unique_classes = sorted({u["item_class"] for u in self.uniques if u.get("item_class")})
         self.unique_tabs = sorted({u["tab"] for u in self.uniques if u.get("tab")})
         self.unique_tags_path = paths["unique_tags"]
@@ -745,7 +763,7 @@ class ModDatabase:
             if kws:
                 hay = " ".join([
                     b.get("name", ""),
-                    b.get("name_en", ""),
+                    b.get("name_en", ""), search_names("bases", b.get("slug")),
                     b.get("group", ""),
                     b.get("category", ""),
                     b.get("requirements", ""),
@@ -1337,6 +1355,7 @@ class ModDatabase:
         """检索天赋树节点（基石/核心/小天赋/升华/珠宝插槽），重要大点优先排前。"""
         kws = [k.lower() for k in normalize_keywords(keywords, lang=self.lang)]
         type_rank = {
+            "基石天賦": 5, "核心天賦": 4, "昇華天賦": 3, "珠寶插槽": 2, "專精": 1, "小天賦": 0,
             "基石天赋": 5, "Keystone": 5,
             "核心天赋": 4, "Notable": 4,
             "升华天赋": 3, "Ascendancy": 3, "Ascendancy Notable": 3,
@@ -1356,7 +1375,7 @@ class ModDatabase:
             ):
                 base_ok = False
             if base_ok:
-                lines = [n.get("name", ""), n.get("ascendancy", ""), n.get("node_type", "")] + (n.get("stats") or [])
+                lines = [n.get("name", ""), search_names("passives", n.get("id")), n.get("ascendancy", ""), n.get("node_type", "")] + (n.get("stats") or [])
                 if n.get("asc_aliases"):
                     lines.extend(n["asc_aliases"])
                     lines.append(self._asc_search_text(n))
@@ -1499,7 +1518,7 @@ class ModDatabase:
                         continue
                     # 寻路不穿行升华孤岛、专精节点以及其他职业的出生点
                     nt = nb_node.get("node_type", "")
-                    if nb not in goal_set and nt in ("升华天赋", "升华起点", "专精", "职业起点"):
+                    if nb not in goal_set and nt in ("昇華天賦", "昇華起點", "專精", "職業起點", "升华天赋", "升华起点", "专精", "职业起点"):
                         continue
                     parent[nb] = cur
                     q.append(nb)
@@ -1540,7 +1559,7 @@ class ModDatabase:
         notables_on_path = [
             {"id": nid, "name": self.passive_nodes[nid]["name"], "node_type": self.passive_nodes[nid]["node_type"]}
             for nid in allocated
-            if self.passive_nodes[nid].get("node_type") in ("基石天赋", "核心天赋", "珠宝插槽")
+            if self.passive_nodes[nid].get("node_type") in ("基石天賦", "核心天賦", "珠寶插槽", "基石天赋", "核心天赋", "珠宝插槽")
         ]
 
         return {
@@ -1657,7 +1676,7 @@ class ModDatabase:
                     continue
             blob = " ".join([
                 s.get("name", ""),
-                s.get("english_name", ""),
+                s.get("english_name", ""), search_names("skills", s.get("slug")),
                 s.get("category", ""),
                 s.get("gem_color", ""),
                 s.get("type_line", ""),
@@ -2100,7 +2119,7 @@ class ModDatabase:
                 continue
 
             lines = (
-                [u.get("name", ""), u.get("base_type", ""), u.get("item_class", "")]
+                [u.get("name", ""), u.get("base_type", ""), u.get("item_class", ""), search_names("uniques", slug)]
                 + u_tags
                 + (u.get("properties") or [])
                 + (u.get("implicit_mods") or [])
@@ -2109,6 +2128,8 @@ class ModDatabase:
                 + (u.get("affinity_mods") or [])
                 + (u.get("exclusive_mods") or [])
             )
+            # Retain older catalog translations as searchable aliases.
+            lines.extend(t for t in self.unique_cards.get(slug, {}).get("title", []) if t not in lines)
             blob = " ".join(lines).lower()
             if kws_lower and not all(kw in blob for kw in kws_lower):
                 continue
@@ -2174,7 +2195,10 @@ class ModDatabase:
                 continue
             if src_low and src_low not in m["source"].lower() and src_low != (m.get("source_key") or "").lower():
                 continue
-            if at_low and at_low != m["affix_type"].lower():
+            if at_low in ("增幅器", "socketable"):
+                if m.get("source_key") not in ("socketable", "Rune", "UniqueRune", "SoulCore", "Idol", "AbyssalEye", "CongealedMist"):
+                    continue
+            elif at_low and at_low != m["affix_type"].lower():
                 continue
             if tag_low and not any(tag_low == t.lower() for t in m["tags"]):
                 continue
@@ -2248,6 +2272,9 @@ class ModDatabase:
         if source is None:
             source = "Base" if self.lang == "en" else "基础"
 
+        if self.lang == "tw":
+            affix_type = {"前缀": "前綴", "后缀": "後綴"}.get(affix_type, affix_type)
+            source = {"基础": "基礎", "渎灵词缀": "褻瀆詞綴"}.get(source, source)
         # 大小写无关匹配分类名或 category_slug
         resolved_cat = None
         cat_low = category.strip().lower()
@@ -2270,7 +2297,7 @@ class ModDatabase:
 
         # 渎灵词缀与异界的合并计算权重（同时兼容 source 名称与 source_key）
         src_low = source.strip().lower()
-        desecrated_pool = src_low in ("渎灵词缀", "异界的", "desecrated", "otherworldly", "breach_otherworldly")
+        desecrated_pool = src_low in ("褻瀆詞綴", "異界的", "渎灵词缀", "异界的", "desecrated", "otherworldly", "breach_otherworldly")
 
         existing = set(existing_families or [])
         pool = []
@@ -3150,6 +3177,10 @@ def call_chat_api(
 
 def get_tools(lang: str = "zh") -> list[dict]:
     """返回指定语言的 OpenAI Function Calling 工具定义列表。"""
+    if normalize_lang(lang) == "tw":
+        path = ROOT / "output/tw/tools.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
     if normalize_lang(lang) != "en":
         return TOOLS
     en_desc = {
@@ -3262,7 +3293,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
         if concise
         else "5. **详细模式**：给出完整分析、关键数值对比与配装建议。\n"
     )
-    return (
+    return (TW_INSTRUCTION if lg == "tw" else "") + (
         "你是《流放之路2》（PoE2）装备词缀与传奇（暗金）装备专家助手。\n"
         "【核心铁律】你只能基于本地 PoE2 数据库工具的真实查询结果回答问题：\n"
         "- 严禁凭模型记忆编造词缀数值、部位、等级、概率或暗金效果；\n"

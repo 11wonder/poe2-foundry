@@ -290,12 +290,52 @@ window.addEventListener("resize", () => {
   }
 });
 
+// Older offline databases only contain plain-text stats.
+function plainUniqueCard(u) {
+  const rows = [];
+  const add = (kind, text) => rows.push([kind, [["plain", text]]]);
+  const props = u.detailed_properties?.length ? u.detailed_properties : u.properties || [];
+  for (const prop of props) add("property", prop);
+  for (const [kind, lines] of [["requirements", [u.requirements]], ["implicitMod", u.implicit_mods],
+      ["explicitMod", u.explicit_mods], ["FlavourText", [u.flavour_text]]]) {
+    if (!lines?.[0]) continue;
+    if (rows.length) rows.push(["separator", []]);
+    for (const line of lines) add(kind, line);
+  }
+  if (u.corrupted) add("corrupted", (UI_I18N[ACTIVE_LANG] || UI_I18N.cn).corruptedBadge);
+  if (u.english_name) add("english", u.english_name);
+  return {title:[u.name, u.base_type || u.item_class], rows};
+}
+
+function renderUniqueCard(u, detail = false) {
+  const card = u.card || plainUniqueCard(u);
+  function token([kind, text, slug]) {
+    if (!kind) return escHtml(text);
+    if (kind === "br") return "<br>";
+    if (kind === "plain") return previewTerms(text, u.granted_skills, "", detail);
+    if (kind === "skill") {
+      const skill = u.granted_skills?.find(s => s.slug === slug) || SKILL_INDEX.find(s => s.slug === slug);
+      const attr = detail ? 'data-skill-slug' : 'data-preview-skill';
+      const icon = skill?.icon_web_path ? `<img class="poe-skill-icon" src="${escAttr(skill.icon_web_path)}" alt="">` : "";
+      return `${icon}<span class="skill-hover" ${attr}="${escAttr(slug)}" ${detail ? 'onclick="openSkillDetail(this.dataset.skillSlug)"' : ""}>${escHtml(text)}</span>`;
+    }
+    if (kind === "KeywordPopups") return previewTerms(text, [], "", detail);
+    const value = escHtml(text);
+    return `<span class="uc-${escAttr(kind)}">${kind === "mod-value" ? value.replaceAll("—", '<span class="uc-dash">—</span>') : value}</span>`;
+  }
+  return `<div class="unique-card">
+    <div class="uc-panel">
+      <div class="uc-title ${detail ? "" : "tt-u-hdr"}">${card.title.map(t => `<div>${escHtml(t)}</div>`).join("")}</div>
+      <div class="uc-content">${card.rows.map(([kind, parts]) =>
+        `<div class="uc-${escAttr(kind)}">${parts.map(token).join("")}</div>`).join("")}</div>
+    </div>
+    ${u.image_web_path ? `<img class="uc-art" src="${escAttr(u.image_web_path)}" alt="${escAttr(u.name)}">` : ""}
+  </div>`;
+}
+
 function renderUniqueTooltipHtml(u) {
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
   const mod = text => previewTerms(text, u.granted_skills);
-  const props = (u.detailed_properties && u.detailed_properties.length) ? u.detailed_properties : (u.properties || []);
-  const impMods = u.implicit_mods || [];
-  const expMods = u.explicit_mods || [];
   const cultMods = u.cultivated_mods || [];
   const affCount = (u.affinity_mods || []).length;
   const excCount = (u.exclusive_mods || []).length;
@@ -304,25 +344,12 @@ function renderUniqueTooltipHtml(u) {
   if (affCount) extraParts.push(`Affinities Mods (${affCount})`);
   if (excCount) extraParts.push(`Exclusive Mods (${excCount})`);
   return `
-    <div class="tt-u-hdr">
-      ${u.image_web_path ? `<img src="${escAttr(u.image_web_path)}" alt="" />` : ""}
-      <div style="min-width:0;flex:1">
-        <div class="tt-u-name">${escHtml(u.name)}</div>
-        <div class="tt-u-base">${escHtml(u.base_type || u.item_class)}${u.base_type && u.item_class ? ` · ${escHtml(u.item_class)}` : ""}</div>
-      </div>
-    </div>
+    ${renderUniqueCard(u)}
     <div class="tt-u-body">
-      ${props.length ? props.map(p => `<div class="tt-u-prop">${escHtml(p)}</div>`).join("") : ""}
-      ${u.requirements ? `${props.length ? `<div class="tt-u-sep"></div>` : ""}<div class="tt-u-req">${escHtml(u.requirements)}</div>` : ""}
-      ${impMods.length ? `<div class="tt-u-sep"></div>` + impMods.map(m => `<div class="tt-u-imp">${mod(m)}</div>`).join("") : ""}
-      ${expMods.length ? `<div class="tt-u-sep"></div>` + expMods.map(m => `<div class="tt-u-mod">${mod(m)}</div>`).join("") : ""}
-      ${u.corrupted ? `<div class="tt-u-corrupted">${escHtml(t.corruptedBadge || "已腐化")}</div>` : ""}
       ${cultMods.length ? `<div class="tt-u-cult"><div class="tt-u-cult-title">Cultivated</div>${cultMods.map(m => `<div class="tt-u-cult-mod">${mod(m)}</div>`).join("")}</div>` : ""}
       ${extraParts.length ? `<div class="tt-u-extra">+ ${escHtml(extraParts.join(" · "))}</div>` : ""}
       ${tags.length ? `<div style="margin-top:6px">${tags.map(tag => `<span class="tag-pill" style="color:var(--gold);border-color:var(--gold)">${escHtml(tag)}</span>`).join("")}</div>` : ""}
-      ${u.flavour_text ? `<div class="tt-u-sep"></div><div class="tt-u-flavour">${escHtml(u.flavour_text).replace(/\n/g, "<br/>")}</div>` : ""}
       <div class="tt-u-foot">
-        <span>${escHtml(u.english_name || "")}</span>
         <span class="preview-hint">${escHtml(/Mac/.test(navigator.platform) ? t.previewHold.replace("Alt", "⌥ Option") : t.previewHold)}</span>
       </div>
     </div>`;

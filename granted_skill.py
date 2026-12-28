@@ -13,9 +13,9 @@ _LINE = re.compile(
 _SHORT_ALIASES = {"收割": "Reap"}
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def _index(lang):
-    prefix = "en/" if lang == "en" else ""
+    prefix = lang + "/" if lang in ("en", "tw") else ""
     return Catalog("skills", records(prefix + "skills/poe2_skills.jsonl"))
 
 

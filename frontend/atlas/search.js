@@ -140,7 +140,7 @@ let SKILL_RENDER_SEQ = 0;       // 分批渲染的令牌，旧批次自动作废
 
 function skillChipHtml(f) {
   const on = SKILL_TAG_SEL.has(f.tag);
-  const titleTxt = ACTIVE_LANG === "us" ? `${f.tag}: ${f.count} gems` : `${f.tag}：${f.count} 个宝石`;
+  const titleTxt = ACTIVE_LANG === "us" ? `${f.tag}: ${f.count} gems` : (ACTIVE_LANG === "tw" ? `${f.tag}：${f.count} 個寶石` : `${f.tag}：${f.count} 个宝石`);
   return `<button class="tag-chip${on ? " active" : ""}" data-tag="${escAttr(f.tag)}" title="${escAttr(titleTxt)}" onclick="toggleSkillTag(this.dataset.tag)">${escHtml(f.tag)}<span class="tag-num">${f.count}</span></button>`;
 }
 
@@ -161,8 +161,8 @@ function renderSkillTagCloud() {
     if (rest.length) {
       more.style.display = "";
       more.textContent = SKILL_TAGS_EXPANDED
-        ? (isEn ? "Collapse tags" : "收起标签")
-        : (isEn ? `Show ${rest.length} more tags` : `展开其余 ${rest.length} 个标签`);
+        ? (isEn ? "Collapse tags" : zhLabel("收起标签", "收起標籤"))
+        : (isEn ? `Show ${rest.length} more tags` : (ACTIVE_LANG === "tw" ? `展開其餘 ${rest.length} 個標籤` : `展开其余 ${rest.length} 个标签`));
     } else {
       more.style.display = "none";
     }
@@ -173,8 +173,8 @@ function renderSkillTagCloud() {
     sel.innerHTML = tags.length
       ? (isEn
           ? `Selected: <b>${tags.map(escHtml).join(" + ")}</b> (match all, click again to remove)`
-          : `已选：<b>${tags.map(escHtml).join(" + ")}</b>（需同时命中，再点一次取消）`)
-      : (isEn ? "No tags selected · multi-select (AND match)" : "未选择标签 · 可多选，同时命中才算数");
+          : (ACTIVE_LANG === "tw" ? `已選：<b>${tags.map(escHtml).join(" + ")}</b>（需同時命中，再點一次取消）` : `已选：<b>${tags.map(escHtml).join(" + ")}</b>（需同时命中，再点一次取消）`))
+      : (isEn ? "No tags selected · multi-select (AND match)" : zhLabel("未选择标签 · 可多选，同时命中才算数", "未選擇標籤 · 可多選，同時命中才算數"));
   }
 }
 
@@ -216,7 +216,7 @@ function renderSkillCards(items) {
   const seq = ++SKILL_RENDER_SEQ;
   grid.innerHTML = "";
   if (!items.length) {
-    grid.innerHTML = `<div class="sk-empty">${ACTIVE_LANG === "us" ? "No matching gems — try removing a tag or clearing keywords." : "没有命中任何宝石 —— 取消一两个标签或清空关键词再试。"}</div>`;
+    grid.innerHTML = `<div class="sk-empty">${ACTIVE_LANG === "us" ? "No matching gems — try removing a tag or clearing keywords." : zhLabel("没有命中任何宝石 —— 取消一两个标签或清空关键词再试。", "沒有命中任何寶石 —— 取消一兩個標籤或清空關鍵詞再試。")}</div>`;
     return;
   }
   // 全库近千张卡片，一次 innerHTML 会卡住主线程；按帧分批追加，滚到哪都有内容
@@ -236,7 +236,7 @@ async function runSkillSearch() {
   showSkillList();
   const seq = ++SKILL_SEARCH_SEQ;
   const meta = document.getElementById("sk-meta");
-  meta.textContent = ACTIVE_LANG === "us" ? "Searching..." : "查询中…";
+  meta.textContent = ACTIVE_LANG === "us" ? "Searching..." : zhLabel("查询中…", "查詢中…");
   const data = await fetch("/api/search_skills", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -249,7 +249,7 @@ async function runSkillSearch() {
     }),
   }).then(r => r.json()).catch(e => ({ error: String(e) }));
   if (seq !== SKILL_SEARCH_SEQ) return;
-  if (data.error) { meta.textContent = (ACTIVE_LANG === "us" ? "Search failed: " : "查询失败：") + data.error; return; }
+  if (data.error) { meta.textContent = (ACTIVE_LANG === "us" ? "Search failed: " : zhLabel("查询失败：", "查詢失敗：")) + data.error; return; }
   if (Array.isArray(data.facets) && data.facets.length) {
     SKILL_FACETS = data.facets;
     renderSkillTagCloud();
@@ -281,15 +281,15 @@ async function saveCustomLogic() {
   const ed = document.getElementById("logic-editor");
   const st = document.getElementById("logic-status");
   const isEn = ACTIVE_LANG === "us";
-  st.textContent = isEn ? "Saving..." : "保存中…";
+  st.textContent = isEn ? "Saving..." : zhLabel("保存中…", "儲存中…");
   const res = await fetch(apiUrl("/api/custom_logic"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ content: ed.value }),
   }).then(r => r.json());
   st.innerHTML = res.ok
-    ? (isEn ? `<span class="badge-ok">✓ Saved (${res.length} chars)</span>` : `<span class="badge-ok">✓ 已保存生效（${res.length} 字）</span>`)
-    : (isEn ? "Save failed" : "保存失败");
+    ? (isEn ? `<span class="badge-ok">✓ Saved (${res.length} chars)</span>` : (ACTIVE_LANG === "tw" ? `<span class="badge-ok">✓ 已儲存生效（${res.length} 字）</span>` : `<span class="badge-ok">✓ 已保存生效（${res.length} 字）</span>`))
+    : (isEn ? "Save failed" : zhLabel("保存失败", "儲存失敗"));
 }
 document.getElementById("logic-editor").addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveCustomLogic(); }

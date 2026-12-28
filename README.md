@@ -10,32 +10,32 @@
   <img src="https://img.shields.io/badge/Python-3.9%2B-C29B61?style=flat-square&logo=python&logoColor=ECEEF2&labelColor=16181C" alt="Python 3.9+" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Architecture-Domain%20Agent%20Harness-C29B61?style=flat-square&labelColor=16181C" alt="Domain Agent Harness" height="22" />&nbsp;
-  <img src="https://img.shields.io/badge/Data-poe2db.tw%20EN%20%2B%20CN-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw EN + CN" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/Data-poe2db.tw%20EN%20%2B%20CN%20%2B%20TW-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw EN + CN + TW" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/MCP-Stdio%20Server-5AB3AC?style=flat-square&labelColor=16181C" alt="MCP Stdio Server" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/License-MIT-78B886?style=flat-square&labelColor=16181C" alt="MIT License" height="22" />
 </p>
 
 <p align="center">
   <strong>P2F (PoE2 Foundry)</strong> is a <strong>Local-First Domain Agent Harness &amp; Full Offline Atlas Workbench</strong> for <em>Path of Exile 2</em>.<br/>
-  Zero third-party dependencies — powered purely by Python's standard library. Combines complete item modifiers, uniques, 1–40 skill level tables, an interactive passive tree planner, deterministic BFS pathfinding, crafting odds, and multi-specialist AI reasoning with instant <strong>EN / 中文</strong> global switching.
+  Zero third-party dependencies — powered purely by Python's standard library. Combines complete item modifiers, uniques, 1–40 skill level tables, an interactive passive tree planner, deterministic BFS pathfinding, crafting odds, and multi-specialist AI reasoning with instant <strong>EN / 简 / 繁</strong> global switching.
 </p>
 
 ---
 
-## v0.3.3 · SQLite Build Library & Edit Previews
+## v0.3.4 · Traditional Chinese (TW), Authentic Unique Cards & Workspace Polish
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.3/PoE2-Foundry-v0.3.3-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.3) · Game data 1.0.1
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.4/PoE2-Foundry-v0.3.4-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.4) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
-- **SQLite card library** Keep more than 50 builds. Lists load summaries on demand. Migration preserves notes, original and edited PoB2 codes, and undo history.
-- **Review before saving** Gem selection and skill group editing are restored thanks to @signseven’s [PR #17](https://github.com/11wonder/poe2-foundry/pull/17). Preview manual edits and supported AI suggestions, then undo a batch in one step. Planner changes also require confirmation.
-- **Weapon skills and artwork** Preserve socketed active gems and identify both hands across three weapon sets. Distinguish triggers from identically named supports. Fix flask, charm and jewel icons, Mageblood translations, and ascendancy artwork.
-- **Reliability** Guard against stale card and language responses, add download fallbacks, and expand offline catalog checks.
-
-**Before upgrading**, close the old app and back up the installation. Opening the library backs up legacy JSON under `userdata/backups/` and migrates cards to `userdata/p2f.db`. New edits are not synced to the old JSON. Do not run both versions together. If installing elsewhere, copy personal files to their corresponding paths before first launch. Keep `userdata/` and `.env` private.
+- **Full Traditional Chinese (`tw`) support** Switch directly to **繁** in the header (or `?lang=tw` / `?lang=zh-TW`), backed by a complete `output/tw/` offline catalog, tri-lingual cross-language search (`EN / 简 / 繁`), Traditional Chinese AI/multi-expert answers, and MCP `--lang tw` / `P2F_LANG=tw` (see [P2F_TW.md](P2F_TW.md)).
+- **Game-authentic offline Unique item cards** Full structured unique cards across Simplified Chinese, Traditional Chinese, and English with Fontin typography, classic unique header/separator art, flavor text, and legacy translation search compatibility.
+- **Workspace UI polish & image paste fix** Streamlined atlas navigation (4 pinned main tabs + 6 secondary tabs), refined gold workspace styling, and deduplicated clipboard/drag-and-drop image insertion in chat.
+- **Updater preflight & tests** Extended `updater.py` staging checks to validate the `tw` catalog before restart; 392 Python unit tests + 16 Node frontend tests passing with 0 catalog errors.
 
 ### Previously available
+
+- **SQLite build library & edit previews (from v0.3.3)** Unlimited SQLite build storage (`userdata/p2f.db`) with on-demand summary loading, restored gem/skill group editing (PR #17 by @signseven), preview-before-apply for manual and AI planner/card edits with 1-click undo, preserved Weapon Set I–III granted skills, and fixed Mageblood/Pale Sovereign's Demand artwork and translations.
 
 - **Enhanced Equipment Inspection & File Import (PR #14, #16)** Bilingual poe.ninja-style equipment tooltips with affix tiers, roll bars, hybrid modifiers, pinnable crafting-source popovers, exact-level item-granted skill details, and imported PoB2 attribute requirements. Import `.build`, `.xml`, and `.txt` files directly alongside paste, with honest missing-stat indicators (`—`) and unmapped ID warnings.
 - **In-Place BD Card Editing & PoB2 Export (PR #15, #16)** Edit character level, swap gear from the offline atlas, adjust quality and modifier values, re-equip displaced items from **Spare items**, edit gem level/quality/enabled state, and apply Passive Tree Planner edits back to the card—while preserving Weapon Set III and Knight Squire gear. Includes 20-step undo/redo/restore persisted safely in `userdata/p2f.db` with file locking and 409 conflict checks, plus 1-click PoB2 code copy and XML export.

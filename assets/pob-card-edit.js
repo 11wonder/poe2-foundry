@@ -21,12 +21,12 @@ window.PobCardEdit = (() => {
   async function review(request, op, title, en, valid) {
     const preview = await request('preview',op);
     if (!valid()) return false;
-    if (!preview.changed) throw Error(en?'No changes':'没有变化');
-    if (!preview.changes.length) throw Error(en?'Unable to preview changes':'无法生成变更预览');
+    if (!preview.changed) throw Error(en?'No changes':zhLabel('没有变化', '沒有變化'));
+    if (!preview.changes.length) throw Error(en?'Unable to preview changes':zhLabel('无法生成变更预览', '無法生成變更預覽'));
     const dialog=document.createElement('dialog');
     dialog.className='pce-dialog pce-review';
     const heading=document.createElement('h3');
-    heading.textContent=(en?'Review changes · ':'确认修改 · ')+title;
+    heading.textContent=(en?'Review changes · ':zhLabel('确认修改 · ', '確認修改 · '))+title;
     const body=document.createElement('section');
     for (const row of preview.changes) {
       const label=document.createElement('strong');
@@ -41,7 +41,7 @@ window.PobCardEdit = (() => {
     }
     const footer=document.createElement('footer');
     footer.append(button(en?'Cancel':'取消',()=>dialog.close('cancel')),
-      button(en?'Apply changes':'确认应用',()=>dialog.close('apply'),'btn-primary'));
+      button(en?'Apply changes':zhLabel('确认应用', '確認應用'),()=>dialog.close('apply'),'btn-primary'));
     dialog.append(heading,body,footer);
     document.body.append(dialog);
     const confirmed=await new Promise(resolve=>{
@@ -69,7 +69,7 @@ window.PobCardEdit = (() => {
 
   async function editorCall(id,action,revision,op) {
     const resp=await fetch('/api/builds/editor',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({id,action,revision,op,lang:ACTIVE_LANG==='us'?'en':'zh'})});
+      body:JSON.stringify({id,action,revision,op,lang:apiLanguage()})});
     const data=await resp.json();
     if(!resp.ok) throw Error(data.error||resp.statusText);
     return data;
@@ -84,9 +84,9 @@ window.PobCardEdit = (() => {
     const {id,revision,title}=context;
     const en=ACTIVE_LANG==='us';
     const status=document.createElement('span');
-    const btn=button((en?'Preview edits · ':'预览修改 · ')+title,async()=>{
+    const btn=button((en?'Preview edits · ':zhLabel('预览修改 · ', '預覽修改 · '))+title,async()=>{
       if (BD_CARDS.id && BD_CARDS.id!==id) {
-        status.textContent=en?'Open the referenced card first.':'请先打开引用的角色卡片。';return;
+        status.textContent=en?'Open the referenced card first.':zhLabel('请先打开引用的角色卡片。', '請先開啟引用的角色卡片。');return;
       }
       const current=BD_CARDS.ticket();
       const valid=()=>current() && wrap.isConnected;
@@ -95,7 +95,7 @@ window.PobCardEdit = (() => {
       try {
         const request=(a,o)=>editorCall(id,a,revision,o);
         if (!await review(request,{kind:'batch',ops},title,en,valid)) {btn.disabled=false;return;}
-        status.textContent=en?'Saved. Undo on the card.':'已保存，可在卡片中整批撤销。';
+        status.textContent=en?'Saved. Undo on the card.':zhLabel('已保存，可在卡片中整批撤销。', '已儲存，可在卡片中整批撤銷。');
         if (valid()) {
           if (BD_CARDS.id===id) await openSavedBdCard(id);
           else await ensureBdCardsLoaded(true);
@@ -115,7 +115,7 @@ window.PobCardEdit = (() => {
     let data, busy=false;
     async function request(action, op) {
       const r=await fetch('/api/builds/editor',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({id:card.id,action,revision:data?.revision,op,lang:en?'en':'zh'})});
+        body:JSON.stringify({id:card.id,action,revision:data?.revision,op,lang:apiLanguage()})});
       const result=await r.json();
       if(!r.ok) throw new Error(result.error || `HTTP ${r.status}`);
       return result;
@@ -124,20 +124,20 @@ window.PobCardEdit = (() => {
     catch(err){status.textContent=err.message;return;}
     if (!bar.isConnected) return;
     if (data.readonly) {
-      status.textContent=t('这张旧卡没有 PoB2 原档。重新导入原导出码后即可编辑。','This card has no source. Reimport the original PoB2 code to edit it.');
+      status.textContent=t(zhLabel('这张旧卡没有 PoB2 原档。重新导入原导出码后即可编辑。', '這張舊卡沒有 PoB2 原檔。重新匯入原匯出碼後即可編輯。'),'This card has no source. Reimport the original PoB2 code to edit it.');
       return;
     }
-    if(data.revision!==card.edit_revision){status.textContent=t('卡片已变化，请重新打开。','Card changed. Reopen to refresh.');return;}
+    if(data.revision!==card.edit_revision){status.textContent=t(zhLabel('卡片已变化，请重新打开。', '卡片已變化，請重新開啟。'),'Card changed. Reopen to refresh.');return;}
     const valid=()=>bar.isConnected && BD_CARDS.active===card && BD_CARDS.revision===data.revision;
     const confirmChange=op=>{
       const current=BD_CARDS.ticket();
       return review(request,op,card.note||card.snapshot.character?.name||card.id,en,()=>valid()&&current());
     };
-    const hint=data.edited?t('已保存到本机 · 待重算','Saved locally · stats pending'):t('PoB2 · 原始版本','PoB2 · original');
+    const hint=data.edited?t(zhLabel('已保存到本机 · 待重算', '已儲存到本機 · 待重算'),'Saved locally · stats pending'):t('PoB2 · 原始版本','PoB2 · original');
     status.textContent=hint;
     async function change(op,dialog) {
       if(busy||!bar.isConnected) return;
-      busy=true; status.textContent=t('正在保存…','Saving…');
+      busy=true; status.textContent=t(zhLabel('正在保存…', '正在儲存…'),'Saving…');
       if(dialog) dialog.querySelector('button[type=submit]').disabled=true;
       try {
         if (!await confirmChange(op)) {
@@ -147,9 +147,9 @@ window.PobCardEdit = (() => {
         }
         dialog?.close();
         if(!valid()) return;
-        status.textContent=t('已保存，正在刷新…','Saved. Refreshing…');
+        status.textContent=t(zhLabel('已保存，正在刷新…', '已儲存，正在重新整理…'),'Saved. Refreshing…');
         const res=await fetch(apiUrl('/api/builds/'+card.id));
-        if(!res.ok) throw new Error(t('已保存，请重新打开卡片。','Saved. Reopen this card.'));
+        if(!res.ok) throw new Error(t(zhLabel('已保存，请重新打开卡片。', '已儲存，請重新開啟卡片。'),'Saved. Reopen this card.'));
         const next=await res.json();
         if(!valid()) return;
         const scroll=view.scrollTop;
@@ -162,12 +162,12 @@ window.PobCardEdit = (() => {
     }
     async function saveSkills(op, dialog) {
       if(busy||!bar.isConnected) return;
-      busy=true; status.textContent=t('正在保存…','Saving…');
+      busy=true; status.textContent=t(zhLabel('正在保存…', '正在儲存…'),'Saving…');
       try {
         if (!await confirmChange(op)) {status.textContent=hint;return;}
         if(!valid()) return;
         const result=await fetch(apiUrl('/api/builds/'+card.id));
-        if(!result.ok) throw new Error(t('已保存，请重新打开卡片。','Saved. Reopen this card.'));
+        if(!result.ok) throw new Error(t(zhLabel('已保存，请重新打开卡片。', '已儲存，請重新開啟卡片。'),'Saved. Reopen this card.'));
         const next=await result.json();
         if(!valid()) return;
         const scroll=view.scrollTop;
@@ -184,9 +184,9 @@ window.PobCardEdit = (() => {
       hideBdTooltip(); window.AffixTip?.close();
       const dialog=document.createElement('dialog'); dialog.className='pce-dialog pce-skill-dialog';
       const form=document.createElement('form'), heading=document.createElement('h3'), body=document.createElement('section'), alert=document.createElement('p'), footer=document.createElement('footer');
-      heading.textContent=en?'Skill groups':'技能组';alert.setAttribute('role','alert');
-      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent=en?'Close':'关闭';
-      const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.hidden=true;submit.textContent=en?'Save gem changes':'保存宝石修改';
+      heading.textContent=en?'Skill groups':zhLabel('技能组', '技能組');alert.setAttribute('role','alert');
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent=en?'Close':zhLabel('关闭', '關閉');
+      const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.hidden=true;submit.textContent=en?'Save gem changes':zhLabel('保存宝石修改', '儲存寶石修改');
       footer.append(cancel,submit);form.append(heading,body,alert,footer);dialog.append(form);
       let picker;
       const skillRequest=(action,op)=>request(action,op);
@@ -200,8 +200,8 @@ window.PobCardEdit = (() => {
       if(busy) return;
       hideBdTooltip(); window.AffixTip?.close();
       const dialog=document.createElement('dialog'); dialog.className='pce-dialog';
-      const labels={level:t('角色等级','Character level'),item:t('装备与词缀','Equipment & modifiers'),tree:t('应用当前天赋规划','Apply current tree plan')};
-      dialog.innerHTML=`<form><h3>${labels[kind]}</h3><section></section><p role="alert"></p><footer><button type="button" class="btn">${t('取消','Cancel')}</button><button type="submit" class="btn btn-primary">${t('保存到卡片','Save to card')}</button></footer></form>`;
+      const labels={level:t(zhLabel('角色等级', '角色等級'),'Character level'),item:t(zhLabel('装备与词缀', '裝備與詞綴'),'Equipment & modifiers'),tree:t(zhLabel('应用当前天赋规划', '應用當前天賦規劃'),'Apply current tree plan')};
+      dialog.innerHTML=`<form><h3>${labels[kind]}</h3><section></section><p role="alert"></p><footer><button type="button" class="btn">${t('取消','Cancel')}</button><button type="submit" class="btn btn-primary">${t(zhLabel('保存到卡片', '儲存到卡片'),'Save to card')}</button></footer></form>`;
       const form=dialog.querySelector('form'), body=form.querySelector('section');
       const field=(text,type)=>{
         const label=document.createElement('label');label.textContent=text;
@@ -212,7 +212,7 @@ window.PobCardEdit = (() => {
       };
       let operation;
       if(kind==='level') {
-        const level=number(t('等级 · 1–100','Level · 1–100'),data.level,1);
+        const level=number(t(zhLabel('等级 · 1–100', '等級 · 1–100'),'Level · 1–100'),data.level,1);
         operation=()=>({kind,level:level.valueAsNumber});
       } else if(kind==='item') {
         dialog.classList.add('pce-gear-dialog');
@@ -221,7 +221,7 @@ window.PobCardEdit = (() => {
           data,selected,en,slotName,request,save:op=>change(op,dialog)
         });
       } else {
-        if(!TREE.loaded){status.textContent=t('请先导入天赋树，在规划器中调整后返回卡片。','Load in Tree, adjust your plan and return here.');return;}
+        if(!TREE.loaded){status.textContent=t(zhLabel('请先导入天赋树，在规划器中调整后返回卡片。', '請先匯入天賦樹，在規劃器中調整後返回卡片。'),'Load in Tree, adjust your plan and return here.');return;}
         const plan=treeBuildData();
         const names=[plan.name, plan.class, plan.ascendancy].filter(Boolean).join(' · ');
         const groups=['passives','ascendancy_passives','weapon_set_1','weapon_set_2','weapon_set_3'];
@@ -230,13 +230,13 @@ window.PobCardEdit = (() => {
         const before=nodes(card.snapshot.tree_build||{}), after=nodes(plan);
         const removed=[...before].filter(id=>!after.has(id)),added=[...after].filter(id=>!before.has(id));
         body.textContent=names+`\n${before.size} → ${after.size}  (+${added.length} / −${removed.length})\n`+
-          t('替换当前天赋方案，不校验路径连通性。请核对变动，规划器可能已移除未连接的点。','Replace this spec without validating paths. Check the changes: the planner may have pruned disconnected nodes.');
+          t(zhLabel('替换当前天赋方案，不校验路径连通性。请核对变动，规划器可能已移除未连接的点。', '替換當前天賦方案，不校驗路徑連通性。請核對變動，規劃器可能已移除未連線的點。'),'Replace this spec without validating paths. Check the changes: the planner may have pruned disconnected nodes.');
         let accept;
         if(removed.length){
           const info=document.createElement('p');
-          info.textContent=t('规划器中缺少：','Missing in planner: ')+removed.map(id=>TREE.nodes[id]?.n||id).join(' · ');
+          info.textContent=t(zhLabel('规划器中缺少：', '規劃器中缺少：'),'Missing in planner: ')+removed.map(id=>TREE.nodes[id]?.n||id).join(' · ');
           body.append(info);
-          accept=field(t('移除上述节点（默认保留）','Remove these nodes (kept by default)'),'input');
+          accept=field(t(zhLabel('移除上述节点（默认保留）', '移除上述節點（預設保留）'),'Remove these nodes (kept by default)'),'input');
           accept.type='checkbox';
         }
         operation=()=>{
@@ -255,20 +255,20 @@ window.PobCardEdit = (() => {
     const action=(id,text,fn,disabled=false)=>{
       const b=button(text,fn);b.disabled=disabled;b.dataset.pce=id;bar.append(b);
     };
-    action('level',t('等级','Level'),()=>open('level'));
-    action('item',t('装备','Gear'),()=>open('item'));
-    action('gem',t('技能组','Skill groups'),()=>openSkills(),false);
-    action('tree',t('应用天赋规划','Apply tree'),()=>open('tree'));
-    action('undo',t('撤销','Undo'),()=>change({kind:'undo'}),!data.undo);
+    action('level',t(zhLabel('等级', '等級'),'Level'),()=>open('level'));
+    action('item',t(zhLabel('装备', '裝備'),'Gear'),()=>open('item'));
+    action('gem',t(zhLabel('技能组', '技能組'),'Skill groups'),()=>openSkills(),false);
+    action('tree',t(zhLabel('应用天赋规划', '應用天賦規劃'),'Apply tree'),()=>open('tree'));
+    action('undo',t(zhLabel('撤销', '撤銷'),'Undo'),()=>change({kind:'undo'}),!data.undo);
     action('redo',t('重做','Redo'),()=>change({kind:'redo'}),!data.redo);
-    action('restore',t('恢复原稿','Restore'),()=>{if(confirm(t('恢复导入原稿？可撤销。','Restore the original import? You can undo this.'))) change({kind:'restore'});},!data.edited);
-    for(const format of ['code','xml']) action(format,format==='code'?t('复制 PoB2 码','Copy PoB2 code'):t('导出 XML','Export XML'),async()=>{
+    action('restore',t(zhLabel('恢复原稿', '恢復原稿'),'Restore'),()=>{if(confirm(t(zhLabel('恢复导入原稿？可撤销。', '恢復匯入原稿？可撤銷。'),'Restore the original import? You can undo this.'))) change({kind:'restore'});},!data.edited);
+    for(const format of ['code','xml']) action(format,format==='code'?t(zhLabel('复制 PoB2 码', '複製 PoB2 碼'),'Copy PoB2 code'):t(zhLabel('导出 XML', '匯出 XML'),'Export XML'),async()=>{
       try {
         const file=await request('export');
         if(format==='xml') download(`PoB2-${card.id}.xml`,file.xml);
         else {
-          try {await navigator.clipboard.writeText(file.code);status.textContent=t('已复制 PoB2 导出码','PoB2 code copied');}
-          catch {download(`PoB2-${card.id}.txt`,file.code);status.textContent=t('剪贴板不可用，已下载导出码','Clipboard unavailable. Code downloaded.');}
+          try {await navigator.clipboard.writeText(file.code);status.textContent=t(zhLabel('已复制 PoB2 导出码', '已複製 PoB2 匯出碼'),'PoB2 code copied');}
+          catch {download(`PoB2-${card.id}.txt`,file.code);status.textContent=t(zhLabel('剪贴板不可用，已下载导出码', '剪貼簿不可用，已下載匯出碼'),'Clipboard unavailable. Code downloaded.');}
         }
       }catch(err){status.textContent=err.message;}
     });
@@ -276,15 +276,15 @@ window.PobCardEdit = (() => {
       const name=slots[slot.dataset.pobSlot]||slot.dataset.pobSlot;
       if(!data.slots.some(s=>s.name===name)) continue;
       const edit=button('✎',()=>open('item',name),'pce-field');
-      edit.title=t('编辑 ','Edit ')+(en?name:zh[name]||name);edit.setAttribute('aria-label',edit.title);slot.closest('.bd-slot')?.append(edit);
+      edit.title=t(zhLabel('编辑 ', '編輯 '),'Edit ')+(en?name:zh[name]||name);edit.setAttribute('aria-label',edit.title);slot.closest('.bd-slot')?.append(edit);
     }
     const shown=data.groups.filter(g=>g.display.length);
     view.querySelectorAll('#bd-sec-skills .bd-skill-card').forEach((el,i)=>{
       const g=el.dataset.pobSkillGroup === '' ? shown[i] : data.groups.find(x=>x.index===Number(el.dataset.pobSkillGroup));
       if(!g?.display.length || g.protected) return;
-      el.querySelector('.bd-skill-hd').append(button(t('编辑','Edit'),()=>openSkills(`${g.index}:${g.display[0]}`)));
+      el.querySelector('.bd-skill-hd').append(button(t(zhLabel('编辑', '編輯'),'Edit'),()=>openSkills(`${g.index}:${g.display[0]}`)));
     });
-    view.querySelector('#bd-sec-skills .bd-panel-hd')?.append(button(t('管理技能组','Manage skill groups'),()=>openSkills()));
+    view.querySelector('#bd-sec-skills .bd-panel-hd')?.append(button(t(zhLabel('管理技能组', '管理技能組'),'Manage skill groups'),()=>openSkills()));
   }
   return {mount,offer,suggestionContext};
 })();

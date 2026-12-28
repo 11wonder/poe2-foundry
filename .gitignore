@@ -38,3 +38,10 @@ output/custom_logic.latest.md
 output/custom_logic.en.latest.md
 
 /userdata/
+
+# Local media, UI studies, and linter cache
+/ui-studies/
+/video/
+/promo-video/
+.ruff_cache/
+

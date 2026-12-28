@@ -323,7 +323,15 @@ def _stage(archive, dest, version):
     src = roots[0] if len(roots) == 1 and roots[0].is_dir() else dest
     required = ["web_ui.py", "web_ui.html", "updater.py", "p2f_runtime.py", "VERSION",
                 "agent_demo.py", "skill_links.py", "build_diagnosis.py", "shortcut.py"]
-    for prefix in ("output/", "output/en/"):
+    # Older releases still support rollback without a Taiwanese catalog.
+    has_tw = (src / "output/tw").is_dir()
+    prefixes = ["output/", "output/en/"]
+    if has_tw:
+        prefixes.append("output/tw/")
+        required.extend(["output/tw/aliases.json", "output/tw/tools.json"])
+        required.extend("output/tw/" + p.relative_to(src / "output/en").as_posix()
+                        for p in (src / "output/en").rglob("poe2_*.jsonl"))
+    for prefix in prefixes:
         required.extend(prefix + path for path in ("poe2_mods.jsonl", "skills/poe2_skills.jsonl",
                         "uniques/poe2_uniques.jsonl", "passive_tree/poe2_passive_graph.json"))
     for name in required:
@@ -334,6 +342,8 @@ def _stage(archive, dest, version):
     # Use only the staged modules. Importing web_ui does not launch the HTTP server.
     preflight = ("import sys; sys.path.insert(0, '.'); import web_ui, build_diagnosis; "
                  "web_ui.get_db('en'); web_ui.get_db('zh')")
+    if has_tw:
+        preflight += "; assert web_ui.get_db('tw').lang == 'tw'"
     test = subprocess.run([sys.executable, "-I", "-B", "-c", preflight], cwd=src,
                           capture_output=True, timeout=90)
     if test.returncode:

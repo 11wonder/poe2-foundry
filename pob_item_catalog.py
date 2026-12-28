@@ -125,7 +125,7 @@ def _icon(filename: object, kind: str) -> str:
 
 
 def _mod_key(row: dict, numbers: bool) -> tuple:
-    side = {"前缀": "Prefix", "后缀": "Suffix"}.get(
+    side = {"前綴": "Prefix", "後綴": "Suffix", "前缀": "Prefix", "后缀": "Suffix"}.get(
         _string(row.get("affix_type")), _string(row.get("affix_type")))
     numeric = tuple(re.findall(r"\d+(?:\.\d+)?", _string(row.get("text")))) if numbers else ()
     return (_string(row.get("category_slug")), _string(row.get("source_key")),
@@ -321,9 +321,34 @@ def _page_args(query: object, rarity: object, offset: object, lang: object):
         raise ValueError("品质条件无效。")
     if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
         raise ValueError("分页位置无效。")
-    if lang not in ("zh", "en"):
+    if lang not in ("zh", "en", "tw"):
         raise ValueError("语言无效。")
     return query.strip().casefold(), rarity, offset, lang
+
+
+@lru_cache(maxsize=1)
+def _tw_display():
+    # Preserve the original IDs for edits and exports. Only project display fields.
+    items = {}
+    for kind in ("bases", "uniques"):
+        for row in _read_jsonl(f"tw/{kind}/poe2_{kind}.jsonl"):
+            keys = ("properties", "implicit_mods", "explicit_mods") if kind == "uniques" else ("properties", "implicits", "explicits")
+            items[(kind == "uniques", row["slug"])] = {
+                "name": row["name"], "base": row.get("base_type") or row["name"],
+                "description": _visible_lines([line for k in keys for line in _strings(row.get(k))]),
+                "requirements": _string(row.get("requirements")),
+            }
+    # Match affixes by family, category, tier, side, weight and numeric ranges.
+    by_key = defaultdict(set)
+    for row in _read_jsonl("tw/poe2_mods.jsonl"):
+        if row.get("source_key") == "normal":
+            by_key[_mod_key(row, True)].add(row["text"])
+    mods = {}
+    for row in _read_jsonl("poe2_mods.jsonl"):
+        texts = by_key.get(_mod_key(row, True))
+        if texts and len(texts) == 1:
+            mods[_mod_id(row)] = next(iter(texts))
+    return items, mods
 
 
 def search(slot, query, rarity="all", offset=0, lang="zh") -> dict:
@@ -337,19 +362,24 @@ def search(slot, query, rarity="all", offset=0, lang="zh") -> dict:
         if lang == "en" and not item["englishComplete"]:
             continue
         names = (item["name"], item["en"], item["base"], item["baseEn"])
-        description = item["description"] if lang == "zh" else item["descriptionEn"]
+        if lang == "tw":
+            display = _tw_display()[0].get((item["unique"], item["id"].split("~")[0]))
+            if display:
+                item = {**item, **display}
+                names += (item["name"], item["base"])
+        description = item["description"] if lang != "en" else item["descriptionEn"]
         if query and not any(query in value.casefold() for value in names + tuple(description)):
             continue
         matches.append(item)
     matches.sort(key=lambda item: (not item["unique"], item["name"].casefold(), item["id"]))
     page = matches[offset:offset + _PAGE_SIZE]
     rows = [{
-        "id": item["id"], "name": item["name"] if lang == "zh" else item["en"],
-        "base": item["base"] if lang == "zh" else item["baseEn"],
+        "id": item["id"], "name": item["name"] if lang != "en" else item["en"],
+        "base": item["base"] if lang != "en" else item["baseEn"],
         "rarity": "unique" if item["unique"] else "base",
         "icon": item["icon"],
-        "description": item["description"] if lang == "zh" else item["descriptionEn"],
-        "requirements": item["requirements"] if lang == "zh" else item["requirementsEn"],
+        "description": item["description"] if lang != "en" else item["descriptionEn"],
+        "requirements": item["requirements"] if lang != "en" else item["requirementsEn"],
     } for item in page]
     return {"items": rows, "more": offset + len(page) < len(matches)}
 
@@ -379,6 +409,8 @@ def modifiers(slot, item, query="", offset=0, lang="zh") -> dict:
             if lang == "en" and not mod["en"]:
                 continue
             text = mod["text"] if lang == "zh" else mod["en"]
+            if lang == "tw":
+                text = _tw_display()[1].get(mod["id"], mod["text"])
             if not query or query in text.casefold():
                 matches.append((mod, text))
     matches.sort(key=lambda pair: (pair[0]["level"], pair[0]["side"], pair[1].casefold(), pair[0]["id"]))

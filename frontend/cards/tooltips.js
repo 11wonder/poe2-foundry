@@ -32,7 +32,7 @@ function showBdItemTooltip(ev, item) {
   const bt = (isEn && item.base_type_en) ? item.base_type_en : (item.base_type || "");
   const sub = (bt && bt !== title) ? bt : "";
   const blocks = [];
-  if (item.ilvl) blocks.push(`<div class="bd-tt-sub">${isEn ? "Item Level " : "物品等级 "}${escHtml(String(item.ilvl))}</div>`);
+  if (item.ilvl) blocks.push(`<div class="bd-tt-sub">${isEn ? "Item Level " : zhLabel("物品等级 ", "物品等級 ")}${escHtml(String(item.ilvl))}</div>`);
   if ((item.granted_skills || []).length) {
     blocks.push(`<div class="bd-tt-hr"></div>` + item.granted_skills.map(m => `<div class="bd-tt-mod granted">${escHtml(m)}</div>`).join(""));
   }
@@ -56,7 +56,7 @@ function showBdItemTooltip(ev, item) {
     blocks.push(`<div class="bd-tt-hr"></div><div class="bd-tt-mod corrupted">${isEn ? "Corrupted" : "已腐化"}</div>`);
   }
   if (item.db_slug) {
-    blocks.push(`<div class="bd-tt-sub" style="margin-top:6px;color:#C29B61">${isEn ? "Click to open in P2F Unique Compendium" : "点击跳转 P2F 暗金图鉴详情"}</div>`);
+    blocks.push(`<div class="bd-tt-sub" style="margin-top:6px;color:#C29B61">${isEn ? "Click to open in P2F Unique Compendium" : zhLabel("点击跳转 P2F 暗金图鉴详情", "點選跳轉 P2F 暗金圖鑑詳情")}</div>`);
   }
   tt.className = "bd-tt " + rarCls;
   tt.innerHTML = `<div class="bd-tt-hd" style="color:${titleColor}">${escHtml(title)}</div>${sub ? `<div class="bd-tt-sub">${escHtml(sub)}</div>` : ""}${blocks.join("")}`;
@@ -85,12 +85,12 @@ function showBdGemTooltip(ev, gem, isSupport) {
   const title = (isEn && h.en) ? h.en : (gem.db_name || gem.name || "");
   const subParts = [];
   if (!isEn && h.en && h.en !== title) subParts.push(h.en);
-  subParts.push(h.category || (isSupport ? (isEn ? "Support Gem" : "辅助宝石") : (isEn ? "Skill Gem" : "技能宝石")));
+  subParts.push(h.category || (isSupport ? (isEn ? "Support Gem" : zhLabel("辅助宝石", "輔助寶石")) : (isEn ? "Skill Gem" : zhLabel("技能宝石", "技能寶石"))));
   if (h.color || gem.gem_color) subParts.push(h.color || gem.gem_color);
 
   const calcBits = [];
   if (gem.level) calcBits.push(`Lv.${gem.level}`);
-  if (gem.quality) calcBits.push(isEn ? `Quality ${gem.quality}%` : `品质 ${gem.quality}%`);
+  if (gem.quality) calcBits.push(isEn ? `Quality ${gem.quality}%` : (ACTIVE_LANG === "tw" ? `品質 ${gem.quality}%` : `品质 ${gem.quality}%`));
 
   const tags = (h.tags && h.tags.length ? h.tags : (gem.tags || [])).join(" · ");
   const props = (h.properties || []).slice(0, 6).join(" ｜ ");
@@ -98,7 +98,7 @@ function showBdGemTooltip(ev, gem, isSupport) {
   let lvHtml = "";
   if (h.lv_headers && h.lv_headers.length && h.lv_row && h.lv_row.length) {
     const pairs = h.lv_headers.map((hd, i) => `<strong>${escHtml(hd)}</strong>: ${escHtml(h.lv_row[i] || "-")}`).slice(0, 6).join(" ｜ ");
-    lvHtml = `<div class="bd-tt-lv"><div style="color:#C29B61;margin-bottom:2px">${isEn ? `Current Level Stats (Lv.${escHtml(h.lv_row[0] || String(gem.level || ""))})` : `当前等级数值（Lv.${escHtml(h.lv_row[0] || String(gem.level || ""))}）`}</div><div>${pairs}</div></div>`;
+    lvHtml = `<div class="bd-tt-lv"><div style="color:#C29B61;margin-bottom:2px">${isEn ? `Current Level Stats (Lv.${escHtml(h.lv_row[0] || String(gem.level || ""))})` : (ACTIVE_LANG === "tw" ? `當前等級數值（Lv.${escHtml(h.lv_row[0] || String(gem.level || ""))}）` : `当前等级数值（Lv.${escHtml(h.lv_row[0] || String(gem.level || ""))}）`)}</div><div>${pairs}</div></div>`;
   }
 
   const expMods = (h.explicit_mods || []).slice(0, 7);
@@ -119,9 +119,9 @@ function showBdGemTooltip(ev, gem, isSupport) {
     ${h.requirements ? `<div class="bd-tt-sub">${escHtml(h.requirements)}</div>` : ""}
     ${h.description ? `<div class="bd-tt-hr"></div><div class="bd-tt-desc">${escHtml(h.description)}</div>` : ""}
     ${expMods.length ? `<div class="bd-tt-hr"></div>` + expMods.map(m => `<div class="bd-tt-mod explicit">${escHtml(m)}</div>`).join("") : ""}
-    ${qMods.length ? `<div class="bd-tt-hr"></div>` + qMods.map(m => `<div class="bd-tt-mod qual">${isEn ? "Quality: " : "品质："}${escHtml(m)}</div>`).join("") : ""}
+    ${qMods.length ? `<div class="bd-tt-hr"></div>` + qMods.map(m => `<div class="bd-tt-mod qual">${isEn ? "Quality: " : zhLabel("品质：", "品質：")}${escHtml(m)}</div>`).join("") : ""}
     ${lvHtml}
-    ${gem.db_slug ? `<div class="bd-tt-sub" style="margin-top:6px;color:#C29B61">${isEn ? "Click for P2F full skill scaling (Lv.1–40 & supports)" : "点击跳转 P2F 完整技能详情（1–40 级数值 & 推荐辅助）"}</div>` : ""}
+    ${gem.db_slug ? `<div class="bd-tt-sub" style="margin-top:6px;color:#C29B61">${isEn ? "Click for P2F full skill scaling (Lv.1–40 & supports)" : zhLabel("点击跳转 P2F 完整技能详情（1–40 级数值 & 推荐辅助）", "點選跳轉 P2F 完整技能詳情（1–40 級數值 & 推薦輔助）")}</div>` : ""}
   `;
   tt.style.display = "block";
   positionBdTooltip(ev);

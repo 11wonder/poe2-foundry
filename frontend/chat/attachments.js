@@ -20,7 +20,7 @@ function renderPendingChatBuilds() {
     rm.type = "button";
     rm.className = "chat-bd-rm";
     rm.textContent = "×";
-    rm.title = isEn ? "Remove from chat" : "从对话移除";
+    rm.title = isEn ? "Remove from chat" : zhLabel("从对话移除", "從對話移除");
     rm.addEventListener("click", (e) => {
       e.stopPropagation();
       removePendingChatBuild(b.id);
@@ -35,13 +35,13 @@ function renderPendingChatBuilds() {
     chip.dataset.tid = tr.id;
     chip.title = isEn
       ? `${tr.label} · Full passive tree attached · Click to view`
-      : `${tr.label} · 已挂载完整天赋树数据，点击查看`;
+      : (ACTIVE_LANG === "tw" ? `${tr.label} · 已掛載完整天賦樹資料，點選檢視` : `${tr.label} · 已挂载完整天赋树数据，点击查看`);
     chip.innerHTML = `<span class="chat-bd-av-fb">✦</span><div class="chat-bd-info"><span class="chat-bd-name">${escHtml(tr.label)}</span><span class="chat-bd-sub">${escHtml(tr.sub || "")}</span></div>`;
     const rm = document.createElement("button");
     rm.type = "button";
     rm.className = "chat-bd-rm";
     rm.textContent = "×";
-    rm.title = isEn ? "Remove from chat" : "从对话移除";
+    rm.title = isEn ? "Remove from chat" : zhLabel("从对话移除", "從對話移除");
     rm.addEventListener("click", (e) => {
       e.stopPropagation();
       removePendingChatTree(tr.id);
@@ -60,12 +60,12 @@ function syncTreeChatButtons() {
   const tbBtn = document.getElementById("tree-chat-btn");
   if (tbBtn) {
     const on = ids.has("live_tree");
-    tbBtn.textContent = on ? (isEn ? "✓ In Chat" : "✓ 已导入对话") : (isEn ? "Add to Chat" : "导入对话");
+    tbBtn.textContent = on ? (isEn ? "✓ In Chat" : zhLabel("✓ 已导入对话", "✓ 已匯入對話")) : (isEn ? "Add to Chat" : zhLabel("导入对话", "匯入對話"));
   }
   document.querySelectorAll("[data-tree-plan-chat]").forEach(btn => {
     const on = ids.has("plan_" + btn.dataset.treePlanChat);
     btn.classList.toggle("is-attached", on);
-    btn.textContent = on ? (isEn ? "✓ Added" : "✓ 已导入") : (isEn ? "+ Chat" : "+ 对话");
+    btn.textContent = on ? (isEn ? "✓ Added" : zhLabel("✓ 已导入", "✓ 已匯入")) : (isEn ? "+ Chat" : zhLabel("+ 对话", "+ 對話"));
   });
 }
 
@@ -79,11 +79,11 @@ function _buildTreeChipMeta(id, data, fallbackName) {
   const pts = mainCnt + Math.max(w1, w2, w3);
   const ascCnt = (d.ascendancy_passives || []).length;
   const jrCnt = Object.values(d.jewel_radii || {}).filter(v => v && v.enabled).length;
-  const label = (d.name || "").trim() || fallbackName || (isEn ? "Current Passive Tree" : "当前天赋树");
-  const clsAsc = d.ascendancy || d.class || d.class_key || (isEn ? "Passive Tree" : "天赋树");
-  const subParts = [clsAsc, `${pts}${isEn ? " pts" : "点"}`];
-  if (ascCnt) subParts.push(`${isEn ? "Asc" : "升华"}${ascCnt}`);
-  if (jrCnt) subParts.push(`${isEn ? "Jewel" : "珠宝"}${jrCnt}`);
+  const label = (d.name || "").trim() || fallbackName || (isEn ? "Current Passive Tree" : zhLabel("当前天赋树", "當前天賦樹"));
+  const clsAsc = d.ascendancy || d.class || d.class_key || (isEn ? "Passive Tree" : zhLabel("天赋树", "天賦樹"));
+  const subParts = [clsAsc, `${pts}${isEn ? " pts" : zhLabel("点", "點")}`];
+  if (ascCnt) subParts.push(`${isEn ? "Asc" : zhLabel("升华", "昇華")}${ascCnt}`);
+  if (jrCnt) subParts.push(`${isEn ? "Jewel" : zhLabel("珠宝", "珠寶")}${jrCnt}`);
   return { id, label, sub: subParts.join(" · "), data: JSON.parse(JSON.stringify(d)) };
 }
 
@@ -107,13 +107,13 @@ function attachTreeSnapshotToChat(meta) {
 function attachCurrentTreeToChat() {
   const isEn = ACTIVE_LANG === "us";
   if (!TREE.loaded) {
-    treeToast(isEn ? "Passive tree is still loading..." : "天赋树正在加载中…", true);
+    treeToast(isEn ? "Passive tree is still loading..." : zhLabel("天赋树正在加载中…", "天賦樹正在載入中…"), true);
     return;
   }
   const d = treeBuildData();
-  const meta = _buildTreeChipMeta("live_tree", d, isEn ? "Current Planner Tree" : "当前规划器天赋");
+  const meta = _buildTreeChipMeta("live_tree", d, isEn ? "Current Planner Tree" : zhLabel("当前规划器天赋", "當前規劃器天賦"));
   attachTreeSnapshotToChat(meta);
-  treeToast(isEn ? "Attached current passive tree to chat" : "已将当前天赋树导入对话");
+  treeToast(isEn ? "Attached current passive tree to chat" : zhLabel("已将当前天赋树导入对话", "已將當前天賦樹匯入對話"));
 }
 
 function attachSavedPlanToChat(planId) {
@@ -123,7 +123,7 @@ function attachSavedPlanToChat(planId) {
   const d = Object.assign({}, plan.data, { name: plan.name || plan.data.name || "" });
   const meta = _buildTreeChipMeta("plan_" + plan.id, d, plan.name);
   attachTreeSnapshotToChat(meta);
-  treeToast(isEn ? `Attached plan "${plan.name}" to chat` : `已将方案「${plan.name}」导入对话`);
+  treeToast(isEn ? `Attached plan "${plan.name}" to chat` : (ACTIVE_LANG === "tw" ? `已將方案「${plan.name}」匯入對話` : `已将方案「${plan.name}」导入对话`));
 }
 
 function removePendingChatTree(id) {
@@ -167,7 +167,7 @@ function applyAiPlannerTreeUpdate(treeData, pushUndo = true) {
     renderTreeHud();
     renderTreeSide();
     requestTreeRender();
-    treeToast(isEn ? "AI updated your passive tree (Undo available)" : "AI 已直接更新右侧天赋树（可一键撤销）");
+    treeToast(isEn ? "AI updated your passive tree (Undo available)" : zhLabel("AI 已直接更新右侧天赋树（可一键撤销）", "AI 已直接更新右側天賦樹（可一鍵撤銷）"));
   } else { syncPlannerTreeToServer(treeData); }
   return prev;
 }
@@ -176,7 +176,7 @@ function undoAiPlannerTreeUpdate(specificPrev) {
   const isEn = ACTIVE_LANG === "us";
   const target = specificPrev || (Array.isArray(TREE.aiUndoStack) && TREE.aiUndoStack.length ? TREE.aiUndoStack.pop() : null);
   if (!target) {
-    treeToast(isEn ? "Nothing to undo" : "没有可撤销的 AI 修改", true);
+    treeToast(isEn ? "Nothing to undo" : zhLabel("没有可撤销的 AI 修改", "沒有可撤銷的 AI 修改"), true);
     return;
   }
   if (specificPrev && Array.isArray(TREE.aiUndoStack) && TREE.aiUndoStack.length) {
@@ -189,7 +189,7 @@ function undoAiPlannerTreeUpdate(specificPrev) {
     renderTreeHud();
     renderTreeSide();
     requestTreeRender();
-    treeToast(isEn ? "Reverted AI passive tree edit" : "已撤销 AI 对天赋树的修改");
+    treeToast(isEn ? "Reverted AI passive tree edit" : zhLabel("已撤销 AI 对天赋树的修改", "已撤銷 AI 對天賦樹的修改"));
   } else {
     syncPlannerTreeToServer(target);
   }
@@ -202,9 +202,9 @@ function syncBdImportButtons() {
     const on = ids.has(btn.dataset.bdChatId);
     btn.classList.toggle("is-attached", on);
     if (btn.classList.contains("bd-tb-btn")) {
-      btn.textContent = on ? (isEn ? "✓ In Chat" : "✓ 已导入对话") : (isEn ? "Add to Chat" : "导入对话");
+      btn.textContent = on ? (isEn ? "✓ In Chat" : zhLabel("✓ 已导入对话", "✓ 已匯入對話")) : (isEn ? "Add to Chat" : zhLabel("导入对话", "匯入對話"));
     } else {
-      btn.textContent = on ? (isEn ? "✓ Added" : "✓ 已导入") : (isEn ? "+ Chat" : "+ 对话");
+      btn.textContent = on ? (isEn ? "✓ Added" : zhLabel("✓ 已导入", "✓ 已匯入")) : (isEn ? "+ Chat" : zhLabel("+ 对话", "+ 對話"));
     }
   });
 }
@@ -240,7 +240,7 @@ function attachBuildToChat(item) {
   if (vw && vw.classList.contains("bd-zoomed")) {
     vw.classList.remove("bd-zoomed");
     const fsBtn = document.getElementById("bd-fs-btn");
-    if (fsBtn) fsBtn.textContent = ACTIVE_LANG === "us" ? "Fullscreen" : "全屏";
+    if (fsBtn) fsBtn.textContent = ACTIVE_LANG === "us" ? "Fullscreen" : zhLabel("全屏", "全螢幕");
   }
   const shell = document.getElementById("app-shell");
   if (shell && shell.classList.contains("atlas-fullscreen")) toggleAtlasFullscreen(false);
