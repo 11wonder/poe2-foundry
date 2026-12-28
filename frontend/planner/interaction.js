@@ -98,6 +98,7 @@ function initTreeEvents() {
   });
 
   document.addEventListener("keydown", e => {
+    if (onTreeWeaponSetHotkey(e)) return;
     if (e.key !== "Escape") return;
     const view = document.getElementById("view-tree");
     if (!view || !view.classList.contains("active")) return;
@@ -106,6 +107,33 @@ function initTreeEvents() {
     const input = treeEl("tree-search-input");
     if (input && input.value) { input.value = ""; onTreeSearchInput(); }
   });
+}
+
+const TREE_WS_HOTKEYS = { q: "main", w: "set1", e: "set2", r: "set3" };
+
+function treeHotkeyTypingTarget(el) {
+  if (!el || el === document.body) return false;
+  const tag = (el.tagName || "").toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+}
+
+function treeCanvasHotkeysActive() {
+  const view = document.getElementById("view-tree");
+  const box = treeEl("tree-canvas-box");
+  return !!(view && view.classList.contains("active") && box && box.matches(":hover"));
+}
+
+function onTreeWeaponSetHotkey(e) {
+  if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return false;
+  const mode = TREE_WS_HOTKEYS[(e.key || "").toLowerCase()];
+  if (!mode || !treeCanvasHotkeysActive() || treeHotkeyTypingTarget(e.target)) return false;
+  if (mode === "set3" && !treeSupportsSet3()) {
+    e.preventDefault();
+    return true;
+  }
+  e.preventDefault();
+  setTreeWsMode(mode);
+  return true;
 }
 
 function treeHitTest(mx, my) {

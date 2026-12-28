@@ -372,13 +372,15 @@ function renderTreePlansDrawer() {
             <li><b>Left-click node</b>: Allocate / refund along shortest path</li>
             <li><b>Right-click allocated +5 Attribute</b>: Cycle STR / DEX / INT</li>
             <li><b>Click Jewel Socket / Keystone</b>: Open circular / Controlled Metamorphosis ring / From Nothing (700) popup with remote allocation (click size again to cancel)</li>
-            <li><b>Top Weapon Set bar</b>: Switch Main / Set I / Set II / Set III (Master at Arms)</li>
+            <li><b>Top Weapon Set bar</b>: Switch Main Q / Set I W / Set II E / Set III R (Master at Arms)</li>
+            <li><b>Q / W / E / R</b>: Switch Main / Set I / Set II / Set III while the pointer is over the talent canvas</li>
             <li><b>Scroll</b> to zoom · <b>Drag</b> to pan · <b>Esc</b> to exit fullscreen</li>
           ` : `
             <li><b>左键点击节点</b>：沿最短路径一键加点 / 退点</li>
             <li><b>右键点击已点属性小点（+5 能力）</b>：快速循环切换 力量 / 敏捷 / 智慧</li>
             <li><b>点击珠宝插槽 / 基石天赋</b>：原地弹出圆形范围、受控蜕变（8 档环形·隔空加点）或「从无到有（700·隔空加点）」小窗，再次点击同档位即可撤回</li>
-            <li><b>画布上方武器套条</b>：自由切换 主干 / 一号武器 / 二号武器 / 三号武器（武器大师专属）</li>
+            <li><b>画布上方武器套条</b>：自由切换 主干 Q / 一号武器 W / 二号武器 E / 三号武器 R（武器大师专属）</li>
+            <li><b>Q / W / E / R</b>：鼠标在天赋画布内时，切换 主干 / 一号武器 / 二号武器 / 三号武器</li>
             <li><b>滚轮缩放</b> · <b>拖拽平移</b> · <b>Esc</b> 退出全屏或清空搜索</li>
           `}
         </ul>
