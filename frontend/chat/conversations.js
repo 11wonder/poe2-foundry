@@ -109,7 +109,7 @@ function renameConversation(id, evt) {
   if (evt) evt.stopPropagation();
   const conv = conversations.find(c => c.id === id);
   if (!conv) return;
-  const promptMsg = ACTIVE_LANG === "us" ? "Rename this conversation:" : "给这个对话起个名字：";
+  const promptMsg = ACTIVE_LANG === "us" ? "Rename this conversation:" : zhLabel("给这个对话起个名字：", "給這個對話起個名字：");
   const next = window.prompt(promptMsg, displayConvTitle(conv.title));
   if (next === null) return;
   const trimmed = next.trim();
@@ -122,14 +122,15 @@ function renameConversation(id, evt) {
 
 function renderConvBar() {
   const list = document.getElementById("conv-list");
+  document.getElementById("history-count").textContent = conversations.length;
   const hdrTitle = document.getElementById("active-conv-title");
   const active = getActiveConv();
   const isEn = ACTIVE_LANG === "us";
   if (hdrTitle) hdrTitle.textContent = displayConvTitle(active ? active.title : "");
   if (!list) return;
-  const dblHint = isEn ? " (double-click to rename)" : "（双击可重命名）";
-  const renameLbl = isEn ? "Rename" : "重命名";
-  const delLbl = isEn ? "Delete conversation" : "删除此对话";
+  const dblHint = isEn ? " (double-click to rename)" : zhLabel("（双击可重命名）", "（雙擊可重新命名）");
+  const renameLbl = isEn ? "Rename" : zhLabel("重命名", "重新命名");
+  const delLbl = isEn ? "Delete conversation" : zhLabel("删除此对话", "刪除此對話");
   list.innerHTML = conversations.map(c => {
     const shown = displayConvTitle(c.title);
     return `

@@ -82,7 +82,7 @@ function bdUnavailableText(fields, isEn) {
   const labels = Object.keys(BD_UNAVAILABLE_LABELS)
     .filter(key => fields.has(key))
     .map(key => BD_UNAVAILABLE_LABELS[key][isEn ? 0 : 1]);
-  if ([...fields].some(key => !BD_UNAVAILABLE_LABELS[key])) labels.push(isEn ? "other data" : "其他数据");
+  if ([...fields].some(key => !BD_UNAVAILABLE_LABELS[key])) labels.push(isEn ? "other data" : zhLabel("其他数据", "其他資料"));
   return labels.join(isEn ? ", " : "、");
 }
 

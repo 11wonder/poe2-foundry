@@ -434,6 +434,12 @@ def build_mods(force: bool = False) -> None:
         for item, txt in ex.map(_fetch_one, cats):
             pages[item[2]] = txt
 
+    all_records = parse_mod_pages(cats, pages, BASE_US, GEN_TYPE_EN)
+    write_jsonl(OUT_EN / "poe2_mods.jsonl", all_records)
+    print(f"  -> mods: {len(all_records)} records across {len(cats)} categories")
+
+
+def parse_mod_pages(cats, pages, base_url, generation_types):
     all_records: list[dict] = []
     for group, label, slug in cats:
         obj = extract_modsview(pages.get(slug, ""))
@@ -464,14 +470,14 @@ def build_mods(force: bool = False) -> None:
                     category_slug=slug,
                     source=src_title,
                     source_key=src_key,
-                    affix_type=GEN_TYPE_EN.get(gen_id) if gen_id in ("1", "2") else src_title,
+                    affix_type=generation_types.get(gen_id) if gen_id in ("1", "2") else src_title,
                     name=name,
                     level=to_int(m.get("Level")),
                     text=clean_inline(m.get("str")) or "(No mod text)",
                     mod_family=list(m.get("ModFamilyList") or []),
                     weight=weight,
                     tags=[clean_inline(t) for t in (m.get("mod_no") or [])],
-                    url=f"{BASE_US}/{slug}#ModifiersCalc",
+                    url=f"{base_url}/{slug}#ModifiersCalc",
                 )
                 if code:
                     rec["code"] = code
@@ -487,8 +493,7 @@ def build_mods(force: bool = False) -> None:
                 seen[key] = rec
                 all_records.append(rec)
 
-    write_jsonl(OUT_EN / "poe2_mods.jsonl", all_records)
-    print(f"  -> mods: {len(all_records)} records across {len(cats)} categories")
+    return all_records
 
 
 # ---------------------------------------------------------------------------
@@ -624,6 +629,12 @@ def build_uniques(force: bool = False) -> None:
 def build_keywords(force: bool = False) -> None:
     print("[4/9] Building English keywords...")
     page_html = http_get_cached(f"{BASE_US}/Keywords", CACHE / "Keywords.html", force=force)
+    items = parse_keyword_page(page_html, BASE_US)
+    write_jsonl(OUT_EN / "keywords" / "poe2_keywords.jsonl", items)
+    print(f"  -> keywords: {len(items)} entries")
+
+
+def parse_keyword_page(page_html, base_url):
     pattern = re.compile(
         r'<a href="([^"]+)" class="strong fontinSmallCaps">([^<]+)</a>'
         r'<div class="fontinRegular">(.*?)</div></div></div></div>',
@@ -649,11 +660,9 @@ def build_keywords(force: bool = False) -> None:
                 name=name,
                 aliases=aliases,
                 description=desc,
-                url=f"{BASE_US}/{slug}",
+                url=f"{base_url}/{slug}",
             )
-    items = list(merged.values())
-    write_jsonl(OUT_EN / "keywords" / "poe2_keywords.jsonl", items)
-    print(f"  -> keywords: {len(items)} entries")
+    return list(merged.values())
 
 
 # ---------------------------------------------------------------------------
@@ -886,6 +895,13 @@ def build_emotions(force: bool = False) -> None:
                 if e.get("slug") and e.get("icon_file"):
                     zh_img_map[e["slug"]] = e["icon_file"]
 
+    emotions, anoints = parse_emotions(tabs, zh_img_map, BASE_US)
+    write_jsonl(OUT_EN / "liquid_emotions" / "poe2_emotions.jsonl", emotions)
+    write_jsonl(OUT_EN / "liquid_emotions" / "poe2_anoints.jsonl", anoints)
+    print(f"  -> emotions: {len(emotions)}, anoints: {len(anoints)}")
+
+
+def parse_emotions(tabs, zh_img_map, base_url):
     emotions: list[dict] = []
     slug_to_full_name: dict[str, str] = {}
     chunk_items = tabs.get("LiquidItem", "")
@@ -915,7 +931,7 @@ def build_emotions(force: bool = False) -> None:
             english_name=name,
             properties=[p for p in props if p],
             effects=[e for e in enchants + explicits if e],
-            url=f"{BASE_US}/{slug}",
+            url=f"{base_url}/{slug}",
             icon_url=img_url,
             icon_file=zh_img_map.get(slug, f"images/{safe_filename(slug)}.webp"),
         ))
@@ -952,12 +968,10 @@ def build_emotions(force: bool = False) -> None:
                 emotions_full=emo_full,
                 recipe_str=" + ".join(emo_full),
                 stats=stats,
-                url=f"{BASE_US}/{slug}",
+                url=f"{base_url}/{slug}",
             ))
 
-    write_jsonl(OUT_EN / "liquid_emotions" / "poe2_emotions.jsonl", emotions)
-    write_jsonl(OUT_EN / "liquid_emotions" / "poe2_anoints.jsonl", anoints)
-    print(f"  -> emotions: {len(emotions)}, anoints: {len(anoints)}")
+    return emotions, anoints
 
 
 # ---------------------------------------------------------------------------

@@ -81,7 +81,7 @@ function treeNodePool(n) { return n && n.asc ? "asc" : "main"; }
 function setTreeWsMode(mode) {
   const isEn = ACTIVE_LANG === "us";
   if (mode === "set3" && !treeSupportsSet3()) {
-    treeToast(isEn ? "Weapon Set III is exclusive to Master at Arms" : "三号武器天赋为「武器大师（万兵之主）」升华专属", true);
+    treeToast(isEn ? "Weapon Set III is exclusive to Master at Arms" : zhLabel("三号武器天赋为「武器大师（万兵之主）」升华专属", "三號武器天賦為「武器大師（萬兵之主）」昇華專屬"), true);
     return;
   }
   if (!TREE_WS_META[mode]) mode = "main";
@@ -103,7 +103,7 @@ function clearCurrentWsSet() {
   const lbl = treeWsLabel(TREE.wsMode);
   set.clear();
   treeOnBuildChanged();
-  treeToast(ACTIVE_LANG === "us" ? `Cleared ${lbl} passives` : `已清空${lbl}天赋`);
+  treeToast(ACTIVE_LANG === "us" ? `Cleared ${lbl} passives` : (ACTIVE_LANG === "tw" ? `已清空${lbl}天賦` : `已清空${lbl}天赋`));
 }
 
 /* 可穿行：职业起点/升华起点只作起点，不当路径中间点 */
@@ -377,7 +377,7 @@ function treeClickNode(id, forceAllocAction) {
   const wsSet = treeWsSet(mode);
   const wsLabel = treeWsLabel(mode);
   if (TREE.alloc.has(id)) {
-    treeToast(isEn ? "This node is in Shared Trunk. Switch back to Main to refund." : "该节点属于共用主干，请切回「主干」模式再退点", true);
+    treeToast(isEn ? "This node is in Shared Trunk. Switch back to Main to refund." : zhLabel("该节点属于共用主干，请切回「主干」模式再退点", "該節點屬於共用主幹，請切回「主幹」模式再退點"), true);
     renderTreeSide();
     requestTreeRender();
     return;
@@ -386,12 +386,12 @@ function treeClickNode(id, forceAllocAction) {
     wsSet.delete(id);
     treePruneOrphans("main");
     treeOnBuildChanged();
-    treeToast(isEn ? `Removed ${wsLabel} node (and dependent branch)` : `已移除该${wsLabel}节点（连带移除其后分支）`);
+    treeToast(isEn ? `Removed ${wsLabel} node (and dependent branch)` : (ACTIVE_LANG === "tw" ? `已移除該${wsLabel}節點（連帶移除其後分支）` : `已移除该${wsLabel}节点（连带移除其后分支）`));
     return;
   }
   const path = treeFindPath("main", id);
   if (!path) {
-    treeToast(isEn ? `Not connected to Main / ${wsLabel}` : `这个节点与主干 / ${wsLabel}不连通`, true);
+    treeToast(isEn ? `Not connected to Main / ${wsLabel}` : (ACTIVE_LANG === "tw" ? `這個節點與主幹 / ${wsLabel}不連通` : `这个节点与主干 / ${wsLabel}不连通`), true);
     renderTreeSide();
     requestTreeRender();
     return;
@@ -399,7 +399,7 @@ function treeClickNode(id, forceAllocAction) {
   const newIds = path.filter(x => !TREE.alloc.has(x) && !wsSet.has(x));
   const remaining = treeRemaining(mode);
   if (newIds.length > remaining) {
-    treeToast(isEn ? `Not enough points for ${wsLabel}: need ${newIds.length}, ${Math.max(0, remaining)} left` : `${wsLabel}点数不足：需要 ${newIds.length} 点，当前可用 ${Math.max(0, remaining)} 点`, true);
+    treeToast(isEn ? `Not enough points for ${wsLabel}: need ${newIds.length}, ${Math.max(0, remaining)} left` : (ACTIVE_LANG === "tw" ? `${wsLabel}點數不足：需要 ${newIds.length} 點，當前可用 ${Math.max(0, remaining)} 點` : `${wsLabel}点数不足：需要 ${newIds.length} 点，当前可用 ${Math.max(0, remaining)} 点`), true);
     TREE.previewNodes = new Set(newIds);
     TREE.previewEdges = new Set();
     for (let i = 1; i < path.length; i++) TREE.previewEdges.add(treeEdgeKey(path[i - 1], path[i]));
@@ -436,7 +436,7 @@ function treeRecomputePreview(id) {
 function clearTreeAlloc() {
   const isEn = ACTIVE_LANG === "us";
   const hasJewel = Object.keys(TREE.jewelRadii || {}).length > 0;
-  if (treeSpent("main") + treeSpent("asc") === 0 && !TREE.anointId && !hasJewel) { treeToast(isEn ? "No passives allocated" : "当前没有已加点的节点"); return; }
+  if (treeSpent("main") + treeSpent("asc") === 0 && !TREE.anointId && !hasJewel) { treeToast(isEn ? "No passives allocated" : zhLabel("当前没有已加点的节点", "當前沒有已加點的節點")); return; }
   TREE.alloc = new Set(TREE.startId ? [TREE.startId] : []);
   TREE.set1 = new Set();
   TREE.set2 = new Set();
@@ -448,7 +448,7 @@ function clearTreeAlloc() {
   TREE.selectedId = null;
   closeTreeJewelPop();
   treeOnBuildChanged();
-  treeToast(isEn ? "Cleared all passives & weapon sets" : "已清空全部加点（含武器套天赋）");
+  treeToast(isEn ? "Cleared all passives & weapon sets" : zhLabel("已清空全部加点（含武器套天赋）", "已清空全部加點（含武器套天賦）"));
 }
 
 function treeOnBuildChanged() {

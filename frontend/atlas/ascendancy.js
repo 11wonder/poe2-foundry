@@ -17,12 +17,12 @@ const ascEl = id => document.getElementById("asc-" + id);
 const ascEnglish = () => ACTIVE_LANG === "us";
 const ascName = n => ascEnglish() ? n.english_name || n.name : n.alias || n.name.replace(/^.*?\(([^()]+)\)$/, "$1");
 let ascBand = "", ascZoom = 1, ascSelected = "";
-const ascWords = n => [n.name,n.alias,n.english_name,n.warband,...n.stats,
+const ascWords = n => [...Object.values(SLUG_MAP.passives?.[n.id] || {}),n.name,n.alias,n.english_name,n.warband,...n.stats,
   ...(n.choices || []).flatMap(c => [c.alias,c.skill,c.english_name,c.description,...c.stats])].join(" ").toLowerCase();
 
 function renderAscList() {
   const q = ascEl("kw").value.trim().toLowerCase();
-  const filtered = ASC_LIST.filter(a => !q || [a.name,a.english_name,a.tree_name,a.base_class,a.slug].join(" ").toLowerCase().includes(q)
+  const filtered = ASC_LIST.filter(a => !q || [...Object.values(SLUG_MAP.ascendancies?.[a.slug] || {}),a.name,a.english_name,a.tree_name,a.base_class,a.slug].join(" ").toLowerCase().includes(q)
     || a.nodes.some(n => ascWords(n).includes(q)));
   const t = UI_I18N[ACTIVE_LANG] || UI_I18N.cn;
   ascEl("meta").textContent = t.ascMetaFmt(filtered.length, ASC_LIST.length);
@@ -70,7 +70,7 @@ function ascIconStyle(node, size) {
 function ascEffects(n, full) {
   const lines = stats => stats.map(s => escHtml(s).replace(/\n/g,"<br>")).join("<br>");
   return lines(n.stats) + (n.choices || []).map((c,i) => {
-    const title = c.skill || (c.alias && (ascEnglish() ? c.english_name : c.alias)) || (ascEnglish() ? "Option " : "选项 ") + (i+1);
+    const title = c.skill || (c.alias && (ascEnglish() ? c.english_name : c.alias)) || (ascEnglish() ? "Option " : zhLabel("选项 ", "選項 ")) + (i+1);
     const desc = full && c.description ? `<details><summary>${ascEnglish() ? "Skill details" : escHtml(c.english_name || title)}</summary>${escHtml(c.description)}</details>` : "";
     const extra = c.skill ? c.stats.filter(s=>!/^(赋予技能|Grants Skill)/i.test(s)) : c.stats;
     return `<div class="asc-choice"><strong>${escHtml([c.warband,title].filter(Boolean).join(" · "))}</strong>${extra.length ? "<br>"+lines(extra) : ""}${desc}</div>`;
@@ -174,15 +174,15 @@ function ascRows() {
       const ref = a.nodes.find(v=>v.name===name || v.english_name===name.split("(")[0]);
       return ref ? ascName(ref) : name;
     });
-    const meta = [n.warband,n.free ? (ascEnglish() ? "Free" : "免费") : "",
-      n.choices ? (ascEnglish() ? "Choose one" : "任选其一") : "",
+    const meta = [n.warband,n.free ? (ascEnglish() ? "Free" : zhLabel("免费", "免費")) : "",
+      n.choices ? (ascEnglish() ? "Choose one" : zhLabel("任选其一", "任選其一")) : "",
       prereqs.length ? prereqs.join(" → ") : t.ascDirectStart].filter(Boolean).join(" · ");
     return `<div class="asc-row" data-id="${n.id}" tabindex="0">
       <div class="asc-medal" style="${ascIconStyle(n,n.is_notable?34:26)}"></div>
       <div><b>${escHtml(ascName(n))}</b><small>${escHtml(meta)}</small>${ascEffects(n,true)}</div></div>`;
   }).join("");
   if (!shown.length) {
-    ascEl("rows").textContent = ascEnglish() ? "No matching passives" : "未找到匹配的升华天赋";
+    ascEl("rows").textContent = ascEnglish() ? "No matching passives" : zhLabel("未找到匹配的升华天赋", "未找到匹配的昇華天賦");
   }
   const matches = new Set(shown.map(n=>n.id));
   ascEl("stage").querySelectorAll(".asc-node").forEach(el=>el.classList.toggle("dim",!!q && !matches.has(el.dataset.id)));
@@ -223,7 +223,7 @@ async function openAscDetail(slug) {
   ascSelected = "";
   const bands = [...new Set(a.nodes.flatMap(n=>(n.choices||[]).map(c=>c.warband)).filter(Boolean))];
   const q = ascEl("kw").value.trim().toLowerCase();
-  const match = q && ![a.name,a.english_name,a.tree_name,a.slug,a.base_class].join(" ").toLowerCase().includes(q) && a.nodes.find(n=>ascWords(n).includes(q));
+  const match = q && ![...Object.values(SLUG_MAP.ascendancies?.[a.slug] || {}),a.name,a.english_name,a.tree_name,a.slug,a.base_class].join(" ").toLowerCase().includes(q) && a.nodes.find(n=>ascWords(n).includes(q));
   ascBand = match?.warband || bands[0] || "";
   ascEl("book").innerHTML = `
     <header class="asc-bar"><i class="asc-portrait" style="background-image:url('${escAttr(a.art_web_path)}')"></i>
@@ -235,10 +235,10 @@ async function openAscDetail(slug) {
     <div class="asc-content"><div class="asc-map">
       <div class="asc-viewport" id="asc-viewport"><div class="asc-stage" id="asc-stage" style="background-image:url('${escAttr(a.art_web_path)}')"></div></div>
       <div class="asc-controls"><button onclick="ascScale(ascZoom-.5)">−</button><button id="asc-scale" onclick="ascScale(1)">100%</button><button onclick="ascScale(ascZoom+.5)">+</button></div>
-      <div id="asc-bands" ${bands.length?'class="asc-bands"':'hidden'}>${bands.length?(ascEnglish()?"Warband":"战团"):""}
+      <div id="asc-bands" ${bands.length?'class="asc-bands"':'hidden'}>${bands.length?(ascEnglish()?"Warband":zhLabel("战团", "戰團")):""}
         ${bands.map(b=>`<button>${escHtml(b)}</button>`).join("")}</div>
     </div><aside class="asc-index">
-      <div class="asc-find"><input type="search" id="asc-filter" placeholder="${ascEnglish()?"Search passives and effects":"搜索天赋、技能或效果"}" oninput="ascRows()"><span id="asc-count"></span></div>
+      <div class="asc-find"><input type="search" id="asc-filter" placeholder="${ascEnglish()?"Search passives and effects":zhLabel("搜索天赋、技能或效果", "搜尋天賦、技能或效果")}" oninput="ascRows()"><span id="asc-count"></span></div>
       <div id="asc-rows" class="asc-rows"></div>
     </aside></div><div class="asc-tip" id="asc-tip" hidden></div>`;
   ascEl("bands").onclick = e => {

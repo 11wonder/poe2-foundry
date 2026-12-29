@@ -108,22 +108,41 @@ async function addChatImageFiles(fileList) {
 
 const chatImageInput = document.getElementById("chat-image-input");
 chatImageInput.addEventListener("change", async () => { await addChatImageFiles(chatImageInput.files); chatImageInput.value = ""; });
-elInput.addEventListener("paste", event => {
-  const files = Array.from(event.clipboardData?.items || []).map(item => item.getAsFile()).filter(Boolean);
-  if (files.length) { event.preventDefault(); addChatImageFiles(files); }
-});
+const chatPane = document.getElementById("pane-chat");
 const chatComposer = document.getElementById("chat-composer");
-chatComposer.addEventListener("dragover", event => {
-  if (Array.from(event.dataTransfer?.items || []).some(item => item.kind === "file" && item.type.startsWith("image/"))) {
+
+function transferredImages(data) {
+  const files = Array.from(data?.files || []);
+  if (!files.length) {
+    for (const item of data?.items || []) {
+      if (item.kind === "file") files.push(item.getAsFile());
+    }
+  }
+  return files.filter(file => file?.type.startsWith("image/"));
+}
+
+chatPane.addEventListener("paste", event => {
+  if (event.target !== elInput && event.target.closest("input,textarea,[contenteditable]")) return;
+  const files = transferredImages(event.clipboardData);
+  if (files.length) {
     event.preventDefault();
-    chatComposer.classList.add("drag-over");
+    addChatImageFiles(files);
   }
 });
-chatComposer.addEventListener("dragleave", event => { if (!chatComposer.contains(event.relatedTarget)) chatComposer.classList.remove("drag-over"); });
-chatComposer.addEventListener("drop", event => {
+chatPane.addEventListener("dragover", event => {
+  if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
+  event.preventDefault();
+  chatComposer.classList.add("drag-over");
+});
+chatPane.addEventListener("dragleave", event => {
+  if (!chatPane.contains(event.relatedTarget)) chatComposer.classList.remove("drag-over");
+});
+chatPane.addEventListener("drop", event => {
   chatComposer.classList.remove("drag-over");
-  const files = Array.from(event.dataTransfer?.files || []).filter(file => file.type.startsWith("image/"));
-  if (files.length) { event.preventDefault(); addChatImageFiles(files); }
+  if (!event.dataTransfer?.files.length) return;
+  event.preventDefault();
+  const files = transferredImages(event.dataTransfer);
+  if (files.length) addChatImageFiles(files);
 });
 
 function resolveVisionReview(value) {

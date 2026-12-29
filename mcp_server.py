@@ -90,6 +90,8 @@ class P2FMcpServer:
         self._tool_names = {t["name"] for t in self._tools}
         self._version = _read_version()
         self._instructions = SERVER_INSTRUCTIONS_EN if self._lang == "en" else SERVER_INSTRUCTIONS_ZH
+        if self._lang == "tw":
+            self._instructions = agent_demo.TW_INSTRUCTION + self._instructions
 
     def get_db(self) -> agent_demo.ModDatabase:
         if self._db is None:

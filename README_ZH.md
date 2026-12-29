@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.9%2B-C29B61?style=flat-square&logo=python&logoColor=ECEEF2&labelColor=16181C" alt="Python 3.9+" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Architecture-Domain%20Agent%20Harness-C29B61?style=flat-square&labelColor=16181C" alt="Domain Agent Harness" height="22" />&nbsp;
-  <img src="https://img.shields.io/badge/Data-poe2db.tw%20CN-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw CN" height="22" />&nbsp;
+  <img src="https://img.shields.io/badge/Data-poe2db.tw%20简%20%2B%20繁%20%2B%20EN-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw 简 + 繁 + EN" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/License-MIT-78B886?style=flat-square&labelColor=16181C" alt="MIT License" height="22" />
 </p>
 
@@ -21,21 +21,20 @@
 
 ---
 
-## v0.3.3 · SQLite 卡片库、编辑预览与装备技能修复
+## v0.3.4 · 繁體中文支持、原版风格暗金卡片与工作台精修
 
-[下载完整包](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.3/PoE2-Foundry-v0.3.3-all-in-one.zip) · [查看更新日志](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.3) · 游戏数据 1.0.1
+[下载完整包](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.4/PoE2-Foundry-v0.3.4-all-in-one.zip) · [查看更新日志](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.4) · 游戏数据 1.0.1
 
 已有用户可在 **设置中心 → 数据与在线更新 → 检查更新** 中选择 **一键更新并重启**。首次安装请解压完整包，确保已安装 Python 3.9+，再运行 `start.bat`（Windows）或 `start.command`（macOS）。
 
-- **本地卡片库** 改用 SQLite，取消 50 张上限。打开列表只读取摘要，打开卡片再加载完整构筑。备注、原始 PoB2 码、当前版本和撤销记录随卡片迁移。
-- **编辑与技能组** 恢复宝石选择和技能组编辑，感谢 @signseven 的 [PR #17](https://github.com/11wonder/poe2-foundry/pull/17)。手动编辑和支持的 AI 建议先预览再确认，整批修改可一次撤销。AI 修改天赋规划前也会请求确认。
-- **装备与技能识别** 修复装备自带技能组中主动宝石丢失的问题，标明三套武器的主副手。区分同名触发技能和辅助宝石，将敌人爆炸、荆棘单列为 PoB 计算效果。
-- **图鉴与卡片** 修复苍白王谕的贴图和亲和词缀、法师之血的 14 种遗产翻译，以及带前后缀的药剂和咒符贴图。卡片升华树使用图鉴素材。
-- **稳定性** 减少切换角色和语言时旧请求覆盖当前页面的问题，增加更新下载备用通道，扩展离线数据自检。
-
-**升级前请备份** 关闭旧版，备份原安装目录。首次打开卡片库会在 `userdata/backups/` 备份旧 JSON，再迁入 `userdata/p2f.db`。旧文件保留，之后的编辑只写新库。不要同时运行新旧版本。换目录安装时，请先将旧版的个人文件复制到新目录的对应位置，再启动。请勿公开分享 `userdata/` 或 `.env`。
+- **完整繁體中文（台服 `tw`）支持**：顶部一键切换「繁」（或 `?lang=tw` / `?lang=zh-TW`），附带完整 `output/tw/` 离线数据库，支持简/繁/英三语跨语言搜索、台服繁中 AI 问答以及 MCP `--lang tw` / `P2F_LANG=tw`（详情见 [P2F_TW.md](P2F_TW.md)）。
+- **游戏原版风格「传奇装备离线卡片」**：简中/繁中/英文三语全覆盖，使用原版 Fontin 字体与暗金标题栏/分隔线贴图，完整展示词缀、属性需求与背景故事，并兼容新旧译名检索。
+- **工作台 UI 精修与传图修复**：图鉴导航精简为 4 个常驻主分类 + 6 个二级分类，优化工作台金色视觉细节，修复剪贴板/拖拽图片重复插入的问题。
+- **更新预检与测试**：`updater.py` 新增繁中离线库完整性校验与启动预检，392 项 Python 单测 + 16 项 Node 测试全通过，离线库自检 0 error。
 
 ### 已有功能
+
+- **SQLite 卡片库与编辑预览（v0.3.3 基线）**：改用 SQLite（`userdata/p2f.db`）取消 50 张上限并按需加载摘要；恢复宝石选择与技能组编辑（PR #17 by @signseven），手动与 AI 改树/改卡均先预览再确认并支持一键撤销；完整识别三套武器自带技能并修复苍白王谕、法师之血及药剂/咒符贴图。
 
 - **装备详情增强与文件导入（PR #14、#16）**：升级中英双语 poe.ninja 风格装备 Tooltip，展示词缀 T 阶、Roll 进度条、复合词缀、可固定工艺来源双层浮窗、装备授予技能精确等级详情及 PoB2 原始三围需求；支持粘贴或通过「导入文件」导入 `.build` / `.xml` / `.txt`，缺失面板诚实显示 `—` 并展示未映射 ID 提示。
 - **BD 卡片原位编辑与 PoB2 导出（PR #15、#16）**：直接在卡片内调整角色等级、从离线图鉴换装与改词缀数值（换下装备保留在「备用物品」可一键穿回）、调整宝石等级/品质/开关、将天赋规划写回卡片，同时保留武器套 III 与骑士侍从装备；支持 20 步撤销/重做/恢复原稿（统一落盘 `userdata/p2f.db`，带文件锁与 409 并发校验）以及一键复制 PoB2 码或导出 XML。

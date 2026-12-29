@@ -127,16 +127,16 @@ function renderProviderChips() {
     const cls = "btn provider-chip" + (active ? " chip-active" : "") + (hasKey ? " has-key" : "");
     const plbl = providerLabel(p);
     const tip = p.isOAuth
-      ? `${plbl} · ${CHATGPT_OAUTH_STATE.logged_in ? (isEn ? "Signed in" : "已登录") : (isEn ? "Not signed in" : "未登录")}`
-      : `${plbl} · ${p.url || (isEn ? "No Base URL" : "未设置 Base URL")} · ${hasKey ? (isEn ? "Key saved" : "已保存 Key") : (isEn ? "No key" : "未保存 Key")}`;
+      ? `${plbl} · ${CHATGPT_OAUTH_STATE.logged_in ? (isEn ? "Signed in" : zhLabel("已登录", "已登入")) : (isEn ? "Not signed in" : zhLabel("未登录", "未登入"))}`
+      : `${plbl} · ${p.url || (isEn ? "No Base URL" : zhLabel("未设置 Base URL", "未設定 Base URL"))} · ${hasKey ? (isEn ? "Key saved" : zhLabel("已保存 Key", "已儲存 Key")) : (isEn ? "No key" : zhLabel("未保存 Key", "未儲存 Key"))}`;
     const main = `<button class="${cls}" onclick="applyProvider('${p.id}')" title="${escAttr(tip)}">` +
       `${escHtml(plbl)}<span class="chip-dot"></span></button>`;
     if (!p.custom) return main;
     const pen = `<svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
     const cross = `<svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
     return `<span class="chip-wrap">${main}` +
-      `<button class="btn btn-icon chip-mini" onclick="editProvider('${p.id}')" title="${isEn ? "Edit provider" : "编辑该服务商"}">${pen}</button>` +
-      `<button class="btn btn-icon chip-mini" onclick="deleteProvider('${p.id}')" title="${isEn ? "Delete provider" : "删除该服务商"}">${cross}</button></span>`;
+      `<button class="btn btn-icon chip-mini" onclick="editProvider('${p.id}')" title="${isEn ? "Edit provider" : zhLabel("编辑该服务商", "編輯該服務商")}">${pen}</button>` +
+      `<button class="btn btn-icon chip-mini" onclick="deleteProvider('${p.id}')" title="${isEn ? "Delete provider" : zhLabel("删除该服务商", "刪除該服務商")}">${cross}</button></span>`;
   }).join("");
   const manualHasKey = !!(keys[MANUAL_PROVIDER_ID] || "").trim();
   const manualCls = "btn provider-chip" +
@@ -167,19 +167,19 @@ function updateProviderLabels() {
   if (lb) {
     lb.textContent = isEn
       ? `API Key (Current provider: ${p.label}, stored locally in browser)`
-      : `API Key（当前服务商：${p.label}，仅保存在本地浏览器）`;
+      : (ACTIVE_LANG === "tw" ? `API Key（當前服務商：${p.label}，僅儲存在本地瀏覽器）` : `API Key（当前服务商：${p.label}，仅保存在本地浏览器）`);
   }
-  if (elKey) elKey.placeholder = isEn ? `sk-... (${p.label} only)` : `sk-...（${p.label} 专用）`;
+  if (elKey) elKey.placeholder = isEn ? `sk-... (${p.label} only)` : (ACTIVE_LANG === "tw" ? `sk-...（${p.label} 專用）` : `sk-...（${p.label} 专用）`);
   const hint = document.getElementById("key-hint");
   if (hint) {
     if (keyFor(p.id).trim()) {
       hint.innerHTML = isEn
         ? `<span class="badge-ok">✓ Saved dedicated key for "${escHtml(p.label)}"</span> — switching providers automatically switches keys.`
-        : `<span class="badge-ok">✓ 已为「${escHtml(p.label)}」单独保存 Key</span>，切换服务商时自动换成对应服务商的 Key。`;
+        : (ACTIVE_LANG === "tw" ? `<span class="badge-ok">✓ 已為「${escHtml(p.label)}」單獨儲存 Key</span>，切換服務商時自動換成對應服務商的 Key。` : `<span class="badge-ok">✓ 已为「${escHtml(p.label)}」单独保存 Key</span>，切换服务商时自动换成对应服务商的 Key。`);
     } else {
       hint.innerHTML = isEn
         ? `No dedicated key saved for "${escHtml(p.label)}" yet — switching providers never reuses another provider's key.`
-        : `「${escHtml(p.label)}」还没有单独的 Key —— 切换过来不会沿用其他服务商的 Key，填好后会只记在这个服务商名下。`;
+        : (ACTIVE_LANG === "tw" ? `「${escHtml(p.label)}」還沒有單獨的 Key —— 切換過來不會沿用其他服務商的 Key，填好後會只記在這個服務商名下。` : `「${escHtml(p.label)}」还没有单独的 Key —— 切换过来不会沿用其他服务商的 Key，填好后会只记在这个服务商名下。`);
     }
   }
 }
@@ -368,14 +368,14 @@ function renderChatGptOAuthUI() {
   const isEn = ACTIVE_LANG === "us";
   if (CHATGPT_OAUTH_STATE.logged_in) {
     const acct = CHATGPT_OAUTH_STATE.account || {};
-    const label = acct.email || acct.name || acct.sub || (isEn ? "ChatGPT Account" : "ChatGPT 账号");
+    const label = acct.email || acct.name || acct.sub || (isEn ? "ChatGPT Account" : zhLabel("ChatGPT 账号", "ChatGPT 賬號"));
     acctEl.innerHTML = isEn
       ? `<span class="badge-ok">✓ Connected: ${escHtml(label)}</span>`
-      : `<span class="badge-ok">✓ 已连接：${escHtml(label)}</span>`;
-    loginBtn.textContent = isEn ? "Re-authorize" : "重新授权";
+      : (ACTIVE_LANG === "tw" ? `<span class="badge-ok">✓ 已連線：${escHtml(label)}</span>` : `<span class="badge-ok">✓ 已连接：${escHtml(label)}</span>`);
+    loginBtn.textContent = isEn ? "Re-authorize" : zhLabel("重新授权", "重新授權");
     logoutBtn.style.display = "inline-flex";
   } else {
-    acctEl.textContent = isEn ? "Not signed in to ChatGPT" : "未登录 ChatGPT 账号";
+    acctEl.textContent = isEn ? "Not signed in to ChatGPT" : zhLabel("未登录 ChatGPT 账号", "未登入 ChatGPT 賬號");
     loginBtn.textContent = "Sign in with ChatGPT";
     logoutBtn.style.display = "none";
   }
@@ -441,7 +441,7 @@ async function fetchRemoteModels() {
   const st = document.getElementById("models-status");
   const btn = document.getElementById("fetch-models-btn");
   btn.disabled = true;
-  st.textContent = isEn ? "Fetching available models..." : "正在从接口拉取可用模型列表…";
+  st.textContent = isEn ? "Fetching available models..." : zhLabel("正在从接口拉取可用模型列表…", "正在從介面拉取可用模型列表…");
   try {
     const isOAuth = ACTIVE_PROVIDER === "chatgpt_oauth";
     const res = await fetch("/api/models", {
@@ -460,14 +460,14 @@ async function fetchRemoteModels() {
       renderModelSelect(res.models, elModel.value.trim() || res.models[0]);
       st.innerHTML = isEn
         ? `<span class="badge-ok">✓ Fetched ${res.models.length} available models</span>`
-        : `<span class="badge-ok">✓ 已拉取 ${res.models.length} 个可用模型</span>`;
+        : (ACTIVE_LANG === "tw" ? `<span class="badge-ok">✓ 已拉取 ${res.models.length} 個可用模型</span>` : `<span class="badge-ok">✓ 已拉取 ${res.models.length} 个可用模型</span>`);
     } else {
       st.textContent = isEn
         ? "No models returned by endpoint — enter a model name manually."
-        : "接口未返回模型列表，可手动输入模型名。";
+        : zhLabel("接口未返回模型列表，可手动输入模型名。", "介面未返回模型列表，可手動輸入模型名。");
     }
   } catch (e) {
-    st.innerHTML = `<span style="color:var(--danger)">${isEn ? "Fetch failed: " : "拉取失败："}${escHtml(e.message)}</span>`;
+    st.innerHTML = `<span style="color:var(--danger)">${isEn ? "Fetch failed: " : zhLabel("拉取失败：", "拉取失敗：")}${escHtml(e.message)}</span>`;
   } finally {
     btn.disabled = false;
   }

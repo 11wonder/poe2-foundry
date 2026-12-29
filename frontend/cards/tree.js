@@ -27,14 +27,14 @@ function _bdNodeRole(tv, id) {
 function _bdRoleMeta(role) {
   const isEn = ACTIVE_LANG === "us";
   switch (role) {
-    case "set1": return { label: isEn ? "Weapon Set I" : "第一套武器天赋 (Set I)", color: "#ff5c57" };
-    case "set2": return { label: isEn ? "Weapon Set II" : "第二套武器天赋 (Set II)", color: "#2ee59d" };
-    case "set3": return { label: isEn ? "Weapon Set III" : "第三套武器天赋 (Set III)", color: "#56CCF2" };
-    case "asc": return { label: isEn ? "Ascendancy" : "升华天赋", color: "#b388ff" };
-    case "asc_start": return { label: isEn ? "Ascendancy Start" : "升华起点", color: "#b388ff" };
-    case "shared": return { label: isEn ? "Shared Trunk" : "共用主干天赋", color: "#e5b968" };
-    case "start": return { label: isEn ? "Class Start" : "职业起点", color: "#f6d58b" };
-    default: return { label: isEn ? "Unallocated" : "未点亮节点", color: "#8B92A0" };
+    case "set1": return { label: isEn ? "Weapon Set I" : zhLabel("第一套武器天赋 (Set I)", "第一套武器天賦 (Set I)"), color: "#ff5c57" };
+    case "set2": return { label: isEn ? "Weapon Set II" : zhLabel("第二套武器天赋 (Set II)", "第二套武器天賦 (Set II)"), color: "#2ee59d" };
+    case "set3": return { label: isEn ? "Weapon Set III" : zhLabel("第三套武器天赋 (Set III)", "第三套武器天賦 (Set III)"), color: "#56CCF2" };
+    case "asc": return { label: isEn ? "Ascendancy" : zhLabel("升华天赋", "昇華天賦"), color: "#b388ff" };
+    case "asc_start": return { label: isEn ? "Ascendancy Start" : zhLabel("升华起点", "昇華起點"), color: "#b388ff" };
+    case "shared": return { label: isEn ? "Shared Trunk" : zhLabel("共用主干天赋", "共用主幹天賦"), color: "#e5b968" };
+    case "start": return { label: isEn ? "Class Start" : zhLabel("职业起点", "職業起點"), color: "#f6d58b" };
+    default: return { label: isEn ? "Unallocated" : zhLabel("未点亮节点", "未點亮節點"), color: "#8B92A0" };
   }
 }
 
@@ -348,7 +348,7 @@ function renderBdTreeSide() {
     const rm = _bdRoleMeta(_bdNodeRole(tv, n.id));
     selHtml = `
       <div class="bd-tree-group" style="border-color:${escAttr(rm.color)}">
-        <h4 style="color:${escAttr(rm.color)}">${isEn ? "Selected: " : "已选中："}${escHtml(n.n || n.id)}</h4>
+        <h4 style="color:${escAttr(rm.color)}">${isEn ? "Selected: " : zhLabel("已选中：", "已選中：")}${escHtml(n.n || n.id)}</h4>
         <div style="font-size:11px;color:var(--bd-muted)">${escHtml(rm.label)} · ID #${escHtml(n.id)}</div>
         ${(n.s || []).map(st => `<div style="font-size:11.5px;color:#9ab8f5">• ${escHtml(st)}</div>`).join("")}
       </div>`;
@@ -378,31 +378,31 @@ function renderBdTreeSide() {
   side.innerHTML = `
     ${selHtml}
     <div class="bd-tree-group">
-      <h4>${isEn ? "Keystones & Jewels" : "基石 & 珠宝槽"} (${ksAndJw.length})</h4>
-      <div class="bd-node-tags">${renderTagList(ksAndJw, "", isEn ? "Keystone / Jewel Socket" : "基石 / 珠宝槽", "#D4AE74")}</div>
+      <h4>${isEn ? "Keystones & Jewels" : zhLabel("基石 & 珠宝槽", "基石 & 珠寶槽")} (${ksAndJw.length})</h4>
+      <div class="bd-node-tags">${renderTagList(ksAndJw, "", isEn ? "Keystone / Jewel Socket" : zhLabel("基石 / 珠宝槽", "基石 / 珠寶槽"), "#D4AE74")}</div>
     </div>
     <div class="bd-tree-group">
-      <h4 style="color:#b388ff">${isEn ? "Ascendancy Notables" : "升华大点"} (${ascList.length})</h4>
-      <div class="bd-node-tags">${renderTagList(ascList, "asc", isEn ? "Ascendancy" : "升华天赋", "#b388ff")}</div>
+      <h4 style="color:#b388ff">${isEn ? "Ascendancy Notables" : zhLabel("升华大点", "昇華大點")} (${ascList.length})</h4>
+      <div class="bd-node-tags">${renderTagList(ascList, "asc", isEn ? "Ascendancy" : zhLabel("升华天赋", "昇華天賦"), "#b388ff")}</div>
     </div>
     ${set1Nots.length ? `
       <div class="bd-tree-group">
-        <h4 style="color:#ff5c57">${isEn ? "Weapon Set I Notables" : "第一套武器专属大点"} (${set1Nots.length})</h4>
-        <div class="bd-node-tags">${renderTagList(set1Nots, "set1", isEn ? "Weapon Set I" : "第一套武器天赋 (Set I)", "#ff5c57")}</div>
+        <h4 style="color:#ff5c57">${isEn ? "Weapon Set I Notables" : zhLabel("第一套武器专属大点", "第一套武器專屬大點")} (${set1Nots.length})</h4>
+        <div class="bd-node-tags">${renderTagList(set1Nots, "set1", isEn ? "Weapon Set I" : zhLabel("第一套武器天赋 (Set I)", "第一套武器天賦 (Set I)"), "#ff5c57")}</div>
       </div>` : ""}
     ${set2Nots.length ? `
       <div class="bd-tree-group">
-        <h4 style="color:#2ee59d">${isEn ? "Weapon Set II Notables" : "第二套武器专属大点"} (${set2Nots.length})</h4>
-        <div class="bd-node-tags">${renderTagList(set2Nots, "set2", isEn ? "Weapon Set II" : "第二套武器天赋 (Set II)", "#2ee59d")}</div>
+        <h4 style="color:#2ee59d">${isEn ? "Weapon Set II Notables" : zhLabel("第二套武器专属大点", "第二套武器專屬大點")} (${set2Nots.length})</h4>
+        <div class="bd-node-tags">${renderTagList(set2Nots, "set2", isEn ? "Weapon Set II" : zhLabel("第二套武器天赋 (Set II)", "第二套武器天賦 (Set II)"), "#2ee59d")}</div>
       </div>` : ""}
     ${set3Nots.length ? `
       <div class="bd-tree-group">
-        <h4 style="color:#56CCF2">${isEn ? "Weapon Set III Notables" : "第三套武器专属大点"} (${set3Nots.length})</h4>
-        <div class="bd-node-tags">${renderTagList(set3Nots, "set3", isEn ? "Weapon Set III" : "第三套武器天赋 (Set III)", "#56CCF2")}</div>
+        <h4 style="color:#56CCF2">${isEn ? "Weapon Set III Notables" : zhLabel("第三套武器专属大点", "第三套武器專屬大點")} (${set3Nots.length})</h4>
+        <div class="bd-node-tags">${renderTagList(set3Nots, "set3", isEn ? "Weapon Set III" : zhLabel("第三套武器天赋 (Set III)", "第三套武器天賦 (Set III)"), "#56CCF2")}</div>
       </div>` : ""}
     <div class="bd-tree-group">
-      <h4>${isEn ? "Shared Notables" : "共用核心大点"} (${sharedNots.length})</h4>
-      <div class="bd-node-tags">${renderTagList(sharedNots, "", isEn ? "Shared Notable" : "共用主干核心大点", "#e5b968")}</div>
+      <h4>${isEn ? "Shared Notables" : zhLabel("共用核心大点", "共用核心大點")} (${sharedNots.length})</h4>
+      <div class="bd-node-tags">${renderTagList(sharedNots, "", isEn ? "Shared Notable" : zhLabel("共用主干核心大点", "共用主幹核心大點"), "#e5b968")}</div>
     </div>
   `;
 }
@@ -580,7 +580,7 @@ function drawBdStarMap() {
     }
     ctx.restore();
     if (active && (isKs || isJw)) {
-      callouts.push({ x, y, text: isJw ? (ACTIVE_LANG === "us" ? "Jewel Socket" : "珠宝插槽") : _bdShortNodeName(p.n.n) });
+      callouts.push({ x, y, text: isJw ? (ACTIVE_LANG === "us" ? "Jewel Socket" : zhLabel("珠宝插槽", "珠寶插槽")) : _bdShortNodeName(p.n.n) });
     }
   }
 

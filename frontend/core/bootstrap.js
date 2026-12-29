@@ -43,6 +43,9 @@ async function init() {
   if (qLang === "en" || qLang === "us") {
     ACTIVE_LANG = "us";
     try { localStorage.setItem(LS_GLOBAL_LANG, "us"); } catch (_) {}
+  } else if (["tw", "zh-tw", "zh-hant", "zh-hant-tw", "zh-hk"].includes(qLang.replaceAll("_", "-"))) {
+    ACTIVE_LANG = "tw";
+    try { localStorage.setItem(LS_GLOBAL_LANG, "tw"); } catch (_) {}
   } else if (qLang === "zh" || qLang === "cn") {
     ACTIVE_LANG = "cn";
     try { localStorage.setItem(LS_GLOBAL_LANG, "cn"); } catch (_) {}
@@ -50,15 +53,18 @@ async function init() {
     try {
       const savedLang = localStorage.getItem(LS_GLOBAL_LANG);
       if (savedLang === "us" || savedLang === "en") ACTIVE_LANG = "us";
+      else if (savedLang === "tw") ACTIVE_LANG = "tw";
       else if (savedLang === "cn" || savedLang === "zh") ACTIVE_LANG = "cn";
     } catch (_) {}
   }
   applyUiI18n(ACTIVE_LANG);
   // 只拉关键词词典（~0.5MB）；失败也不阻塞工作台初始化，退化为「无悬浮解释」。
-  const [cfg, hoverData] = await Promise.all([
+  const [cfg, hoverData, smap] = await Promise.all([
     getCatalogJson("/api/config"),
     fetch(apiUrl("/api/hover_data?scope=keywords")).then(r => r.json()).catch(() => ({})),
+    fetch("/api/slug_map").then(r => r.json()).catch(() => null),
   ]);
+  if (smap) { SLUG_MAP = smap; rebuildCrossLangIndices(); }
 
   HOVER_KEYWORDS = hoverData.keywords || {};
   applyConfigPayload(cfg);
@@ -97,14 +103,14 @@ async function init() {
   if (cfg.has_env_key) {
     document.getElementById("env-hint").innerHTML = ACTIVE_LANG === "us"
       ? '<span class="badge-ok">✓ Detected API_KEY in backend .env</span> (leave blank here to use it automatically)'
-      : '<span class="badge-ok">✓ 已检测到后端 .env 中的 API_KEY</span>（此处留空将自动使用）';
+      : zhLabel('<span class="badge-ok">✓ 已检测到后端 .env 中的 API_KEY</span>（此处留空将自动使用）', '<span class="badge-ok">✓ 已檢測到後端 .env 中的 API_KEY</span>（此處留空將自動使用）');
   }
   const st = cfg.stats;
   const sMeta = document.getElementById("s-meta");
   if (sMeta && st && st.total_records) {
     sMeta.textContent = ACTIVE_LANG === "us"
       ? `Enter keywords to filter ${st.total_records.toLocaleString()} modifiers (${st.category_count} categories).`
-      : `输入关键词筛选 ${st.total_records.toLocaleString()} 条词缀（${st.category_count} 分类）。`;
+      : (ACTIVE_LANG === "tw" ? `輸入關鍵詞篩選 ${st.total_records.toLocaleString()} 條詞綴（${st.category_count} 分類）。` : `输入关键词筛选 ${st.total_records.toLocaleString()} 条词缀（${st.category_count} 分类）。`);
   }
 
   if (cfg.version) {

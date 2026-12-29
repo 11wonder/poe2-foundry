@@ -12,9 +12,9 @@ MOD_KEYS = ("category_slug", "source_key", "mod_family", "level")
 
 def gem_role(row):
     category = (row.get("category") or "").strip()
-    if category in ("辅助宝石", "Support Gem"):
+    if category in ("辅助宝石", "輔助寶石", "Support Gem"):
         return "support"
-    if category in ("技能宝石", "精神/增益宝石", "Skill Gem", "Spirit/Buff Gem"):
+    if category in ("技能寶石", "精魂/增益寶石", "技能宝石", "精神/增益宝石", "Skill Gem", "Spirit/Buff Gem"):
         return "active"
     return "unknown"
 
@@ -38,7 +38,7 @@ def bilingual_aliases():
     aliases = {}
     for kind in KINDS:
         by_slug = aliases[kind] = {}
-        for prefix in ("", "en/"):
+        for prefix in ("", "en/", "tw/"):
             try:
                 for row in records(f"{prefix}{kind}/poe2_{kind}.jsonl"):
                     if row.get("slug"):
@@ -97,7 +97,7 @@ class Catalog:
 @lru_cache(maxsize=1)
 def _unique_by_base():
     result = {}
-    for prefix in ("", "en/"):
+    for prefix in ("", "en/", "tw/"):
         try:
             for row in records(prefix + "uniques/poe2_uniques.jsonl"):
                 identity = (key(row.get("name")), key(row.get("base_type")))

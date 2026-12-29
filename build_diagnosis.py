@@ -2985,18 +2985,18 @@ def _planner_can_enter(nd: Dict[str, Any], pool: str, class_start: str, asc_name
     nid = str(nd.get("id") or "")
     if pool == "asc":
         return bool(nd.get("ascendancy")) and (not asc_name or nd.get("ascendancy") == asc_name) and (
-            nd.get("node_type") != "升华起点" or nid == asc_start
+            nd.get("node_type") not in ("升华起点", "昇華起點") or nid == asc_start
         )
     if nd.get("ascendancy"):
         return False
-    if nd.get("node_type") == "职业起点" and nid != class_start:
+    if nd.get("node_type") in ("职业起点", "職業起點") and nid != class_start:
         return False
     return True
 
 
 def _planner_is_remote_allocatable(nid: str, nodes_map: Dict[str, Dict[str, Any]], jewel_radii: Dict[str, Dict[str, Any]]) -> bool:
     nd = nodes_map.get(nid)
-    if not nd or nd.get("ascendancy") or _planner_is_special(nd) or nd.get("node_type") in ("职业起点", "升华起点"):
+    if not nd or nd.get("ascendancy") or _planner_is_special(nd) or nd.get("node_type") in ("职业起点", "升华起点", "職業起點", "昇華起點"):
         return False
     if nd.get("x") is None or nd.get("y") is None:
         return False

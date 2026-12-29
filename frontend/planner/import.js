@@ -171,7 +171,7 @@ function exportTreeBuild() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  treeToast(ACTIVE_LANG === "us" ? "Exported build JSON" : "构筑已导出为 JSON");
+  treeToast(ACTIVE_LANG === "us" ? "Exported build JSON" : zhLabel("构筑已导出为 JSON", "構築已匯出為 JSON"));
 }
 
 function importTreeBuild(input) {
@@ -181,10 +181,10 @@ function importTreeBuild(input) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (applyTreeBuild(data)) { focusTreeClass(); treeToast(ACTIVE_LANG === "us" ? "Build imported" : "构筑已导入"); }
-      else treeToast(ACTIVE_LANG === "us" ? "Invalid build file" : "构筑文件格式不对，或职业起点无法识别", true);
+      if (applyTreeBuild(data)) { focusTreeClass(); treeToast(ACTIVE_LANG === "us" ? "Build imported" : zhLabel("构筑已导入", "構築已匯入")); }
+      else treeToast(ACTIVE_LANG === "us" ? "Invalid build file" : zhLabel("构筑文件格式不对，或职业起点无法识别", "構築檔案格式不對，或職業起點無法識別"), true);
     } catch (e) {
-      treeToast(ACTIVE_LANG === "us" ? "Invalid JSON file" : "构筑文件不是合法 JSON", true);
+      treeToast(ACTIVE_LANG === "us" ? "Invalid JSON file" : zhLabel("构筑文件不是合法 JSON", "構築檔案不是合法 JSON"), true);
     }
   };
   reader.readAsText(file);
@@ -209,11 +209,11 @@ function copyTreeBuildLink() {
   const hash = "#" + encodePoe210Code();
   const url = location.origin + location.pathname + hash;
   history.replaceState(null, "", hash);
-  const done = () => treeToast(isEn ? "Share link copied to clipboard" : "构筑链接已复制到剪贴板");
+  const done = () => treeToast(isEn ? "Share link copied to clipboard" : zhLabel("构筑链接已复制到剪贴板", "構築連結已複製到剪貼簿"));
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(done, () => treeToast(isEn ? "Link written to URL bar" : "复制失败，链接已写进地址栏", true));
+    navigator.clipboard.writeText(url).then(done, () => treeToast(isEn ? "Link written to URL bar" : zhLabel("复制失败，链接已写进地址栏", "複製失敗，連結已寫進位址列"), true));
   } else {
-    treeToast(isEn ? "Link written to URL bar" : "链接已写进地址栏，手动复制即可");
+    treeToast(isEn ? "Link written to URL bar" : zhLabel("链接已写进地址栏，手动复制即可", "連結已寫進位址列，手動複製即可"));
   }
 }
 

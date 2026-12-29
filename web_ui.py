@@ -84,12 +84,14 @@ def available_langs() -> list[str]:
     langs = ["zh"]
     if get_data_paths("en")["mods"].exists():
         langs.append("en")
+    if get_data_paths("tw")["mods"].exists():
+        langs.append("tw")
     return langs
 
 
 def get_db(lang: str | None = None) -> ModDatabase:
     lg = normalize_lang(lang if lang is not None else load_runtime_settings().get("lang", "zh"))
-    if lg == "en" and not get_data_paths("en")["mods"].exists():
+    if lg != "zh" and not get_data_paths(lg)["mods"].exists():
         lg = "zh"
     if lg in DB_POOL:
         return DB_POOL[lg]
@@ -148,7 +150,7 @@ def _run_update(server, job, expected):
 
 
 # 天赋规划器：节点图按语言懒加载缓存（5,000+ 节点，逐请求重建太浪费）
-PASSIVE_SKIP_TYPES = {"专精", "Mastery"}
+PASSIVE_SKIP_TYPES = {"专精", "專精", "Mastery"}
 PASSIVE_PAYLOAD_BY_LANG: dict[str, dict] = {}
 PASSIVE_PAYLOAD_LOCK = threading.Lock()
 
@@ -284,7 +286,7 @@ def get_passive_index(lang: str | None = None) -> list[dict]:
         ntype = n.get("node_type") or ""
         is_keystone = bool(n.get("is_keystone")) or ntype in ("基石天赋", "Keystone")
         is_notable = bool(n.get("is_notable")) or ntype in ("核心天赋", "Notable", "Ascendancy Notable")
-        is_asc = ntype in ("升华天赋", "Ascendancy", "Ascendancy Notable", "Ascendancy Small")
+        is_asc = ntype in ("升华天赋", "昇華天賦", "Ascendancy", "Ascendancy Notable", "Ascendancy Small")
         if not (is_keystone or is_notable or (is_asc and is_notable)):
             if not (is_asc and len(n.get("stats") or []) >= 2):
                 continue
@@ -583,6 +585,8 @@ def parse_vision_request_live(body: dict, lang: str = 'zh') -> dict:
         if lang == 'en' else
         '分别分析每张图片。先判断 image_type：equipment（装备）、character_stats（属性面板）、skills（技能面板）、passive_tree（天赋树）、inventory（背包）、other 或 unknown。只有 equipment 才允许有 affixes。装备图的单图 text 只写名称、底材、等级、需求和装备赋予技能，不能重复词缀；每条词缀放在 affixes。非装备图的 text 才是完整转录，affixes 必须为空。只返回 JSON：{"images":[{"index":0,"image_type":"equipment|character_stats|skills|passive_tree|inventory|other|unknown","view_mode":"compact|detailed|unknown","text":"装备概要（不含词缀）或非装备图完整转录","affixes":[{"text":"可见词缀","section":"fixed|prefix|suffix|unknown","section_label":"左侧原始分区标签","right_label":"右侧原始标签，逐字保留","raw_marker":"原始标记","observed_color":"原始颜色","source":"原始来源","fixed_value":true|false|null,"confidence":"high|medium|low"}],"warnings":[]}],"text":"合并转录；装备词缀只出现一次","warnings":[]}。普通简介图看不到的分区和 T 阶写 unknown；不能猜测。不得调用工具。'
     )
+    if lang == 'tw':
+        prompt += ' 請逐字保留台服繁體中文裝備名稱及詞綴，勿轉成簡體。'
     content = [{'type': 'text', 'text': prompt}]
     for message in messages:
         if message.get('role') == 'user':
@@ -858,6 +862,9 @@ class Handler(BaseHTTPRequestHandler):
 
         if path_only in ("/", "/index.html"):
             self._send_body(START_HTML, "text/html; charset=utf-8")
+        elif path_only == "/api/slug_map":
+            from agent_demo import catalog_aliases
+            self._send_json(catalog_aliases())
         elif path_only == "/api/config":
             env_key = os.environ.get("API_KEY") or os.environ.get("OPENAI_API_KEY", "")
             self._send_json({
@@ -1123,7 +1130,7 @@ class Handler(BaseHTTPRequestHandler):
             if not item:
                 self._send_json({"error": f"未找到暗金: {slug}"}, 404)
             else:
-                self._send_json(item)
+                self._send_json({**item, "card": db.unique_cards.get(item["slug"])})
         elif path_only.startswith("/api/skill/"):
             slug = urllib.parse.unquote(path_only[len("/api/skill/"):]).strip("/")
             item = db.get_skill_detail(slug)
@@ -1230,7 +1237,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < int(self.headers.get('Content-Length', '0')) <= 512 * 1024:
                     raise ValueError('Invalid edit size / 编辑请求大小无效')
                 body = self._read_json()
-                if not isinstance(body, dict) or body.get('lang') not in ('zh', 'en'):
+                if not isinstance(body, dict) or body.get('lang') not in ('zh', 'en', 'tw'):
                     raise ValueError('Invalid edit / 编辑请求无效')
                 lang = body['lang']
                 result = execute(body, get_db(lang))
@@ -1238,7 +1245,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send_json({'error': str(exc)}, 409)
             except (ValueError, TypeError, RecursionError, OverflowError) as exc:
                 parts = str(exc).split(' / ', 1)
-                error = parts[1 if lang == 'zh' else 0] if len(parts) == 2 else 'Invalid edit / 编辑请求无效'
+                error = parts[0 if lang == 'en' else 1] if len(parts) == 2 else 'Invalid edit / 编辑请求无效'
                 return self._send_json({'error': error}, 400)
             return self._send_json(result)
         if self.path == "/api/update_apply":
@@ -1549,6 +1556,10 @@ class Handler(BaseHTTPRequestHandler):
                     only_cultivated=bool(body.get("only_cultivated")),
                     limit=60,
                 )
+                for item in res["items"]:
+                    card = db.unique_cards.get(item["slug"])
+                    if card:
+                        item["name"], item["base_type"] = card["title"]
                 self._send_json(res)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)

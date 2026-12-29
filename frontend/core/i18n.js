@@ -10,8 +10,8 @@ const UI_I18N = {
     singleMode: "经典单 Agent", multiMode: "多专家深度构筑",
     concise: "简洁", detailed: "详细", clear: "清空",
     newConv: "新建对话", defaultConvTitle: "新对话", settingsBtn: "设置中心",
-    send: "发送", inputPh: "输入 PoE2 问题…（Enter 发送，Shift+Enter 换行）",
-    tabs: { uniques: "暗金", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", anoint: "涂油", monsters: "其他", logic: "逻辑" },
+    send: "发送", inputPh: "输入问题，或粘贴、拖入图片",
+    tabs: { uniques: "传奇", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", anoint: "涂油", monsters: "其他", logic: "逻辑" },
     mSubMods: "怪物词条 (612)", mSubBosses: "终局 Boss 掉落 (24)", mSubSock: "增幅器图鉴",
     mmKwLabel: "关键词（词条名 / 效果，支持空格多词）", mmKwPh: "如：额外投射物、护甲、光环、速度、免疫、暴击…", mmTypeLabel: "词条类型", mmLoading: "加载怪物词条中…",
     thMmType: "类型", thMmName: "名称", thMmText: "怪物词条效果", mmMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条怪物词缀`,
@@ -28,7 +28,7 @@ const UI_I18N = {
     mwKwLabel: "关键词（引路石词缀 / 抗性惩罚 / 配方 / 阶数）", mwKwPh: "如：抗性惩罚、稀有度、深渊、经验、圣物宝库…", mwSecLabel: "板块", mwLoading: "加载引路石数据中…", thMwSec: "板块", thMwMeta: "类型 / 等级", mwMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条引路石记录`,
     mgcKwLabel: "关键词（常数代码 / 分组 / 数值）", mgcKwPh: "如：resist、crit、energy_shield、Level 90、技能等级 20…", mgcCatLabel: "分类", mgcLoading: "加载游戏常数中…", thMgcCat: "分类", thMgcGroup: "分组", thMgcCode: "常数项 / 等级", thMgcVal: "数值", mgcMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条游戏常数`,
     welcomeTitle: "装备图鉴与构筑推演工作台",
-    welcomeDesc: "左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的暗金、技能宝石与天赋路线将自动联动右侧图鉴与交互式天赋规划器。",
+    welcomeDesc: "左侧管理多组构筑对话，中间向 AI 发起精确查库与机制推演；回复中提及的传奇、技能宝石与天赋路线将自动联动右侧图鉴与交互式天赋规划器。",
     examples: [
       "哪些装备能通过堆叠生命值获得输出？",
       "什么技能40级时候的伤害倍率最高？",
@@ -37,9 +37,9 @@ const UI_I18N = {
     ],
     atlasTitle: "PoE2 图鉴",
     allOpt: "全部", searchBtn: "搜索",
-    uKwLabel: "关键词（装备名/底子/词缀）", uKwPh: "如：献祭之心 或 每 生命上限",
+    uKwLabel: "关键词（装备名/底子/词缀）", uKwPh: "搜索装备名称、底材或词缀",
     uTabLabel: "大类", uClsLabel: "子分类", uTagLabel: "自定义标签", uCultLabel: "仅 Cultivated",
-    uMetaFmt: (n, tr) => `共 ${n} 件暗金` + (tr ? "（显示前 60 件，点击卡片看详情）" : "（点击卡片看游戏内详情与悬停技能）"),
+    uMetaFmt: (n, tr) => `共 ${n} 件传奇` + (tr ? "（显示前 60 件，点击卡片看详情）" : "（点击卡片看游戏内详情与悬停技能）"),
     snavApi: "模型与 API", snavLimits: "检索与 Agent 上限", snavStats: "数据与在线更新",
     queryBtn: "查询", filterBtn: "筛选",
     modsKwLabel: "关键词（空格分隔）", modsKwPh: "如：暴击率 提高",
@@ -111,7 +111,7 @@ const UI_I18N = {
     anMetaFmt: (m, tot) => `共命中 ${m} / ${tot} 条涂油配方` + (m > 100 ? "（显示前 100 条，请输入关键词缩小范围）" : ""),
     anOnlyBadge: "★ 仅涂油专属", nodesUnit: "节点",
     backUniquesBtn: "← 返回暗金列表", uniqueHoverHint: "鼠标悬停在带下划线的技能/机制词上可查看详情",
-    corruptedBadge: "已腐化", customTagsHint: "手动自定义标签（同步给 AI 检索）", poe2dbOrigLink: "编年史原页 ↗", poe2dbLink: "编年史 ↗",
+    corruptedBadge: "已汙染", customTagsHint: "手动自定义标签（同步给 AI 检索）", poe2dbOrigLink: "编年史原页 ↗", poe2dbLink: "编年史 ↗",
     backSkillsBtn: "← 返回技能列表", skillDetailHint: "包含完整等级数值表、推荐辅助与 Supported By",
     tagsLabel: "标签：", qualityLabel: "品质额外效果：", recSupTitle: "推荐辅助宝石", levelTableTitle: (n) => `等级数值表（共 ${n} 级）`,
     supByTitle: (n) => `可连辅助宝石（${n}）`, supGemTitle: (n) => `可辅助技能（${n}）`, filterGemPh: "筛选宝石名称…",
@@ -142,7 +142,7 @@ const UI_I18N = {
     singleMode: "Single Agent", multiMode: "Multi-Expert",
     concise: "Concise", detailed: "Detailed", clear: "Clear",
     newConv: "New Chat", defaultConvTitle: "New Chat", settingsBtn: "Settings",
-    send: "Send", inputPh: "Ask about PoE2… (Enter to send, Shift+Enter for newline)",
+    send: "Send", inputPh: "Ask, paste or drop an image",
     tabs: { uniques: "Uniques", mods: "Mods", bases: "Bases", craft: "Crafting", skills: "Skills", tree: "Passive Tree", asc: "Ascendancy", anoint: "Anoints", monsters: "Other", logic: "Logic" },
     mSubMods: "Monster Mods (612)", mSubBosses: "Pinnacle Boss Drops (24)", mSubSock: "Socketables Atlas",
     mmKwLabel: "Keywords (name / effect, space-separated)", mmKwPh: "e.g. Projectiles, Armour, Aura, Speed, Area…", mmTypeLabel: "Mod Type", mmLoading: "Loading monster mods…",
@@ -169,7 +169,7 @@ const UI_I18N = {
     ],
     atlasTitle: "PoE2 Compendium",
     allOpt: "All", searchBtn: "Search",
-    uKwLabel: "Keywords (Name / Base / Mod)", uKwPh: "e.g. Winter's Bite or Cold Damage",
+    uKwLabel: "Keywords (Name / Base / Mod)", uKwPh: "Search item, base or modifier",
     uTabLabel: "Category", uClsLabel: "Item Class", uTagLabel: "Custom Tag", uCultLabel: "Cultivated Only",
     uMetaFmt: (n, tr) => `Showing ${n} uniques` + (tr ? " (top 60 shown; click card for details)" : " (click card for details)"),
     snavApi: "Models & API", snavLimits: "Search & Agent Limits", snavStats: "Data & Updates",
@@ -274,7 +274,7 @@ const UI_I18N = {
     singleMode: "經典單 Agent", multiMode: "多專家深度構築",
     concise: "精簡", detailed: "詳細", clear: "清空",
     newConv: "新建對話", defaultConvTitle: "新對話", settingsBtn: "設定中心",
-    send: "發送", inputPh: "輸入 PoE2 問題…（Enter 發送，Shift+Enter 換行）",
+    send: "發送", inputPh: "輸入問題，或貼上、拖入圖片",
     tabs: { uniques: "傳奇", mods: "詞綴", bases: "底材", craft: "工藝", skills: "技能", tree: "天賦樹", asc: "昇華", anoint: "塗油", monsters: "其他", logic: "邏輯" },
     mSubMods: "怪物詞條 (612)", mSubBosses: "終局 Boss 掉落 (24)", mSubSock: "增幅器圖鑑",
     mmKwLabel: "關鍵詞（詞條名 / 效果）", mmKwPh: "如：額外投射物、護甲、光環、速度…", mmTypeLabel: "詞條類型", mmLoading: "載入怪物詞條中…",
@@ -283,13 +283,13 @@ const UI_I18N = {
     thMbName: "終局 Boss", thMbCat: "玩法", thMbDrops: "專屬掉落（點擊可直達圖鑑）", mbMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 位終局 Boss`,
     msKwLabel: "關鍵詞（符文 / 靈魂核心 / 雕像）", msKwPh: "如：巨熊雕像、靈魂核心、效果區域…", msFilterLabel: "篩選", msAllOpt: "全部增幅器", msBondedOpt: "僅看含命定詞綴", msLoading: "載入增幅器圖鑑中…",
     thMsName: "增幅器名稱", thMsEff: "各部位效果 / 命定詞綴", msMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種增幅器`, bondedPrefix: "命定", secQualityLabel: "古靈進階奇術額外品質：", dropSourceLabel: "血統輔助掉落出處：",
-    mSubAtlas: "異界天賦", mSubSpectres: "靈體 / 野獸", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化劑 (26)", mSubQuests: "劇情永久獎勵", mSubWaystones: "引路石 / 終局地圖", mSubConstants: "遊戲常數",
+    mSubAtlas: "異界天賦", mSubSpectres: "靈體 / 野獸", mSubMstats: "怪物面板 (1-100)", mSubCat: "催化劑 (26)", mSubQuests: "劇情永久獎勵", mSubWaystones: "換界石 / 終局地圖", mSubConstants: "遊戲常數",
     maKwLabel: "關鍵詞（異界天賦名 / 詞條）", maKwPh: "如：裂隙、驅靈、迷霧、稀有度…", maTypeLabel: "節點類型", maLoading: "載入異界天賦樹中…", thMaStats: "異界天賦效果", maMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 個異界天賦`,
     mspKwLabel: "關鍵詞（怪物名 / 區域 / 技能 / 精魂）", mspKwPh: "如：瓦爾軍衛、狂熱者、50…", mspOnlySp: "僅看可束縛靈體", mspOnlyTame: "僅看可馴服野獸", mspCatLabel: "類別", mspMaxSpLabel: "靈體精魂 ≤", mspMaxSpPh: "如 50", mspSortLabel: "排序", mspSortSpAsc: "精魂升序", mspSortSpDesc: "精魂降序", mspSortDmgDesc: "傷害%降序", mspSortLifeDesc: "生命%降序", mspSortNameAsc: "名稱", mspRowTip: "點擊任意行展開變體精魂、區域與怪物技能詳情", mspLoading: "載入靈體庫中…", thMspCat: "類別", thMspDmg: "傷害%", thMspLife: "生命%", thMspSp: "靈體精魂", thMspTame: "馴服保留", thMspRes: "抗性(火/冰/電/混)", thMspArea: "出現區域", mspMetaFmt: (f, tot, spCnt) => `顯示 ${f} / ${tot} 種怪物（${spCnt} 種可束縛靈體）`, mspDetAtk: "基礎攻速", mspDetAreas: "出現區域", mspDetSkills: "怪物技能", mspDetVariants: "多變體明細", mspDetVarId: "變體 ID", mspDetLink: "編年史詳情",
     mstKwLabel: "等級篩選（如 82 或 80-84）", mstKwPh: "如：82 或 80-84", mstLoading: "載入怪物面板中…", thMstDmg: "傷害", thMstEva: "閃避", thMstAcc: "命中", thMstLife: "生命", thMstArm: "護甲", thMstMinLife: "召喚物生命", thMstMinDmg: "召喚物傷害", mstMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 級怪物面板`,
     mcKwLabel: "關鍵詞（催化劑 / 標籤）", mcKwPh: "如：生命、魔力、火焰、速度…", mcLoading: "載入催化劑中…", thMcTag: "強化詞綴標籤", mcMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 種催化劑`,
     mqKwLabel: "關鍵詞（獎勵效果 / 任務名 / 地點）", mqKwPh: "如：冰霜抗性、精魂、生命上限、咒符…", mqCatLabel: "分類", mqLoading: "載入劇情任務獎勵中…", thMqCat: "分類 / 章節", thMqRewards: "獎勵效果 / 物品", thMqLoc: "取得位置 / 說明", mqMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條劇情獎勵`,
-    mwKwLabel: "關鍵詞（引路石詞綴 / 抗性懲罰 / 配方）", mwKwPh: "如：抗性懲罰、稀有度、深淵、經驗…", mwSecLabel: "板塊", mwLoading: "載入引路石資料中…", thMwSec: "板塊", thMwMeta: "類型 / 等級", mwMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條引路石紀錄`,
+    mwKwLabel: "關鍵詞（換界石詞綴 / 抗性懲罰 / 配方）", mwKwPh: "如：抗性懲罰、稀有度、深淵、經驗…", mwSecLabel: "板塊", mwLoading: "載入換界石資料中…", thMwSec: "板塊", thMwMeta: "類型 / 等級", mwMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條引路石紀錄`,
     mgcKwLabel: "關鍵詞（常數代碼 / 分組 / 數值）", mgcKwPh: "如：resist、crit、energy_shield、Level 90…", mgcCatLabel: "分類", mgcLoading: "載入遊戲常數中…", thMgcCat: "分類", thMgcGroup: "分組", thMgcCode: "常數項 / 等級", thMgcVal: "數值", mgcMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條遊戲常數`,
     welcomeTitle: "裝備圖鑑與構築推演工作台",
     welcomeDesc: "左側管理多組構築對話，中間向 AI 發起精確查庫與機制推演；回覆中提及的傳奇、技能寶石與天賦路線將自動聯動右側圖鑑與互動式天賦規劃器。",
@@ -301,14 +301,14 @@ const UI_I18N = {
     ],
     atlasTitle: "PoE2 圖鑑",
     allOpt: "全部", searchBtn: "搜尋",
-    uKwLabel: "關鍵字（裝備名/底材/詞綴）", uKwPh: "如：寒冬嚙蝕 或 冰霜傷害",
+    uKwLabel: "關鍵字（裝備名/底材/詞綴）", uKwPh: "搜尋裝備名稱、底材或詞綴",
     uTabLabel: "大類", uClsLabel: "子分類", uTagLabel: "自訂標籤", uCultLabel: "僅 Cultivated",
     uMetaFmt: (n, tr) => `共 ${n} 件傳奇` + (tr ? "（顯示前 60 件，點擊卡片看詳情）" : "（點擊卡片看遊戲內詳情與懸停技能）"),
     snavApi: "模型與 API", snavLimits: "檢索與 Agent 上限", snavStats: "資料與線上更新",
     queryBtn: "查詢", filterBtn: "篩選",
     modsKwLabel: "關鍵字（空格分隔）", modsKwPh: "如：暴擊率 提高",
     modsCatLabel: "部位", modsSrcLabel: "來源", modsTypeLabel: "前後綴", modsMinLabel: "數值 ≥",
-    affixPrefix: "前綴", affixSuffix: "後綴", affixCorrupted: "已腐化", affixAugment: "增幅器", affixBonded: "綁定詞綴",
+    affixPrefix: "前綴", affixSuffix: "後綴", affixCorrupted: "已汙染", affixAugment: "增幅器", affixBonded: "命定詞綴",
     modsMetaInit: "輸入關鍵字篩選詞綴。",
     modsMetaFmt: (r, g) => `命中 ${r} 條，聚合後 ${g} 條`,
     thSource: "來源", thType: "類型", thModName: "詞綴名", thIlvl: "物等", thEffect: "詞條效果", thWeight: "權重", thItems: "可出裝備",
@@ -375,7 +375,7 @@ const UI_I18N = {
     anMetaFmt: (m, tot) => `共命中 ${m} / ${tot} 條塗油配方` + (m > 100 ? "（顯示前 100 條）" : ""),
     anOnlyBadge: "★ 僅塗油專屬", nodesUnit: "節點",
     backUniquesBtn: "← 返回傳奇列表", uniqueHoverHint: "滑鼠懸停在帶底線的技能/機制詞上可查看詳情",
-    corruptedBadge: "已腐化", customTagsHint: "手動自訂標籤（同步給 AI 檢索）", poe2dbOrigLink: "編年史原頁 ↗", poe2dbLink: "編年史 ↗",
+    corruptedBadge: "已汙染", customTagsHint: "手動自訂標籤（同步給 AI 檢索）", poe2dbOrigLink: "編年史原頁 ↗", poe2dbLink: "編年史 ↗",
     backSkillsBtn: "← 返回技能列表", skillDetailHint: "包含完整等級數值表、推薦輔助與 Supported By",
     tagsLabel: "標籤：", qualityLabel: "品質額外效果：", recSupTitle: "推薦輔助寶石", levelTableTitle: (n) => `等級數值表（共 ${n} 級）`,
     supByTitle: (n) => `可連輔助寶石（${n}）`, supGemTitle: (n) => `可輔助技能（${n}）`, filterGemPh: "篩選寶石名稱…",
@@ -535,22 +535,39 @@ const UI_I18N = {
   },
 };
 
+function zhLabel(simplified, traditional) {
+  return ACTIVE_LANG === "tw" ? traditional : simplified;
+}
+
+function apiLanguage(lang = ACTIVE_LANG) {
+  return lang === "us" ? "en" : lang === "tw" ? "tw" : "zh";
+}
+
 function applyUiI18n(lang) {
   const t = UI_I18N[lang] || UI_I18N.cn;
+  syncAtlasFsBtn();
   document.documentElement.lang = { cn: "zh-CN", us: "en", tw: "zh-TW", kr: "ko" }[lang] || "zh-CN";
   const langSel = document.getElementById("lang-select");
   if (langSel) langSel.value = lang;
+  document.getElementById("language-short").textContent = {cn:"简",tw:"繁",us:"EN"}[lang] || "简";
+  document.getElementById("history-label").textContent = lang === "us" ? "Conversations" : zhLabel("对话记录","對話記錄");
   const btnCn = document.getElementById("lang-btn-cn");
   const btnUs = document.getElementById("lang-btn-us");
-  if (btnCn) btnCn.classList.toggle("active", lang !== "us");
+  document.getElementById("lang-btn-tw")?.classList.toggle("active", lang === "tw");
+  if (btnCn) btnCn.classList.toggle("active", lang === "cn");
   if (btnUs) btnUs.classList.toggle("active", lang === "us");
   // 同步静态筛选下拉框的 value 到对应语言库值
   const isEn = (lang === "us");
+  const twFilters = {
+    "前缀":"前綴","后缀":"後綴","被腐化":"已汙染","增幅器":"增幅器","绑定词缀":"命定詞綴",
+    "技能宝石":"技能寶石","辅助宝石":"輔助寶石","精神/增益宝石":"精魂/增益寶石",
+    "力量(红)":"力量(紅)","敏捷(绿)":"敏捷(綠)","智慧(蓝)":"智慧(藍)"
+  };
   const syncSelectVals = (id, pairs) => {
     const sel = document.getElementById(id);
     if (!sel) return;
     pairs.forEach(([idx, zhVal, enVal]) => {
-      if (sel.options[idx]) sel.options[idx].value = isEn ? enVal : zhVal;
+      if (sel.options[idx]) sel.options[idx].value = isEn ? enVal : lang === "tw" ? twFilters[zhVal] : zhVal;
     });
   };
   syncSelectVals("s-type", [
@@ -576,21 +593,27 @@ function applyUiI18n(lang) {
     modeSel.options[1].textContent = t.multiMode;
   }
   const clr = document.getElementById("clear-chat-btn");
-  if (clr) clr.textContent = t.clear;
+  if (clr) clr.title = clr.textContent = t.clear;
   const sendBtn = document.getElementById("send-btn");
   if (sendBtn && !isBusy) sendBtn.textContent = t.send;
-  if (elInput) elInput.placeholder = t.inputPh;
-  document.getElementById('vision-protocol-label').textContent = t.visionProtocolLabel || (isEn ? 'Vision protocol' : '视觉协议');
+  if (elInput) {
+    elInput.placeholder = t.inputPh;
+    elInput.title = isEn ? 'Enter to send · Shift+Enter for newline' : zhLabel('Enter 发送 · Shift+Enter 换行', 'Enter 發送 · Shift+Enter 換行');
+  }
+  document.querySelector('.pane-chat .mobile-switch').textContent = isEn ? 'Atlas' : zhLabel('图鉴','圖鑑');
+  document.querySelector('.pane-atlas .mobile-switch').textContent = isEn ? '← Chat' : zhLabel('← 对话','← 對話');
+  document.getElementById('vision-protocol-label').textContent = t.visionProtocolLabel || (isEn ? 'Vision protocol' : zhLabel('视觉协议', '視覺協議'));
   const visionButton = document.getElementById('vision-preview-btn');
   if (visionButton) visionButton.textContent = t.visionPreviewBtn;
   const imageButton = document.getElementById('chat-image-btn');
-  imageButton.textContent = t.visionImageBtn || (isEn ? 'Image' : '图片');
-  imageButton.title = t.visionImageBtnTitle || (isEn ? 'Attach, paste or drop up to 3 images' : '选择、粘贴或拖入图片，最多 3 张');
+  imageButton.textContent = t.visionImageBtn || (isEn ? 'Image' : zhLabel('图片', '圖片'));
+  imageButton.title = t.visionImageBtnTitle || (isEn ? 'Attach, paste or drop up to 3 images' : zhLabel('选择、粘贴或拖入图片，最多 3 张', '選擇、貼上或拖入圖片，最多 3 張'));
   document.getElementById('stop-btn').lastChild.textContent = isEn ? 'Stop' : '停止';
   Object.entries(t.tabs).forEach(([k, label]) => {
     const el = document.getElementById("tab-" + k);
     if (el) el.textContent = label;
   });
+  syncCategoryMenu();
   const wTitle = document.querySelector("#welcome h2");
   if (wTitle) wTitle.textContent = t.welcomeTitle;
   const wDesc = document.querySelector("#welcome p");
@@ -658,10 +681,10 @@ function applyUiI18n(lang) {
   if (oauthDesc) {
     oauthDesc.innerHTML = isEn
       ? `Uses OpenAI's official OAuth Client ID + public Responses API (<code>store=false, stream=true</code>). Plus / Pro subscribers can use their existing subscription quota alongside API Key and MCP Server.`
-      : `基于 OpenAI 官方动态注册 OAuth Client ID + 公开 Responses API（<code>store=false, stream=true</code>），Plus / Pro 订阅用户可直接使用现有订阅额度；与 API Key 及 MCP Server 方案完全并存。`;
+      : zhLabel(`基于 OpenAI 官方动态注册 OAuth Client ID + 公开 Responses API（<code>store=false, stream=true</code>），Plus / Pro 订阅用户可直接使用现有订阅额度；与 API Key 及 MCP Server 方案完全并存。`, `基於 OpenAI 官方動態註冊 OAuth Client ID + 公開 Responses API（<code>store=false, stream=true</code>），Plus / Pro 訂閱使用者可直接使用現有訂閱額度；與 API Key 及 MCP Server 方案完全並存。`);
   }
   const oauthLogout = document.getElementById("oauth-logout-btn");
-  if (oauthLogout) oauthLogout.textContent = isEn ? "Sign Out" : "退出登录";
+  if (oauthLogout) oauthLogout.textContent = isEn ? "Sign Out" : zhLabel("退出登录", "退出登入");
   if (typeof renderProviderChips === "function") renderProviderChips();
   if (typeof renderKeySlot === "function") renderKeySlot();
   if (typeof renderChatGptOAuthUI === "function") renderChatGptOAuthUI();
@@ -672,7 +695,7 @@ function applyUiI18n(lang) {
   const tabBd = document.getElementById("tab-bdcards");
   if (tabBd) {
     tabBd.textContent = isEn ? "Local BD Cards" : "本地 BD 卡片";
-    tabBd.title = isEn ? "Manage and inspect locally imported BD cards" : "管理与查看本地导入的 BD 角色卡片";
+    tabBd.title = isEn ? "Manage and inspect locally imported BD cards" : zhLabel("管理与查看本地导入的 BD 角色卡片", "管理與檢視本地匯入的 BD 角色卡片");
   }
   if (typeof syncAtlasFsBtn === "function") syncAtlasFsBtn();
   const leg1 = document.getElementById("tree-legend-ws1-lbl");
@@ -717,12 +740,17 @@ async function switchGlobalLang(lang) {
   BD_CARDS.list=[];
   BD_CARDS.loaded=false;
   ACTIVE_LANG = lang;
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang")) {
+    url.searchParams.set("lang", lang);
+    history.replaceState(history.state, "", url);
+  }
   const sameView=BD_CARDS.ticket();
   try { localStorage.setItem(LS_GLOBAL_LANG, lang); } catch (_) {}
   fetch("/api/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ lang: lang === "us" ? "en" : "zh" }),
+    body: JSON.stringify({ lang: apiLanguage(lang) }),
   }).catch(() => {});
   applyUiI18n(lang);
   if (pendingChatBuilds.length) {
@@ -732,6 +760,7 @@ async function switchGlobalLang(lang) {
   }
 
   // 清空语言相关的前端缓存与旧列表，避免切回语言时残留上一语种卡片
+  SKILL_TAG_SEL.clear();
   HOVER_KEYWORDS = {};
   CRAFT_LIST = null;
   MONSTER_MODS_LIST = null;
@@ -767,7 +796,11 @@ async function switchGlobalLang(lang) {
   // 刷新当前激活的右侧图鉴面板
   const activeTab = document.querySelector(".nav-tab.active");
   const tid = activeTab ? activeTab.id.replace("tab-", "") : "uniques";
-  if (tid === "uniques") runUniqueSearch();
+  if (tid === "uniques") {
+    const slug = document.getElementById("uniques-detail-mode").style.display === "flex" && CURRENT_DETAIL_ITEM?.slug;
+    runUniqueSearch();
+    if (slug) openUniqueDetail(slug);
+  }
   else if (tid === "mods") runModSearch();
   else if (tid === "bases") runBaseSearch();
   else if (tid === "craft") ensureCraftingLoaded();

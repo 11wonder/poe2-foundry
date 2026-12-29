@@ -27,7 +27,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   }
 
   const isEn = ACTIVE_LANG === "us";
-  const timeTag = elapsedSec != null ? (isEn ? ` · ${elapsedSec}s` : ` · 耗时 ${elapsedSec}s`) : "";
+  const timeTag = elapsedSec != null ? (isEn ? ` · ${elapsedSec}s` : (ACTIVE_LANG === "tw" ? ` · 耗時 ${elapsedSec}s` : ` · 耗时 ${elapsedSec}s`)) : "";
 
   // 多专家协作轨迹（如有）
   if (expertTrace && expertTrace.length) {
@@ -36,18 +36,18 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
     const rMode = (routeInfo && routeInfo.mode === "multi_expert")
       ? (isEn
           ? `Multi-Specialist: ${(routeInfo.experts || []).join(" + ")} -> Synthesis`
-          : `多专家并发协作：${(routeInfo.experts || []).join(" + ")} → 主控汇总`)
+          : (ACTIVE_LANG === "tw" ? `多專家併發協作：${(routeInfo.experts || []).join(" + ")} → 主控彙總` : `多专家并发协作：${(routeInfo.experts || []).join(" + ")} → 主控汇总`))
       : (isEn
           ? `Smart Route -> ${(routeInfo && routeInfo.experts ? routeInfo.experts[0] : expertTrace[0].label)}`
-          : `智能路由 → ${(routeInfo && routeInfo.experts ? routeInfo.experts[0] : expertTrace[0].label)}`);
+          : (ACTIVE_LANG === "tw" ? `智慧路由 → ${(routeInfo && routeInfo.experts ? routeInfo.experts[0] : expertTrace[0].label)}` : `智能路由 → ${(routeInfo && routeInfo.experts ? routeInfo.experts[0] : expertTrace[0].label)}`));
     const totalCalls = (toolTrace || []).length;
     details.innerHTML =
-      `<summary>${escHtml(rMode)}${isEn ? ` (${totalCalls} queries${timeTag}, click to expand)` : `（${totalCalls} 次查库${timeTag}，点击展开）`}</summary>` +
-      (routeInfo && routeInfo.reason ? `<div style="margin-top:4px;color:var(--muted)">${isEn ? "Route reason: " : "路由依据："}${escHtml(routeInfo.reason)}</div>` : "") +
+      `<summary>${escHtml(rMode)}${isEn ? ` (${totalCalls} queries${timeTag}, click to expand)` : (ACTIVE_LANG === "tw" ? `（${totalCalls} 次查庫${timeTag}，點選展開）` : `（${totalCalls} 次查库${timeTag}，点击展开）`)}</summary>` +
+      (routeInfo && routeInfo.reason ? `<div style="margin-top:4px;color:var(--muted)">${isEn ? "Route reason: " : zhLabel("路由依据：", "路由依據：")}${escHtml(routeInfo.reason)}</div>` : "") +
       expertTrace.map(ex => `
         <details class="expert-card">
-          <summary>${escHtml(ex.label)}${isEn ? ` (${ex.tool_count} queries)` : `（${ex.tool_count} 次查库）`}</summary>
-          ${ex.task ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${isEn ? "Subtask: " : "子任务："}${escHtml(ex.task)}</div>` : ""}
+          <summary>${escHtml(ex.label)}${isEn ? ` (${ex.tool_count} queries)` : (ACTIVE_LANG === "tw" ? `（${ex.tool_count} 次查庫）` : `（${ex.tool_count} 次查库）`)}</summary>
+          ${ex.task ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${isEn ? "Subtask: " : zhLabel("子任务：", "子任務：")}${escHtml(ex.task)}</div>` : ""}
           ${(ex.tools || []).map(t => `<div class="tool-item">▸ ${escHtml(t.name)}(${escHtml(JSON.stringify(t.args))}) → ${escHtml(JSON.stringify(t.summary))}</div>`).join("")}
           ${expertTrace.length > 1 && ex.summary ? `<div class="expert-report">${escHtml(ex.summary)}</div>` : ""}
         </details>
@@ -56,7 +56,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   } else if (toolTrace && toolTrace.length) {
     const details = document.createElement("details");
     details.className = "tools-box";
-    details.innerHTML = `<summary>${isEn ? `Called ${toolTrace.length} local DB tools${timeTag} (click to expand)` : `已调用 ${toolTrace.length} 次本地数据库工具${timeTag}（点击展开）`}</summary>` +
+    details.innerHTML = `<summary>${isEn ? `Called ${toolTrace.length} local DB tools${timeTag} (click to expand)` : (ACTIVE_LANG === "tw" ? `已呼叫 ${toolTrace.length} 次本地資料庫工具${timeTag}（點選展開）` : `已调用 ${toolTrace.length} 次本地数据库工具${timeTag}（点击展开）`)}</summary>` +
       toolTrace.map(t => `<div class="tool-item">▸ ${escHtml(t.name)}(${escHtml(JSON.stringify(t.args))})\n  ${isEn ? "Summary: " : "摘要："}${escHtml(JSON.stringify(t.summary))}</div>`).join("");
     wrap.appendChild(details);
   }
@@ -68,7 +68,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   if (mentioned.length) {
     const bar = document.createElement("div");
     bar.className = "linked-bar";
-    bar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Uniques: " : "联动暗金："}</span>` +
+    bar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Uniques: " : zhLabel("联动暗金：", "聯動暗金：")}</span>` +
       mentioned.map((u, idx) =>
         `<button class="linked-chip ${(!jumpToSkillFirst && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'unique', '${escAttr(u.slug)}')">${escHtml(u.label || u.name)}</button>`
       ).join("");
@@ -78,7 +78,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   if (mentionedSkills.length) {
     const sbar = document.createElement("div");
     sbar.className = "linked-bar linked-bar-skill";
-    sbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Skills: " : "联动技能："}</span>` +
+    sbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Skills: " : zhLabel("联动技能：", "聯動技能：")}</span>` +
       mentionedSkills.slice(0, 15).map((s, idx) =>
         `<button class="linked-chip linked-chip-skill ${(jumpToSkillFirst && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'skill', '${escAttr(s.slug)}')">${escHtml(s.name)}</button>`
       ).join("");
@@ -88,7 +88,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   if (mentionedBases.length) {
     const bbar = document.createElement("div");
     bbar.className = "linked-bar linked-bar-base";
-    bbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Bases: " : "联动底材："}</span>` +
+    bbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Bases: " : zhLabel("联动底材：", "聯動底材：")}</span>` +
       mentionedBases.slice(0, 15).map((b, idx) =>
         `<button class="linked-chip linked-chip-base ${(!mentioned.length && !mentionedSkills.length && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'base', '${escAttr(b.name)}', '${escAttr(b.category)}')">${escHtml(b.name)}</button>`
       ).join("");
@@ -98,7 +98,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   if (mentionedPassives.length) {
     const pbar = document.createElement("div");
     pbar.className = "linked-bar linked-bar-passive";
-    pbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Passives: " : "联动天赋："}</span>` +
+    pbar.innerHTML = `<span class="linked-bar-label">${isEn ? "Linked Passives: " : zhLabel("联动天赋：", "聯動天賦：")}</span>` +
       mentionedPassives.slice(0, 15).map((p, idx) =>
         `<button class="linked-chip linked-chip-passive ${(!mentioned.length && !mentionedSkills.length && !mentionedBases.length && idx === 0) ? "active" : ""}" onclick="selectLinkedChip(this, 'passive', '${escAttr(p.id)}')" title="${escAttr(p.name)}">${escHtml(p.matchText)}</button>`
       ).join("");
@@ -115,7 +115,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
       pill.className = "msg-bd-pill";
       const dispName = (b.note || "").trim() || b.name || (isEn ? "Unnamed" : "未命名角色");
       const ascDisp = (isEn && b.ascendancy_en) ? b.ascendancy_en : (b.ascendancy || (isEn ? "Exile" : "流放者"));
-      pill.title = isEn ? "Click to inspect BD card (full build data sent to model)" : "点击查看该 BD 卡片（后台已推送全量数据给模型）";
+      pill.title = isEn ? "Click to inspect BD card (full build data sent to model)" : zhLabel("点击查看该 BD 卡片（后台已推送全量数据给模型）", "點選檢視該 BD 卡片（後臺已推送全量資料給模型）");
       pill.innerHTML =
         (b.avatar ? `<img src="${escAttr(b.avatar)}" alt="" />` : "") +
         `<span>${escHtml(dispName)}</span>` +
@@ -128,8 +128,8 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = "msg-bd-pill is-tree";
-      pill.title = isEn ? "Click to open in Passive Tree Planner (full tree data sent to model)" : "点击切换到右侧天赋树（后台已推送完整天赋数据给模型）";
-      pill.innerHTML = `<span>✦ ${escHtml(tr.label || (isEn ? "Passive Tree" : "天赋方案"))}</span><small>${escHtml(tr.sub || "")}</small>`;
+      pill.title = isEn ? "Click to open in Passive Tree Planner (full tree data sent to model)" : zhLabel("点击切换到右侧天赋树（后台已推送完整天赋数据给模型）", "點選切換到右側天賦樹（後臺已推送完整天賦資料給模型）");
+      pill.innerHTML = `<span>✦ ${escHtml(tr.label || (isEn ? "Passive Tree" : zhLabel("天赋方案", "天賦方案")))}</span><small>${escHtml(tr.sub || "")}</small>`;
       pill.addEventListener("click", () => openTreeSnapshotFromChat(tr.data));
       bstrip.appendChild(pill);
     }
@@ -180,19 +180,19 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
     const lbl = document.createElement("span");
     lbl.textContent = isEn
       ? `✦ AI updated right-panel passive tree (${mainPts} pts)`
-      : `✦ AI 已直接修改右侧天赋树（当前 ${mainPts} 点）`;
+      : (ACTIVE_LANG === "tw" ? `✦ AI 已直接修改右側天賦樹（當前 ${mainPts} 點）` : `✦ AI 已直接修改右侧天赋树（当前 ${mainPts} 点）`);
     const acts = document.createElement("div");
     acts.className = "ai-tree-edit-bar-acts";
     const btnView = document.createElement("button");
     btnView.type = "button";
-    btnView.textContent = isEn ? "View Tree" : "查看天赋树";
+    btnView.textContent = isEn ? "View Tree" : zhLabel("查看天赋树", "檢視天賦樹");
     btnView.addEventListener("click", () => openTreeSnapshotFromChat(plannerTreeUpdate));
     acts.appendChild(btnView);
     if (plannerTreePrev) {
       const btnUndo = document.createElement("button");
       btnUndo.type = "button";
       btnUndo.className = "is-undo";
-      btnUndo.textContent = isEn ? "Undo Edit" : "撤销修改";
+      btnUndo.textContent = isEn ? "Undo Edit" : zhLabel("撤销修改", "撤銷修改");
       btnUndo.addEventListener("click", () => undoAiPlannerTreeUpdate(plannerTreePrev));
       acts.appendChild(btnUndo);
     }

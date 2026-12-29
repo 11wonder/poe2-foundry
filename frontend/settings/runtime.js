@@ -40,7 +40,7 @@ async function saveRuntimeSettingsUI() {
   });
   const isEn = ACTIVE_LANG === "us";
   const st = document.getElementById("rs-status");
-  st.textContent = isEn ? "Saving..." : "保存中…";
+  st.textContent = isEn ? "Saving..." : zhLabel("保存中…", "儲存中…");
   try {
     const res = await fetch("/api/settings", {
       method: "POST",
@@ -48,10 +48,10 @@ async function saveRuntimeSettingsUI() {
       body: JSON.stringify({ settings: payload }),
     }).then(r => r.json());
     if (res.ok) {
-      st.innerHTML = isEn ? '<span class="badge-ok">✓ Saved and applied</span>' : '<span class="badge-ok">✓ 已保存并生效</span>';
+      st.innerHTML = isEn ? '<span class="badge-ok">✓ Saved and applied</span>' : zhLabel('<span class="badge-ok">✓ 已保存并生效</span>', '<span class="badge-ok">✓ 已儲存並生效</span>');
       setTimeout(() => openSettings(false), 350);
     } else {
-      st.innerHTML = `<span style="color:var(--danger)">${escHtml(res.error || (isEn ? "Save failed" : "保存失败"))}</span>`;
+      st.innerHTML = `<span style="color:var(--danger)">${escHtml(res.error || (isEn ? "Save failed" : zhLabel("保存失败", "儲存失敗")))}</span>`;
     }
   } catch (e) {
     st.innerHTML = `<span style="color:var(--danger)">${escHtml(e.message)}</span>`;
@@ -69,7 +69,7 @@ async function resetRuntimeSettings() {
     await loadRuntimeSettingsUI();
     document.getElementById("rs-status").innerHTML = isEn
       ? '<span class="badge-ok">✓ Restored defaults</span>'
-      : '<span class="badge-ok">✓ 已恢复默认参数</span>';
+      : zhLabel('<span class="badge-ok">✓ 已恢复默认参数</span>', '<span class="badge-ok">✓ 已恢復預設引數</span>');
   }
 }
 
