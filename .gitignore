@@ -45,3 +45,14 @@ output/custom_logic.en.latest.md
 /promo-video/
 .ruff_cache/
 
+# Rust / Node / WASM / DataPack build outputs
+target/
+node_modules/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+apps/web/dist/
+packages/*/dist/
+crates/p2f-timeless-wasm/pkg/
+tools/parity/goldens/*.tmp
+
