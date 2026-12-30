@@ -287,6 +287,19 @@ pub fn inspect_seed(
     req: &InspectRequest,
     orig_nodes: Option<&HashMap<u32, OrigNodeInfo>>,
 ) -> Result<InspectResult> {
+    let pool = meta
+        .compile_pool(req.jewel_type)
+        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
+    inspect_seed_with_pool(meta, &pool, req, orig_nodes)
+}
+
+/// Compute exact passive transformations using a precompiled `CompiledPool` (pure, zero-allocation pool lookup).
+pub fn inspect_seed_with_pool(
+    meta: &TimelessMeta,
+    pool: &CompiledPool,
+    req: &InspectRequest,
+    orig_nodes: Option<&HashMap<u32, OrigNodeInfo>>,
+) -> Result<InspectResult> {
     let jinfo = meta
         .jewel_type(req.jewel_type)
         .ok_or_else(|| CoreError::InvalidInput(format!("Unsupported jewel type: {}", req.jewel_type)))?;
@@ -299,9 +312,6 @@ pub fn inspect_seed(
     let sock = meta
         .socket(req.socket_id)
         .ok_or_else(|| CoreError::InvalidInput(format!("Unknown jewel socket: {}", req.socket_id)))?;
-    let pool = meta
-        .compile_pool(req.jewel_type)
-        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
 
     let brk = compute_break_u16(req.seed, req.jewel_type, sock.slot);
 
@@ -343,7 +353,7 @@ pub fn inspect_seed(
     for &nid in &sock.notables {
         let (legion_id, is_override) = if let Some(&ov) = ov_map.get(&nid) {
             (ov.to_string(), true)
-        } else if let Some(rolled) = roll_notable_id(nid, brk, &pool) {
+        } else if let Some(rolled) = roll_notable_id(nid, brk, pool) {
             (rolled.to_string(), false)
         } else {
             continue;

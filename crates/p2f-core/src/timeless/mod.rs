@@ -19,9 +19,9 @@ pub const TMAT: u32 = 0x3793_FDFF;
 pub use inspect::{
     ConquerorMeta, InspectKeystoneRow, InspectNotableRow, InspectRequest, InspectResult,
     JewelTypeMeta, LocalizedStats, LocalizedText, OrigNodeInfo, PoolEntry, TimelessMeta,
-    TimelessPassiveDef, TimelessPreset, TimelessSocketMeta, inspect_seed,
+    TimelessPassiveDef, TimelessPreset, TimelessSocketMeta, inspect_seed, inspect_seed_with_pool,
 };
-pub use sweep::{SweepHit, SweepRequest, SweepResult, sweep_seeds};
+pub use sweep::{SweepHit, SweepRequest, SweepResult, sweep_seeds, sweep_seeds_with_pool};
 pub use tinymt32::{
     CompiledPool, OverrideSocket, TinyMt32, compute_break_u16, place_overrides, roll_notable_id,
     roll_notable_idx,
@@ -33,6 +33,8 @@ pub use trade_url::{
 
 #[cfg(feature = "datapack")]
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+#[cfg(feature = "datapack")]
+use std::sync::Arc;
 
 #[cfg(feature = "datapack")]
 use crate::datapack::DataPack;
@@ -41,9 +43,20 @@ use crate::model::Lang;
 #[cfg(feature = "datapack")]
 use crate::{CoreError, Result};
 
-/// Load `TimelessMeta` from `core.sqlite::timeless_meta`.
+/// Load `TimelessMeta` lazily cached on `DataPack` (zero-copy `Arc`).
+#[cfg(feature = "datapack")]
+pub fn load_timeless_meta_cached(pack: &DataPack) -> Result<Arc<TimelessMeta>> {
+    pack.get_or_try_init_timeless_meta(|| load_timeless_meta_uncached(pack))
+}
+
+/// Load `TimelessMeta` from `core.sqlite::timeless_meta` (backed by lazy `DataPack` cache).
 #[cfg(feature = "datapack")]
 pub fn load_timeless_meta(pack: &DataPack) -> Result<TimelessMeta> {
+    Ok((*load_timeless_meta_cached(pack)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_timeless_meta_uncached(pack: &DataPack) -> Result<TimelessMeta> {
     let mut map = serde_json::Map::new();
     pack.with_conn(None, |conn| {
         let mut stmt = conn.prepare_cached("SELECT key, value_json FROM timeless_meta")?;
@@ -61,9 +74,35 @@ pub fn load_timeless_meta(pack: &DataPack) -> Result<TimelessMeta> {
         .map_err(|e| CoreError::DataPack(format!("deserialize TimelessMeta: {e}")))
 }
 
-/// Load `TradeConfig` from `core.sqlite::trade_config`.
+/// Load all precompiled weighted notable pools keyed by jewel type ID (lazily cached on `DataPack`).
+#[cfg(feature = "datapack")]
+pub fn load_timeless_pools_cached(pack: &DataPack) -> Result<Arc<HashMap<u32, CompiledPool>>> {
+    pack.get_or_try_init_timeless_pools(|| {
+        let meta = load_timeless_meta_cached(pack)?;
+        let mut pools = HashMap::new();
+        for jt in &meta.jewel_types {
+            if let Some(pool) = meta.compile_pool(jt.id) {
+                pools.insert(jt.id, pool);
+            }
+        }
+        Ok(pools)
+    })
+}
+
+/// Load `TradeConfig` lazily cached on `DataPack` (zero-copy `Arc`).
+#[cfg(feature = "datapack")]
+pub fn load_trade_config_cached(pack: &DataPack) -> Result<Arc<TradeConfig>> {
+    pack.get_or_try_init_trade_config(|| load_trade_config_uncached(pack))
+}
+
+/// Load `TradeConfig` from `core.sqlite::trade_config` (backed by lazy `DataPack` cache).
 #[cfg(feature = "datapack")]
 pub fn load_trade_config(pack: &DataPack) -> Result<TradeConfig> {
+    Ok((*load_trade_config_cached(pack)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_trade_config_uncached(pack: &DataPack) -> Result<TradeConfig> {
     let mut map = serde_json::Map::new();
     pack.with_conn(None, |conn| {
         let mut stmt = conn.prepare_cached("SELECT key, value_json FROM trade_config")?;
@@ -81,9 +120,24 @@ pub fn load_trade_config(pack: &DataPack) -> Result<TradeConfig> {
         .map_err(|e| CoreError::DataPack(format!("deserialize TradeConfig: {e}")))
 }
 
+/// Load original passive node names & stats lazily cached per `Lang` on `DataPack`.
+#[cfg(feature = "datapack")]
+pub fn load_orig_nodes_cached(
+    pack: &DataPack,
+    lang: Lang,
+) -> Result<Arc<HashMap<u32, OrigNodeInfo>>> {
+    pack.get_or_try_init_timeless_orig_nodes(lang, || load_orig_nodes_uncached(pack, lang))
+}
+
 /// Load original passive node names & stats indexed by numeric node ID for enriching `inspect_seed`.
+/// Backed by `DataPack`'s lazy per-language cache.
 #[cfg(feature = "datapack")]
 pub fn load_orig_nodes(pack: &DataPack, lang: Lang) -> Result<HashMap<u32, OrigNodeInfo>> {
+    Ok((*load_orig_nodes_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_orig_nodes_uncached(pack: &DataPack, lang: Lang) -> Result<HashMap<u32, OrigNodeInfo>> {
     let mut out = HashMap::new();
     pack.with_conn(Some(lang), |conn| {
         let mut stmt = conn.prepare_cached(
@@ -121,6 +175,34 @@ pub fn load_orig_nodes(pack: &DataPack, lang: Lang) -> Result<HashMap<u32, OrigN
     Ok(out)
 }
 
+/// Inspect a single Timeless Jewel seed using lazily cached `TimelessMeta`, `CompiledPool`, and `OrigNodeInfo`.
+#[cfg(feature = "datapack")]
+pub fn inspect_seed_cached(pack: &DataPack, req: &InspectRequest) -> Result<InspectResult> {
+    let meta = load_timeless_meta_cached(pack)?;
+    let pools = load_timeless_pools_cached(pack)?;
+    let pool = pools
+        .get(&req.jewel_type)
+        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
+    let orig_nodes = load_orig_nodes_cached(pack, req.lang)?;
+    inspect_seed_with_pool(&meta, pool, req, Some(&orig_nodes))
+}
+
+/// Sweep Timeless Jewel seeds using lazily cached `TimelessMeta` and `CompiledPool`.
+#[cfg(feature = "datapack")]
+pub fn sweep_seeds_cached(
+    pack: &DataPack,
+    req: &SweepRequest,
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+    progress: Option<&(dyn Fn(u32, u32) + Sync)>,
+) -> Result<SweepResult> {
+    let meta = load_timeless_meta_cached(pack)?;
+    let pools = load_timeless_pools_cached(pack)?;
+    let pool = pools
+        .get(&req.jewel_type)
+        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
+    sweep_seeds_with_pool(&meta, pool, req, cancel, progress)
+}
+
 #[cfg(feature = "datapack")]
 fn clean_node_name(raw: &str) -> String {
     let s = raw.trim();
@@ -154,12 +236,24 @@ fn is_attr_node(name: &str, stats: &[String]) -> bool {
     })
 }
 
+/// Build (and lazily cache on `DataPack`) the localized Timeless Jewel UI payload.
+#[cfg(feature = "datapack")]
+pub fn get_ui_payload_cached(pack: &DataPack, lang: Lang) -> Result<Arc<serde_json::Value>> {
+    pack.get_or_try_init_timeless_ui_payload(lang, || build_ui_payload(pack, lang))
+}
+
 /// Build the localized Timeless Jewel UI payload (metadata + local socket subgraphs).
+/// Backed by `DataPack`'s lazy per-language cache.
 #[cfg(feature = "datapack")]
 pub fn get_ui_payload(pack: &DataPack, lang: Lang) -> Result<serde_json::Value> {
-    let meta = load_timeless_meta(pack)?;
-    let trade_cfg = load_trade_config(pack)?;
-    let graph = crate::tree::load_passive_graph(pack, lang)?;
+    Ok((*get_ui_payload_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn build_ui_payload(pack: &DataPack, lang: Lang) -> Result<serde_json::Value> {
+    let meta = load_timeless_meta_cached(pack)?;
+    let trade_cfg = load_trade_config_cached(pack)?;
+    let graph = crate::tree::load_passive_graph_cached(pack, lang)?;
 
     let mut passives_loc = serde_json::Map::new();
     for (pid, pdef) in &meta.passives {

@@ -15,6 +15,7 @@ import {
   tx,
   useDebouncedValue,
 } from './helpers.js';
+import { buildUniquesQuery } from './queryBuilders.js';
 import { UniqueGameCard, type UniqueItemRecord } from './UniqueGameCard.js';
 
 export interface UniquesViewProps {
@@ -93,14 +94,14 @@ export function UniquesView({
         const res = await transport.searchCatalog<UniqueItemRecord>(
           'uniques',
           lang,
-          {
+          buildUniquesQuery({
             lang,
             keywords: debouncedKw,
             tab: tabFilter,
-            item_class: classFilter,
-            custom_tag: tagFilter,
-            only_cultivated: onlyCultivated,
-          },
+            itemClass: classFilter,
+            customTag: tagFilter,
+            onlyCultivated,
+          }),
           signal
         );
         if (seq !== seqRef.current) return;

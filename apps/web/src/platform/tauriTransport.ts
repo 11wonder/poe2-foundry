@@ -18,6 +18,12 @@ import type {
   VisionAnalyzePayload,
   VisionAnalyzeResult,
 } from '@p2f/types';
+import {
+  normalizeCatalogQuery,
+  normalizeTimelessInspectPayload,
+  normalizeTimelessSweepPayload,
+  normalizeTimelessTradeUrlPayload,
+} from './payloadNormalize.js';
 
 interface TauriInternals {
   invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T>;
@@ -95,7 +101,12 @@ export function createTauriTransport(): P2FTransport {
       kind: 'mods' | 'uniques' | 'skills' | 'bases' | 'vaal' | 'monster_mods',
       lang: Lang,
       query: Record<string, unknown>
-    ) => invoke<SearchResult<T>>('p2f_search_catalog', { kind, lang, query }),
+    ) =>
+      invoke<SearchResult<T>>('p2f_search_catalog', {
+        kind,
+        lang,
+        query: normalizeCatalogQuery(kind, query),
+      }),
     getUniqueDetail: (slug: string, lang: Lang) =>
       invoke<Record<string, unknown>>('p2f_get_unique_detail', { slug, lang }),
     getSkillDetail: (slug: string, lang: Lang) =>
@@ -125,13 +136,17 @@ export function createTauriTransport(): P2FTransport {
     getTimelessMeta: (lang: Lang) =>
       invoke<TimelessMeta>('p2f_get_timeless_meta', { lang }),
     inspectTimeless: (payload: TimelessInspectPayload) =>
-      invoke<Record<string, unknown>>('p2f_inspect_timeless', { payload }),
+      invoke<Record<string, unknown>>('p2f_inspect_timeless', {
+        payload: normalizeTimelessInspectPayload(payload),
+      }),
     sweepTimeless: (payload: Record<string, unknown>) =>
-      invoke<Record<string, unknown>>('p2f_sweep_timeless', { payload }),
+      invoke<Record<string, unknown>>('p2f_sweep_timeless', {
+        payload: normalizeTimelessSweepPayload(payload),
+      }),
     buildTimelessTradeUrl: (payload: TimelessTradeUrlPayload) =>
       invoke<{ url: string; urls?: string[]; batches?: Array<Record<string, unknown>> }>(
         'p2f_build_timeless_trade_url',
-        { payload }
+        { payload: normalizeTimelessTradeUrlPayload(payload) }
       ),
 
     importBuild: (payload) =>

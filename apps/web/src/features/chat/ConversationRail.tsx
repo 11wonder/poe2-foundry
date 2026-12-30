@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createConversationExport } from '@p2f/backup-ts';
 import type { ConvMeta, Conversation } from '@p2f/types';
 import { useI18n } from '../../i18n/index.js';
 import { usePlatform } from '../../platform/PlatformProvider.js';
@@ -7,13 +6,11 @@ import { useAppStore } from '../../stores/appStore.js';
 import { useChatStore } from '../../stores/chatStore.js';
 import { useSettingsStore } from '../../stores/settingsStore.js';
 import {
-  IconDownload,
   IconPlus,
   IconSettings,
   IconSidebar,
 } from '../../components/Icons.js';
 import { IconCheck, IconClose, IconEdit, IconTrash } from './chatIcons.js';
-import { formatBytesCompact } from './attachments.js';
 
 export interface ConversationRailProps {
   onBeforeSwitch?: () => void;
@@ -25,9 +22,6 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
 
   const toggleRail = useAppStore((s) => s.toggleRail);
   const setMobilePane = useAppStore((s) => s.setMobilePane);
-  const quotaBreakdown = useAppStore((s) => s.quotaBreakdown);
-  const setQuotaBreakdown = useAppStore((s) => s.setQuotaBreakdown);
-  const setQuotaModalOpen = useAppStore((s) => s.setQuotaModalOpen);
 
   const conversations = useChatStore((s) => s.conversations);
   const activeConvId = useChatStore((s) => s.activeConvId);
@@ -56,14 +50,10 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
     }
   }, [editingId]);
 
-  async function refreshQuotaAndList() {
+  async function refreshList() {
     try {
-      const [list, breakdown] = await Promise.all([
-        storage.listConversations(),
-        storage.getQuotaBreakdown(),
-      ]);
+      const list = await storage.listConversations();
       setConversations(list);
-      setQuotaBreakdown(breakdown);
     } catch {
       // Ignore transient storage errors
     }
@@ -113,7 +103,7 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
           messages: [],
         };
     await storage.saveConversation(updated);
-    await refreshQuotaAndList();
+    await refreshList();
   }
 
   async function handleDeleteConversation(meta: ConvMeta) {
@@ -122,7 +112,7 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
     if (meta.id === activeConvId) {
       setActiveConv(null, []);
     }
-    await refreshQuotaAndList();
+    await refreshList();
   }
 
   async function handleClearAll() {
@@ -130,33 +120,8 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
     await storage.clearConversations();
     setActiveConv(null, []);
     setConfirmClearAll(false);
-    await refreshQuotaAndList();
+    await refreshList();
   }
-
-  async function handleExportConversations() {
-    const metas = await storage.listConversations();
-    const full: Conversation[] = [];
-    for (const meta of metas) {
-      const conv = await storage.getConversation(meta.id);
-      if (conv) full.push(conv);
-    }
-    const payload = createConversationExport(full);
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `p2f-conversations-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const quotaRatio =
-    quotaBreakdown && quotaBreakdown.limitBytes > 0
-      ? Math.min(1, quotaBreakdown.totalBytes / quotaBreakdown.limitBytes)
-      : 0;
-  const quotaPct = Math.round(quotaRatio * 100);
 
   return (
     <aside className="p2f-conv-rail" aria-label={t('wbConversations')}>
@@ -318,52 +283,6 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
       </div>
 
       <div className="p2f-rail-footer">
-        {quotaBreakdown && (
-          <button
-            type="button"
-            className="p2f-quota-btn"
-            onClick={() => setQuotaModalOpen(true)}
-            title={
-              lang === 'en'
-                ? 'Click to manage storage & export'
-                : lang === 'tw'
-                  ? '點選管理本地儲存與匯出'
-                  : '点击管理本地存储与导出'
-            }
-          >
-            <div className="p2f-quota-row">
-              <span>{t('wbStorageQuota')}</span>
-              <span className="mono-num">
-                {formatBytesCompact(quotaBreakdown.totalBytes)} / {quotaPct}%
-              </span>
-            </div>
-            <div className="p2f-quota-bar">
-              <div
-                className={`p2f-quota-fill${quotaRatio >= 0.8 ? ' warn' : ''}`}
-                style={{ transform: `scaleX(${Math.max(0.02, quotaRatio)})` }}
-              />
-            </div>
-            <div className="p2f-quota-row p2f-quota-breakdown mono-num">
-              <span>
-                {t('wbStorageDetail', {
-                  conv: formatBytesCompact(quotaBreakdown.conversationsBytes),
-                  builds: formatBytesCompact(quotaBreakdown.buildsBytes),
-                  trees: formatBytesCompact(quotaBreakdown.treesBytes),
-                })}
-              </span>
-            </div>
-          </button>
-        )}
-
-        <button
-          type="button"
-          className="p2f-btn p2f-btn-block"
-          onClick={() => void handleExportConversations()}
-        >
-          <IconDownload size={14} />
-          <span>{t('wbExportConvs')}</span>
-        </button>
-
         <button
           type="button"
           className="p2f-btn p2f-btn-ghost p2f-btn-block"

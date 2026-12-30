@@ -1472,17 +1472,64 @@ export function SettingsModal() {
             {/* Tab 3: Backup & Migration */}
             {tab === 'backup' && (
               <>
-                <section className="p2f-settings-card">
-                  <div className="p2f-settings-card-head">
-                    <h3 className="p2f-settings-card-title">Live Storage Quota</h3>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="p2f-btn"
-                        onClick={() => void storage.getQuotaBreakdown().then(setQuotaBreakdown)}
-                      >
-                        Refresh
-                      </button>
+                {storage.kind === 'localStorage' ? (
+                  <section className="p2f-settings-card">
+                    <div className="p2f-settings-card-head">
+                      <h3 className="p2f-settings-card-title">Live Storage Quota</h3>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          className="p2f-btn"
+                          onClick={() => void storage.getQuotaBreakdown().then(setQuotaBreakdown)}
+                        >
+                          Refresh
+                        </button>
+                        <button
+                          type="button"
+                          className="p2f-btn"
+                          onClick={() => setQuotaModalOpen(true)}
+                        >
+                          Export & Prune
+                        </button>
+                      </div>
+                    </div>
+                    <div className="p2f-quota-summary-top">
+                      <span className="p2f-settings-note">{storage.kind}</span>
+                      <span className="mono-num" style={{ fontSize: 12.5 }}>
+                        {formatBytes(totalBytes)} / {formatBytes(limitBytes)} ({quotaPct}%)
+                      </span>
+                    </div>
+                    <div className="p2f-quota-stacked-bar">
+                      <div
+                        className="p2f-quota-seg convs"
+                        style={{
+                          width: `${Math.min(100, ((quotaBreakdown?.conversationsBytes ?? 0) / limitBytes) * 100)}%`,
+                        }}
+                      />
+                      <div
+                        className="p2f-quota-seg builds"
+                        style={{
+                          width: `${Math.min(100, ((quotaBreakdown?.buildsBytes ?? 0) / limitBytes) * 100)}%`,
+                        }}
+                      />
+                      <div
+                        className="p2f-quota-seg trees"
+                        style={{
+                          width: `${Math.min(100, ((quotaBreakdown?.treesBytes ?? 0) / limitBytes) * 100)}%`,
+                        }}
+                      />
+                      <div
+                        className="p2f-quota-seg other"
+                        style={{
+                          width: `${Math.min(100, ((quotaBreakdown?.otherBytes ?? 0) / limitBytes) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </section>
+                ) : (
+                  <section className="p2f-settings-card">
+                    <div className="p2f-settings-card-head">
+                      <h3 className="p2f-settings-card-title">Conversations</h3>
                       <button
                         type="button"
                         className="p2f-btn"
@@ -1491,40 +1538,8 @@ export function SettingsModal() {
                         Export & Prune
                       </button>
                     </div>
-                  </div>
-                  <div className="p2f-quota-summary-top">
-                    <span className="p2f-settings-note">{storage.kind}</span>
-                    <span className="mono-num" style={{ fontSize: 12.5 }}>
-                      {formatBytes(totalBytes)} / {formatBytes(limitBytes)} ({quotaPct}%)
-                    </span>
-                  </div>
-                  <div className="p2f-quota-stacked-bar">
-                    <div
-                      className="p2f-quota-seg convs"
-                      style={{
-                        width: `${Math.min(100, ((quotaBreakdown?.conversationsBytes ?? 0) / limitBytes) * 100)}%`,
-                      }}
-                    />
-                    <div
-                      className="p2f-quota-seg builds"
-                      style={{
-                        width: `${Math.min(100, ((quotaBreakdown?.buildsBytes ?? 0) / limitBytes) * 100)}%`,
-                      }}
-                    />
-                    <div
-                      className="p2f-quota-seg trees"
-                      style={{
-                        width: `${Math.min(100, ((quotaBreakdown?.treesBytes ?? 0) / limitBytes) * 100)}%`,
-                      }}
-                    />
-                    <div
-                      className="p2f-quota-seg other"
-                      style={{
-                        width: `${Math.min(100, ((quotaBreakdown?.otherBytes ?? 0) / limitBytes) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                </section>
+                  </section>
+                )}
 
                 <section className="p2f-settings-card">
                   <div className="p2f-settings-card-head">

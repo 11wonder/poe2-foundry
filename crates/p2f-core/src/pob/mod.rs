@@ -34,16 +34,21 @@ pub use tree_write::{apply_tree, TreeWriteNode, TreeWriteRef, TreeWriteSummary};
 pub use xml_dom::{XmlDocument, XmlElement, XmlNode};
 
 #[cfg(feature = "datapack")]
-pub use editor::{execute_edit, preview_edit, resolve_gem, EditOp, EditOutcome, BuildFieldsView, SlotView};
-#[cfg(feature = "datapack")]
-pub use item_builder::{
-    list_modifiers, make_item, search_items, spare_fits, ItemCatalog, ItemSearchPage,
-    ModSearchPage,
+pub use editor::{
+    execute_edit, load_pob_gem_catalog_cached, preview_edit, resolve_gem, BuildFieldsView, EditOp,
+    EditOutcome, PobGemCatalog, PobGemEntry, SlotView,
 };
 #[cfg(feature = "datapack")]
-pub use item_values::{edit_item_with_pack, load_translator, project_item_with_pack};
+pub use item_builder::{
+    list_modifiers, load_item_catalog_cached, make_item, search_items, spare_fits, ItemCatalog,
+    ItemSearchPage, ModSearchPage,
+};
 #[cfg(feature = "datapack")]
-pub use tree_write::{apply_tree_with_pack, load_tree_write_ref};
+pub use item_values::{
+    edit_item_with_pack, load_translator, load_translator_cached, project_item_with_pack,
+};
+#[cfg(feature = "datapack")]
+pub use tree_write::{apply_tree_with_pack, load_tree_write_ref, load_tree_write_ref_cached};
 
 #[cfg(test)]
 mod tests;

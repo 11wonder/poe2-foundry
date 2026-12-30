@@ -534,9 +534,22 @@ pub fn apply_tree(
     })
 }
 
-/// Load `TreeWriteRef` directly from `core.sqlite`.
+/// Load `TreeWriteRef` lazily cached on `DataPack` (zero-copy `Arc`).
+#[cfg(feature = "datapack")]
+pub fn load_tree_write_ref_cached(
+    pack: &crate::datapack::DataPack,
+) -> Result<std::sync::Arc<TreeWriteRef>> {
+    pack.get_or_try_init_pob_tree_write_ref(|| load_tree_write_ref_uncached(pack))
+}
+
+/// Load `TreeWriteRef` directly from `core.sqlite` (backed by lazy `DataPack` cache).
 #[cfg(feature = "datapack")]
 pub fn load_tree_write_ref(pack: &crate::datapack::DataPack) -> Result<TreeWriteRef> {
+    Ok((*load_tree_write_ref_cached(pack)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_tree_write_ref_uncached(pack: &crate::datapack::DataPack) -> Result<TreeWriteRef> {
     let meta = pack
         .read_core_kv("passive_meta", "meta")?
         .ok_or_else(|| CoreError::DataPack("missing passive_meta.meta".to_string()))?;
@@ -597,13 +610,13 @@ pub fn load_tree_write_ref(pack: &crate::datapack::DataPack) -> Result<TreeWrite
     })
 }
 
-/// Apply `plan` to `root`'s active `<Spec>` using metadata loaded from `pack`.
+/// Apply `plan` to `root`'s active `<Spec>` using lazily cached metadata from `pack`.
 #[cfg(feature = "datapack")]
 pub fn apply_tree_with_pack(
     root: &mut XmlElement,
     plan: &TreePlan,
     pack: &crate::datapack::DataPack,
 ) -> Result<TreeWriteSummary> {
-    let tree_ref = load_tree_write_ref(pack)?;
+    let tree_ref = load_tree_write_ref_cached(pack)?;
     apply_tree(root, plan, &tree_ref)
 }

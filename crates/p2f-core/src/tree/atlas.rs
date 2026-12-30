@@ -2,6 +2,8 @@
 
 #[cfg(feature = "datapack")]
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+#[cfg(feature = "datapack")]
+use std::sync::Arc;
 
 #[cfg(feature = "datapack")]
 use crate::datapack::DataPack;
@@ -11,13 +13,21 @@ use crate::model::Lang;
 use crate::{CoreError, Result};
 
 #[cfg(feature = "datapack")]
-use super::graph::load_passive_graph;
+use super::graph::load_passive_graph_cached;
+
+/// Load the passive tree sprite atlas metadata lazily cached on `DataPack` (zero-copy `Arc`).
+#[cfg(feature = "datapack")]
+pub fn get_passive_atlas_cached(pack: &DataPack, _lang: Lang) -> Result<Arc<serde_json::Value>> {
+    pack.get_or_try_init_passive_atlas(|| {
+        pack.read_core_kv("passive_meta", "sprite_atlas")?
+            .ok_or_else(|| CoreError::NotFound("passive_meta.sprite_atlas not found".to_string()))
+    })
+}
 
 /// Load the passive tree sprite atlas metadata from `core.sqlite::passive_meta`.
 #[cfg(feature = "datapack")]
-pub fn get_passive_atlas(pack: &DataPack, _lang: Lang) -> Result<serde_json::Value> {
-    pack.read_core_kv("passive_meta", "sprite_atlas")?
-        .ok_or_else(|| CoreError::NotFound("passive_meta.sprite_atlas not found".to_string()))
+pub fn get_passive_atlas(pack: &DataPack, lang: Lang) -> Result<serde_json::Value> {
+    Ok((*get_passive_atlas_cached(pack, lang)?).clone())
 }
 
 #[cfg(feature = "datapack")]
@@ -61,11 +71,25 @@ fn load_anoint_recipes(pack: &DataPack, lang: Lang) -> Result<HashMap<String, St
     Ok(map)
 }
 
+/// Build (and lazily cache on `DataPack`) the compact frontend passive tree payload.
+#[cfg(feature = "datapack")]
+pub fn get_passive_graph_cached(pack: &DataPack, lang: Lang) -> Result<Arc<serde_json::Value>> {
+    pack.get_or_try_init_passive_graph_payload(lang, || build_passive_graph_payload(pack, lang))
+}
+
 /// Build the compact frontend passive tree payload matching upstream `web_ui.py::get_passive_payload`.
+/// Backed by `DataPack`'s lazy per-language cache.
 #[cfg(feature = "datapack")]
 pub fn get_passive_graph(pack: &DataPack, lang: Lang) -> Result<serde_json::Value> {
-    let graph = load_passive_graph(pack, lang)?;
-    let atlas = get_passive_atlas(pack, lang).unwrap_or_else(|_| serde_json::json!({}));
+    Ok((*get_passive_graph_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn build_passive_graph_payload(pack: &DataPack, lang: Lang) -> Result<serde_json::Value> {
+    let graph = load_passive_graph_cached(pack, lang)?;
+    let empty_atlas = serde_json::json!({});
+    let atlas_arc = get_passive_atlas_cached(pack, lang).ok();
+    let atlas = atlas_arc.as_deref().unwrap_or(&empty_atlas);
     let anoints_by_name = load_anoint_recipes(pack, lang).unwrap_or_default();
 
     let default_type = if lang == Lang::En { "Small" } else { "小天赋" };

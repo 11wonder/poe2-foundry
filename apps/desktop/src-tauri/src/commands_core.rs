@@ -5,15 +5,15 @@ use std::collections::HashMap;
 
 use p2f_adapters::{fetch_pobbin, fetch_wegame};
 use p2f_core::catalog::{
-    get_skill_detail, get_slug_map, get_unique_detail, list_metadata, query_catalog,
-    rank_skills_by_level, search_anoints, search_atlas_passives, search_bases, search_bosses,
-    search_catalysts, search_constants, search_crafting, search_keywords, search_mechanism,
-    search_mods, search_monster_mods, search_pob_gems, search_quest_rewards, search_skills,
-    search_socketables, search_spectres, search_uniques, search_vaal_enchants, search_waystones,
-    AnointQuery, AtlasQuery, BaseQuery, BossQuery, ConstantsQuery, CraftingQuery, GemRole,
-    MechanismQuery, ModQuery, MonsterModQuery, MonsterStatsQuery, QuestRewardQuery,
-    RankSkillsQuery, SkillQuery, SocketableQuery, SpectreQuery, UniqueQuery, VaalEnchantQuery,
-    WaystoneQuery,
+    get_skill_detail, get_slug_map, get_unique_detail, list_metadata,
+    normalize_catalog_query_json, query_catalog, rank_skills_by_level, search_anoints,
+    search_atlas_passives, search_bases, search_bosses, search_catalysts, search_constants,
+    search_crafting, search_keywords, search_mechanism, search_mods, search_monster_mods,
+    search_pob_gems, search_quest_rewards, search_skills, search_socketables, search_spectres,
+    search_uniques, search_vaal_enchants, search_waystones, AnointQuery, AtlasQuery, BaseQuery,
+    BossQuery, CatalystQuery, ConstantsQuery, CraftingQuery, GemRole, MechanismQuery, ModQuery,
+    MonsterModQuery, MonsterStatsQuery, QuestRewardQuery, RankSkillsQuery, SkillQuery,
+    SocketableQuery, SpectreQuery, UniqueQuery, VaalEnchantQuery, WaystoneQuery,
 };
 use p2f_core::diagnosis::{normalize_build, precheck_build};
 use p2f_core::model::{CatalogKind, CheckSeverity, Lang, TreePlan};
@@ -274,45 +274,27 @@ pub fn p2f_search_catalog(
         user_tags.extend(overrides);
     }
 
+    let query = normalize_catalog_query_json(query);
+
     match ck {
         CatalogKind::Mods => {
-            let mut mq: ModQuery =
-                serde_json::from_value(query.clone()).map_err(|e| format!("invalid mod query: {e}"))?;
-            if mq.keywords.is_empty() {
-                if let Some(s) = query.get("q").or_else(|| query.get("query")).and_then(Value::as_str) {
-                    mq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
+            let mq: ModQuery =
+                serde_json::from_value(query).map_err(|e| format!("invalid mod query: {e}"))?;
             search_mods(&pack, lang, &mq).map_err(|e| e.to_string())
         }
         CatalogKind::Uniques => {
-            let mut uq: UniqueQuery = serde_json::from_value(query.clone())
-                .map_err(|e| format!("invalid unique query: {e}"))?;
-            if uq.keywords.is_empty() {
-                if let Some(s) = query.get("q").or_else(|| query.get("query")).and_then(Value::as_str) {
-                    uq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
+            let uq: UniqueQuery =
+                serde_json::from_value(query).map_err(|e| format!("invalid unique query: {e}"))?;
             search_uniques(&pack, lang, &uq, &user_tags).map_err(|e| e.to_string())
         }
         CatalogKind::Bases => {
-            let mut bq: BaseQuery = serde_json::from_value(query.clone())
-                .map_err(|e| format!("invalid base query: {e}"))?;
-            if bq.keywords.is_empty() {
-                if let Some(s) = query.get("q").or_else(|| query.get("query")).and_then(Value::as_str) {
-                    bq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
+            let bq: BaseQuery =
+                serde_json::from_value(query).map_err(|e| format!("invalid base query: {e}"))?;
             search_bases(&pack, lang, &bq).map_err(|e| e.to_string())
         }
         CatalogKind::Skills => {
-            let mut sq: SkillQuery = serde_json::from_value(query.clone())
-                .map_err(|e| format!("invalid skill query: {e}"))?;
-            if sq.keywords.is_empty() {
-                if let Some(s) = query.get("q").or_else(|| query.get("query")).and_then(Value::as_str) {
-                    sq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
+            let sq: SkillQuery =
+                serde_json::from_value(query).map_err(|e| format!("invalid skill query: {e}"))?;
             search_skills(&pack, lang, &sq).map_err(|e| e.to_string())
         }
         CatalogKind::VaalEnchants => {
@@ -346,10 +328,22 @@ pub fn p2f_search_catalog(
             search_constants(&pack, lang, &cq).map_err(|e| e.to_string())
         }
         CatalogKind::Keywords => {
+            let kw_fallback = query.get("keywords").and_then(|v| match v {
+                Value::String(s) => Some(s.clone()),
+                Value::Array(a) => Some(
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                ),
+                _ => None,
+            });
             let q = query
                 .get("query")
                 .or_else(|| query.get("q"))
                 .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty())
+                .or(kw_fallback.as_deref())
                 .unwrap_or("");
             let limit = query.get("limit").and_then(Value::as_u64).unwrap_or(30) as usize;
             search_keywords(&pack, lang, q, limit).map_err(|e| e.to_string())
@@ -375,12 +369,9 @@ pub fn p2f_search_catalog(
             search_spectres(&pack, lang, &sq).map_err(|e| e.to_string())
         }
         CatalogKind::Catalysts => {
-            let kws: Vec<String> = query
-                .get("keywords")
-                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                .unwrap_or_default();
-            let limit = query.get("limit").and_then(Value::as_u64).unwrap_or(40) as usize;
-            search_catalysts(&pack, lang, &kws, limit).map_err(|e| e.to_string())
+            let cq: CatalystQuery = serde_json::from_value(query)
+                .map_err(|e| format!("invalid catalyst query: {e}"))?;
+            search_catalysts(&pack, lang, &cq.keywords, cq.limit).map_err(|e| e.to_string())
         }
         CatalogKind::QuestRewards => {
             let qq: QuestRewardQuery = serde_json::from_value(query)

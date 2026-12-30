@@ -17,6 +17,12 @@ import type {
   VisionAnalyzePayload,
   VisionAnalyzeResult,
 } from '@p2f/types';
+import {
+  normalizeCatalogQuery,
+  normalizeTimelessInspectPayload,
+  normalizeTimelessSweepPayload,
+  normalizeTimelessTradeUrlPayload,
+} from './payloadNormalize.js';
 
 export interface HttpTransportOptions {
   baseUrl?: string;
@@ -108,7 +114,7 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
         `/search/${encodeURIComponent(kind)}?lang=${encodeURIComponent(lang)}`,
         {
           method: 'POST',
-          body: JSON.stringify(query),
+          body: JSON.stringify(normalizeCatalogQuery(kind, query)),
           signal,
         }
       );
@@ -187,7 +193,7 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
     inspectTimeless(payload: TimelessInspectPayload): Promise<Record<string, unknown>> {
       return requestJson<Record<string, unknown>>('/timeless/inspect', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(normalizeTimelessInspectPayload(payload)),
       });
     },
 
@@ -197,7 +203,7 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
     ): Promise<Record<string, unknown>> {
       return requestJson<Record<string, unknown>>('/timeless/sweep', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(normalizeTimelessSweepPayload(payload)),
         signal,
       });
     },
@@ -209,7 +215,7 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
         '/timeless/trade-url',
         {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: JSON.stringify(normalizeTimelessTradeUrlPayload(payload)),
         }
       );
     },

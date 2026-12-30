@@ -6,9 +6,10 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
+use axum::body::Bytes;
 use p2f_adapters::{FetchCache, SsrfPolicy as AdapterSsrfPolicy};
 use p2f_ai::{CancelToken, LlmProtocol, ProviderConfig, SsrfPolicy as AiSsrfPolicy};
 use p2f_core::datapack::DataPack;
@@ -27,6 +28,7 @@ pub struct AppState {
     pub operator_llm: Option<Arc<OperatorLlmConfig>>,
     pub fetch_cache: Arc<FetchCache>,
     pub active_chats: Arc<Mutex<HashMap<String, CancelToken>>>,
+    pub json_bytes_cache: Arc<RwLock<HashMap<String, Bytes>>>,
 }
 
 impl AppState {
@@ -58,7 +60,54 @@ impl AppState {
             operator_llm: config.operator_llm.clone().map(Arc::new),
             fetch_cache: Arc::new(FetchCache::new(128, Duration::from_secs(300))),
             active_chats: Arc::new(Mutex::new(HashMap::new())),
+            json_bytes_cache: Arc::new(RwLock::new(HashMap::new())),
         }
+    }
+
+    /// Lazily compute and cache pre-serialized JSON response bytes (zero-copy `Bytes::clone()` on hit).
+    /// Errors from `init` are never cached, and no lock is held across `init()`.
+    pub fn get_or_cache_json_bytes<F>(&self, key: &str, init: F) -> AppResult<Bytes>
+    where
+        F: FnOnce() -> AppResult<Vec<u8>>,
+    {
+        if let Ok(guard) = self.json_bytes_cache.read() {
+            if let Some(cached) = guard.get(key) {
+                return Ok(cached.clone());
+            }
+        }
+        let bytes = Bytes::from(init()?);
+        if let Ok(mut guard) = self.json_bytes_cache.write() {
+            let entry = guard
+                .entry(key.to_string())
+                .or_insert_with(|| bytes.clone());
+            return Ok(entry.clone());
+        }
+        Ok(bytes)
+    }
+
+    /// Same as `get_or_cache_json_bytes`, running cold-miss serialization on Tokio's blocking pool.
+    pub async fn get_or_cache_json_bytes_blocking<F>(
+        &self,
+        key: String,
+        init: F,
+    ) -> AppResult<Bytes>
+    where
+        F: FnOnce() -> AppResult<Vec<u8>> + Send + 'static,
+    {
+        if let Ok(guard) = self.json_bytes_cache.read() {
+            if let Some(cached) = guard.get(&key) {
+                return Ok(cached.clone());
+            }
+        }
+        let raw = tokio::task::spawn_blocking(init)
+            .await
+            .map_err(|e| AppError::Internal(format!("json cache task failed: {e}")))??;
+        let bytes = Bytes::from(raw);
+        if let Ok(mut guard) = self.json_bytes_cache.write() {
+            let entry = guard.entry(key).or_insert_with(|| bytes.clone());
+            return Ok(entry.clone());
+        }
+        Ok(bytes)
     }
 
     /// Strict outbound SSRF policy for AI/LLM requests (loopback & private IPs always blocked).

@@ -613,6 +613,14 @@ pub fn aggregate_passive_stats(
         .collect()
 }
 
+/// Lazily cached read-only lookup tables used by `normalize_build` (unique, base, ascendancy avatar).
+#[cfg(feature = "datapack")]
+pub(crate) struct DiagnosisMetaCache {
+    pub uniques_by_key: HashMap<String, (String, String, String)>,
+    pub bases_by_key: HashMap<String, (String, String)>,
+    pub ascendancies: Vec<(String, String, String, String, String)>,
+}
+
 /// Load `passive_nodes` from a compiled `DataPack` and run `aggregate_passive_stats`.
 #[cfg(feature = "datapack")]
 pub fn aggregate_passive_stats_from_pack(
@@ -620,12 +628,29 @@ pub fn aggregate_passive_stats_from_pack(
     passive_hashes: &[String],
     lang: Lang,
 ) -> Result<Vec<String>> {
-    let nodes = load_passive_nodes_map(pack, lang)?;
+    let nodes = load_passive_nodes_map_cached(pack, lang)?;
     Ok(aggregate_passive_stats(passive_hashes, &nodes))
 }
 
 #[cfg(feature = "datapack")]
+pub(crate) fn load_passive_nodes_map_cached(
+    pack: &DataPack,
+    lang: Lang,
+) -> Result<std::sync::Arc<HashMap<String, PassiveNodeLite>>> {
+    pack.get_or_try_init_diagnosis_passive_nodes(lang, || load_passive_nodes_map_uncached(pack, lang))
+}
+
+#[cfg(feature = "datapack")]
+#[allow(dead_code)]
 pub(crate) fn load_passive_nodes_map(
+    pack: &DataPack,
+    lang: Lang,
+) -> Result<HashMap<String, PassiveNodeLite>> {
+    Ok((*load_passive_nodes_map_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_passive_nodes_map_uncached(
     pack: &DataPack,
     lang: Lang,
 ) -> Result<HashMap<String, PassiveNodeLite>> {
@@ -829,17 +854,23 @@ pub fn normalize_build(
     }
 
     // 2. Align passive tree hashes & Weapon Sets 1/2/3
-    let pnodes = load_passive_nodes_map(pack, lang)?;
-    let class_options = pack
-        .read_core_kv("passive_meta", "class_options")?
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default();
-    let asc_starts: HashMap<String, String> = pack
-        .read_core_kv("passive_meta", "ascendancy_starts")?
-        .and_then(|v| v.as_object().cloned())
+    let pnodes = load_passive_nodes_map_cached(pack, lang)?;
+    let class_options_arc = pack.get_or_try_init_json_cache("passive_meta:class_options", || {
+        Ok(pack
+            .read_core_kv("passive_meta", "class_options")?
+            .unwrap_or_else(|| serde_json::Value::Array(Vec::new())))
+    })?;
+    let class_options = class_options_arc.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let asc_starts_arc = pack.get_or_try_init_json_cache("passive_meta:ascendancy_starts", || {
+        Ok(pack
+            .read_core_kv("passive_meta", "ascendancy_starts")?
+            .unwrap_or_else(|| serde_json::Value::Object(Default::default())))
+    })?;
+    let asc_starts: HashMap<&str, &str> = asc_starts_arc
+        .as_object()
         .map(|m| {
-            m.into_iter()
-                .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
+            m.iter()
+                .filter_map(|(k, v)| v.as_str().map(|s| (k.as_str(), s)))
                 .collect()
         })
         .unwrap_or_default();
@@ -984,9 +1015,13 @@ pub fn normalize_build(
     .map(|s| s.to_lowercase())
     .collect();
 
-    let mut asc_start_id = asc_starts.get(&detected_asc_key).cloned().unwrap_or_default();
+    let mut asc_start_id = asc_starts
+        .get(detected_asc_key.as_str())
+        .copied()
+        .unwrap_or("")
+        .to_string();
     let mut class_key = String::new();
-    for opt in &class_options {
+    for opt in class_options {
         let Some(ascs) = opt.get("ascendancies").and_then(|v| v.as_array()) else {
             continue;
         };
@@ -1013,9 +1048,9 @@ pub fn normalize_build(
                 asc_start_id = a
                     .get("start")
                     .and_then(|v| v.as_str())
-                    .map(str::to_string)
-                    .or_else(|| asc_starts.get(a_name).cloned())
-                    .unwrap_or_default();
+                    .or_else(|| asc_starts.get(a_name).copied())
+                    .unwrap_or("")
+                    .to_string();
                 matched = true;
                 break;
             }
@@ -1027,6 +1062,7 @@ pub fn normalize_build(
 
     let avatar = resolve_ascendancy_avatar(
         pack,
+        lang,
         &[&char_asc_raw, &char_asc_en, &char_asc_zh, &detected_asc_key],
     )?;
 
@@ -1084,41 +1120,123 @@ pub fn normalize_build(
 }
 
 #[cfg(feature = "datapack")]
+pub(crate) fn load_diagnosis_meta_cached(
+    pack: &DataPack,
+    lang: Lang,
+) -> Result<std::sync::Arc<DiagnosisMetaCache>> {
+    pack.get_or_try_init_diagnosis_meta(lang, || load_diagnosis_meta_uncached(pack, lang))
+}
+
+#[cfg(feature = "datapack")]
+fn load_diagnosis_meta_uncached(pack: &DataPack, lang: Lang) -> Result<DiagnosisMetaCache> {
+    let mut uniques_by_key: HashMap<String, (String, String, String)> = HashMap::new();
+    let mut bases_by_key: HashMap<String, (String, String)> = HashMap::new();
+    let mut ascendancies: Vec<(String, String, String, String, String)> = Vec::new();
+
+    pack.with_conn(Some(lang), |conn| {
+        {
+            let mut stmt = conn.prepare_cached(
+                "SELECT u.slug, coalesce(u.name,''), coalesce(u.english_name,''), coalesce(u.image_key,''), i.payload_json \
+                 FROM uniques_core u \
+                 LEFT JOIN lang.i18n_records i ON i.entity_type = 'unique' AND i.entity_id = u.slug",
+            )?;
+            let mut rows = stmt.query([])?;
+            while let Some(row) = rows.next()? {
+                let slug: String = row.get(0)?;
+                let name_zh: String = row.get(1)?;
+                let name_en: String = row.get(2)?;
+                let image_key: String = row.get(3)?;
+                let payload_json: Option<String> = row.get(4)?;
+                let display = if lang == Lang::En {
+                    if !name_en.is_empty() {
+                        name_en.clone()
+                    } else {
+                        name_zh.clone()
+                    }
+                } else {
+                    payload_json
+                        .as_deref()
+                        .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
+                        .and_then(|v| v.get("name").and_then(|x| x.as_str()).map(str::to_string))
+                        .unwrap_or_else(|| name_zh.clone())
+                };
+                let entry = (slug.clone(), display, image_key);
+                for k in [slug.to_lowercase(), name_zh.to_lowercase(), name_en.to_lowercase()] {
+                    if !k.is_empty() {
+                        uniques_by_key.entry(k).or_insert_with(|| entry.clone());
+                    }
+                }
+            }
+        }
+        {
+            let mut stmt = conn.prepare_cached(
+                "SELECT b.slug, coalesce(b.name,''), coalesce(b.name_en,''), coalesce(b.image_key,''), i.payload_json \
+                 FROM bases_core b \
+                 LEFT JOIN lang.i18n_records i ON i.entity_type = 'base' AND i.entity_id = b.slug",
+            )?;
+            let mut rows = stmt.query([])?;
+            while let Some(row) = rows.next()? {
+                let slug: String = row.get(0)?;
+                let name_zh: String = row.get(1)?;
+                let name_en: String = row.get(2)?;
+                let image_key: String = row.get(3)?;
+                let payload_json: Option<String> = row.get(4)?;
+                let display = payload_json
+                    .as_deref()
+                    .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
+                    .and_then(|v| v.get("name").and_then(|x| x.as_str()).map(str::to_string))
+                    .unwrap_or_else(|| name_zh.clone());
+                let entry = (display, image_key);
+                for k in [slug.to_lowercase(), name_zh.to_lowercase(), name_en.to_lowercase()] {
+                    if !k.is_empty() {
+                        bases_by_key.entry(k).or_insert_with(|| entry.clone());
+                    }
+                }
+            }
+        }
+        {
+            let mut stmt = conn.prepare_cached(
+                "SELECT slug, coalesce(name,''), coalesce(english_name,''), coalesce(tree_name,''), coalesce(icon_key,'') \
+                 FROM ascendancies_core",
+            )?;
+            let mut rows = stmt.query([])?;
+            while let Some(row) = rows.next()? {
+                let slug: String = row.get(0)?;
+                let name: String = row.get(1)?;
+                let en: String = row.get(2)?;
+                let tree_name: String = row.get(3)?;
+                let icon_key: String = row.get(4)?;
+                ascendancies.push((
+                    slug.to_lowercase(),
+                    name.to_lowercase(),
+                    en.to_lowercase(),
+                    tree_name.to_lowercase(),
+                    icon_key,
+                ));
+            }
+        }
+        Ok(())
+    })?;
+
+    Ok(DiagnosisMetaCache {
+        uniques_by_key,
+        bases_by_key,
+        ascendancies,
+    })
+}
+
+#[cfg(feature = "datapack")]
 fn lookup_unique_meta(
     pack: &DataPack,
     raw_name: &str,
     lang: Lang,
 ) -> Result<Option<(String, String, String)>> {
     let low = raw_name.trim().to_lowercase();
-    pack.with_conn(Some(lang), |conn| {
-        let mut stmt = conn.prepare_cached(
-            "SELECT u.slug, coalesce(u.name,''), coalesce(u.english_name,''), coalesce(u.image_key,''), i.payload_json \
-             FROM uniques_core u \
-             LEFT JOIN lang.i18n_records i ON i.entity_type = 'unique' AND i.entity_id = u.slug \
-             WHERE lower(u.slug) = ?1 OR lower(coalesce(u.name,'')) = ?1 OR lower(coalesce(u.english_name,'')) = ?1 \
-             LIMIT 1",
-        )?;
-        let mut rows = stmt.query([low])?;
-        if let Some(row) = rows.next()? {
-            let slug: String = row.get(0)?;
-            let name_zh: String = row.get(1)?;
-            let name_en: String = row.get(2)?;
-            let image_key: String = row.get(3)?;
-            let payload_json: Option<String> = row.get(4)?;
-            let display = if lang == Lang::En {
-                if !name_en.is_empty() { name_en } else { name_zh }
-            } else {
-                payload_json
-                    .as_deref()
-                    .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
-                    .and_then(|v| v.get("name").and_then(|x| x.as_str()).map(str::to_string))
-                    .unwrap_or(name_zh)
-            };
-            Ok(Some((slug, display, image_key)))
-        } else {
-            Ok(None)
-        }
-    })
+    if low.is_empty() {
+        return Ok(None);
+    }
+    let cache = load_diagnosis_meta_cached(pack, lang)?;
+    Ok(cache.uniques_by_key.get(&low).cloned())
 }
 
 #[cfg(feature = "datapack")]
@@ -1128,33 +1246,15 @@ fn lookup_base_meta(
     lang: Lang,
 ) -> Result<Option<(String, String)>> {
     let low = raw_bt.trim().to_lowercase();
-    pack.with_conn(Some(lang), |conn| {
-        let mut stmt = conn.prepare_cached(
-            "SELECT b.slug, coalesce(b.name,''), coalesce(b.image_key,''), i.payload_json \
-             FROM bases_core b \
-             LEFT JOIN lang.i18n_records i ON i.entity_type = 'base' AND i.entity_id = b.slug \
-             WHERE lower(b.slug) = ?1 OR lower(coalesce(b.name,'')) = ?1 OR lower(coalesce(b.name_en,'')) = ?1 \
-             LIMIT 1",
-        )?;
-        let mut rows = stmt.query([low])?;
-        if let Some(row) = rows.next()? {
-            let name_zh: String = row.get(1)?;
-            let image_key: String = row.get(2)?;
-            let payload_json: Option<String> = row.get(3)?;
-            let display = payload_json
-                .as_deref()
-                .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok())
-                .and_then(|v| v.get("name").and_then(|x| x.as_str()).map(str::to_string))
-                .unwrap_or(name_zh);
-            Ok(Some((display, image_key)))
-        } else {
-            Ok(None)
-        }
-    })
+    if low.is_empty() {
+        return Ok(None);
+    }
+    let cache = load_diagnosis_meta_cached(pack, lang)?;
+    Ok(cache.bases_by_key.get(&low).cloned())
 }
 
 #[cfg(feature = "datapack")]
-fn resolve_ascendancy_avatar(pack: &DataPack, candidates: &[&str]) -> Result<String> {
+fn resolve_ascendancy_avatar(pack: &DataPack, lang: Lang, candidates: &[&str]) -> Result<String> {
     let lows: Vec<String> = candidates
         .iter()
         .map(|s| s.trim().to_lowercase())
@@ -1163,41 +1263,25 @@ fn resolve_ascendancy_avatar(pack: &DataPack, candidates: &[&str]) -> Result<Str
     if lows.is_empty() {
         return Ok(String::new());
     }
-    pack.with_conn(None, |conn| {
-        let mut stmt = conn.prepare_cached(
-            "SELECT slug, coalesce(name,''), coalesce(english_name,''), coalesce(tree_name,''), coalesce(icon_key,'') \
-             FROM ascendancies_core",
-        )?;
-        let mut rows = stmt.query([])?;
-        while let Some(row) = rows.next()? {
-            let slug: String = row.get(0)?;
-            let name: String = row.get(1)?;
-            let en: String = row.get(2)?;
-            let tree_name: String = row.get(3)?;
-            let icon_key: String = row.get(4)?;
-            let fields = [
-                slug.to_lowercase(),
-                name.to_lowercase(),
-                en.to_lowercase(),
-                tree_name.to_lowercase(),
-            ];
-            if lows
-                .iter()
-                .any(|cand| fields.iter().any(|f| !f.is_empty() && (cand == f || f.contains(cand))))
-            {
-                let fname = icon_key
-                    .rsplit('/')
-                    .next()
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or("");
-                if !fname.is_empty() {
-                    return Ok(format!("/ascendancy-images/{fname}"));
-                }
-                return Ok(format!("/ascendancy-images/{slug}.webp"));
+    let cache = load_diagnosis_meta_cached(pack, lang)?;
+    for (slug, name, en, tree_name, icon_key) in &cache.ascendancies {
+        let fields = [slug.as_str(), name.as_str(), en.as_str(), tree_name.as_str()];
+        if lows
+            .iter()
+            .any(|cand| fields.iter().any(|f| !f.is_empty() && (cand == f || f.contains(cand))))
+        {
+            let fname = icon_key
+                .rsplit('/')
+                .next()
+                .filter(|s| !s.is_empty())
+                .unwrap_or("");
+            if !fname.is_empty() {
+                return Ok(format!("/ascendancy-images/{fname}"));
             }
+            return Ok(format!("/ascendancy-images/{slug}.webp"));
         }
-        Ok(String::new())
-    })
+    }
+    Ok(String::new())
 }
 
 #[cfg(test)]

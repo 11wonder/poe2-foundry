@@ -17,6 +17,7 @@ import {
   tx,
   useDebouncedValue,
 } from './helpers.js';
+import { buildModProbabilityPayload, buildModsQuery } from './queryBuilders.js';
 
 interface ModRecord {
   source?: string;
@@ -112,14 +113,14 @@ export function ModsView() {
         const res = await transport.searchCatalog<ModRecord>(
           'mods',
           lang,
-          {
+          buildModsQuery({
             lang,
             keywords: debouncedKw,
             category,
             source,
-            affix_type: affixType,
-            min_number: debouncedMin,
-          },
+            affixType,
+            minNumber: debouncedMin,
+          }),
           signal
         );
         if (seq !== seqRef.current) return;
@@ -159,15 +160,15 @@ export function ModsView() {
     setCalcError(null);
     setCalcResult(null);
     try {
-      const res = await transport.calcModProbability({
-        lang,
-        target: calcTarget || keywords,
-        keywords: calcTarget || keywords,
-        category: calcCategory || category,
-        ilvl: Number(calcIlvl) || 82,
-        affix_type: calcAffixType || affixType,
-        rolls: Math.max(1, Number(calcRolls) || 1),
-      });
+      const res = await transport.calcModProbability(
+        buildModProbabilityPayload({
+          lang,
+          targetKeywords: calcTarget || keywords,
+          category: calcCategory || category,
+          itemLevel: calcIlvl,
+          affixType: calcAffixType || affixType,
+        })
+      );
       setCalcResult(res);
     } catch (err) {
       setCalcError(err instanceof Error ? err.message : String(err));
@@ -182,11 +183,13 @@ export function ModsView() {
       calcResult.probability ?? calcResult.chance ?? calcResult.single_roll_probability
     );
     const pct =
-      calcResult.probability_pct != null
-        ? str(calcResult.probability_pct)
-        : prob != null
-          ? `${(prob <= 1 ? prob * 100 : prob).toFixed(3)}%`
-          : null;
+      calcResult.combined_probability_pct != null
+        ? `${Number(calcResult.combined_probability_pct).toFixed(3)}%`
+        : calcResult.probability_pct != null
+          ? str(calcResult.probability_pct)
+          : prob != null
+            ? `${(prob <= 1 ? prob * 100 : prob).toFixed(3)}%`
+            : null;
     const expected = optNum(calcResult.expected_rolls ?? calcResult.avg_rolls ?? calcResult.mean_rolls);
     const targetWeight = optNum(calcResult.target_weight ?? calcResult.matched_weight);
     const poolWeight = optNum(calcResult.total_weight ?? calcResult.pool_weight);

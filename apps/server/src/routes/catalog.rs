@@ -6,13 +6,13 @@ use axum::extract::{Path, Query, State};
 use axum::Json;
 use p2f_core::catalog::{
     get_hover_data, get_skill_detail, get_slug_map, get_unique_detail, list_metadata,
-    query_catalog, search_anoints, search_atlas_passives, search_bases, search_bosses,
-    search_catalysts, search_constants, search_crafting, search_keywords, search_mods,
-    search_monster_mods, search_quest_rewards, search_skills, search_socketables, search_spectres,
-    search_uniques, search_vaal_enchants, search_waystones, AnointQuery, AtlasQuery, BaseQuery,
-    BossQuery, ConstantsQuery, CraftingQuery, ModQuery, MonsterModQuery, MonsterStatsQuery,
-    QuestRewardQuery, SkillQuery, SocketableQuery, SpectreQuery, UniqueQuery, VaalEnchantQuery,
-    WaystoneQuery,
+    normalize_catalog_query_json, query_catalog, search_anoints, search_atlas_passives,
+    search_bases, search_bosses, search_catalysts, search_constants, search_crafting,
+    search_keywords, search_mods, search_monster_mods, search_quest_rewards, search_skills,
+    search_socketables, search_spectres, search_uniques, search_vaal_enchants, search_waystones,
+    AnointQuery, AtlasQuery, BaseQuery, BossQuery, CatalystQuery, ConstantsQuery, CraftingQuery,
+    ModQuery, MonsterModQuery, MonsterStatsQuery, QuestRewardQuery, SkillQuery, SocketableQuery,
+    SpectreQuery, UniqueQuery, VaalEnchantQuery, WaystoneQuery,
 };
 use p2f_core::model::{CatalogKind, Lang};
 use serde::Deserialize;
@@ -193,45 +193,27 @@ pub async fn search_catalog(
         .and_then(|v| serde_json::from_value(v.clone()).ok())
         .unwrap_or_default();
 
+    let body = normalize_catalog_query_json(body);
+
     let result = match kind {
         CatalogKind::Mods => {
-            let mut mq: ModQuery = serde_json::from_value(body.clone())
+            let mq: ModQuery = serde_json::from_value(body)
                 .map_err(|e| AppError::BadRequest(format!("invalid mod query: {e}")))?;
-            if mq.keywords.is_empty() {
-                if let Some(s) = body.get("q").or_else(|| body.get("query")).and_then(Value::as_str) {
-                    mq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
             search_mods(&state.pack, lang, &mq)?
         }
         CatalogKind::Uniques => {
-            let mut uq: UniqueQuery = serde_json::from_value(body.clone())
+            let uq: UniqueQuery = serde_json::from_value(body)
                 .map_err(|e| AppError::BadRequest(format!("invalid unique query: {e}")))?;
-            if uq.keywords.is_empty() {
-                if let Some(s) = body.get("q").or_else(|| body.get("query")).and_then(Value::as_str) {
-                    uq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
             search_uniques(&state.pack, lang, &uq, &user_tags)?
         }
         CatalogKind::Bases => {
-            let mut bq: BaseQuery = serde_json::from_value(body.clone())
+            let bq: BaseQuery = serde_json::from_value(body)
                 .map_err(|e| AppError::BadRequest(format!("invalid base query: {e}")))?;
-            if bq.keywords.is_empty() {
-                if let Some(s) = body.get("q").or_else(|| body.get("query")).and_then(Value::as_str) {
-                    bq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
             search_bases(&state.pack, lang, &bq)?
         }
         CatalogKind::Skills => {
-            let mut sq: SkillQuery = serde_json::from_value(body.clone())
+            let sq: SkillQuery = serde_json::from_value(body)
                 .map_err(|e| AppError::BadRequest(format!("invalid skill query: {e}")))?;
-            if sq.keywords.is_empty() {
-                if let Some(s) = body.get("q").or_else(|| body.get("query")).and_then(Value::as_str) {
-                    sq.keywords = s.split_whitespace().map(str::to_string).collect();
-                }
-            }
             search_skills(&state.pack, lang, &sq)?
         }
         CatalogKind::VaalEnchants => {
@@ -265,10 +247,22 @@ pub async fn search_catalog(
             search_constants(&state.pack, lang, &cq)?
         }
         CatalogKind::Keywords => {
+            let kw_fallback = body.get("keywords").and_then(|v| match v {
+                Value::String(s) => Some(s.clone()),
+                Value::Array(a) => Some(
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                ),
+                _ => None,
+            });
             let query = body
                 .get("query")
                 .or_else(|| body.get("q"))
                 .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty())
+                .or(kw_fallback.as_deref())
                 .unwrap_or("");
             let limit = body.get("limit").and_then(Value::as_u64).unwrap_or(30) as usize;
             search_keywords(&state.pack, lang, query, limit)?
@@ -294,12 +288,9 @@ pub async fn search_catalog(
             search_spectres(&state.pack, lang, &sq)?
         }
         CatalogKind::Catalysts => {
-            let kws: Vec<String> = body
-                .get("keywords")
-                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                .unwrap_or_default();
-            let limit = body.get("limit").and_then(Value::as_u64).unwrap_or(40) as usize;
-            search_catalysts(&state.pack, lang, &kws, limit)?
+            let cq: CatalystQuery = serde_json::from_value(body)
+                .map_err(|e| AppError::BadRequest(format!("invalid catalyst query: {e}")))?;
+            search_catalysts(&state.pack, lang, &cq.keywords, cq.limit)?
         }
         CatalogKind::QuestRewards => {
             let qq: QuestRewardQuery = serde_json::from_value(body)

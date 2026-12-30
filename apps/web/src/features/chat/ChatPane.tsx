@@ -99,10 +99,7 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
 
   const railOpen = useAppStore((s) => s.railOpen);
   const toggleRail = useAppStore((s) => s.toggleRail);
-  const quotaWarning = useAppStore((s) => s.quotaWarning);
-  const setQuotaWarning = useAppStore((s) => s.setQuotaWarning);
   const setQuotaBreakdown = useAppStore((s) => s.setQuotaBreakdown);
-  const setQuotaModalOpen = useAppStore((s) => s.setQuotaModalOpen);
 
   const conversations = useChatStore((s) => s.conversations);
   const activeConvId = useChatStore((s) => s.activeConvId);
@@ -501,33 +498,6 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
           </select>
         </div>
       </header>
-
-      {quotaWarning && (
-        <div className="p2f-quota-banner" role="alert">
-          <div className="p2f-quota-banner-text">
-            <span className="p2f-quota-banner-title">{t('wbQuotaWarnTitle')}</span>
-            <span>
-              {t('wbQuotaWarnBody', { pct: Math.round(quotaWarning.ratio * 100) })}
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              type="button"
-              className="p2f-btn"
-              onClick={() => setQuotaModalOpen(true)}
-            >
-              {t('wbExportConvs')}
-            </button>
-            <button
-              type="button"
-              className="p2f-btn p2f-btn-ghost"
-              onClick={() => setQuotaWarning(null)}
-            >
-              {t('wbClose')}
-            </button>
-          </div>
-        </div>
-      )}
 
       <div className="p2f-chat-body">
         <div

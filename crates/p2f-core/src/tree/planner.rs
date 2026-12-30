@@ -1101,7 +1101,7 @@ pub fn apply_planner_edit(
     pack: &DataPack,
     lang: Lang,
 ) -> Result<PlannerEditOutcome> {
-    let graph = super::graph::load_passive_graph(pack, lang)?;
+    let graph = super::graph::load_passive_graph_cached(pack, lang)?;
     Ok(apply_planner_edit_with_graph(tree_plan, cmd, &graph, lang))
 }
 

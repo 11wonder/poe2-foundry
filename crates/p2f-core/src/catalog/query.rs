@@ -379,22 +379,340 @@ fn all_custom_unique_tags(user_tags: &HashMap<String, Vec<String>>) -> Vec<Strin
 }
 
 // ---------------------------------------------------------------------------
+// Tolerant serde deserialization helpers
+// ---------------------------------------------------------------------------
+
+/// Deserialize a `Vec<String>` from:
+/// - a JSON array of strings (dropping `null` and empty/whitespace-only entries),
+/// - a JSON string (`""` / whitespace -> `vec![]`, `"foo bar"` -> `vec!["foo", "bar"]`),
+/// - or JSON `null` (`vec![]`).
+fn deserialize_string_or_vec<'de, D>(deserializer: D) -> std::result::Result<Vec<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::{SeqAccess, Visitor};
+    use std::fmt;
+
+    struct StringOrVecVisitor;
+
+    impl<'de> Visitor<'de> for StringOrVecVisitor {
+        type Value = Vec<String>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a string, a sequence of strings, or null")
+        }
+
+        fn visit_unit<E>(self) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(Vec::new())
+        }
+
+        fn visit_none<E>(self) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(Vec::new())
+        }
+
+        fn visit_some<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(self)
+        }
+
+        fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            Ok(value.split_whitespace().map(str::to_string).collect())
+        }
+
+        fn visit_string<E>(self, value: String) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            self.visit_str(&value)
+        }
+
+        fn visit_seq<A>(self, mut seq: A) -> std::result::Result<Self::Value, A::Error>
+        where
+            A: SeqAccess<'de>,
+        {
+            let mut out = Vec::new();
+            while let Some(item) = seq.next_element::<Option<String>>()? {
+                if let Some(s) = item {
+                    let trimmed = s.trim();
+                    if !trimmed.is_empty() {
+                        out.push(trimmed.to_string());
+                    }
+                }
+            }
+            Ok(out)
+        }
+    }
+
+    deserializer.deserialize_any(StringOrVecVisitor)
+}
+
+/// Deserialize an `Option<String>` where `null`, `""`, or whitespace-only becomes `None`.
+fn deserialize_empty_as_none<'de, D>(
+    deserializer: D,
+) -> std::result::Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let opt = Option::<String>::deserialize(deserializer)?;
+    Ok(opt.and_then(|s| {
+        let trimmed = s.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    }))
+}
+
+/// Deserialize an `Option<i64>` from a JSON integer, a numeric string, `""`/whitespace, or `null`.
+fn deserialize_empty_or_i64<'de, D>(deserializer: D) -> std::result::Result<Option<i64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::Visitor;
+    use std::fmt;
+
+    struct EmptyOrI64Visitor;
+
+    impl<'de> Visitor<'de> for EmptyOrI64Visitor {
+        type Value = Option<i64>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("an integer, a numeric string, an empty string, or null")
+        }
+
+        fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_none<E>(self) -> std::result::Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_some<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(self)
+        }
+
+        fn visit_i64<E>(self, value: i64) -> std::result::Result<Self::Value, E> {
+            Ok(Some(value))
+        }
+
+        fn visit_u64<E>(self, value: u64) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            i64::try_from(value).map(Some).map_err(E::custom)
+        }
+
+        fn visit_f64<E>(self, value: f64) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            if value.is_finite()
+                && value.fract() == 0.0
+                && value >= i64::MIN as f64
+                && value <= i64::MAX as f64
+            {
+                Ok(Some(value as i64))
+            } else {
+                Err(E::custom(format!("invalid integer value: {value}")))
+            }
+        }
+
+        fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            let trimmed = value.trim();
+            if trimmed.is_empty() {
+                Ok(None)
+            } else {
+                trimmed.parse::<i64>().map(Some).map_err(E::custom)
+            }
+        }
+
+        fn visit_string<E>(self, value: String) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            self.visit_str(&value)
+        }
+    }
+
+    deserializer.deserialize_any(EmptyOrI64Visitor)
+}
+
+/// Deserialize an `Option<f64>` from a JSON number, a numeric string, `""`/whitespace, or `null`.
+fn deserialize_empty_or_f64<'de, D>(deserializer: D) -> std::result::Result<Option<f64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::Visitor;
+    use std::fmt;
+
+    struct EmptyOrF64Visitor;
+
+    impl<'de> Visitor<'de> for EmptyOrF64Visitor {
+        type Value = Option<f64>;
+
+        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+            formatter.write_str("a number, a numeric string, an empty string, or null")
+        }
+
+        fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_none<E>(self) -> std::result::Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_some<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            deserializer.deserialize_any(self)
+        }
+
+        fn visit_i64<E>(self, value: i64) -> std::result::Result<Self::Value, E> {
+            Ok(Some(value as f64))
+        }
+
+        fn visit_u64<E>(self, value: u64) -> std::result::Result<Self::Value, E> {
+            Ok(Some(value as f64))
+        }
+
+        fn visit_f64<E>(self, value: f64) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            if value.is_finite() {
+                Ok(Some(value))
+            } else {
+                Err(E::custom(format!("non-finite number: {value}")))
+            }
+        }
+
+        fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            let trimmed = value.trim();
+            if trimmed.is_empty() {
+                Ok(None)
+            } else {
+                let parsed: f64 = trimmed.parse().map_err(E::custom)?;
+                if parsed.is_finite() {
+                    Ok(Some(parsed))
+                } else {
+                    Err(E::custom(format!("non-finite number: {trimmed}")))
+                }
+            }
+        }
+
+        fn visit_string<E>(self, value: String) -> std::result::Result<Self::Value, E>
+        where
+            E: serde::de::Error,
+        {
+            self.visit_str(&value)
+        }
+    }
+
+    deserializer.deserialize_any(EmptyOrF64Visitor)
+}
+
+/// Normalize a raw JSON catalog query object before deserializing into a typed `*Query` struct:
+/// if `keywords` is absent, `null`, `""`, or empty/blank elements, promotes `q` or `query` into
+/// `keywords` without triggering serde duplicate-field errors.
+pub fn normalize_catalog_query_json(mut value: Value) -> Value {
+    if let Some(obj) = value.as_object_mut() {
+        let keywords_empty = match obj.get("keywords") {
+            None | Some(Value::Null) => true,
+            Some(Value::String(s)) => s.trim().is_empty(),
+            Some(Value::Array(a)) => a.iter().all(|item| match item {
+                Value::Null => true,
+                Value::String(s) => s.trim().is_empty(),
+                _ => false,
+            }),
+            _ => false,
+        };
+        if keywords_empty {
+            let fallback = obj
+                .get("q")
+                .or_else(|| obj.get("query"))
+                .cloned()
+                .filter(|v| !v.is_null());
+            if let Some(fb) = fallback {
+                obj.insert("keywords".to_string(), fb);
+            }
+        }
+    }
+    value
+}
+
+// ---------------------------------------------------------------------------
 // Query parameter structs
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ModQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
-    #[serde(default)]
+    #[serde(
+        default,
+        alias = "excludeKeywords",
+        deserialize_with = "deserialize_string_or_vec"
+    )]
     pub exclude_keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(
+        default,
+        alias = "categoryGroup",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub category_group: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub source: Option<String>,
+    #[serde(
+        default,
+        alias = "affixType",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub affix_type: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub tag: Option<String>,
+    #[serde(
+        default,
+        alias = "modFamily",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub mod_family: Option<String>,
+    #[serde(
+        default,
+        alias = "maxIlvl",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub max_ilvl: Option<i64>,
+    #[serde(
+        default,
+        alias = "minNumber",
+        deserialize_with = "deserialize_empty_or_f64"
+    )]
     pub min_number: Option<f64>,
     #[serde(default = "default_mod_limit")]
     pub limit: usize,
@@ -405,16 +723,31 @@ fn default_mod_limit() -> usize {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UniqueQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
-    #[serde(default)]
+    #[serde(
+        default,
+        alias = "excludeKeywords",
+        deserialize_with = "deserialize_string_or_vec"
+    )]
     pub exclude_keywords: Vec<String>,
+    #[serde(
+        default,
+        alias = "itemClass",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub item_class: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub tab: Option<String>,
+    #[serde(
+        default,
+        alias = "customTag",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub custom_tag: Option<String>,
-    #[serde(default)]
+    #[serde(default, alias = "onlyCultivated")]
     pub only_cultivated: bool,
-    #[serde(default)]
+    #[serde(default, alias = "sameLineOnly")]
     pub same_line_only: bool,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -425,15 +758,27 @@ fn default_unique_limit() -> usize {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BaseQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub group: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(
+        default,
+        alias = "minReqLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub min_req_level: Option<i64>,
+    #[serde(
+        default,
+        alias = "maxReqLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub max_req_level: Option<i64>,
-    #[serde(default)]
+    #[serde(default, alias = "hasImplicit")]
     pub has_implicit: bool,
-    #[serde(default = "default_base_sort")]
+    #[serde(default = "default_base_sort", alias = "sortBy")]
     pub sort_by: String,
     #[serde(default = "default_base_limit")]
     pub limit: usize,
@@ -447,11 +792,17 @@ fn default_base_limit() -> usize {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SkillQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(
+        default,
+        alias = "gemColor",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub gem_color: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub tags: Vec<String>,
     #[serde(default = "default_skill_limit")]
     pub limit: usize,
@@ -464,9 +815,11 @@ fn default_skill_limit() -> usize {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct VaalEnchantQuery {
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub group: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
     #[serde(default = "default_vaal_limit")]
     pub limit: usize,
@@ -477,10 +830,25 @@ fn default_vaal_limit() -> usize {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MonsterModQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(
+        default,
+        alias = "modType",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub mod_type: Option<String>,
+    #[serde(
+        default,
+        alias = "minLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub min_level: Option<i64>,
+    #[serde(
+        default,
+        alias = "maxLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub max_level: Option<i64>,
     #[serde(default = "default_vaal_limit")]
     pub limit: usize,
@@ -488,13 +856,13 @@ pub struct MonsterModQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AnointQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub emotions: Vec<String>,
-    #[serde(default)]
+    #[serde(default, alias = "anointOnly")]
     pub anoint_only: bool,
-    #[serde(default)]
+    #[serde(default, alias = "includeEmotionItems")]
     pub include_emotion_items: bool,
     #[serde(default = "default_skill_limit")]
     pub limit: usize,
@@ -502,8 +870,9 @@ pub struct AnointQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BossQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
     #[serde(default = "default_skill_limit")]
     pub limit: usize,
@@ -511,8 +880,9 @@ pub struct BossQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CraftingQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -520,8 +890,9 @@ pub struct CraftingQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ConstantsQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -529,10 +900,11 @@ pub struct ConstantsQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SocketableQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub slot: Option<String>,
-    #[serde(default)]
+    #[serde(default, alias = "onlyBonded")]
     pub only_bonded: bool,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -540,8 +912,13 @@ pub struct SocketableQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AtlasQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(
+        default,
+        alias = "nodeType",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub node_type: Option<String>,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -549,22 +926,45 @@ pub struct AtlasQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MonsterStatsQuery {
+    #[serde(default, deserialize_with = "deserialize_empty_or_i64")]
     pub level: Option<i64>,
+    #[serde(
+        default,
+        alias = "minLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub min_level: Option<i64>,
+    #[serde(
+        default,
+        alias = "maxLevel",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub max_level: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SpectreQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
-    #[serde(default)]
+    #[serde(default, alias = "onlySpectre")]
     pub only_spectre: bool,
-    #[serde(default)]
+    #[serde(default, alias = "onlyTame")]
     pub only_tame: bool,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(
+        default,
+        alias = "maxSpirit",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub max_spirit: Option<i64>,
+    #[serde(
+        default,
+        alias = "minSpirit",
+        deserialize_with = "deserialize_empty_or_i64"
+    )]
     pub min_spirit: Option<i64>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub area: Option<String>,
     #[serde(default = "default_spectre_limit")]
     pub limit: usize,
@@ -574,10 +974,20 @@ fn default_spectre_limit() -> usize {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct QuestRewardQuery {
-    #[serde(default)]
+pub struct CatalystQuery {
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default = "default_unique_limit")]
+    pub limit: usize,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuestRewardQuery {
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
+    pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub category: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub act: Option<String>,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -585,9 +995,15 @@ pub struct QuestRewardQuery {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct WaystoneQuery {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_string_or_vec")]
     pub keywords: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub section: Option<String>,
+    #[serde(
+        default,
+        alias = "affixType",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub affix_type: Option<String>,
     #[serde(default = "default_unique_limit")]
     pub limit: usize,
@@ -599,8 +1015,13 @@ pub struct RankSkillsQuery {
     pub level: u32,
     #[serde(default = "default_rank_metric")]
     pub metric: String,
+    #[serde(
+        default,
+        alias = "tagFilter",
+        deserialize_with = "deserialize_empty_as_none"
+    )]
     pub tag_filter: Option<String>,
-    #[serde(default = "default_rank_top_n")]
+    #[serde(default = "default_rank_top_n", alias = "topN")]
     pub top_n: usize,
 }
 impl Default for RankSkillsQuery {
@@ -625,15 +1046,17 @@ fn default_rank_top_n() -> usize {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MechanismQuery {
+    #[serde(alias = "coreStat")]
     pub core_stat: String,
+    #[serde(default, deserialize_with = "deserialize_empty_as_none")]
     pub goal: Option<String>,
     #[serde(default = "default_scope")]
     pub scope: String,
-    #[serde(default = "default_mech_uniques")]
+    #[serde(default = "default_mech_uniques", alias = "limitUniques")]
     pub limit_uniques: usize,
-    #[serde(default = "default_mech_mods")]
+    #[serde(default = "default_mech_mods", alias = "limitMods")]
     pub limit_mods: usize,
-    #[serde(default = "default_mech_skills")]
+    #[serde(default = "default_mech_skills", alias = "limitSkills")]
     pub limit_skills: usize,
 }
 fn default_scope() -> String {
@@ -659,6 +1082,22 @@ pub fn list_metadata(
     lang: Lang,
     user_tags: &HashMap<String, Vec<String>>,
 ) -> Result<Value> {
+    let cache_key = format!("catalog:metadata:{}", lang.as_str());
+    let base = pack.get_or_try_init_json_cache(&cache_key, || compute_metadata(pack, lang))?;
+    if user_tags.is_empty() {
+        return Ok((*base).clone());
+    }
+    let mut out = (*base).clone();
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert(
+            "unique_custom_tags".to_string(),
+            json!(all_custom_unique_tags(user_tags)),
+        );
+    }
+    Ok(out)
+}
+
+fn compute_metadata(pack: &DataPack, lang: Lang) -> Result<Value> {
     let mut by_group: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut sources: BTreeSet<String> = BTreeSet::new();
     let mut unique_tabs: BTreeSet<String> = BTreeSet::new();
@@ -760,7 +1199,7 @@ pub fn list_metadata(
         "total_uniques": count("unique"),
         "unique_tabs": unique_tabs.into_iter().collect::<Vec<_>>(),
         "unique_classes": unique_classes.into_iter().collect::<Vec<_>>(),
-        "unique_custom_tags": all_custom_unique_tags(user_tags),
+        "unique_custom_tags": Vec::<String>::new(),
         "total_skills": count("skill"),
         "total_keywords": count("keyword"),
         "total_passives": count("passive"),
@@ -2635,46 +3074,54 @@ pub fn search_waystones(pack: &DataPack, lang: Lang, q: &WaystoneQuery) -> Resul
 // ---------------------------------------------------------------------------
 
 /// Export the `slug_map` table for a given `kind` (and optional `lang`) as JSON entries.
+/// Lazily cached per `(kind, lang)` on the `DataPack`.
 pub fn get_slug_map(pack: &DataPack, kind: &str, lang: Option<Lang>) -> Result<Value> {
     let skind = normalize_slug_kind(kind);
-    let entries: Vec<Value> = pack.with_conn(None, |conn| {
-        let mut out = Vec::new();
-        if let Some(l) = lang {
-            let mut stmt = conn.prepare_cached(
-                "SELECT lang, alias_lower, slug FROM slug_map WHERE kind = ?1 AND lang = ?2 ORDER BY alias_lower, slug",
-            )?;
-            let mut rows = stmt.query([skind, l.as_str()])?;
-            while let Some(r) = rows.next()? {
-                out.push(json!({
-                    "lang": r.get::<_, String>(0)?,
-                    "alias": r.get::<_, String>(1)?,
-                    "slug": r.get::<_, String>(2)?,
-                }));
+    let lang_key = lang.map(Lang::as_str).unwrap_or("all");
+    let cache_key = format!("catalog:slug_map:{skind}:{lang_key}");
+    let cached = pack.get_or_try_init_json_cache(&cache_key, || {
+        let entries: Vec<Value> = pack.with_conn(None, |conn| {
+            let mut out = Vec::new();
+            if let Some(l) = lang {
+                let mut stmt = conn.prepare_cached(
+                    "SELECT lang, alias_lower, slug FROM slug_map WHERE kind = ?1 AND lang = ?2 ORDER BY alias_lower, slug",
+                )?;
+                let mut rows = stmt.query([skind, l.as_str()])?;
+                while let Some(r) = rows.next()? {
+                    out.push(json!({
+                        "lang": r.get::<_, String>(0)?,
+                        "alias": r.get::<_, String>(1)?,
+                        "slug": r.get::<_, String>(2)?,
+                    }));
+                }
+            } else {
+                let mut stmt = conn.prepare_cached(
+                    "SELECT lang, alias_lower, slug FROM slug_map WHERE kind = ?1 ORDER BY lang, alias_lower, slug",
+                )?;
+                let mut rows = stmt.query([skind])?;
+                while let Some(r) = rows.next()? {
+                    out.push(json!({
+                        "lang": r.get::<_, String>(0)?,
+                        "alias": r.get::<_, String>(1)?,
+                        "slug": r.get::<_, String>(2)?,
+                    }));
+                }
             }
-        } else {
-            let mut stmt = conn.prepare_cached(
-                "SELECT lang, alias_lower, slug FROM slug_map WHERE kind = ?1 ORDER BY lang, alias_lower, slug",
-            )?;
-            let mut rows = stmt.query([skind])?;
-            while let Some(r) = rows.next()? {
-                out.push(json!({
-                    "lang": r.get::<_, String>(0)?,
-                    "alias": r.get::<_, String>(1)?,
-                    "slug": r.get::<_, String>(2)?,
-                }));
-            }
-        }
-        Ok(out)
+            Ok(out)
+        })?;
+        Ok(json!({
+            "kind": skind,
+            "count": entries.len(),
+            "items": entries,
+        }))
     })?;
-    Ok(json!({
-        "kind": skind,
-        "count": entries.len(),
-        "items": entries,
-    }))
+    Ok((*cached).clone())
 }
 
 /// Fetch tooltip hover payload for an entity (`skill`, `unique`, `unique_card`, `base`,
 /// `keyword`, `anoint`, `passive`, etc.).
+/// Lazily cached on the `DataPack` when no per-request `gem_level` filter is provided; missing
+/// entities are not cached to avoid unbounded growth.
 pub fn get_hover_data(
     pack: &DataPack,
     lang: Lang,
@@ -2683,6 +3130,27 @@ pub fn get_hover_data(
     gem_level: Option<u32>,
 ) -> Result<Option<Value>> {
     let et = normalize_slug_kind(entity_type);
+    if gem_level.is_none() {
+        let cache_key = format!("catalog:hover:{}:{et}:{id_or_slug}", lang.as_str());
+        return match pack.get_or_try_init_json_cache(&cache_key, || {
+            compute_hover_data(pack, lang, et, id_or_slug, None)?
+                .ok_or_else(|| CoreError::NotFound(String::new()))
+        }) {
+            Ok(cached) => Ok(Some((*cached).clone())),
+            Err(CoreError::NotFound(_)) => Ok(None),
+            Err(e) => Err(e),
+        };
+    }
+    compute_hover_data(pack, lang, et, id_or_slug, gem_level)
+}
+
+fn compute_hover_data(
+    pack: &DataPack,
+    lang: Lang,
+    et: &str,
+    id_or_slug: &str,
+    gem_level: Option<u32>,
+) -> Result<Option<Value>> {
     let raw_opt: Option<String> = pack.with_conn(Some(lang), |conn| {
         let mut stmt = conn.prepare_cached(
             "SELECT payload_json FROM lang.i18n_records WHERE entity_type = ?1 AND entity_id = ?2",
@@ -2754,7 +3222,7 @@ pub fn query_catalog(
         if val.is_null() {
             Ok(json!({}))
         } else {
-            Ok(val.clone())
+            Ok(normalize_catalog_query_json(val.clone()))
         }
     };
     let p = parse_p(params)?;
@@ -2804,7 +3272,23 @@ pub fn query_catalog(
             search_constants(pack, lang, &q)
         }
         CatalogKind::Keywords => {
-            let query = p.get("query").and_then(|v| v.as_str()).unwrap_or("");
+            let kw_fallback = p.get("keywords").and_then(|v| match v {
+                Value::String(s) => Some(s.clone()),
+                Value::Array(a) => Some(
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                ),
+                _ => None,
+            });
+            let query = p
+                .get("query")
+                .or_else(|| p.get("q"))
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .or(kw_fallback.as_deref())
+                .unwrap_or("");
             let limit = p.get("limit").and_then(|v| v.as_u64()).unwrap_or(15) as usize;
             search_keywords(pack, lang, query, limit)
         }
@@ -2825,12 +3309,8 @@ pub fn query_catalog(
             search_spectres(pack, lang, &q)
         }
         CatalogKind::Catalysts => {
-            let keywords: Vec<String> = p
-                .get("keywords")
-                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                .unwrap_or_default();
-            let limit = p.get("limit").and_then(|v| v.as_u64()).unwrap_or(40) as usize;
-            search_catalysts(pack, lang, &keywords, limit)
+            let q: CatalystQuery = serde_json::from_value(p).map_err(|e| CoreError::InvalidInput(e.to_string()))?;
+            search_catalysts(pack, lang, &q.keywords, q.limit)
         }
         CatalogKind::QuestRewards => {
             let q: QuestRewardQuery = serde_json::from_value(p).map_err(|e| CoreError::InvalidInput(e.to_string()))?;
@@ -3794,5 +4274,240 @@ mod tests {
                 "catalog {kind:?} returned empty items"
             );
         }
+    }
+
+    #[test]
+    fn tolerant_dto_deserializes_empty_strings_whitespace_null_and_aliases() {
+        let pack = test_pack();
+        let empty_tags: HashMap<String, Vec<String>> = HashMap::new();
+
+        // Exact desktop bug reproduction payload from UniquesView.tsx.
+        let unique_payload = json!({
+            "lang": "zh",
+            "keywords": "",
+            "tab": "",
+            "item_class": "",
+            "custom_tag": "",
+            "only_cultivated": false
+        });
+        let uq: UniqueQuery =
+            serde_json::from_value(normalize_catalog_query_json(unique_payload.clone())).unwrap();
+        assert!(uq.keywords.is_empty());
+        assert!(uq.exclude_keywords.is_empty());
+        assert_eq!(uq.tab, None);
+        assert_eq!(uq.item_class, None);
+        assert_eq!(uq.custom_tag, None);
+        assert!(!uq.only_cultivated);
+
+        let ures = search_uniques(&pack, Lang::Zh, &uq, &empty_tags).unwrap();
+        assert!(
+            ures["items"].as_array().is_some_and(|a| !a.is_empty()),
+            "expected >0 uniques for empty-string query payload"
+        );
+        let ures_via_dispatch =
+            query_catalog(&pack, CatalogKind::Uniques, Lang::Zh, &unique_payload, &empty_tags)
+                .unwrap();
+        assert_eq!(ures["matched_count"], ures_via_dispatch["matched_count"]);
+
+        // Space-separated string, null, whitespace-only filters, and camelCase aliases.
+        let uq_str: UniqueQuery = serde_json::from_value(json!({
+            "keywords": "  生命   移动  ",
+            "excludeKeywords": null,
+            "itemClass": "   ",
+            "tab": null,
+            "customTag": "",
+            "onlyCultivated": false,
+            "sameLineOnly": true
+        }))
+        .unwrap();
+        assert_eq!(uq_str.keywords, vec!["生命", "移动"]);
+        assert!(uq_str.exclude_keywords.is_empty());
+        assert_eq!(uq_str.item_class, None);
+        assert_eq!(uq_str.tab, None);
+        assert_eq!(uq_str.custom_tag, None);
+        assert!(uq_str.same_line_only);
+
+        // q / query promotion without duplicate-field errors.
+        let uq_q: UniqueQuery = serde_json::from_value(normalize_catalog_query_json(json!({
+            "keywords": "",
+            "q": "火焰 抗性"
+        })))
+        .unwrap();
+        assert_eq!(uq_q.keywords, vec!["火焰", "抗性"]);
+        let uq_query: UniqueQuery = serde_json::from_value(normalize_catalog_query_json(json!({
+            "keywords": ["", "  "],
+            "query": "暴击"
+        })))
+        .unwrap();
+        assert_eq!(uq_query.keywords, vec!["暴击"]);
+
+        // ModQuery, BaseQuery, SkillQuery against real 1.0.1 pack with empty-string payloads.
+        let mod_q: ModQuery = serde_json::from_value(normalize_catalog_query_json(json!({
+            "lang": "zh",
+            "keywords": "",
+            "exclude_keywords": "",
+            "category": "",
+            "categoryGroup": "  ",
+            "source": "",
+            "affixType": "",
+            "tag": null,
+            "modFamily": "",
+            "max_ilvl": "",
+            "min_number": ""
+        })))
+        .unwrap();
+        assert!(mod_q.keywords.is_empty());
+        assert_eq!(mod_q.category, None);
+        assert_eq!(mod_q.category_group, None);
+        assert_eq!(mod_q.source, None);
+        assert_eq!(mod_q.affix_type, None);
+        assert_eq!(mod_q.max_ilvl, None);
+        assert_eq!(mod_q.min_number, None);
+        assert!(search_mods(&pack, Lang::Zh, &mod_q).unwrap()["items"]
+            .as_array()
+            .is_some_and(|a| !a.is_empty()));
+
+        // Optional numeric fields accept numeric strings, whitespace/null as None, and reject garbage.
+        let mod_num: ModQuery = serde_json::from_value(json!({
+            "max_ilvl": " 82 ",
+            "min_number": "12.5"
+        }))
+        .unwrap();
+        assert_eq!(mod_num.max_ilvl, Some(82));
+        assert_eq!(mod_num.min_number, Some(12.5));
+        let mod_num_null: ModQuery = serde_json::from_value(json!({
+            "max_ilvl": "   ",
+            "min_number": null
+        }))
+        .unwrap();
+        assert_eq!(mod_num_null.max_ilvl, None);
+        assert_eq!(mod_num_null.min_number, None);
+        let mod_num_json: ModQuery = serde_json::from_value(json!({
+            "max_ilvl": 75,
+            "min_number": 20
+        }))
+        .unwrap();
+        assert_eq!(mod_num_json.max_ilvl, Some(75));
+        assert_eq!(mod_num_json.min_number, Some(20.0));
+        assert!(serde_json::from_value::<ModQuery>(json!({"min_number": "abc"})).is_err());
+        assert!(serde_json::from_value::<ModQuery>(json!({"max_ilvl": "12.5"})).is_err());
+
+        let base_q: BaseQuery = serde_json::from_value(normalize_catalog_query_json(json!({
+            "lang": "zh",
+            "keywords": "",
+            "group": "",
+            "category": "",
+            "min_req_level": "",
+            "max_req_level": "65",
+            "hasImplicit": false,
+            "sortBy": "req_level"
+        })))
+        .unwrap();
+        assert!(base_q.keywords.is_empty());
+        assert_eq!(base_q.group, None);
+        assert_eq!(base_q.category, None);
+        assert_eq!(base_q.min_req_level, None);
+        assert_eq!(base_q.max_req_level, Some(65));
+        assert!(search_bases(&pack, Lang::Zh, &base_q).unwrap()["items"]
+            .as_array()
+            .is_some_and(|a| !a.is_empty()));
+
+        let skill_q: SkillQuery = serde_json::from_value(normalize_catalog_query_json(json!({
+            "lang": "zh",
+            "keywords": "",
+            "category": "",
+            "gemColor": "",
+            "tags": ""
+        })))
+        .unwrap();
+        assert!(skill_q.keywords.is_empty());
+        assert!(skill_q.tags.is_empty());
+        assert_eq!(skill_q.category, None);
+        assert_eq!(skill_q.gem_color, None);
+        assert!(search_skills(&pack, Lang::Zh, &skill_q).unwrap()["items"]
+            .as_array()
+            .is_some_and(|a| !a.is_empty()));
+
+        // Remaining catalog query structs accept empty strings, whitespace, and nulls.
+        let vaal_q: VaalEnchantQuery =
+            serde_json::from_value(json!({"category": "", "group": " ", "keywords": ""})).unwrap();
+        assert!(vaal_q.keywords.is_empty() && vaal_q.category.is_none() && vaal_q.group.is_none());
+
+        let mmod_q: MonsterModQuery =
+            serde_json::from_value(json!({"keywords": null, "modType": "", "minLevel": "", "maxLevel": "84"})).unwrap();
+        assert!(mmod_q.keywords.is_empty() && mmod_q.mod_type.is_none());
+        assert_eq!(mmod_q.min_level, None);
+        assert_eq!(mmod_q.max_level, Some(84));
+
+        let anoint_q: AnointQuery =
+            serde_json::from_value(json!({"keywords": "", "emotions": " greed   envy "})).unwrap();
+        assert!(anoint_q.keywords.is_empty());
+        assert_eq!(anoint_q.emotions, vec!["greed", "envy"]);
+
+        let boss_q: BossQuery = serde_json::from_value(json!({"keywords": "", "category": ""})).unwrap();
+        assert!(boss_q.keywords.is_empty() && boss_q.category.is_none());
+
+        let craft_q: CraftingQuery = serde_json::from_value(json!({"keywords": "", "category": ""})).unwrap();
+        assert!(craft_q.keywords.is_empty() && craft_q.category.is_none());
+
+        let const_q: ConstantsQuery = serde_json::from_value(json!({"keywords": "", "category": ""})).unwrap();
+        assert!(const_q.keywords.is_empty() && const_q.category.is_none());
+
+        let sock_q: SocketableQuery = serde_json::from_value(json!({"keywords": "", "slot": ""})).unwrap();
+        assert!(sock_q.keywords.is_empty() && sock_q.slot.is_none());
+
+        let atlas_q: AtlasQuery = serde_json::from_value(json!({"keywords": "", "nodeType": ""})).unwrap();
+        assert!(atlas_q.keywords.is_empty() && atlas_q.node_type.is_none());
+
+        let mstat_q: MonsterStatsQuery = serde_json::from_value(json!({"level": "", "minLevel": 1, "maxLevel": "10"})).unwrap();
+        assert_eq!(mstat_q.level, None);
+        assert_eq!(mstat_q.min_level, Some(1));
+        assert_eq!(mstat_q.max_level, Some(10));
+
+        let spec_q: SpectreQuery = serde_json::from_value(json!({"keywords": "", "category": "", "area": " ", "maxSpirit": "", "minSpirit": "30"})).unwrap();
+        assert!(spec_q.keywords.is_empty() && spec_q.category.is_none() && spec_q.area.is_none());
+        assert_eq!(spec_q.max_spirit, None);
+        assert_eq!(spec_q.min_spirit, Some(30));
+
+        let cat_q: CatalystQuery = serde_json::from_value(json!({"keywords": ""})).unwrap();
+        assert!(cat_q.keywords.is_empty());
+
+        let quest_q: QuestRewardQuery = serde_json::from_value(json!({"keywords": "", "category": "", "act": ""})).unwrap();
+        assert!(quest_q.keywords.is_empty() && quest_q.category.is_none() && quest_q.act.is_none());
+
+        let way_q: WaystoneQuery = serde_json::from_value(json!({"keywords": "", "section": "", "affixType": ""})).unwrap();
+        assert!(way_q.keywords.is_empty() && way_q.section.is_none() && way_q.affix_type.is_none());
+
+        let rank_q: RankSkillsQuery = serde_json::from_value(json!({"tagFilter": "", "topN": 10})).unwrap();
+        assert_eq!(rank_q.tag_filter, None);
+        assert_eq!(rank_q.top_n, 10);
+
+        let mech_q: MechanismQuery = serde_json::from_value(json!({"coreStat": "生命", "goal": "", "limitUniques": 5})).unwrap();
+        assert_eq!(mech_q.core_stat, "生命");
+        assert_eq!(mech_q.goal, None);
+        assert_eq!(mech_q.limit_uniques, 5);
+
+        // Verify lazy JSON caches return identical values without corrupting overlays.
+        let m1 = list_metadata(&pack, Lang::Zh, &empty_tags).unwrap();
+        let m2 = list_metadata(&pack, Lang::Zh, &empty_tags).unwrap();
+        assert_eq!(m1, m2);
+        let mut custom = HashMap::new();
+        custom.insert("Thunderstep".to_string(), vec!["t1".to_string()]);
+        let m_tagged = list_metadata(&pack, Lang::Zh, &custom).unwrap();
+        assert_eq!(m_tagged["unique_custom_tags"], json!(["t1"]));
+        let m3 = list_metadata(&pack, Lang::Zh, &empty_tags).unwrap();
+        assert_eq!(m3["unique_custom_tags"], json!([]));
+
+        let sm1 = get_slug_map(&pack, "skills", Some(Lang::Zh)).unwrap();
+        let sm2 = get_slug_map(&pack, "skills", Some(Lang::Zh)).unwrap();
+        assert_eq!(sm1, sm2);
+
+        let h1 = get_hover_data(&pack, Lang::En, "skill", "Fireball", None).unwrap();
+        let h2 = get_hover_data(&pack, Lang::En, "skill", "Fireball", None).unwrap();
+        assert_eq!(h1, h2);
+        assert!(h1.is_some());
+        assert!(get_hover_data(&pack, Lang::En, "skill", "__nonexistent_slug__", None)
+            .unwrap()
+            .is_none());
     }
 }

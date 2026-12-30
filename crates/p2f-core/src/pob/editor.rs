@@ -18,8 +18,8 @@ use crate::pob::fields::{
     apply, apply_gem_batch, apply_skill_group, fields, re_equip, spares, FieldOp, GemEdit,
     ResolvedGemAttrs, SkillGroupField, SkillGroupOp,
 };
-use crate::pob::item_builder::ItemCatalog;
-use crate::pob::item_values::{edit_item, load_translator, ValueChange};
+use crate::pob::item_builder::load_item_catalog_cached;
+use crate::pob::item_values::{edit_item, load_translator_cached, ValueChange};
 use crate::pob::parser::{parse_pob_item_text, parse_pob_xml_detailed};
 use crate::pob::tree_write::apply_tree_with_pack;
 use crate::pob::xml_dom::{XmlDocument, XmlElement};
@@ -143,21 +143,33 @@ pub struct EditOutcome {
     pub changed: bool,
 }
 
-/// Resolve a gem by PoB `gameId`, slug, English name, or localized name via `core.sqlite`.
-pub fn resolve_gem(pack: &DataPack, _lang: Lang, key: &str, role: &str) -> Result<ResolvedGemAttrs> {
-    if role != "active" && role != "support" {
-        return Err(CoreError::InvalidInput(
-            "Invalid gem role; expected 'active' or 'support'. / 宝石类型无效；仅支持 active 或 support。"
-                .to_string(),
-        ));
-    }
-    let trimmed = key.trim();
-    if trimmed.is_empty() {
-        return Err(CoreError::InvalidInput(
-            "Gem ID must be non-empty text. / 宝石 ID 必须是非空文字。".to_string(),
-        ));
-    }
+/// Cached read-only index of PoB2 gem IDs, granted effect IDs, and nameSpec overrides.
+#[derive(Debug, Clone)]
+pub struct PobGemEntry {
+    pub slug: String,
+    pub name: String,
+    pub english_name: String,
+    pub is_support: bool,
+    pub pob_gem_id: String,
+    pub pob_granted_effect_id: String,
+    pub name_lower: String,
+    pub english_lower: String,
+    pub slug_lower: String,
+}
 
+#[derive(Debug, Clone)]
+pub struct PobGemCatalog {
+    pub overrides: HashMap<String, String>,
+    pub entries: Vec<PobGemEntry>,
+    pub by_gem_id: HashMap<String, usize>,
+}
+
+/// Load the read-only PoB2 gem ID catalog lazily cached on `DataPack`.
+pub fn load_pob_gem_catalog_cached(pack: &DataPack) -> Result<std::sync::Arc<PobGemCatalog>> {
+    pack.get_or_try_init_pob_gem_catalog(|| load_pob_gem_catalog_uncached(pack))
+}
+
+fn load_pob_gem_catalog_uncached(pack: &DataPack) -> Result<PobGemCatalog> {
     let overrides: HashMap<String, String> = pack
         .with_conn(None, |conn| {
             let raw: Option<String> = conn
@@ -173,7 +185,9 @@ pub fn resolve_gem(pack: &DataPack, _lang: Lang, key: &str, role: &str) -> Resul
         })
         .unwrap_or_default();
 
-    let rows = pack.with_conn(None, |conn| {
+    let mut entries = Vec::new();
+    let mut by_gem_id = HashMap::new();
+    pack.with_conn(None, |conn| {
         let mut stmt = conn.prepare_cached(
             "SELECT slug, name, english_name, category, pob_gem_id, pob_granted_effect_id \
              FROM skills_core WHERE pob_gem_id IS NOT NULL AND pob_granted_effect_id IS NOT NULL",
@@ -188,66 +202,97 @@ pub fn resolve_gem(pack: &DataPack, _lang: Lang, key: &str, role: &str) -> Resul
                 row.get::<_, String>(5)?,
             ))
         })?;
-        let mut out = Vec::new();
         for r in iter {
-            out.push(r?);
+            let (slug, name, english_name, category, pob_gem_id, pob_granted_effect_id) = r?;
+            let is_support = category.contains("辅助")
+                || category.contains("輔助")
+                || category.to_lowercase().contains("support");
+            let idx = entries.len();
+            by_gem_id.entry(pob_gem_id.clone()).or_insert(idx);
+            entries.push(PobGemEntry {
+                name_lower: name.to_lowercase(),
+                english_lower: english_name.to_lowercase(),
+                slug_lower: slug.to_lowercase(),
+                slug,
+                name,
+                english_name,
+                is_support,
+                pob_gem_id,
+                pob_granted_effect_id,
+            });
         }
-        Ok(out)
+        Ok(())
     })?;
 
-    let is_role_match = |cat: &str| -> bool {
-        let is_sup = cat.contains("辅助") || cat.contains("輔助") || cat.to_lowercase().contains("support");
-        if role == "support" {
-            is_sup
-        } else {
-            !is_sup
-        }
-    };
+    Ok(PobGemCatalog {
+        overrides,
+        entries,
+        by_gem_id,
+    })
+}
+
+/// Resolve a gem by PoB `gameId`, slug, English name, or localized name via cached `PobGemCatalog`.
+pub fn resolve_gem(pack: &DataPack, _lang: Lang, key: &str, role: &str) -> Result<ResolvedGemAttrs> {
+    if role != "active" && role != "support" {
+        return Err(CoreError::InvalidInput(
+            "Invalid gem role; expected 'active' or 'support'. / 宝石类型无效；仅支持 active 或 support。"
+                .to_string(),
+        ));
+    }
+    let trimmed = key.trim();
+    if trimmed.is_empty() {
+        return Err(CoreError::InvalidInput(
+            "Gem ID must be non-empty text. / 宝石 ID 必须是非空文字。".to_string(),
+        ));
+    }
+
+    let catalog = load_pob_gem_catalog_cached(pack)?;
+    let want_support = role == "support";
 
     // Exact pob_gem_id lookup first.
-    if let Some((slug, _, en_name, cat, gem_id, skill_id)) =
-        rows.iter().find(|r| r.4 == trimmed)
-    {
-        if !is_role_match(cat) {
+    if let Some(&idx) = catalog.by_gem_id.get(trimmed) {
+        let entry = &catalog.entries[idx];
+        if entry.is_support != want_support {
             return Err(CoreError::InvalidInput(
                 "Gem does not exist or is incompatible with the requested role. / 宝石不存在或与所选角色不兼容。"
                     .to_string(),
             ));
         }
-        let name_spec = overrides
-            .get(slug)
+        let name_spec = catalog
+            .overrides
+            .get(&entry.slug)
             .cloned()
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| en_name.clone());
+            .unwrap_or_else(|| entry.english_name.clone());
         return Ok(ResolvedGemAttrs {
-            gem_id: gem_id.clone(),
+            gem_id: entry.pob_gem_id.clone(),
             name_spec,
-            skill_id: skill_id.clone(),
+            skill_id: entry.pob_granted_effect_id.clone(),
         });
     }
 
     // Fallback: unique match by localized name, English name, or slug (case-insensitive).
     let folded = trimmed.to_lowercase();
-    let matches: Vec<_> = rows
+    let matches: Vec<&PobGemEntry> = catalog
+        .entries
         .iter()
-        .filter(|r| is_role_match(&r.3))
-        .filter(|r| {
-            r.1.to_lowercase() == folded
-                || r.2.to_lowercase() == folded
-                || r.0.to_lowercase() == folded
+        .filter(|e| e.is_support == want_support)
+        .filter(|e| {
+            e.name_lower == folded || e.english_lower == folded || e.slug_lower == folded
         })
         .collect();
     if matches.len() == 1 {
-        let (slug, _, en_name, _, gem_id, skill_id) = matches[0];
-        let name_spec = overrides
-            .get(slug)
+        let entry = matches[0];
+        let name_spec = catalog
+            .overrides
+            .get(&entry.slug)
             .cloned()
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| en_name.clone());
+            .unwrap_or_else(|| entry.english_name.clone());
         return Ok(ResolvedGemAttrs {
-            gem_id: gem_id.clone(),
+            gem_id: entry.pob_gem_id.clone(),
             name_spec,
-            skill_id: skill_id.clone(),
+            skill_id: entry.pob_granted_effect_id.clone(),
         });
     }
 
@@ -383,7 +428,7 @@ fn apply_command(root: &mut XmlElement, op: &EditOp, pack: &DataPack, lang: Lang
             roll,
             mods,
         } => {
-            let catalog = ItemCatalog::load(pack)?;
+            let catalog = load_item_catalog_cached(pack)?;
             let text = catalog.make_item(slot, item, *ilvl, *roll, mods)?;
             apply(
                 root,
@@ -394,7 +439,7 @@ fn apply_command(root: &mut XmlElement, op: &EditOp, pack: &DataPack, lang: Lang
             )
         }
         EditOp::EquipSpare { slot, item } => {
-            let catalog = ItemCatalog::load(pack)?;
+            let catalog = load_item_catalog_cached(pack)?;
             let spare_map = spares(root)?;
             let Some((_, el)) = spare_map.iter().find(|(id, _)| id == item) else {
                 return Err(CoreError::InvalidInput(
@@ -422,7 +467,7 @@ fn apply_command(root: &mut XmlElement, op: &EditOp, pack: &DataPack, lang: Lang
                     "Nothing is equipped in this slot / 该栏位未装备物品".to_string(),
                 ));
             }
-            let tr = load_translator(pack, lang)?;
+            let tr = load_translator_cached(pack, lang)?;
             let updated = edit_item(&raw, *quality, changes, Some(&tr))?;
             apply(
                 root,

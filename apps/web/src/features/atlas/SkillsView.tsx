@@ -17,6 +17,7 @@ import {
   tx,
   useDebouncedValue,
 } from './helpers.js';
+import { buildRankSkillsPayload, buildSkillsQuery } from './queryBuilders.js';
 
 interface SkillFacet {
   tag: string;
@@ -92,7 +93,7 @@ export function SkillsView({ initialSlug, onClearInitialSlug }: SkillsViewProps)
   // Skill Rank Calculator state
   const [rankOpen, setRankOpen] = useState(false);
   const [rankLevel, setRankLevel] = useState('40');
-  const [rankMetric, setRankMetric] = useState('damage_effectiveness');
+  const [rankMetric, setRankMetric] = useState('attack_multiplier');
   const [rankTopN, setRankTopN] = useState('15');
   const [rankBusy, setRankBusy] = useState(false);
   const [rankError, setRankError] = useState<string | null>(null);
@@ -110,13 +111,13 @@ export function SkillsView({ initialSlug, onClearInitialSlug }: SkillsViewProps)
         const res = await transport.searchCatalog<SkillSummary>(
           'skills',
           lang,
-          {
+          buildSkillsQuery({
             lang,
             keywords: debouncedKw,
             category,
-            gem_color: gemColor,
+            gemColor,
             tags: selectedTags,
-          },
+          }),
           signal
         );
         if (seq !== seqRef.current) return;
@@ -195,15 +196,19 @@ export function SkillsView({ initialSlug, onClearInitialSlug }: SkillsViewProps)
     setRankError(null);
     setRankItems([]);
     try {
-      const res = await transport.rankSkills({
-        lang,
-        level: Math.max(1, Math.min(40, Number(rankLevel) || 40)),
-        metric: rankMetric,
-        top_n: Math.max(1, Math.min(50, Number(rankTopN) || 15)),
-        category,
-        tags: selectedTags,
-      });
-      setRankItems(extractItems<Record<string, unknown>>(res));
+      const res = await transport.rankSkills(
+        buildRankSkillsPayload({
+          lang,
+          level: rankLevel,
+          metric: rankMetric,
+          topN: rankTopN,
+          tagFilter: selectedTags[0],
+        })
+      );
+      const topItems = extractArrayField<Record<string, unknown>>(res, 'top_items');
+      setRankItems(
+        topItems.length ? topItems : extractItems<Record<string, unknown>>(res)
+      );
     } catch (err) {
       setRankError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -641,13 +646,13 @@ export function SkillsView({ initialSlug, onClearInitialSlug }: SkillsViewProps)
                 value={rankMetric}
                 onChange={(e) => setRankMetric(e.target.value)}
               >
-                <option value="damage_effectiveness">
-                  {tx(lang, '伤害倍率 / 效用', '傷害倍率 / 效用', 'Damage Effectiveness')}
+                <option value="attack_multiplier">
+                  {tx(lang, '伤害倍率 / 效用', '傷害倍率 / 效用', 'Attack Multiplier')}
                 </option>
-                <option value="flat_damage">
-                  {tx(lang, '基础点伤', '基礎點傷', 'Base Flat Damage')}
+                <option value="spell_damage">
+                  {tx(lang, '法术基础伤害', '法術基礎傷害', 'Spell Damage')}
                 </option>
-                <option value="mana_cost">
+                <option value="mana">
                   {tx(lang, '魔力消耗', '魔力消耗', 'Mana Cost')}
                 </option>
               </select>

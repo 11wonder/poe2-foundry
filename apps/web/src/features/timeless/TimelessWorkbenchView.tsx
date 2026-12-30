@@ -408,7 +408,6 @@ export function TimelessWorkbenchView({ wasmRunner }: TimelessWorkbenchViewProps
   useEffect(() => {
     if (!meta || socketId === null) return;
     let cancelled = false;
-    const overrides = [override1, override2].filter(Boolean).map(Number).filter(Number.isFinite);
     void transport
       .inspectTimeless({
         lang,
@@ -416,8 +415,10 @@ export function TimelessWorkbenchView({ wasmRunner }: TimelessWorkbenchViewProps
         seed,
         socketId,
         conqueror: conqueror || undefined,
-        desecratedOverrides: overrides.length ? overrides : undefined,
-      })
+        ...(override1 || override2
+          ? { override1, override2 }
+          : {}),
+      } as Parameters<typeof transport.inspectTimeless>[0])
       .then((res) => {
         if (!cancelled) setInspectResult(res);
       })
@@ -678,7 +679,8 @@ export function TimelessWorkbenchView({ wasmRunner }: TimelessWorkbenchViewProps
         jewelType: activeJewel.key,
         conqueror: conqueror || undefined,
         seeds,
-      });
+        buyoutOnly,
+      } as Parameters<typeof transport.buildTimelessTradeUrl>[0]);
       const targetUrl = res.url || res.urls?.[0];
       if (targetUrl) {
         window.open(targetUrl, '_blank', 'noopener,noreferrer');

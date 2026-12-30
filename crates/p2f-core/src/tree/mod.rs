@@ -9,7 +9,7 @@ pub use graph::{
     PathPassedNode, ShortestPathResult,
 };
 #[cfg(feature = "datapack")]
-pub use graph::load_passive_graph;
+pub use graph::{load_passive_graph, load_passive_graph_cached};
 
 pub use planner::{
     JewelRadiusCmd, JewelRadiusSpec, PLANNER_JEWEL_RADII, PlannerEditCmd, PlannerEditOutcome,
@@ -19,7 +19,9 @@ pub use planner::{
 pub use planner::apply_planner_edit;
 
 #[cfg(feature = "datapack")]
-pub use atlas::{get_passive_atlas, get_passive_graph};
+pub use atlas::{
+    get_passive_atlas, get_passive_atlas_cached, get_passive_graph, get_passive_graph_cached,
+};
 
 #[cfg(all(test, feature = "datapack"))]
 mod tests {

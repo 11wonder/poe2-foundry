@@ -14,6 +14,7 @@ import {
   tx,
   useDebouncedValue,
 } from './helpers.js';
+import { buildBasesQuery, buildVaalQuery } from './queryBuilders.js';
 
 interface BaseItemRecord {
   name?: string;
@@ -95,13 +96,13 @@ export function BasesView({ onOpenSkill }: BasesViewProps) {
         const res = await transport.searchCatalog<BaseItemRecord>(
           'bases',
           lang,
-          {
+          buildBasesQuery({
             lang,
             keywords: debouncedKw,
             category,
-            sort_by: sortBy,
-            has_implicit: hasImplicit,
-          },
+            sortBy,
+            hasImplicit,
+          }),
           signal
         );
         if (seq !== seqRef.current) return;
@@ -138,7 +139,11 @@ export function BasesView({ onOpenSkill }: BasesViewProps) {
     let active = true;
     setVaalLoading(true);
     void transport
-      .searchCatalog<VaalEnchantRecord>('vaal', lang, { lang, category })
+      .searchCatalog<VaalEnchantRecord>(
+        'vaal',
+        lang,
+        buildVaalQuery({ lang, category })
+      )
       .then((res) => {
         if (!active) return;
         setVaalItems(extractItems<VaalEnchantRecord>(res));

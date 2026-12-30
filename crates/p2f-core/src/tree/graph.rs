@@ -483,9 +483,24 @@ impl PassiveGraph {
     }
 }
 
+/// Load the passive skill tree graph lazily cached on `DataPack` (zero-copy `Arc`).
+#[cfg(feature = "datapack")]
+pub fn load_passive_graph_cached(
+    pack: &DataPack,
+    lang: Lang,
+) -> Result<std::sync::Arc<PassiveGraph>> {
+    pack.get_or_try_init_passive_graph(lang, || load_passive_graph_uncached(pack, lang))
+}
+
 /// Load the passive skill tree graph from `core.sqlite` overlaid with `lang-<lang>.sqlite`.
+/// Backed by `DataPack`'s lazy per-language cache.
 #[cfg(feature = "datapack")]
 pub fn load_passive_graph(pack: &DataPack, lang: Lang) -> Result<PassiveGraph> {
+    Ok((*load_passive_graph_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_passive_graph_uncached(pack: &DataPack, lang: Lang) -> Result<PassiveGraph> {
     let mut graph = PassiveGraph::default();
 
     pack.with_conn(Some(lang), |conn| {

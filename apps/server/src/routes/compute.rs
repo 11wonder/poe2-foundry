@@ -4,25 +4,32 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use axum::body::Bytes;
 use axum::extract::{Query, State};
+use axum::http::header;
+use axum::response::{IntoResponse, Response};
 use axum::Json;
 use p2f_core::catalog::{rank_skills_by_level, search_mechanism, MechanismQuery, RankSkillsQuery};
 use p2f_core::model::TreePlan;
 use p2f_core::mods::{calc_mod_probability, ModProbabilityInput};
 use p2f_core::timeless::{
-    build_trade_batches, build_trade_url, get_ui_payload, inspect_seed, load_orig_nodes,
-    load_timeless_meta, load_trade_config, sweep_seeds, InspectRequest, SweepRequest,
-    TradeUrlRequest,
+    build_trade_batches, build_trade_url, get_ui_payload_cached, inspect_seed_cached,
+    load_timeless_meta_cached, load_trade_config_cached, sweep_seeds_cached, InspectRequest,
+    SweepRequest, TradeUrlRequest,
 };
 use p2f_core::tree::{
-    apply_planner_edit_with_graph, get_passive_atlas, get_passive_graph, load_passive_graph,
-    PlannerEditCmd,
+    apply_planner_edit_with_graph, get_passive_atlas_cached, get_passive_graph_cached,
+    load_passive_graph_cached, PlannerEditCmd,
 };
 use serde_json::{json, Value};
 
 use crate::error::{AppError, AppResult};
 use crate::routes::catalog::{parse_lang, parse_lang_from_query_or_body, LangQuery};
 use crate::state::AppState;
+
+fn json_bytes_response(bytes: Bytes) -> Response {
+    ([(header::CONTENT_TYPE, "application/json")], bytes).into_response()
+}
 
 /// `POST /api/v1/calc/mod-probability`
 pub async fn calc_probability(
@@ -106,7 +113,7 @@ pub async fn passive_path(
         ));
     }
 
-    let graph = load_passive_graph(&state.pack, lang)?;
+    let graph = load_passive_graph_cached(&state.pack, lang)?;
     let target_refs: Vec<&str> = targets.iter().map(String::as_str).collect();
     let res = graph.shortest_passive_path(start, &target_refs);
     Ok(Json(serde_json::to_value(res).unwrap_or_else(|_| json!({}))))
@@ -116,23 +123,34 @@ pub async fn passive_path(
 pub async fn passive_graph(
     State(state): State<AppState>,
     Query(q): Query<LangQuery>,
-) -> AppResult<Json<Value>> {
+) -> AppResult<Response> {
     let lang = parse_lang(q.lang.as_deref());
+    let key = format!("passive_graph:{}", lang.as_str());
     let pack = Arc::clone(&state.pack);
-    let payload = tokio::task::spawn_blocking(move || get_passive_graph(&pack, lang))
-        .await
-        .map_err(|e| AppError::Internal(format!("passive graph task failed: {e}")))??;
-    Ok(Json(payload))
+    let bytes = state
+        .get_or_cache_json_bytes_blocking(key, move || {
+            let payload = get_passive_graph_cached(&pack, lang)?;
+            serde_json::to_vec(&*payload).map_err(|e| AppError::Internal(e.to_string()))
+        })
+        .await?;
+    Ok(json_bytes_response(bytes))
 }
 
 /// `GET /api/v1/passive/atlas?lang=...`
 pub async fn passive_atlas(
     State(state): State<AppState>,
     Query(q): Query<LangQuery>,
-) -> AppResult<Json<Value>> {
+) -> AppResult<Response> {
     let lang = parse_lang(q.lang.as_deref());
-    let payload = get_passive_atlas(&state.pack, lang)?;
-    Ok(Json(payload))
+    let key = format!("passive_atlas:{}", lang.as_str());
+    let pack = Arc::clone(&state.pack);
+    let bytes = state
+        .get_or_cache_json_bytes_blocking(key, move || {
+            let payload = get_passive_atlas_cached(&pack, lang)?;
+            serde_json::to_vec(&*payload).map_err(|e| AppError::Internal(e.to_string()))
+        })
+        .await?;
+    Ok(json_bytes_response(bytes))
 }
 
 /// `POST /api/v1/planner/edit-preview`
@@ -169,7 +187,7 @@ pub async fn planner_edit_preview(
         vec![cmd]
     };
 
-    let graph = load_passive_graph(&state.pack, lang)?;
+    let graph = load_passive_graph_cached(&state.pack, lang)?;
     let mut last_outcome = None;
     let mut all_warnings = Vec::new();
     for cmd in &cmds {
@@ -221,10 +239,17 @@ pub async fn planner_edit_preview(
 pub async fn timeless_meta(
     State(state): State<AppState>,
     Query(q): Query<LangQuery>,
-) -> AppResult<Json<Value>> {
+) -> AppResult<Response> {
     let lang = parse_lang(q.lang.as_deref());
-    let payload = get_ui_payload(&state.pack, lang)?;
-    Ok(Json(payload))
+    let key = format!("timeless_meta:{}", lang.as_str());
+    let pack = Arc::clone(&state.pack);
+    let bytes = state
+        .get_or_cache_json_bytes_blocking(key, move || {
+            let payload = get_ui_payload_cached(&pack, lang)?;
+            serde_json::to_vec(&*payload).map_err(|e| AppError::Internal(e.to_string()))
+        })
+        .await?;
+    Ok(json_bytes_response(bytes))
 }
 
 /// `POST /api/v1/timeless/inspect`
@@ -241,9 +266,7 @@ pub async fn timeless_inspect(
     }
     let req: InspectRequest = serde_json::from_value(body)
         .map_err(|e| AppError::BadRequest(format!("invalid timeless inspect request: {e}")))?;
-    let meta = load_timeless_meta(&state.pack)?;
-    let orig_nodes = load_orig_nodes(&state.pack, req.lang)?;
-    let res = inspect_seed(&meta, &req, Some(&orig_nodes))?;
+    let res = inspect_seed_cached(&state.pack, &req)?;
     Ok(Json(serde_json::to_value(res).unwrap_or_else(|_| json!({}))))
 }
 
@@ -253,12 +276,9 @@ pub async fn timeless_sweep(
     Json(req): Json<SweepRequest>,
 ) -> AppResult<Json<Value>> {
     let pack = Arc::clone(&state.pack);
-    let res = tokio::task::spawn_blocking(move || {
-        let meta = load_timeless_meta(&pack)?;
-        sweep_seeds(&meta, &req, None, None)
-    })
-    .await
-    .map_err(|e| AppError::Internal(format!("timeless sweep task failed: {e}")))??;
+    let res = tokio::task::spawn_blocking(move || sweep_seeds_cached(&pack, &req, None, None))
+        .await
+        .map_err(|e| AppError::Internal(format!("timeless sweep task failed: {e}")))??;
     Ok(Json(serde_json::to_value(res).unwrap_or_else(|_| json!({}))))
 }
 
@@ -267,8 +287,8 @@ pub async fn timeless_trade_url(
     State(state): State<AppState>,
     Json(req): Json<TradeUrlRequest>,
 ) -> AppResult<Json<Value>> {
-    let meta = load_timeless_meta(&state.pack)?;
-    let trade_cfg = load_trade_config(&state.pack)?;
+    let meta = load_timeless_meta_cached(&state.pack)?;
+    let trade_cfg = load_trade_config_cached(&state.pack)?;
     let url = build_trade_url(&meta, &trade_cfg, &req)?;
     let batches = build_trade_batches(&meta, &trade_cfg, &req)?;
     let urls: Vec<String> = batches.iter().map(|b| b.url.clone()).collect();

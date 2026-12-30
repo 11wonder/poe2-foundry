@@ -14,6 +14,7 @@ import {
   strArr,
   tx,
 } from './helpers.js';
+import { buildMechanismPayload } from './queryBuilders.js';
 
 export type EndgameSubTab =
   | 'monster_mods'
@@ -283,11 +284,12 @@ export function EndgameView({ onOpenUnique }: EndgameViewProps) {
     setMechError(null);
     setMechResult(null);
     try {
-      const res = await transport.searchMechanism({
-        lang,
-        query: mechQuery.trim(),
-        keywords: mechQuery.trim(),
-      });
+      const res = await transport.searchMechanism(
+        buildMechanismPayload({
+          lang,
+          coreStat: mechQuery,
+        })
+      );
       setMechResult(res);
     } catch (err) {
       setMechError(err instanceof Error ? err.message : String(err));

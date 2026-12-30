@@ -1027,9 +1027,24 @@ pub fn edit_item(
     Ok(out)
 }
 
+/// Build (and lazily cache per `Lang` on `DataPack`) an `ItemTranslator`.
+#[cfg(feature = "datapack")]
+pub fn load_translator_cached(
+    pack: &crate::datapack::DataPack,
+    lang: Lang,
+) -> Result<std::sync::Arc<ItemTranslator>> {
+    pack.get_or_try_init_pob_translator(lang, || load_translator_uncached(pack, lang))
+}
+
 /// Build an `ItemTranslator` directly from the compiled DataPack SQLite databases.
+/// Backed by `DataPack`'s lazy per-language cache.
 #[cfg(feature = "datapack")]
 pub fn load_translator(pack: &crate::datapack::DataPack, lang: Lang) -> Result<ItemTranslator> {
+    Ok((*load_translator_cached(pack, lang)?).clone())
+}
+
+#[cfg(feature = "datapack")]
+fn load_translator_uncached(pack: &crate::datapack::DataPack, lang: Lang) -> Result<ItemTranslator> {
     let mut tr = ItemTranslator::default();
     tr.legacy_aliases
         .insert("Mage's Legacy 继承".to_string(), "法师遗产".to_string());
@@ -1293,18 +1308,18 @@ fn register_pair(tr: &mut ItemTranslator, en_txt: &str, zh_txt: &str) {
     }
 }
 
-/// Convenience wrapper loading the translator from `pack` and projecting `raw`.
+/// Convenience wrapper loading the cached translator from `pack` and projecting `raw`.
 #[cfg(feature = "datapack")]
 pub fn project_item_with_pack(
     raw: &str,
     pack: &crate::datapack::DataPack,
     lang: Lang,
 ) -> Result<ProjectedItem> {
-    let tr = load_translator(pack, lang)?;
+    let tr = load_translator_cached(pack, lang)?;
     project_item(raw, &tr, lang)
 }
 
-/// Convenience wrapper loading the translator from `pack` and editing `raw`.
+/// Convenience wrapper loading the cached translator from `pack` and editing `raw`.
 #[cfg(feature = "datapack")]
 pub fn edit_item_with_pack(
     raw: &str,
@@ -1313,6 +1328,6 @@ pub fn edit_item_with_pack(
     pack: &crate::datapack::DataPack,
     lang: Lang,
 ) -> Result<String> {
-    let tr = load_translator(pack, lang)?;
+    let tr = load_translator_cached(pack, lang)?;
     edit_item(raw, quality, changes, Some(&tr))
 }

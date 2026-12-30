@@ -809,9 +809,14 @@ impl ItemCatalog {
     }
 }
 
+/// Load the equipment & modifier catalog lazily cached on `DataPack` (zero-copy `Arc`).
+pub fn load_item_catalog_cached(pack: &DataPack) -> Result<std::sync::Arc<ItemCatalog>> {
+    pack.get_or_try_init_pob_item_catalog(|| ItemCatalog::load(pack))
+}
+
 /// Check if a saved PoB item fits `slot` using the DataPack's base catalog.
 pub fn spare_fits(pack: &DataPack, slot: &str, item: &ParsedPobItem) -> Result<bool> {
-    Ok(ItemCatalog::load(pack)?.spare_fits(slot, item))
+    Ok(load_item_catalog_cached(pack)?.spare_fits(slot, item))
 }
 
 /// Search selectable items from the DataPack.
@@ -823,7 +828,7 @@ pub fn search_items(
     offset: usize,
     lang: Lang,
 ) -> Result<ItemSearchPage> {
-    ItemCatalog::load(pack)?.search(slot, query, rarity, offset, lang)
+    load_item_catalog_cached(pack)?.search(slot, query, rarity, offset, lang)
 }
 
 /// List compatible crafting modifiers for an item from the DataPack.
@@ -835,7 +840,7 @@ pub fn list_modifiers(
     offset: usize,
     lang: Lang,
 ) -> Result<ModSearchPage> {
-    ItemCatalog::load(pack)?.list_modifiers(slot, item_id, query, offset, lang)
+    load_item_catalog_cached(pack)?.list_modifiers(slot, item_id, query, offset, lang)
 }
 
 /// Construct native PoB2 item text for an item/mod combination from the DataPack.
@@ -847,5 +852,5 @@ pub fn make_item(
     roll: i64,
     mod_ids: &[String],
 ) -> Result<String> {
-    ItemCatalog::load(pack)?.make_item(slot, item_id, ilvl, roll, mod_ids)
+    load_item_catalog_cached(pack)?.make_item(slot, item_id, ilvl, roll, mod_ids)
 }

@@ -77,12 +77,12 @@ pub struct SweepResult {
     pub hits: Vec<SweepHit>,
 }
 
-struct SweepCompiled {
+struct SweepCompiled<'a> {
     jewel_type: u32,
     slot: u32,
     socket_id: u32,
     notables: Vec<u32>,
-    pool: CompiledPool,
+    pool: &'a CompiledPool,
     /// Pool index -> is counted toward `total_matched`.
     is_target: Vec<bool>,
     /// `(pool_idx, required_min)` for pool targets.
@@ -97,7 +97,7 @@ struct SweepCompiled {
     has_ov2: bool,
 }
 
-impl SweepCompiled {
+impl<'a> SweepCompiled<'a> {
     fn eval_seed(
         &self,
         seed: u32,
@@ -147,7 +147,7 @@ impl SweepCompiled {
                     continue;
                 }
             }
-            let idx = roll_notable_idx(nid, brk, &self.pool);
+            let idx = roll_notable_idx(nid, brk, self.pool);
             pool_counts[idx] += 1;
             if self.is_target[idx] {
                 total_matched += 1;
@@ -199,15 +199,26 @@ pub fn sweep_seeds(
     cancel: Option<&AtomicBool>,
     progress: Option<&(dyn Fn(u32, u32) + Sync)>,
 ) -> Result<SweepResult> {
+    let pool = meta
+        .compile_pool(req.jewel_type)
+        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
+    sweep_seeds_with_pool(meta, &pool, req, cancel, progress)
+}
+
+/// Sweep a range of Timeless Jewel seeds using a precompiled `CompiledPool`.
+pub fn sweep_seeds_with_pool(
+    meta: &TimelessMeta,
+    pool: &CompiledPool,
+    req: &SweepRequest,
+    cancel: Option<&AtomicBool>,
+    progress: Option<&(dyn Fn(u32, u32) + Sync)>,
+) -> Result<SweepResult> {
     let jinfo = meta
         .jewel_type(req.jewel_type)
         .ok_or_else(|| CoreError::InvalidInput(format!("Unsupported jewel type: {}", req.jewel_type)))?;
     let sock = meta
         .socket(req.socket_id)
         .ok_or_else(|| CoreError::InvalidInput(format!("Unknown jewel socket: {}", req.socket_id)))?;
-    let pool = meta
-        .compile_pool(req.jewel_type)
-        .ok_or_else(|| CoreError::NotFound(format!("Missing pool for jewel type {}", req.jewel_type)))?;
 
     let start = req.seed_start.unwrap_or(jinfo.seed_min).max(jinfo.seed_min);
     let end = req.seed_end.unwrap_or(jinfo.seed_max).min(jinfo.seed_max);

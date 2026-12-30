@@ -44,8 +44,6 @@ export function WorkbenchShell() {
   const toggleAtlasFullscreen = useAppStore((s) => s.toggleAtlasFullscreen);
   const mobilePane = useAppStore((s) => s.mobilePane);
   const setMobilePane = useAppStore((s) => s.setMobilePane);
-  const quotaWarning = useAppStore((s) => s.quotaWarning);
-  const setQuotaWarning = useAppStore((s) => s.setQuotaWarning);
   const setQuotaModalOpen = useAppStore((s) => s.setQuotaModalOpen);
   const setQuotaBreakdown = useAppStore((s) => s.setQuotaBreakdown);
 
@@ -56,6 +54,7 @@ export function WorkbenchShell() {
   }, [lang, dict.docTitle]);
 
   useEffect(() => {
+    if (storage.kind !== 'localStorage') return;
     void storage
       .getQuotaBreakdown()
       .then(setQuotaBreakdown)
@@ -63,9 +62,9 @@ export function WorkbenchShell() {
     if (!storage.onQuotaWarning) return;
     return storage.onQuotaWarning((warning) => {
       setQuotaBreakdown(warning.breakdown);
-      setQuotaWarning(warning);
+      setQuotaModalOpen(true);
     });
-  }, [storage, setQuotaBreakdown, setQuotaWarning]);
+  }, [storage, setQuotaBreakdown, setQuotaModalOpen]);
 
   const shellClass = [
     'p2f-shell',
@@ -82,36 +81,6 @@ export function WorkbenchShell() {
 
       {/* Center AI Workbench Pane */}
       <main className="p2f-chat-pane">
-        {quotaWarning && (
-          <div className="p2f-quota-banner" role="alert">
-            <div className="p2f-quota-banner-text">
-              <span className="p2f-quota-banner-title">
-                {t('wbQuotaWarnTitle')}
-              </span>
-              <span>
-                {t('wbQuotaWarnBody', {
-                  pct: Math.round(quotaWarning.ratio * 100),
-                })}
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                type="button"
-                className="p2f-btn p2f-btn-primary"
-                onClick={() => setQuotaModalOpen(true)}
-              >
-                {t('wbExportConvs')}
-              </button>
-              <button
-                type="button"
-                className="p2f-btn p2f-btn-ghost"
-                onClick={() => setQuotaWarning(null)}
-              >
-                {t('wbClose')}
-              </button>
-            </div>
-          </div>
-        )}
         <ChatPane />
       </main>
 
