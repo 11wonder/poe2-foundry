@@ -7,6 +7,23 @@ on:
       - main
     tags:
       - "v*"
+    paths:
+      - "VERSION"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "apps/cli/**"
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "output/**"
+      - "assets/**"
+      - "pipeline/compile_datapack.py"
+      - "!**/*.md"
   workflow_dispatch:
     inputs:
       pack_version:

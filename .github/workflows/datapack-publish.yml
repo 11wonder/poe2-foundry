@@ -7,9 +7,8 @@ on:
       - main
     paths:
       - "output/**"
-      - "pipeline/**"
-  schedule:
-    - cron: "0 6 * * 1"
+      - "assets/**"
+      - "pipeline/compile_datapack.py"
   workflow_dispatch:
     inputs:
       pack_version:

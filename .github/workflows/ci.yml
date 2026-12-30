@@ -5,10 +5,45 @@ on:
     branches:
       - refactor/rust-tauri
       - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "apps/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "output/**"
+      - "assets/**"
+      - "pipeline/compile_datapack.py"
+      - "tools/parity/**"
+      - "examples/**"
+      - ".github/workflows/ci.yml"
+      - "!**/*.md"
   pull_request:
     branches:
       - refactor/rust-tauri
       - main
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "apps/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "output/**"
+      - "assets/**"
+      - "pipeline/compile_datapack.py"
+      - "tools/parity/**"
+      - "examples/**"
+      - ".github/workflows/ci.yml"
+      - "!**/*.md"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,8 +57,83 @@ env:
   PYTHONUTF8: "1"
 
 jobs:
+  changes:
+    name: Detect Changed Paths
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      web: ${{ steps.filter.outputs.web }}
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute affected CI jobs
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          event="${{ github.event_name }}"
+          run_all=false
+          changed=""
+
+          if [[ "$event" == "workflow_dispatch" ]]; then
+            run_all=true
+          elif [[ "$event" == "pull_request" ]]; then
+            base_ref="${{ github.base_ref }}"
+            if git rev-parse --verify "origin/${base_ref}" >/dev/null 2>&1; then
+              changed="$(git diff --name-only "origin/${base_ref}...HEAD")"
+            else
+              run_all=true
+            fi
+          elif [[ "$event" == "push" ]]; then
+            before="${{ github.event.before }}"
+            if [[ -z "$before" || "$before" == "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+              run_all=true
+            else
+              changed="$(git diff --name-only "${before}..HEAD")"
+            fi
+          else
+            run_all=true
+          fi
+
+          if [[ "$run_all" == "true" ]]; then
+            echo "Fallback/manual run: enabling all CI jobs."
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "desktop=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          filtered="$(printf '%s\n' "$changed" | grep -viE '\.md$' || true)"
+          echo "Non-markdown changed files:"
+          printf '%s\n' "${filtered:-<none>}"
+
+          rust=false
+          web=false
+          desktop=false
+
+          if printf '%s\n' "$filtered" | grep -qE '^(Cargo\.(toml|lock)|crates/|apps/(cli|server)/|output/|assets/|pipeline/compile_datapack\.py|tools/parity/|examples/|\.github/workflows/ci\.yml$)'; then
+            rust=true
+          fi
+          if printf '%s\n' "$filtered" | grep -qE '^(apps/web/|packages/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|\.github/workflows/ci\.yml$)'; then
+            web=true
+          fi
+          if printf '%s\n' "$filtered" | grep -qE '^(Cargo\.(toml|lock)|crates/|apps/(desktop|web)/|packages/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|output/|assets/|pipeline/compile_datapack\.py|\.github/workflows/ci\.yml$)'; then
+            desktop=true
+          fi
+
+          echo "rust=${rust}" >> "$GITHUB_OUTPUT"
+          echo "web=${web}" >> "$GITHUB_OUTPUT"
+          echo "desktop=${desktop}" >> "$GITHUB_OUTPUT"
+          echo "Decision: rust=${rust} web=${web} desktop=${desktop}"
+
   rust-core:
     name: Rust Workspace & WASM
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -55,6 +165,8 @@ jobs:
 
   web:
     name: Web Typecheck, Test, Build & Design Bans
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -138,6 +250,8 @@ jobs:
 
   desktop-check:
     name: Desktop Check (Windows)
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: windows-latest
     defaults:
       run:
