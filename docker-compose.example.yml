@@ -1,0 +1,35 @@
+services:
+  poe2-foundry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: poe2-foundry:latest
+    container_name: poe2-foundry
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      P2F_HOST: "0.0.0.0"
+      P2F_PORT: "8765"
+      P2F_PACK_DIR: "/data/packs/1.0.1"
+      P2F_WEB_DIR: "/app/web"
+      # Optional: mount a separate media directory to serve /pack-assets/*
+      # P2F_MEDIA_DIR: "/data/media"
+      # Optional: require Authorization: Bearer <token> on all /api/v1/* except /api/v1/health
+      # P2F_API_TOKEN: "change-me-to-a-long-random-token"
+      # Optional: restrict outbound LLM hosts (comma-separated)
+      # ALLOWED_LLM_HOSTS: "api.openai.com,api.anthropic.com,api.deepseek.com"
+      # Optional operator-keyed LLM mode (BYOK keys sent per request always take priority)
+      # OPENAI_API_KEY: ""
+      # OPENAI_BASE_URL: "https://api.openai.com/v1"
+      # OPENAI_MODEL: "gpt-4.1-mini"
+    volumes:
+      - ./dist/packs:/data/packs:ro
+      # - ./dist/media:/data/media:ro
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid

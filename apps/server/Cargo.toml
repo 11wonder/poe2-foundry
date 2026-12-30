@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 axum.workspace = true
+http-body = "1"
 p2f-adapters.workspace = true
 p2f-ai.workspace = true
 p2f-core.workspace = true
