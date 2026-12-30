@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
+import { usePlatform } from '../../platform/PlatformProvider.js';
 import { isSafeLocalIcon } from './affixTipModel.js';
 import { pickText } from './cardState.js';
 import { IconClose, IconPlus, IconSearch, IconTrash } from './CardIcons.js';
@@ -63,6 +64,7 @@ export function GearPickerModal({
   onCommitOp,
 }: GearPickerModalProps) {
   const { lang } = useI18n();
+  const { transport } = usePlatform();
   const isEn = lang === 'en';
 
   const defaultSlot =
@@ -349,7 +351,7 @@ export function GearPickerModal({
                 <div className="bd-panel" style={{ background: 'var(--bg-obsidian)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     {isSafeLocalIcon(currentItem.icon) && (
-                      <img src={currentItem.icon} alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />
+                      <img src={transport.assetUrl(currentItem.icon!)} alt="" style={{ width: 34, height: 34, objectFit: 'contain' }} />
                     )}
                     <div>
                       <div style={{ fontWeight: 600 }}>
@@ -392,7 +394,7 @@ export function GearPickerModal({
                         disabled={busy || !sp.id}
                         onClick={() => sp.id && void handleSpareEquip(sp.id)}
                       >
-                        {isSafeLocalIcon(sp.icon) && <img src={sp.icon} alt="" />}
+                        {isSafeLocalIcon(sp.icon) && <img src={transport.assetUrl(sp.icon!)} alt="" />}
                         <span style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>
                           {sp.name || sp.base}
                         </span>
@@ -451,7 +453,7 @@ export function GearPickerModal({
                           setAddedMods([]);
                         }}
                       >
-                        {isSafeLocalIcon(item.icon) && <img src={item.icon} alt="" />}
+                        {isSafeLocalIcon(item.icon) && <img src={transport.assetUrl(item.icon!)} alt="" />}
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: 12.5, fontWeight: 500 }}>
                             {item.name || item.base}
@@ -484,7 +486,7 @@ export function GearPickerModal({
                     <>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         {isSafeLocalIcon(selectedCatalogItem.icon) && (
-                          <img src={selectedCatalogItem.icon} alt="" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+                          <img src={transport.assetUrl(selectedCatalogItem.icon!)} alt="" style={{ width: 32, height: 32, objectFit: 'contain' }} />
                         )}
                         <div>
                           <div style={{ fontWeight: 600 }}>

@@ -42,7 +42,8 @@ pub use query::{
 };
 #[cfg(feature = "datapack")]
 pub use resolver::{
-    aliases_for_slug, base_icon_web_path, gem_hover, gem_role, granted_skill, lookup_pob_gem_by_slug,
+    aliases_for_slug, ascendancy_asset_web_path, base_icon_web_path, crafting_icon_web_path,
+    emotion_icon_web_path, gem_hover, gem_role, granted_skill, lookup_pob_gem_by_slug,
     lookup_slugs, norm_key, norm_tags, pob_skill_slug_by_id, resolve_pob_gem, resolve_slug,
     search_pob_gems, skill_icon_web_path, unique_icon_web_path, GemRole, PobGemEntry,
     PobGemListItem, PobGemResolveResult, PobGemSearchResult,

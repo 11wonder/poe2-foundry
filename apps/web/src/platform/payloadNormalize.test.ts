@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isDirectAssetUrl,
+  normalizeAssetKey,
   normalizeCatalogQuery,
   normalizeTimelessInspectPayload,
   normalizeTimelessSweepPayload,
@@ -139,5 +141,25 @@ describe('payloadNormalize', () => {
     });
     expect('jewelType' in out).toBe(false);
     expect('buyoutOnly' in out).toBe(false);
+  });
+
+  it('normalizes legacy asset prefixes and passes direct URLs through', () => {
+    expect(normalizeAssetKey('')).toBe('');
+    expect(normalizeAssetKey('/unique-images/Winters_Bite.webp')).toBe('unique/Winters_Bite.webp');
+    expect(normalizeAssetKey('/pack-assets/unique-images/Winters_Bite.webp')).toBe('unique/Winters_Bite.webp');
+    expect(normalizeAssetKey('/skill-icons/Leap_Slam.webp')).toBe('skill/Leap_Slam.webp');
+    expect(normalizeAssetKey('/base-images/Claw01.webp')).toBe('base/Claw01.webp');
+    expect(normalizeAssetKey('/crafting-images/Orb.webp')).toBe('crafting/Orb.webp');
+    expect(normalizeAssetKey('/emotion-images/Fear.webp')).toBe('emotion/Fear.webp');
+    expect(normalizeAssetKey('/liquid-emotions/Fear.webp')).toBe('emotion/Fear.webp');
+    expect(normalizeAssetKey('/ascendancy-images/Deadeye_art.webp')).toBe('ascendancy/Deadeye_art.webp');
+    expect(normalizeAssetKey('/passive-assets/skills.webp')).toBe('passive/skills.webp');
+    expect(normalizeAssetKey('/assets/header-double-unique-left.webp')).toBe('ui/header-double-unique-left.webp');
+    expect(normalizeAssetKey('/assets/fontin-smallcaps-webfont.woff')).toBe('font/fontin-smallcaps-webfont.woff');
+    expect(normalizeAssetKey('https://cdn.example.com/a.webp')).toBe('https://cdn.example.com/a.webp');
+    expect(normalizeAssetKey('data:image/png;base64,abc')).toBe('data:image/png;base64,abc');
+    expect(isDirectAssetUrl('https://cdn.example.com/a.webp')).toBe(true);
+    expect(isDirectAssetUrl('p2f-pack://localhost/unique/a.webp')).toBe(true);
+    expect(isDirectAssetUrl('/unique-images/a.webp')).toBe(false);
   });
 });

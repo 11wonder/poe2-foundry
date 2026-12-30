@@ -20,7 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::catalog::resolver::{
-    base_icon_web_path, gem_hover, normalize_slug_kind, skill_icon_web_path, unique_icon_web_path,
+    ascendancy_asset_web_path, base_icon_web_path, crafting_icon_web_path, emotion_icon_web_path,
+    gem_hover, normalize_slug_kind, skill_icon_web_path, unique_icon_web_path,
 };
 use crate::catalog::skill_links::{skill_tags_of, SKILL_TAG_ORDER};
 use crate::catalog::slang::{normalize_keywords, normalize_query_text};
@@ -1716,7 +1717,14 @@ pub fn search_bases(pack: &DataPack, lang: Lang, q: &BaseQuery) -> Result<Value>
 
     let mut matched: Vec<(Value, BaseMetrics, i64)> = Vec::new();
     for (slug, payload_raw) in raw_rows {
-        let b = parse_json(&payload_raw)?;
+        let mut b = parse_json(&payload_raw)?;
+        let img_web = base_icon_web_path(&b);
+        if !img_web.is_empty() {
+            if let Some(obj) = b.as_object_mut() {
+                obj.entry("image_web_path".to_string())
+                    .or_insert_with(|| Value::String(img_web));
+            }
+        }
         if let Some(gf) = g_filter {
             if s_field(&b, "group") != gf {
                 continue;
@@ -2252,7 +2260,17 @@ pub fn search_anoints(pack: &DataPack, lang: Lang, q: &AnointQuery) -> Result<Va
                 .query_map([], |r| r.get::<_, String>(0))?
                 .collect::<rusqlite::Result<Vec<_>>>()?
                 .into_iter()
-                .map(|s| parse_json(&s))
+                .map(|s| {
+                    let mut val = parse_json(&s)?;
+                    let icon = emotion_icon_web_path(&val);
+                    if !icon.is_empty() {
+                        if let Some(obj) = val.as_object_mut() {
+                            obj.entry("icon_web_path".to_string())
+                                .or_insert_with(|| Value::String(icon));
+                        }
+                    }
+                    Ok(val)
+                })
                 .collect::<Result<Vec<_>>>()?;
             Some(v)
         } else {
@@ -2361,7 +2379,30 @@ pub fn get_ascendancy(pack: &DataPack, lang: Lang, name: Option<&str>) -> Result
         let raw_list = stmt
             .query_map([], |r| r.get::<_, String>(0))?
             .collect::<rusqlite::Result<Vec<_>>>()?;
-        raw_list.into_iter().map(|s| parse_json(&s)).collect()
+        raw_list
+            .into_iter()
+            .map(|s| {
+                let mut val = parse_json(&s)?;
+                let art = ascendancy_asset_web_path(&val, "art_file");
+                let icon = ascendancy_asset_web_path(&val, "icon_file");
+                let base_icon = ascendancy_asset_web_path(&val, "base_icon_file");
+                if let Some(obj) = val.as_object_mut() {
+                    if !art.is_empty() {
+                        obj.entry("art_web_path".to_string())
+                            .or_insert_with(|| Value::String(art));
+                    }
+                    if !icon.is_empty() {
+                        obj.entry("icon_web_path".to_string())
+                            .or_insert_with(|| Value::String(icon));
+                    }
+                    if !base_icon.is_empty() {
+                        obj.entry("base_icon_web_path".to_string())
+                            .or_insert_with(|| Value::String(base_icon));
+                    }
+                }
+                Ok(val)
+            })
+            .collect()
     })?;
 
     let Some(query) = name.map(str::trim).filter(|s| !s.is_empty()) else {
@@ -2374,6 +2415,9 @@ pub fn get_ascendancy(pack: &DataPack, lang: Lang, name: Option<&str>) -> Result
                     "base_class": s_field(a, "base_class"),
                     "english_name": s_field(a, "english_name"),
                     "node_count": a.get("node_count").cloned().unwrap_or(json!(0)),
+                    "art_web_path": s_field(a, "art_web_path"),
+                    "icon_web_path": s_field(a, "icon_web_path"),
+                    "base_icon_web_path": s_field(a, "base_icon_web_path"),
                 })
             })
             .collect();
@@ -2527,7 +2571,14 @@ pub fn search_crafting(pack: &DataPack, lang: Lang, q: &CraftingQuery) -> Result
 
     let mut matched = Vec::new();
     for (_, raw) in raw_rows {
-        let c = parse_json(&raw)?;
+        let mut c = parse_json(&raw)?;
+        let icon = crafting_icon_web_path(&c);
+        if !icon.is_empty() {
+            if let Some(obj) = c.as_object_mut() {
+                obj.entry("icon_web_path".to_string())
+                    .or_insert_with(|| Value::String(icon));
+            }
+        }
         if let Some(cf) = c_filter {
             if s_field(&c, "category") != cf {
                 continue;

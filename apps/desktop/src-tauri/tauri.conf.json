@@ -35,7 +35,7 @@
     "active": true,
     "targets": ["nsis"],
     "resources": {
-      "../../../dist/packs/1.0.1/*": "data/packs/1.0.1/"
+      "../../../dist/packs/1.0.1": "data/packs/1.0.1"
     },
     "icon": [
       "icons/icon.ico",

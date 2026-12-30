@@ -359,7 +359,22 @@ export function PassivePlannerView({
         }
 
         if (rawAtlas && engineRef.current) {
-          engineRef.current.setGraph(g, rawAtlas as PassiveAtlasData);
+          const atlas = rawAtlas as PassiveAtlasData;
+          const localizedAtlas: PassiveAtlasData = atlas.images
+            ? {
+                ...atlas,
+                images: {
+                  ...atlas.images,
+                  icons: atlas.images.icons
+                    ? transport.assetUrl(atlas.images.icons)
+                    : atlas.images.icons,
+                  frames: atlas.images.frames
+                    ? transport.assetUrl(atlas.images.frames)
+                    : atlas.images.frames,
+                },
+              }
+            : atlas;
+          engineRef.current.setGraph(g, localizedAtlas);
         }
         setLoading(false);
       })

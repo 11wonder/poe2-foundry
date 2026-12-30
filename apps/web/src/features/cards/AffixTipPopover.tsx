@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
+import { usePlatform } from '../../platform/PlatformProvider.js';
 import { useAppStore } from '../../stores/index.js';
 import {
   AFFIX_BLOCK_ORDER,
@@ -56,6 +57,7 @@ export function AffixTipPopover({
   onOpenUnique,
 }: AffixTipPopoverProps) {
   const { lang } = useI18n();
+  const { transport } = usePlatform();
   const openHover = useAppStore((s) => s.openHover);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
 
@@ -322,7 +324,7 @@ export function AffixTipPopover({
                         )
                       }
                     >
-                      {isSafeLocalIcon(gem.icon) && <img src={gem.icon} alt="" loading="lazy" />}
+                      {isSafeLocalIcon(gem.icon) && <img src={transport.assetUrl(gem.icon!)} alt="" loading="lazy" />}
                       <span>{line}</span>
                     </button>
                   );
@@ -415,7 +417,7 @@ export function AffixTipPopover({
                             }
                           >
                             {isSafeLocalIcon(src.icon) ? (
-                              <img src={src.icon} alt="" loading="lazy" />
+                              <img src={transport.assetUrl(src.icon!)} alt="" loading="lazy" />
                             ) : (
                               <span>{name.slice(0, 1)}</span>
                             )}
@@ -488,7 +490,7 @@ export function AffixTipPopover({
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     {isSafeLocalIcon(gem.icon) && (
-                      <img src={gem.icon} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
+                      <img src={transport.assetUrl(gem.icon!)} alt="" style={{ width: 26, height: 26, objectFit: 'contain' }} />
                     )}
                     <span className="bd-badge bd-badge-verdigris">
                       {(hover.tags ?? []).join(' · ') ||

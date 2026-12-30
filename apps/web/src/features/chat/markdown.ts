@@ -316,7 +316,11 @@ export type MarkdownBlock =
 export function sanitizeUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('/pack-assets/') || trimmed.startsWith('/unique-images/')) {
+  if (
+    /^\/(?:pack-assets|unique-images|skill-icons|base-images|crafting-images|emotion-images|liquid-emotions|ascendancy-images|passive-assets)\//.test(
+      trimmed
+    )
+  ) {
     return trimmed;
   }
   try {
@@ -333,7 +337,11 @@ export function sanitizeUrl(raw: string): string | null {
 export function sanitizeImageSrc(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('/pack-assets/') || trimmed.startsWith('/unique-images/')) {
+  if (
+    /^\/(?:pack-assets|unique-images|skill-icons|base-images|crafting-images|emotion-images|liquid-emotions|ascendancy-images|passive-assets)\//.test(
+      trimmed
+    )
+  ) {
     return trimmed;
   }
   try {

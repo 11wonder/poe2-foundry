@@ -13,7 +13,6 @@ import { useCardsStore } from '../../stores/cardsStore.js';
 import { useChatStore } from '../../stores/chatStore.js';
 import { usePlannerStore } from '../../stores/plannerStore.js';
 import { useSettingsStore } from '../../stores/settingsStore.js';
-import { IconSend } from '../../components/Icons.js';
 import {
   MAX_VISION_IMAGES,
   formatBytesCompact,
@@ -61,10 +60,6 @@ export function Composer({ onSend, onStop }: ComposerProps) {
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const setMobilePane = useAppStore((s) => s.setMobilePane);
 
-  const agentMode = useChatStore((s) => s.agentMode);
-  const setAgentMode = useChatStore((s) => s.setAgentMode);
-  const concise = useChatStore((s) => s.concise);
-  const setConcise = useChatStore((s) => s.setConcise);
   const draft = useChatStore((s) => s.draft);
   const setDraft = useChatStore((s) => s.setDraft);
   const isStreaming = useChatStore((s) => s.isStreaming);
@@ -364,94 +359,41 @@ export function Composer({ onSend, onStop }: ComposerProps) {
           </div>
         )}
 
-        <textarea
-          className="p2f-composer-textarea"
-          placeholder={t('inputPh')}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          disabled={visionBusy}
-        />
+        <div className="p2f-composer-inline">
+          <button
+            type="button"
+            className="p2f-btn p2f-composer-img-btn"
+            disabled={isStreaming || visionBusy || images.length >= MAX_VISION_IMAGES}
+            onClick={() => fileInputRef.current?.click()}
+            title={t('visionImageBtnTitle')}
+          >
+            <IconImage size={14} />
+            <span>{t('visionImageBtn')}</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            hidden
+            onChange={(e) => {
+              if (e.target.files) {
+                void ingestFiles(Array.from(e.target.files));
+              }
+              e.target.value = '';
+            }}
+          />
 
-        <div className="p2f-composer-toolbar">
-          <div className="p2f-composer-toggles">
-            <div className="p2f-segmented" role="group" aria-label="Agent mode">
-              <button
-                type="button"
-                className={`p2f-segmented-btn${agentMode === 'single' ? ' active' : ''}`}
-                onClick={() => setAgentMode('single')}
-              >
-                {t('singleMode')}
-              </button>
-              <button
-                type="button"
-                className={`p2f-segmented-btn${agentMode === 'multi' ? ' active' : ''}`}
-                onClick={() => setAgentMode('multi')}
-              >
-                {t('multiMode')}
-              </button>
-            </div>
-
-            <div className="p2f-segmented" role="group" aria-label="Verbosity">
-              <button
-                type="button"
-                className={`p2f-segmented-btn${concise ? ' active' : ''}`}
-                onClick={() => setConcise(true)}
-              >
-                {t('concise')}
-              </button>
-              <button
-                type="button"
-                className={`p2f-segmented-btn${!concise ? ' active' : ''}`}
-                onClick={() => setConcise(false)}
-              >
-                {t('detailed')}
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="p2f-btn p2f-btn-ghost"
-              disabled={isStreaming || visionBusy || images.length >= MAX_VISION_IMAGES}
-              onClick={() => fileInputRef.current?.click()}
-              title={t('visionImageBtnTitle')}
-            >
-              <IconImage size={14} />
-              <span>{t('visionImageBtn')}</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              multiple
-              hidden
-              onChange={(e) => {
-                if (e.target.files) {
-                  void ingestFiles(Array.from(e.target.files));
-                }
-                e.target.value = '';
-              }}
-            />
-
-            {images.length > 0 && (
-              <label className="p2f-review-opt">
-                <input
-                  type="checkbox"
-                  checked={reviewBeforeSend}
-                  onChange={(e) =>
-                    updateSettings({
-                      vision: {
-                        ...settings.vision,
-                        review_before_send: e.target.checked,
-                      },
-                    })
-                  }
-                />
-                <span>{t('visionReviewOptIn')}</span>
-              </label>
-            )}
-          </div>
+          <textarea
+            className="p2f-composer-textarea p2f-composer-textarea-inline"
+            rows={1}
+            placeholder={t('inputPh')}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            disabled={visionBusy}
+          />
 
           <div className="p2f-composer-actions">
             {visionBusy && (
@@ -472,7 +414,7 @@ export function Composer({ onSend, onStop }: ComposerProps) {
             {isStreaming ? (
               <button
                 type="button"
-                className="p2f-btn p2f-btn-danger"
+                className="p2f-btn p2f-btn-danger p2f-send-btn"
                 onClick={onStop}
               >
                 <IconStop size={12} />
@@ -481,16 +423,33 @@ export function Composer({ onSend, onStop }: ComposerProps) {
             ) : (
               <button
                 type="button"
-                className="p2f-btn p2f-btn-primary"
+                className="p2f-btn p2f-btn-primary p2f-send-btn"
                 disabled={!canSend}
                 onClick={() => void handleSubmit()}
               >
                 <span>{t('send')}</span>
-                <IconSend size={14} />
               </button>
             )}
           </div>
         </div>
+
+        {images.length > 0 && (
+          <label className="p2f-review-opt">
+            <input
+              type="checkbox"
+              checked={reviewBeforeSend}
+              onChange={(e) =>
+                updateSettings({
+                  vision: {
+                    ...settings.vision,
+                    review_before_send: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>{t('visionReviewOptIn')}</span>
+          </label>
+        )}
       </div>
 
       {reviewResult && (

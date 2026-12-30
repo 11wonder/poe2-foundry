@@ -248,3 +248,50 @@ export function normalizeTimelessTradeUrlPayload(
   }
   return out;
 }
+
+const LEGACY_ASSET_PREFIXES: Array<[string, string]> = [
+  ['unique-images/', 'unique/'],
+  ['skill-icons/', 'skill/'],
+  ['base-images/', 'base/'],
+  ['crafting-images/', 'crafting/'],
+  ['emotion-images/', 'emotion/'],
+  ['liquid-emotions/', 'emotion/'],
+  ['ascendancy-images/', 'ascendancy/'],
+  ['passive-assets/', 'passive/'],
+];
+
+/**
+ * Returns true if `raw` is already a full external/inline/protocol URL
+ * that should pass through `assetUrl()` without rewriting.
+ */
+export function isDirectAssetUrl(raw: string): boolean {
+  return /^(?:https?:\/\/|data:|blob:|p2f-pack:)/i.test(raw);
+}
+
+/**
+ * Normalizes legacy web asset paths (e.g. `/unique-images/foo.webp`,
+ * `/pack-assets/skill/bar.webp`, `/passive-assets/skills.webp`, `/assets/*.woff`)
+ * into canonical DataPack `media/<prefix>/<file>` keys.
+ */
+export function normalizeAssetKey(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (isDirectAssetUrl(trimmed)) return trimmed;
+
+  let key = trimmed.replace(/^\/+/, '');
+  if (key.startsWith('pack-assets/')) {
+    key = key.slice('pack-assets/'.length);
+  }
+  for (const [legacy, canonical] of LEGACY_ASSET_PREFIXES) {
+    if (key.startsWith(legacy)) {
+      return `${canonical}${key.slice(legacy.length)}`;
+    }
+  }
+  if (key === 'assets/fontin-smallcaps-webfont.woff') {
+    return 'font/fontin-smallcaps-webfont.woff';
+  }
+  if (key.startsWith('assets/')) {
+    return `ui/${key.slice('assets/'.length)}`;
+  }
+  return key;
+}

@@ -647,3 +647,172 @@
     background: var(--accent-bronze-tint);
   }
 }
+
+/* ==================== Upstream gold-workspace Layout Parity ==================== */
+@media (min-width: 961px) {
+  .p2f-shell:not(.rail-hidden):not(.atlas-fullscreen) {
+    grid-template-columns: clamp(188px, 15vw, 224px) minmax(0, 1fr) 47%;
+  }
+  .p2f-shell:not(.rail-hidden) .p2f-rail-collapse-btn {
+    display: none;
+  }
+}
+
+.p2f-btn-gold-outline {
+  background: var(--accent-bronze-tint);
+  border-color: var(--accent-bronze-ring);
+  color: var(--accent-bronze-strong);
+}
+
+.p2f-btn-gold-outline:hover {
+  background: rgba(228, 189, 129, 0.18);
+  border-color: var(--accent-bronze);
+  color: #f5e6cc;
+}
+
+.p2f-btn-primary {
+  background: var(--accent-bronze);
+  border-color: var(--accent-bronze);
+  color: var(--bg-deep);
+  font-weight: 600;
+}
+
+.p2f-btn-primary:hover {
+  background: var(--accent-bronze-strong);
+  border-color: var(--accent-bronze-strong);
+  filter: none;
+}
+
+/* Aligned 52px + 51px (104px total) top header baselines across all 3 panes */
+.p2f-atlas-header-top {
+  height: 52px;
+  padding: 0 18px;
+  background: var(--bg-cast-iron);
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.p2f-atlas-title-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-bronze);
+}
+
+.p2f-atlas-title-text {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-primary);
+}
+
+.p2f-atlas-header-actions {
+  gap: 10px;
+}
+
+.p2f-bdcards-btn {
+  color: var(--accent-bronze-strong);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 8px;
+}
+
+.p2f-bdcards-btn.active {
+  background: var(--accent-bronze-tint);
+  border-color: var(--accent-bronze-ring);
+  color: var(--accent-bronze-strong);
+}
+
+.p2f-atlas-tabs {
+  height: 51px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg-cast-iron);
+  border-bottom: 1px solid var(--border-slate);
+  overflow: visible;
+}
+
+.p2f-atlas-tabs-primary {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.4vw, 12px);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.p2f-atlas-tab {
+  height: 33px;
+  padding: 0 clamp(10px, 1.8vw, 18px);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms var(--ease-snap), color 150ms var(--ease-snap);
+}
+
+.p2f-atlas-tab:hover {
+  color: var(--ink-primary);
+  background: var(--bg-smoked-steel);
+}
+
+.p2f-atlas-tab.active {
+  background: var(--accent-bronze-tint);
+  box-shadow: inset 0 0 0 1px var(--accent-bronze-ring);
+  color: var(--accent-bronze-strong);
+  font-weight: 600;
+}
+
+.p2f-more-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.p2f-more-btn.active {
+  color: var(--accent-bronze);
+  background: var(--accent-bronze-tint);
+}
+
+.p2f-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 144px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p2f-more-item {
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms var(--ease-snap), color 120ms var(--ease-snap);
+}
+
+.p2f-more-item:hover {
+  background: var(--bg-smoked-steel);
+}
+
+.p2f-more-item.active {
+  background: var(--accent-bronze-tint);
+  color: var(--accent-bronze-strong);
+  font-weight: 600;
+}

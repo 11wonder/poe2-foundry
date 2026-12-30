@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
+import { usePlatform } from '../../platform/PlatformProvider.js';
 import {
   closeTipIfUnpinned,
   createAffixTipState,
@@ -61,6 +62,7 @@ export function EquipmentPanel({
   onOpenUnique,
 }: EquipmentPanelProps) {
   const { lang } = useI18n();
+  const { transport } = usePlatform();
   const isEn = lang === 'en';
 
   const items = Array.isArray(snapshot.items) ? snapshot.items : [];
@@ -168,7 +170,7 @@ export function EquipmentPanel({
           <>
             <div className="bd-slot-art">
               {isSafeLocalIcon(it.icon) ? (
-                <img src={it.icon} alt="" loading="lazy" />
+                <img src={transport.assetUrl(it.icon!)} alt="" loading="lazy" />
               ) : (
                 <span className="bd-slot-empty" style={{ fontSize: 10.5 }}>
                   {(isEn && it.base_type_en) || it.base_type || ''}
@@ -330,7 +332,7 @@ export function EquipmentPanel({
                     onClick={(e) => handlePinItem(fl, anchorId, e.currentTarget)}
                   >
                     <span className="bd-panel-hint">{lbl}</span>
-                    {isSafeLocalIcon(fl.icon) && <img src={fl.icon} alt="" loading="lazy" />}
+                    {isSafeLocalIcon(fl.icon) && <img src={transport.assetUrl(fl.icon!)} alt="" loading="lazy" />}
                     <span className={`bd-slot-name r-${tone}`}>{getDisplayItemName(fl, lang)}</span>
                   </div>
                 );
@@ -360,7 +362,7 @@ export function EquipmentPanel({
                     onClick={(e) => handlePinItem(jw, anchorId, e.currentTarget)}
                   >
                     <span className="bd-panel-hint">{pickText(lang, '珠宝', '珠寶', 'Jewel')}</span>
-                    {isSafeLocalIcon(jw.icon) && <img src={jw.icon} alt="" loading="lazy" />}
+                    {isSafeLocalIcon(jw.icon) && <img src={transport.assetUrl(jw.icon!)} alt="" loading="lazy" />}
                     <span className={`bd-slot-name r-${tone}`}>{getDisplayItemName(jw, lang)}</span>
                   </div>
                 );
@@ -418,7 +420,7 @@ export function EquipmentPanel({
                     <span className="bd-panel-hint">
                       {isEn ? it.slot : squireSlotZh[it.slot ?? ''] ?? it.slot}
                     </span>
-                    {isSafeLocalIcon(it.icon) && <img src={it.icon} alt="" loading="lazy" />}
+                    {isSafeLocalIcon(it.icon) && <img src={transport.assetUrl(it.icon!)} alt="" loading="lazy" />}
                     <span className={`bd-slot-name r-${tone}`}>{getDisplayItemName(it, lang)}</span>
                   </div>
                 );

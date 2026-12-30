@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
+import { usePlatform } from '../../platform/PlatformProvider.js';
 import { isSafeLocalIcon } from './affixTipModel.js';
 import { isGroupReadOnly, pickText } from './cardState.js';
 import { IconArrowLeft, IconClose, IconLock, IconPlus, IconTrash } from './CardIcons.js';
@@ -44,6 +45,7 @@ export function SkillPickerModal({
   onCommitOp,
 }: SkillPickerModalProps) {
   const { lang } = useI18n();
+  const { transport } = usePlatform();
   const isEn = lang === 'en';
 
   const [view, setView] = useState<'manager' | 'atlas'>('manager');
@@ -440,7 +442,7 @@ export function SkillPickerModal({
                           <div className="bd-gem-edit-row" key={`gem-${editKey}`}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                               {isSafeLocalIcon(gem.icon) && (
-                                <img src={gem.icon} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
+                                <img src={transport.assetUrl(gem.icon!)} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
                               )}
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {gemDisplayName(gem)}
@@ -567,7 +569,7 @@ export function SkillPickerModal({
                         className={`bd-picker-item${chosenGem?.id === item.id ? ' is-selected' : ''}`}
                         onClick={() => setChosenGem(item)}
                       >
-                        {isSafeLocalIcon(item.icon) && <img src={item.icon} alt="" />}
+                        {isSafeLocalIcon(item.icon) && <img src={transport.assetUrl(item.icon!)} alt="" />}
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: 12.5, fontWeight: 500 }}>
                             {gemDisplayName(item)}
@@ -602,7 +604,7 @@ export function SkillPickerModal({
                     <>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         {isSafeLocalIcon(chosenGem.icon) && (
-                          <img src={chosenGem.icon} alt="" style={{ width: 28, height: 28, objectFit: 'contain' }} />
+                          <img src={transport.assetUrl(chosenGem.icon!)} alt="" style={{ width: 28, height: 28, objectFit: 'contain' }} />
                         )}
                         <strong>{gemDisplayName(chosenGem)}</strong>
                       </div>

@@ -495,6 +495,37 @@ pub fn percent_decode_path(raw: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|_| "invalid UTF-8 in asset path".to_string())
 }
 
+/// Normalize legacy web asset prefixes and optional `pack-assets/` wrapper into
+/// canonical DataPack `media/<prefix>/<file>` relative keys.
+pub fn normalize_pack_media_key(raw: &str) -> String {
+    let mut key = raw.trim_start_matches('/').to_string();
+    if let Some(rest) = key.strip_prefix("pack-assets/") {
+        key = rest.to_string();
+    }
+    const PREFIX_MAP: &[(&str, &str)] = &[
+        ("unique-images/", "unique/"),
+        ("skill-icons/", "skill/"),
+        ("base-images/", "base/"),
+        ("crafting-images/", "crafting/"),
+        ("emotion-images/", "emotion/"),
+        ("liquid-emotions/", "emotion/"),
+        ("ascendancy-images/", "ascendancy/"),
+        ("passive-assets/", "passive/"),
+    ];
+    for (legacy, canonical) in PREFIX_MAP {
+        if let Some(rest) = key.strip_prefix(legacy) {
+            return format!("{canonical}{rest}");
+        }
+    }
+    if key == "assets/fontin-smallcaps-webfont.woff" {
+        return "font/fontin-smallcaps-webfont.woff".to_string();
+    }
+    if let Some(rest) = key.strip_prefix("assets/") {
+        return format!("ui/{rest}");
+    }
+    key
+}
+
 /// Resolve a `p2f-pack://` asset request key strictly inside `media_root`.
 /// Rejects path traversal (`..`), backslashes, drive letters, encoded traversal (`%2e%2e`),
 /// absolute paths, and symlinks escaping `media_root`.
@@ -504,18 +535,22 @@ pub fn resolve_pack_media_path(media_root: &Path, raw_key: &str) -> Result<PathB
     if !is_safe_relative_path(trimmed) {
         return Err(format!("rejected unsafe pack asset path: '{raw_key}'"));
     }
+    let normalized = normalize_pack_media_key(trimmed);
+    if !is_safe_relative_path(&normalized) {
+        return Err(format!("rejected unsafe pack asset path: '{raw_key}'"));
+    }
     let root_canon = fs::canonicalize(media_root)
         .map_err(|e| format!("media root unavailable '{}': {e}", media_root.display()))?;
-    let candidate = root_canon.join(trimmed);
+    let candidate = root_canon.join(&normalized);
     let meta = fs::symlink_metadata(&candidate)
-        .map_err(|_| format!("pack asset not found: '{trimmed}'"))?;
+        .map_err(|_| format!("pack asset not found: '{normalized}'"))?;
     if meta.file_type().is_symlink() || !meta.is_file() {
-        return Err(format!("pack asset is not a regular file: '{trimmed}'"));
+        return Err(format!("pack asset is not a regular file: '{normalized}'"));
     }
     let cand_canon = fs::canonicalize(&candidate)
         .map_err(|e| format!("failed to canonicalize asset path: {e}"))?;
     if !cand_canon.starts_with(&root_canon) {
-        return Err(format!("pack asset escapes media root: '{trimmed}'"));
+        return Err(format!("pack asset escapes media root: '{normalized}'"));
     }
     Ok(cand_canon)
 }

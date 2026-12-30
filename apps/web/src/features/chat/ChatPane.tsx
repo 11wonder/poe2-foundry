@@ -97,7 +97,6 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
   const { lang, setLang, dict, t } = useI18n();
   const { transport, storage } = usePlatform();
 
-  const railOpen = useAppStore((s) => s.railOpen);
   const toggleRail = useAppStore((s) => s.toggleRail);
   const setQuotaBreakdown = useAppStore((s) => s.setQuotaBreakdown);
 
@@ -107,6 +106,8 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
   const agentMode = useChatStore((s) => s.agentMode);
   const concise = useChatStore((s) => s.concise);
   const isStreaming = useChatStore((s) => s.isStreaming);
+  const setAgentMode = useChatStore((s) => s.setAgentMode);
+  const setConcise = useChatStore((s) => s.setConcise);
   const setConversations = useChatStore((s) => s.setConversations);
   const setActiveConv = useChatStore((s) => s.setActiveConv);
   const setIsStreaming = useChatStore((s) => s.setIsStreaming);
@@ -458,44 +459,61 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
 
   return (
     <main className="p2f-chat-pane">
-      <header className="p2f-pane-header">
-        <div className="p2f-pane-header-left">
-          {!railOpen && (
-            <button
-              type="button"
-              className="p2f-btn p2f-btn-ghost p2f-btn-icon"
-              onClick={toggleRail}
-              title={t('wbHistoryPane')}
-              aria-label={t('wbHistoryPane')}
+      <header className="p2f-chat-header">
+        <div className="p2f-chat-header-row p2f-chat-header-top">
+          <button
+            type="button"
+            className="p2f-btn p2f-btn-ghost p2f-btn-icon"
+            onClick={toggleRail}
+            title={t('wbHistoryPane')}
+            aria-label={t('wbHistoryPane')}
+          >
+            <IconSidebar size={15} />
+          </button>
+          <span className="p2f-header-title p2f-chat-title">{headerTitle}</span>
+          <div className="p2f-chat-header-right">
+            <select
+              className="p2f-select p2f-lang-select"
+              aria-label={t('wbLangLabel')}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
             >
-              <IconSidebar size={15} />
-            </button>
-          )}
-          <span className="p2f-header-title">{headerTitle}</span>
-        </div>
-
-        <div className="p2f-pane-header-right">
-          {messages.length > 0 && (
+              <option value="zh">简</option>
+              <option value="tw">繁</option>
+              <option value="en">EN</option>
+            </select>
             <button
               type="button"
-              className="p2f-btn p2f-btn-ghost"
+              className="p2f-btn p2f-btn-ghost p2f-btn-icon p2f-clear-chat-btn"
               onClick={() => void handleClearCurrent()}
               title={t('clear')}
+              aria-label={t('clear')}
+              disabled={messages.length === 0 && !streamState}
             >
-              <IconTrash size={13} />
-              <span>{t('clear')}</span>
+              <IconTrash size={15} />
             </button>
-          )}
+          </div>
+        </div>
+
+        <div className="p2f-chat-header-row p2f-chat-header-sub">
           <select
-            className="p2f-select mono-num"
-            aria-label={t('wbLangLabel')}
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
+            className="p2f-mode-select"
+            aria-label="Agent mode"
+            value={agentMode}
+            onChange={(e) => setAgentMode(e.target.value as 'single' | 'multi')}
           >
-            <option value="zh">简中</option>
-            <option value="tw">繁中</option>
-            <option value="en">EN</option>
+            <option value="single">{t('singleMode')}</option>
+            <option value="multi">{t('multiMode')}</option>
           </select>
+
+          <button
+            type="button"
+            className={`p2f-btn p2f-concise-btn${concise ? ' active' : ''}`}
+            onClick={() => setConcise(!concise)}
+            title={concise ? t('concise') : t('detailed')}
+          >
+            <span>{concise ? t('concise') : t('detailed')}</span>
+          </button>
         </div>
       </header>
 
@@ -508,21 +526,26 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
           {messages.length === 0 && !streamState ? (
             <section className="p2f-welcome">
               <div className="p2f-welcome-eyebrow">
-                <span className="p2f-status-dot" />
-                <span>{t('wbOfflineReady')}</span>
-                <span className="mono-num">({transport.kind})</span>
+                <span className="p2f-welcome-rule" aria-hidden="true" />
+                <span>POE2 FOUNDRY WORKBENCH</span>
               </div>
               <h1>{t('welcomeTitle')}</h1>
               <p>{t('welcomeDesc')}</p>
               <div className="p2f-starters">
-                {dict.examples.map((prompt) => (
+                {dict.examples.map((prompt, idx) => (
                   <button
                     key={prompt}
                     type="button"
                     className="p2f-starter-btn"
                     onClick={() => setDraft(prompt)}
                   >
-                    {prompt}
+                    <span className="p2f-starter-num mono-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="p2f-starter-text">{prompt}</span>
+                    <span className="p2f-starter-arrow" aria-hidden="true">
+                      &#8599;
+                    </span>
                   </button>
                 ))}
               </div>

@@ -15,6 +15,7 @@ import ast
 import hashlib
 import json
 import re
+import shutil
 import sqlite3
 import sys
 import unicodedata
@@ -1241,6 +1242,19 @@ def sha256_file(path: Path) -> str:
 
 
 def build_media_manifest(data_dir: Path, assets_dir: Path, out_path: Path) -> dict[str, Any]:
+    media_dir = out_path.parent / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+
+    def copy_asset(src: Path, key: str) -> None:
+        dst = media_dir / key
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.is_file():
+            ss = src.stat()
+            ds = dst.stat()
+            if ds.st_size == ss.st_size and int(ds.st_mtime) == int(ss.st_mtime):
+                return
+        shutil.copy2(src, dst)
+
     mappings = [
         (data_dir / "skills/icons", "skill", {".webp", ".png"}),
         (data_dir / "uniques/images", "unique", {".webp", ".png"}),
@@ -1259,6 +1273,7 @@ def build_media_manifest(data_dir: Path, assets_dir: Path, out_path: Path) -> di
             if not fp.is_file() or fp.suffix.lower() not in exts:
                 continue
             key = f"{prefix}/{fp.name}"
+            copy_asset(fp, key)
             size = fp.stat().st_size
             total_bytes += size
             entries[key] = {
@@ -1267,16 +1282,18 @@ def build_media_manifest(data_dir: Path, assets_dir: Path, out_path: Path) -> di
                 "source": str(fp.relative_to(REPO_ROOT)).replace("\\", "/"),
             }
 
-    # Include Fontin smallcaps webfont + unique card frame chrome from assets/
+    # Include Fontin smallcaps webfont + unique card frame chrome + brand avatar from assets/
     extra_assets = [
         (assets_dir / "fontin-smallcaps-webfont.woff", "font/fontin-smallcaps-webfont.woff"),
         (assets_dir / "header-double-unique-left.webp", "ui/header-double-unique-left.webp"),
         (assets_dir / "header-double-unique-middle.webp", "ui/header-double-unique-middle.webp"),
         (assets_dir / "header-double-unique-right.webp", "ui/header-double-unique-right.webp"),
         (assets_dir / "seperator-unique.webp", "ui/seperator-unique.webp"),
+        (assets_dir / "p2f-icon-embossed.jpg", "ui/p2f-icon-embossed.jpg"),
     ]
     for fp, key in extra_assets:
         if fp.is_file():
+            copy_asset(fp, key)
             size = fp.stat().st_size
             total_bytes += size
             entries[key] = {
@@ -1380,7 +1397,19 @@ def verify_pack(out_dir: Path) -> None:
     assert mm_path.is_file(), f"Missing {mm_path}"
     mm = json.loads(mm_path.read_text(encoding="utf-8"))
     assert mm["asset_count"] > 2000, f"Too few assets in manifest: {mm['asset_count']}"
-    print(f"[verify] media-manifest.json ({mm_path.stat().st_size:,} bytes) — assets={mm['asset_count']}, total_bytes={mm['total_bytes']:,}")
+    media_dir = out_dir / "media"
+    assert media_dir.is_dir(), f"Missing materialized media directory: {media_dir}"
+    missing_media: list[str] = []
+    empty_media: list[str] = []
+    for key in mm["assets"]:
+        fp = media_dir / key
+        if not fp.is_file():
+            missing_media.append(key)
+        elif fp.stat().st_size == 0:
+            empty_media.append(key)
+    assert not missing_media, f"Missing {len(missing_media)} media files (e.g. {missing_media[:5]})"
+    assert not empty_media, f"Found {len(empty_media)} empty media files (e.g. {empty_media[:5]})"
+    print(f"[verify] media-manifest.json ({mm_path.stat().st_size:,} bytes) — assets={mm['asset_count']}, total_bytes={mm['total_bytes']:,}, media_dir=ok")
 
 
 def main() -> int:

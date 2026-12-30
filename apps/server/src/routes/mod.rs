@@ -86,6 +86,31 @@ pub fn build_router(state: AppState) -> Router {
                 .fallback_service(ServeDir::new(media_dir).precompressed_br().precompressed_gzip())
                 .layer(middleware::from_fn(immutable_cache_header));
             router = router.nest("/pack-assets", assets);
+
+            // Legacy path aliases so direct `/unique-images/*`, `/skill-icons/*`, etc. also resolve.
+            // Note: do NOT mount `/assets` here because Vite serves its SPA JS/CSS bundles from `/assets/*`;
+            // UI chrome and fonts are served canonically under `/pack-assets/ui/*` and `/pack-assets/font/*`.
+            const LEGACY_MOUNTS: &[(&str, &str)] = &[
+                ("/unique-images", "unique"),
+                ("/skill-icons", "skill"),
+                ("/base-images", "base"),
+                ("/crafting-images", "crafting"),
+                ("/emotion-images", "emotion"),
+                ("/liquid-emotions", "emotion"),
+                ("/ascendancy-images", "ascendancy"),
+                ("/passive-assets", "passive"),
+            ];
+            for (mount, subdir) in LEGACY_MOUNTS {
+                let target = media_dir.join(subdir);
+                if target.is_dir() {
+                    let alias = Router::new()
+                        .fallback_service(
+                            ServeDir::new(target).precompressed_br().precompressed_gzip(),
+                        )
+                        .layer(middleware::from_fn(immutable_cache_header));
+                    router = router.nest(mount, alias);
+                }
+            }
         }
     }
 

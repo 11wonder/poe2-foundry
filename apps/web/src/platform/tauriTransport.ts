@@ -19,6 +19,8 @@ import type {
   VisionAnalyzeResult,
 } from '@p2f/types';
 import {
+  isDirectAssetUrl,
+  normalizeAssetKey,
   normalizeCatalogQuery,
   normalizeTimelessInspectPayload,
   normalizeTimelessSweepPayload,
@@ -84,9 +86,11 @@ export function createTauriTransport(): P2FTransport {
     kind: 'tauri',
 
     assetUrl(assetKey: string): string {
-      const clean = assetKey.replace(/^\/+/, '');
+      const normalized = normalizeAssetKey(assetKey);
+      if (!normalized) return '';
+      if (isDirectAssetUrl(normalized)) return normalized;
       const convert = window.__TAURI_INTERNALS__?.convertFileSrc;
-      return convert ? convert(clean, 'p2f-pack') : `p2f-pack://localhost/${clean}`;
+      return convert ? convert(normalized, 'p2f-pack') : `p2f-pack://localhost/${normalized}`;
     },
 
     getConfig: (lang: Lang) =>

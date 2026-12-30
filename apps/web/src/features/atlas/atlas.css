@@ -1173,3 +1173,98 @@
     min-height: 40px;
   }
 }
+
+/* ==================== Upstream gold-workspace Uniques Parity ==================== */
+.p2f-uniques-toolbar {
+  padding: 18px 18px 12px;
+  background: var(--bg-obsidian);
+  border-bottom: 0;
+}
+
+.p2f-uniques-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 2fr) repeat(3, minmax(85px, 1fr)) auto;
+  gap: 11px;
+  align-items: end;
+}
+
+.p2f-uniques-filter-grid .p2f-atlas-input,
+.p2f-uniques-filter-grid .p2f-atlas-select,
+.p2f-uniques-search-btn {
+  height: 35px;
+  background: var(--bg-cast-iron);
+  border-color: var(--border-slate);
+}
+
+.p2f-uniques-search-btn {
+  background: var(--accent-bronze);
+  border: 0;
+  color: var(--bg-deep);
+  font-weight: 600;
+  padding: 0 16px;
+}
+
+.p2f-uniques-search-btn:hover:not(:disabled) {
+  background: var(--accent-bronze-strong);
+}
+
+.p2f-uniques-meta-bar {
+  padding: 0 18px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-slate);
+  background: var(--bg-obsidian);
+}
+
+.p2f-uniques-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.p2f-uniques-list .p2f-u-list-card {
+  border: 0;
+  border-bottom: 1px solid var(--border-slate);
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 6px;
+  gap: 14px;
+  transform: none;
+}
+
+.p2f-uniques-list .p2f-u-list-card:hover {
+  background: var(--bg-cast-iron);
+  border-color: var(--border-slate);
+  transform: none;
+}
+
+.p2f-uniques-list .p2f-u-list-img {
+  width: 66px;
+  height: 66px;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-cast-iron);
+  padding: 2px;
+}
+
+.p2f-uniques-list .p2f-u-list-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--poe-unique-copper);
+}
+
+.p2f-uniques-list .p2f-u-list-preview {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--poe-affix-blue);
+}
+
+@container (max-width: 680px) {
+  .p2f-uniques-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p2f-uniques-filter-grid > .p2f-atlas-field:first-child {
+    grid-column: 1 / -1;
+  }
+}

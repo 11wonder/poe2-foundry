@@ -8,7 +8,6 @@ import {
   extractItems,
   extractTotal,
   IconBack,
-  IconSearch,
   SkeletonRows,
   str,
   strArr,
@@ -269,8 +268,8 @@ export function UniquesView({
 
   return (
     <div className="p2f-atlas-view">
-      <div className="p2f-atlas-toolbar">
-        <div className="p2f-atlas-filter-row">
+      <div className="p2f-atlas-toolbar p2f-uniques-toolbar">
+        <div className="p2f-atlas-filter-row p2f-uniques-filter-grid">
           <div className="p2f-atlas-field grow">
             <label className="p2f-atlas-label" htmlFor="p2f-u-kw">
               {t('uKwLabel')}
@@ -345,30 +344,28 @@ export function UniquesView({
             </select>
           </div>
 
-          <label className="p2f-atlas-check">
-            <input
-              type="checkbox"
-              checked={onlyCultivated}
-              onChange={(e) => setOnlyCultivated(e.target.checked)}
-            />
-            <span>{t('uCultLabel')}</span>
-          </label>
-
           <button
             type="button"
-            className="p2f-atlas-btn p2f-atlas-btn-primary"
+            className="p2f-atlas-btn p2f-atlas-btn-primary p2f-uniques-search-btn"
             onClick={() => void runSearch()}
           >
-            <IconSearch size={13} />
             <span>{t('searchBtn')}</span>
           </button>
         </div>
       </div>
 
-      <div className="p2f-atlas-meta-bar">
+      <div className="p2f-atlas-meta-bar p2f-uniques-meta-bar">
         <span className="mono-num">
           {t('uMetaFmt', { n: total, suffix: metaSuffix })}
         </span>
+        <label className="p2f-atlas-check">
+          <input
+            type="checkbox"
+            checked={onlyCultivated}
+            onChange={(e) => setOnlyCultivated(e.target.checked)}
+          />
+          <span>{t('uCultLabel')}</span>
+        </label>
       </div>
 
       {error && (
@@ -393,7 +390,7 @@ export function UniquesView({
         />
       ) : (
         <div className="p2f-atlas-scroll">
-          <div className="p2f-atlas-card-grid">
+          <div className="p2f-atlas-card-grid p2f-uniques-list">
             {items.map((u, idx) => {
               const uSlug = str(u.slug) || `u-${idx}`;
               const explicitMods = strArr(u.explicit_mods);

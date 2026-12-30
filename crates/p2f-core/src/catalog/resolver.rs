@@ -150,6 +150,54 @@ pub fn skill_icon_web_path(row: &Value) -> String {
         .to_string()
 }
 
+/// Web path for a crafting currency/essence icon (`/crafting-images/<filename>` or fallback `image_url`).
+pub fn crafting_icon_web_path(row: &Value) -> String {
+    for key in ["image_file", "icon_file"] {
+        if let Some(img) = row
+            .get(key)
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            return format!("/crafting-images/{}", file_basename(img));
+        }
+    }
+    row.get("image_url")
+        .or_else(|| row.get("icon_url"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+/// Web path for a liquid emotion icon (`/emotion-images/<filename>` or fallback `icon_url`).
+pub fn emotion_icon_web_path(row: &Value) -> String {
+    for key in ["icon_file", "image_file"] {
+        if let Some(img) = row
+            .get(key)
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            return format!("/emotion-images/{}", file_basename(img));
+        }
+    }
+    row.get("icon_url")
+        .or_else(|| row.get("image_url"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+/// Web path for an ascendancy asset field (`/ascendancy-images/<filename>`).
+pub fn ascendancy_asset_web_path(row: &Value, field: &str) -> String {
+    if let Some(img) = row
+        .get(field)
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+    {
+        return format!("/ascendancy-images/{}", file_basename(img));
+    }
+    String::new()
+}
+
 /// Extract hover tooltip metadata for a skill gem at a specific level.
 pub fn gem_hover(rec: &Value, gem_level: u32) -> Value {
     let mut lv_headers: Vec<Value> = Vec::new();

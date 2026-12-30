@@ -18,6 +18,8 @@ import type {
   VisionAnalyzeResult,
 } from '@p2f/types';
 import {
+  isDirectAssetUrl,
+  normalizeAssetKey,
   normalizeCatalogQuery,
   normalizeTimelessInspectPayload,
   normalizeTimelessSweepPayload,
@@ -54,8 +56,10 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
     kind: 'http',
 
     assetUrl(assetKey: string): string {
-      const clean = assetKey.replace(/^\/+/, '');
-      return `${baseUrl}/pack-assets/${clean}`;
+      const normalized = normalizeAssetKey(assetKey);
+      if (!normalized) return '';
+      if (isDirectAssetUrl(normalized)) return normalized;
+      return `${baseUrl}/pack-assets/${normalized}`;
     },
 
     getConfig(lang: Lang): Promise<ServerConfigResponse> {

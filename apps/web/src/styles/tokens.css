@@ -5,45 +5,47 @@
 @import '@fontsource/jetbrains-mono/500.css';
 
 :root {
-  /* Obsidian Forge Neutral Scale (Cool-charcoal Zinc, zero pure black) */
-  --bg-obsidian: #111214;
-  --bg-cast-iron: #16181C;
-  --bg-smoked-steel: #1D2026;
-  --border-slate: #272B33;
-  --border-soft: rgba(255, 255, 255, 0.06);
+  /* Upstream gold-workspace Neutral Scale (matches poe2-foundry.qaer.io, zero pure black) */
+  --bg-obsidian: #141518;
+  --bg-deep: #101114;
+  --bg-cast-iron: #18191d;
+  --bg-smoked-steel: #24252a;
+  --border-slate: #303036;
+  --border-soft: rgba(240, 238, 232, 0.08);
 
   /* Ink Hierarchy */
-  --ink-primary: #ECEEF2;
-  --ink-muted: #8B92A0;
-  --ink-graphite: #5C6370;
+  --ink-primary: #f0eee8;
+  --ink-muted: #a09fa7;
+  --ink-graphite: #6e6e78;
 
-  /* Singular Primary Accent: Forge Bronze */
-  --accent-bronze: #C29B61;
-  --accent-bronze-tint: rgba(194, 155, 97, 0.12);
-  --accent-bronze-ring: rgba(194, 155, 97, 0.22);
+  /* Singular Primary Accent: Warm Gold */
+  --accent-bronze: #e4bd81;
+  --accent-bronze-strong: #edcc96;
+  --accent-bronze-tint: rgba(228, 189, 129, 0.11);
+  --accent-bronze-ring: rgba(228, 189, 129, 0.30);
 
   /* Semantic Status */
-  --status-crimson: #C95D63;
+  --status-crimson: #e97474;
 
   /* Subordinate PoE2 Domain Semantic Tints (Game Data Cards Only) */
-  --poe-unique-copper: #C97E46;
-  --poe-affix-blue: #8EA2D8;
-  --poe-gem-verdigris: #5AB3AC;
+  --poe-unique-copper: #dfa36b;
+  --poe-affix-blue: #a6b4d4;
+  --poe-gem-verdigris: #5ab3ac;
 
   /* Elevation */
   --shadow-deep: 0 12px 32px rgba(7, 8, 10, 0.55);
 
   /* Typography */
-  --font-sans: "Outfit", "Geist", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Motion */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Radii & Spacing */
-  --radius-control: 8px;
-  --radius-card: 10px;
+  --radius-control: 7px;
+  --radius-card: 9px;
   --radius-modal: 12px;
 }
 

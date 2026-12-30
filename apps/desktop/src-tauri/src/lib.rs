@@ -339,4 +339,64 @@ mod tests {
         drop(state);
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn real_datapack_media_serves_encoded_and_legacy_paths_and_blocks_traversal() {
+        let pack_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("..")
+            .join("dist")
+            .join("packs")
+            .join("1.0.1");
+        if !pack_dir.join("media").is_dir() {
+            panic!("expected materialized media directory at {}", pack_dir.join("media").display());
+        }
+        let dir = make_temp_dir("real_media");
+        let state = DesktopState::for_test(dir.clone(), Some(pack_dir)).expect("open real pack");
+
+        let cases = [
+            ("/unique%2FWinters_Bite.webp", "image/webp"),
+            ("/unique/Winters_Bite.webp", "image/webp"),
+            ("/unique-images/Winters_Bite.webp", "image/webp"),
+            ("/unique-images%2FWinters_Bite.webp", "image/webp"),
+            ("/pack-assets/unique/Winters_Bite.webp", "image/webp"),
+            ("/skill%2FLeap_Slam.webp", "image/webp"),
+            ("/skill-icons/Leap_Slam.webp", "image/webp"),
+            ("/base-images/Amulets_Basetypes_AmberAmulet.webp", "image/webp"),
+            ("/crafting-images/Currency_Abyss_AncientClavicle.webp", "image/webp"),
+            ("/emotion-images/Ancient_Concentrated_Liquid_Fear.webp", "image/webp"),
+            ("/ascendancy-images/Abyssal_Lich_art.webp", "image/webp"),
+            ("/passive-assets/skills.webp", "image/webp"),
+            ("/passive-assets/frame.webp", "image/webp"),
+            ("/assets/header-double-unique-left.webp", "image/webp"),
+            ("/assets/fontin-smallcaps-webfont.woff", "font/woff"),
+        ];
+        for (uri_path, expected_ct) in cases {
+            let resp = handle_pack_protocol_request(&state, uri_path);
+            assert_eq!(
+                resp.status(),
+                StatusCode::OK,
+                "expected 200 for '{uri_path}', got {} ({})",
+                resp.status(),
+                String::from_utf8_lossy(resp.body())
+            );
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|v| v.to_str().ok()),
+                Some(expected_ct),
+                "unexpected content-type for '{uri_path}'"
+            );
+            assert!(!resp.body().is_empty(), "empty body for '{uri_path}'");
+        }
+
+        for bad in ["/../core.sqlite", "/%2e%2e/core.sqlite", "/unique-images/../../core.sqlite"] {
+            let resp = handle_pack_protocol_request(&state, bad);
+            assert_eq!(resp.status(), StatusCode::FORBIDDEN, "expected 403 for '{bad}'");
+        }
+
+        drop(state);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

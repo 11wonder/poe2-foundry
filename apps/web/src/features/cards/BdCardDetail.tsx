@@ -298,7 +298,7 @@ export function BdCardDetail({ card, onBack, onCardUpdated }: BdCardDetailProps)
       <section className="bd-hero">
         <div className="bd-hero-avatar">
           {isSafeLocalIcon(ch.avatar) ? (
-            <img src={ch.avatar} alt={ascDisp} />
+            <img src={transport.assetUrl(ch.avatar!)} alt={ascDisp} />
           ) : (
             <span>{(ascDisp || card.name || '?').slice(0, 1)}</span>
           )}
@@ -668,7 +668,7 @@ export function BdCardDetail({ card, onBack, onCardUpdated }: BdCardDetailProps)
                       }}
                     >
                       <span className="bd-gem-dot" style={{ background: gemColorDot(sk.gem_color) }} />
-                      {isSafeLocalIcon(sk.icon) && <img src={sk.icon} alt="" loading="lazy" />}
+                      {isSafeLocalIcon(sk.icon) && <img src={transport.assetUrl(sk.icon!)} alt="" loading="lazy" />}
                       <span>{skName}</span>
                       {sk.level && <span className="bd-gem-sub">Lv.{sk.level}</span>}
                     </button>
@@ -689,7 +689,7 @@ export function BdCardDetail({ card, onBack, onCardUpdated }: BdCardDetailProps)
                             }}
                           >
                             <span className="bd-gem-dot" style={{ background: gemColorDot(gem.gem_color) }} />
-                            {isSafeLocalIcon(gem.icon) && <img src={gem.icon} alt="" loading="lazy" />}
+                            {isSafeLocalIcon(gem.icon) && <img src={transport.assetUrl(gem.icon!)} alt="" loading="lazy" />}
                             <span>{gName}</span>
                             {gem.level && <span className="bd-gem-sub">Lv.{gem.level}</span>}
                           </button>

@@ -65,7 +65,10 @@ export function getRarityTone(rarity?: string | null): ItemRarityTone {
 
 export function isSafeLocalIcon(src: unknown): boolean {
   if (typeof src !== 'string' || !src) return false;
-  if (!/^\/(?:assets|crafting-images|skill-icons|unique-images|base-images|pack-assets)\/[\w./~-]+$/.test(src)) {
+  if (/^(?:p2f-pack:\/\/|https?:\/\/p2f-pack\.localhost\/)/i.test(src)) {
+    return !src.includes('..');
+  }
+  if (!/^\/(?:assets|crafting-images|emotion-images|liquid-emotions|ascendancy-images|passive-assets|skill-icons|unique-images|base-images|pack-assets)\/[\w./~-]+$/.test(src)) {
     return false;
   }
   return !src.split('/').includes('..');

@@ -18,7 +18,7 @@ export interface ConversationRailProps {
 
 export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
   const { lang, t } = useI18n();
-  const { storage } = usePlatform();
+  const { storage, transport } = usePlatform();
 
   const toggleRail = useAppStore((s) => s.toggleRail);
   const setMobilePane = useAppStore((s) => s.setMobilePane);
@@ -30,6 +30,7 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
   const setActiveConv = useChatStore((s) => s.setActiveConv);
 
   const setSettingsModalOpen = useSettingsStore((s) => s.setModalOpen);
+  const activeModel = useSettingsStore((s) => s.settings.model);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
@@ -127,12 +128,16 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
     <aside className="p2f-conv-rail" aria-label={t('wbConversations')}>
       <div className="p2f-conv-rail-head">
         <div className="p2f-brand">
-          <span className="p2f-brand-mark">P2F</span>
+          <img
+            className="p2f-brand-logo"
+            src={transport.assetUrl('/assets/p2f-icon-embossed.jpg')}
+            alt="P2F"
+          />
           <span>PoE2 Foundry</span>
         </div>
         <button
           type="button"
-          className="p2f-btn p2f-btn-ghost p2f-btn-icon"
+          className="p2f-btn p2f-btn-ghost p2f-btn-icon p2f-rail-collapse-btn"
           onClick={toggleRail}
           title={t('wbHistoryPane')}
           aria-label={t('wbHistoryPane')}
@@ -144,7 +149,7 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
       <div className="p2f-conv-rail-actions">
         <button
           type="button"
-          className="p2f-btn p2f-btn-primary p2f-btn-block"
+          className="p2f-btn p2f-btn-gold-outline p2f-btn-block p2f-new-conv-btn"
           onClick={handleNewConversation}
         >
           <IconPlus size={14} />
@@ -285,12 +290,17 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
       <div className="p2f-rail-footer">
         <button
           type="button"
-          className="p2f-btn p2f-btn-ghost p2f-btn-block"
+          className="p2f-btn p2f-btn-ghost p2f-btn-block p2f-settings-trigger"
           onClick={() => setSettingsModalOpen(true)}
         >
           <IconSettings size={14} />
           <span>{t('settingsBtn')}</span>
         </button>
+        {activeModel && (
+          <div className="p2f-model-badge mono-num" title={activeModel}>
+            {activeModel}
+          </div>
+        )}
       </div>
     </aside>
   );
