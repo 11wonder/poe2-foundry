@@ -14,13 +14,30 @@
   grid-template-columns: 0px minmax(380px, 1fr) 50%;
 }
 
-.p2f-shell.atlas-fullscreen {
+.p2f-shell.rail-hidden > .p2f-conv-rail,
+.p2f-shell.rail-hidden > .p2f-rail {
+  overflow: hidden;
+  min-width: 0;
+  border-right: none;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.p2f-shell.atlas-fullscreen,
+.p2f-shell.rail-hidden.atlas-fullscreen {
   grid-template-columns: 0px 0px 1fr;
 }
 
-.p2f-shell.atlas-fullscreen .p2f-rail,
-.p2f-shell.atlas-fullscreen .p2f-chat-pane {
-  display: none;
+.p2f-shell.atlas-fullscreen > .p2f-conv-rail,
+.p2f-shell.atlas-fullscreen > .p2f-rail,
+.p2f-shell.atlas-fullscreen > .p2f-chat-pane {
+  overflow: hidden;
+  min-width: 0;
+  border-right: none;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
 }
 
 .p2f-atlas-body-full {
@@ -594,11 +611,13 @@
 
 @media (max-width: 960px) {
   .p2f-shell,
-  .p2f-shell.rail-hidden {
+  .p2f-shell.rail-hidden,
+  .p2f-shell.atlas-fullscreen {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 48px;
   }
 
+  .p2f-conv-rail,
   .p2f-rail,
   .p2f-chat-pane,
   .p2f-atlas-pane {
@@ -607,6 +626,7 @@
     border-right: 0;
   }
 
+  .p2f-shell[data-mobile-pane='rail'] .p2f-conv-rail,
   .p2f-shell[data-mobile-pane='rail'] .p2f-rail {
     display: flex;
   }
