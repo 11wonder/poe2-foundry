@@ -355,7 +355,7 @@ function updateTreeStatusBar() {
   const s1 = TREE.set1.size, s2 = TREE.set2.size, s3 = TREE.set3.size;
   const m = TREE.wsMode;
   const wsButtons = `
-    <div class="tree-ws-group" title="${isEn ? `Switch allocation layer: Main / Weapon Set I / II${hasSet3 ? " / III (Master at Arms)" : ""}` : `切换当前加点层级：共用主干 / 一号武器 / 二号武器${hasSet3 ? " / 三号武器（武器大师专属）" : ""}`}">
+    <div class="tree-ws-group" title="${isEn ? `Switch allocation layer: Main Q / Weapon Set I W / II E${hasSet3 ? " / III R (Master at Arms)" : ""}. Hotkeys work while the pointer is over the talent canvas.` : `切换当前加点层级：共用主干 Q / 一号武器 W / 二号武器 E${hasSet3 ? " / 三号武器 R（武器大师专属）" : ""}。快捷键仅在鼠标位于天赋画布内时生效。`}">
       <button type="button" class="tree-ws-btn ws-main${m === "main" ? " active" : ""}" onclick="setTreeWsMode('main')">
         <span class="ws-dot" style="background:#e5b968"></span>${isEn ? "Main" : zhLabel("主干", "主幹")}<span class="ws-cnt">${sharedCnt}</span>
       </button>
