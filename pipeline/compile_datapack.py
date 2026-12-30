@@ -1384,6 +1384,10 @@ def verify_pack(out_dir: Path) -> None:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Compile PoE2 Foundry output/ into v2 SQLite DataPacks.")
     parser.add_argument("--data-dir", type=Path, default=REPO_ROOT / "output")
     parser.add_argument("--assets-dir", type=Path, default=REPO_ROOT / "assets")

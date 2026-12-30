@@ -19,12 +19,6 @@ fn repo_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn upstream_root() -> PathBuf {
-    PathBuf::from(
-        r"C:\Users\grayd\.gemini\antigravity\brain\ca95a1eb-3deb-423f-8a53-c32002e3d3a6\scratch\poe2-foundry-upstream",
-    )
-}
-
 #[test]
 fn sha256_rfc_vector() {
     assert_eq!(
@@ -351,7 +345,7 @@ fn golden_pob_roundtrip_all_5_sections() {
 
     // 1. ritualist_94 real PoB2 code round-trip + fields + tree write-back
     let r_gold = &golden["ritualist_94"];
-    let code_path = upstream_root().join(r_gold["source_file"].as_str().unwrap());
+    let code_path = repo_root().join(r_gold["source_file"].as_str().unwrap());
     let code = std::fs::read_to_string(&code_path).unwrap();
     let xml = decode_pob_code(&code).unwrap();
     assert_eq!(xml.len(), r_gold["xml_bytes"].as_u64().unwrap() as usize);
