@@ -1,0 +1,71 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/p2f-core",
+    "crates/p2f-ai",
+    "crates/p2f-adapters",
+    "crates/p2f-timeless-wasm",
+    "crates/p2f-parity",
+    "apps/cli",
+    "apps/server",
+]
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "2.0.0-alpha.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# Internal workspace crates
+p2f-core = { path = "crates/p2f-core" }
+p2f-ai = { path = "crates/p2f-ai" }
+p2f-adapters = { path = "crates/p2f-adapters" }
+
+# Data pack & storage (MIT + Public Domain SQLite)
+rusqlite = { version = "0.32", features = ["bundled", "modern_sqlite"] }
+
+# Serialization & errors (MIT / Apache-2.0)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ts-rs = { version = "10", features = ["serde-compat"] }
+
+# Exact arithmetic & XML/codec (MIT / Apache-2.0)
+rust_decimal = "1"
+quick-xml = "0.37"
+flate2 = "1"
+base64 = "0.22"
+zstd = "0.13"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# Text / search / Unicode (MIT / Apache-2.0 / Unlicense)
+regex = "1"
+aho-corasick = "1"
+unicode-normalization = "0.1"
+
+# Parallelism & WASM (MIT / Apache-2.0)
+rayon = "1"
+wasm-bindgen = "0.2"
+
+# Async runtime / HTTP / CLI (MIT / Apache-2.0)
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+tower-http = { version = "0.6", features = ["cors", "fs", "trace"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+clap = { version = "4", features = ["derive", "env"] }
+
+# Crypto & credentials (BSD-3 / MIT / Apache-2.0)
+ed25519-dalek = "2"
+sha2 = "0.10"
+hex = "0.4"
+argon2 = "0.5"
+aes-gcm = "0.10"
+pbkdf2 = "0.12"
+hmac = "0.12"
+keyring = "3"
+
+# Observability (MIT)
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }

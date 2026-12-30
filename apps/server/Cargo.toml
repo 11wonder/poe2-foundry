@@ -1,0 +1,22 @@
+[package]
+name = "p2f-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stateless Axum HTTP/SSE server for PoE2 Foundry."
+
+[[bin]]
+name = "p2f-server"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+p2f-adapters.workspace = true
+p2f-ai.workspace = true
+p2f-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

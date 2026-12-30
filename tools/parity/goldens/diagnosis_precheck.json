@@ -1,0 +1,145 @@
+{
+  "aggregate_passive_stats": [
+    "任何能力值+235 (×47)",
+    "增加161%攻击伤害 (×10)",
+    "+21点全部能力值 (×7)",
+    "减少58%你身上的减益效果缓速程度 (×5)",
+    "增加50%双手近战武器伤害 (×5)",
+    "增加76%护甲值和闪避值 (×5)",
+    "增加71%闪避值 (×5)",
+    "获得等同36%闪避值的偏斜值 (×5)",
+    "移动时增加80%攻击伤害 (×4)",
+    "+100精魂 (×3)",
+    "双持时，增加30%攻击伤害 (×3)",
+    "增加25%冷却时间恢复率 (×3)",
+    "增加32%技能效果持续时间 (×3)",
+    "增加55%攻击伤害的暴击伤害加成 (×3)",
+    "增加8%移动速度 (×3)",
+    "攻击增加27%范围效果 (×3)",
+    "增加24%偏斜值 (×2)",
+    "增加10%能力值 (×2)",
+    "-5%偏斜抵御伤害量",
+    "+10%冰冷抗性",
+    "+30%双手近战武器的暴击伤害加成",
+    "+10%火焰抗性",
+    "+10%闪电抗性",
+    "+10敏捷",
+    "+20最大生命",
+    "+16闪避值",
+    "你可以在单手栏位手持双手斧、锤和剑\n军用武器所需的能力值变为三倍\n力量赋予的固有生命减半",
+    "你的最低能力值每有5点，增加2%伤害",
+    "你身上的增益效果减缓10%失效",
+    "减少5%在移动时使用技能的移动速度惩罚",
+    "减少5%攻击速度",
+    "减少30%最大魔力",
+    "减少4%装备与技能宝石的能力值需求",
+    "增加5%在移动时使用技能的移动速度惩罚",
+    "增加10%对晕眩敌人的暴击伤害加成",
+    "增加25%引导技能的魔力消耗效用",
+    "增加10%攻击范围伤害",
+    "增加30%晕眩累积",
+    "增加10%暴击伤害加成",
+    "增加5%最大生命",
+    "增加5%最大魔力",
+    "增加25%自已装备戒指和项链获得的加成",
+    "增加8%范围效果",
+    "引导施放时，有50%几率避免被晕眩",
+    "戒指栏位+1",
+    "抵御偏斜击中的+3%伤害",
+    "持有双手武器时，近战打击范围+0.3米",
+    "攻击击中时有25%几率造成瘫痪",
+    "暴击有30%更多晕眩累积",
+    "移动时增加40%闪避值",
+    "若已装备头盔的护甲值高于闪避值，则免疫流血",
+    "若已装备头盔的闪避值高于护甲值，则免疫中毒",
+    "获得等同于已装备头盔的闪避值和护甲值中较低者的晕眩门槛",
+    "赋予技能: 仪式献祭",
+    "赋予技能: 女王进军"
+  ],
+  "normalize_en_summary": {
+    "character": {
+      "account": "",
+      "ascendancy": "Ritualist",
+      "ascendancy_en": "Ritualist",
+      "ascendancy_raw": "Ritualist",
+      "ascendancy_zh": "仪式行者",
+      "avatar": "/ascendancy-images/Ritualist.webp",
+      "league": "",
+      "level": 94,
+      "name": "Ritualist Lv.94"
+    },
+    "items_count": 15,
+    "jewels_count": 5,
+    "skills_count": 15
+  },
+  "normalize_zh_summary": {
+    "character": {
+      "account": "",
+      "ascendancy": "仪式行者",
+      "ascendancy_en": "Ritualist",
+      "ascendancy_raw": "Ritualist",
+      "ascendancy_zh": "仪式行者",
+      "avatar": "/ascendancy-images/Ritualist.webp",
+      "league": "",
+      "level": 94,
+      "name": "仪式行者 Lv.94"
+    },
+    "items_count": 15,
+    "jewels_count": 5,
+    "passive_count": 143,
+    "skills_count": 15
+  },
+  "precheck_en": [
+    {
+      "category": "Resistances",
+      "detail": "",
+      "severity": "error",
+      "title": "Uncapped Elemental Res: Cold Res 51%, Lightning Res 51%"
+    },
+    {
+      "category": "Chaos Res",
+      "detail": "",
+      "severity": "warn",
+      "title": "Low Chaos Res (22%)"
+    },
+    {
+      "category": "Defense Pool",
+      "detail": "",
+      "severity": "error",
+      "title": "Low Life+ES pool (1964) at Lv.94"
+    },
+    {
+      "category": "Anoint",
+      "detail": "",
+      "severity": "ok",
+      "title": "Amulet Anoint: Flow of Time / Lasting Boons / Thaumaturgic Generator / Magnum Opus"
+    }
+  ],
+  "precheck_zh": [
+    {
+      "category": "元素抗性",
+      "detail": "",
+      "severity": "error",
+      "title": "元素抗性未满 75%：冰霜抗性 51%、闪电抗性 51%"
+    },
+    {
+      "category": "混沌抗性",
+      "detail": "",
+      "severity": "warn",
+      "title": "混沌抗性偏低（22%）"
+    },
+    {
+      "category": "有效血池",
+      "detail": "",
+      "severity": "error",
+      "title": "Lv.94 血+盾总量偏低（1964）"
+    },
+    {
+      "category": "项链涂油",
+      "detail": "",
+      "severity": "ok",
+      "title": "项链已涂油：时间之流 / 持久恩惠 / 奇术发生器 / 杰作"
+    }
+  ],
+  "source": "examples/ritualist-94.txt"
+}

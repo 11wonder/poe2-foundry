@@ -1,0 +1,24 @@
+{
+  "data_version": "1.0.1",
+  "files": [
+    "affixes_panel.json",
+    "catalog_queries.json",
+    "diagnosis_precheck.json",
+    "item_values.json",
+    "ninja_import.json",
+    "planner_edits.json",
+    "pob_roundtrip.json",
+    "timeless_seeds.json"
+  ],
+  "fixture_counts": {
+    "affixes_panel": 4,
+    "catalog_queries": 33,
+    "diagnosis_precheck": 8,
+    "item_values": 8,
+    "ninja_import": 5,
+    "planner_edits": 4,
+    "pob_roundtrip": 5,
+    "timeless_seeds": 135
+  },
+  "upstream_sha": "15b26f7"
+}

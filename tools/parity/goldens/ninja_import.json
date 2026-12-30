@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "case": "valid_with_unknowns",
+      "error": null,
+      "input": "{\"name\": \"Parity Ninja Build\", \"author\": \"poe.ninja\", \"ascendancy\": \"Witch1\", \"level\": 92, \"passives\": [{\"id\": \"AscendancyWitch1Notable\", \"weapon_sets\": [1]}, {\"id\": \"999999999\", \"weapon_sets\": [1, 2]}], \"skills\": [{\"id\": \"SkillGemFireball\", \"level\": 20, \"quality\": 20, \"supports\": [{\"id\": \"SupportGemFireInfusion\", \"level\": 20, \"quality\": 0}, {\"id\": \"SupportGemUnknownParity\", \"level\": 1, \"quality\": 0}]}]}",
+      "result": {
+        "character": {
+          "account": "",
+          "ascendancy_raw": "Infernalist",
+          "author": "poe.ninja",
+          "league": "",
+          "level": 92,
+          "name": "Parity Ninja Build"
+        },
+        "import_summary": {
+          "mapped_skill_and_support_gems": 0,
+          "passive_records": 2,
+          "skill_and_support_gems": 1,
+          "skill_groups": 1,
+          "unique_passive_ids": 2,
+          "warning_count": 3
+        },
+        "import_warnings": [
+          {
+            "code": "unmapped_skill",
+            "detail": "unsupported_id_namespace",
+            "id": "SkillGemFireball"
+          },
+          {
+            "code": "unmapped_passive",
+            "detail": "no_current_tree_match",
+            "id": "AscendancyWitch1Notable"
+          },
+          {
+            "code": "unmapped_passive",
+            "detail": "no_current_tree_match",
+            "id": "999999999"
+          }
+        ],
+        "items": [],
+        "jewels": [],
+        "local_reference": {
+          "passive_tree_generated_at": "2026-12-25 09:27",
+          "passive_tree_version": "1.0",
+          "skill_records": 1122
+        },
+        "ninja_ascendancy": "Witch1",
+        "ninja_passives": [
+          {
+            "id": "AscendancyWitch1Notable",
+            "mapping_reason": "no_current_tree_match",
+            "mapping_status": "unmapped",
+            "weapon_sets": [
+              1
+            ]
+          },
+          {
+            "id": "999999999",
+            "mapping_reason": "no_current_tree_match",
+            "mapping_status": "unmapped",
+            "weapon_sets": [
+              1,
+              2
+            ]
+          }
+        ],
+        "passive_hashes": [
+          "AscendancyWitch1Notable",
+          "999999999"
+        ],
+        "skills": [
+          {
+            "id": "SkillGemFireball",
+            "level": 20,
+            "mapping_reason": "unsupported_id_namespace",
+            "mapping_status": "unmapped",
+            "name": "SkillGemFireball",
+            "quality": 20
+          }
+        ],
+        "source": "ninja_build",
+        "source_digest": "4f8efc3be84969987fa29ff43e7ae6a89571439880ad130c3f74a76b769a7a34",
+        "source_digest_algorithm": "sha256",
+        "source_key": "ninja:4f8efc3be84969987fa29ff43e7ae6a89571439880ad130c3f74a76b769a7a34",
+        "source_label": "poe.ninja .build",
+        "stats": {},
+        "unavailable_fields": [
+          "items",
+          "jewels",
+          "stats",
+          "active_weapon_set"
+        ],
+        "weapon_set_1_hashes": [],
+        "weapon_set_2_hashes": [],
+        "weapon_set_3_hashes": []
+      }
+    },
+    {
+      "case": "empty_object",
+      "error": "ValueError: 不是 poe.ninja 构筑：缺少 passives 或 skills。",
+      "input": "{}",
+      "result": null
+    },
+    {
+      "case": "invalid_json",
+      "error": "ValueError: Ninja JSON 格式无效：Expecting property name enclosed in double quotes（第 1 行）。",
+      "input": "{not valid json",
+      "result": null
+    },
+    {
+      "case": "duplicate_key",
+      "error": "ValueError: 发现重复字段 level，请先消除歧义。",
+      "input": "{\"level\": 1, \"level\": 2}",
+      "result": null
+    },
+    {
+      "case": "non_finite_nan",
+      "error": "ValueError: JSON 不支持非有限数字 NaN",
+      "input": "{\"level\": NaN}",
+      "result": null
+    }
+  ]
+}

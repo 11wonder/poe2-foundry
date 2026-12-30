@@ -1,0 +1,276 @@
+{
+  "edits": [
+    {
+      "case": "rare_quality_20_and_mod_edit",
+      "changes": [
+        {
+          "id": 0,
+          "values": [
+            30
+          ]
+        }
+      ],
+      "quality": 20,
+      "raw": "Rarity: RARE\nDoom Bangle\nGold Amulet\nItem Level: 80\nQuality: +18%\nSockets: B G\nImplicits: 1\n+25 to Strength\n{enchant}Allocates Relentless\n{range:0.5}+(50-100) to maximum Life\nAdds 10 to 20 Fire Damage\n{rune}{desecrated}Bonded: +12% Chaos Resistance\nCorrupted\nRune: Desert Rune\nUnique ID : secret-uid-123\n",
+      "result": "Rarity: RARE\nDoom Bangle\nGold Amulet\nItem Level: 80\nQuality: +20%\nSockets: B G\nImplicits: 1\n+30 to Strength\n{enchant}Allocates Relentless\n{range:0.5}+(50-100) to maximum Life\nAdds 10 to 20 Fire Damage\n{rune}{desecrated}Bonded: +12% Chaos Resistance\nCorrupted\nRune: Desert Rune\nUnique ID : secret-uid-123\n"
+    },
+    {
+      "case": "crlf_preserve_and_half_even",
+      "changes": [
+        {
+          "id": 0,
+          "values": [
+            3
+          ]
+        }
+      ],
+      "has_crlf": true,
+      "quality": 20,
+      "raw": "Rarity: RARE\r\nParity Ring\r\nIron Ring\r\nItem Level: 82\r\nQuality: +20%\r\nImplicits: 1\r\n{range:0.5}+(1-4) to maximum Life\r\n{range:0.5}(10-15)% increased Rarity of Items found\r\n{range:0.25}-(10-20) to Intelligence\r\n",
+      "result": "Rarity: RARE\r\nParity Ring\r\nIron Ring\r\nItem Level: 82\r\nQuality: +20%\r\nImplicits: 1\r\n{range:0.6666666666666666666666666667}+(1-4) to maximum Life\r\n{range:0.5}(10-15)% increased Rarity of Items found\r\n{range:0.25}-(10-20) to Intelligence\r\n"
+    },
+    {
+      "attempted_values": [
+        5
+      ],
+      "case": "sign_lock_reject_flip",
+      "error": "ValueError: field value must keep its original sign",
+      "fields": [
+        {
+          "max": -10,
+          "min": -20,
+          "step": 1,
+          "value": -15
+        }
+      ],
+      "result": null
+    },
+    {
+      "case": "direct_quality_and_str_edit",
+      "projected": {
+        "base": "锻铁戒指",
+        "corrupted": false,
+        "ilvl": 80,
+        "mods": [
+          {
+            "field": "implicits",
+            "fields": [
+              {
+                "max": 25,
+                "min": 25,
+                "step": 0,
+                "value": 25
+              }
+            ],
+            "id": 0,
+            "text": "+25 力量"
+          },
+          {
+            "field": "explicits",
+            "fields": [],
+            "id": 1,
+            "text": "75 to maximum Life"
+          }
+        ],
+        "name": "Test Ring",
+        "quality": 0,
+        "rarity": "Rare",
+        "socketed_runes": [],
+        "sockets_total": 0
+      },
+      "quality": 20,
+      "raw": "Rarity: RARE\nTest Ring\nIron Ring\nItem Level: 80\nQuality: +0%\nImplicits: 1\n+25 to Strength\n{range:0.5}(50-100) to maximum Life\n"
+    }
+  ],
+  "projections": {
+    "crlf_round_half_even": {
+      "projected": {
+        "base": "锻铁戒指",
+        "corrupted": false,
+        "ilvl": 82,
+        "mods": [
+          {
+            "field": "implicits",
+            "fields": [
+              {
+                "max": 4,
+                "min": 1,
+                "step": 1,
+                "value": 2
+              }
+            ],
+            "id": 0,
+            "text": "+2 生命上限"
+          },
+          {
+            "field": "explicits",
+            "fields": [
+              {
+                "max": 15,
+                "min": 10,
+                "step": 1,
+                "value": 12
+              }
+            ],
+            "id": 1,
+            "text": "物品稀有度提高 12%"
+          },
+          {
+            "field": "explicits",
+            "fields": [],
+            "id": 2,
+            "text": "-12 to Intelligence"
+          }
+        ],
+        "name": "Parity Ring",
+        "quality": 20,
+        "rarity": "Rare",
+        "socketed_runes": [],
+        "sockets_total": 0
+      },
+      "raw": "Rarity: RARE\r\nParity Ring\r\nIron Ring\r\nItem Level: 82\r\nQuality: +20%\r\nImplicits: 1\r\n{range:0.5}+(1-4) to maximum Life\r\n{range:0.5}(10-15)% increased Rarity of Items found\r\n{range:0.25}-(10-20) to Intelligence\r\n"
+    },
+    "negative_sign_lock": {
+      "projected": {
+        "base": "蓝玉",
+        "corrupted": false,
+        "ilvl": 75,
+        "mods": [
+          {
+            "field": "explicits",
+            "fields": [
+              {
+                "max": -10,
+                "min": -20,
+                "step": 1,
+                "value": -15
+              }
+            ],
+            "id": 0,
+            "text": "火焰抗性 -15%"
+          },
+          {
+            "field": "explicits",
+            "fields": [],
+            "id": 1,
+            "text": "reduced (15-25)% Mana Cost"
+          }
+        ],
+        "name": "Risk Jewel",
+        "quality": 0,
+        "rarity": "Unique",
+        "socketed_runes": [],
+        "sockets_total": 0
+      },
+      "raw": "Rarity: UNIQUE\nRisk Jewel\nSapphire\nItem Level: 75\nImplicits: 0\n{range:0.5}(-20--10)% to Fire Resistance\nreduced (15-25)% Mana Cost\n"
+    },
+    "rare_range_and_meta": {
+      "projected": {
+        "base": "帝金项链",
+        "corrupted": true,
+        "ilvl": 80,
+        "mods": [
+          {
+            "field": "implicits",
+            "fields": [
+              {
+                "max": 25,
+                "min": 25,
+                "step": 0,
+                "value": 25
+              }
+            ],
+            "id": 0,
+            "text": "+25 力量"
+          },
+          {
+            "field": "enchants",
+            "fields": [],
+            "id": 1,
+            "text": "配置 冷酷无情"
+          },
+          {
+            "field": "explicits",
+            "fields": [
+              {
+                "max": 100,
+                "min": 50,
+                "step": 1,
+                "value": 75
+              }
+            ],
+            "id": 2,
+            "text": "+75 生命上限"
+          },
+          {
+            "field": "explicits",
+            "fields": [
+              {
+                "max": 10,
+                "min": 10,
+                "step": 0,
+                "value": 10
+              },
+              {
+                "max": 20,
+                "min": 20,
+                "step": 0,
+                "value": 20
+              }
+            ],
+            "id": 3,
+            "text": "附加 10 - 20 火焰伤害"
+          },
+          {
+            "field": "rune_mods",
+            "fields": [],
+            "id": 4,
+            "text": "羁绊：+12% Chaos Resistance"
+          }
+        ],
+        "name": "Doom Bangle",
+        "quality": 18,
+        "rarity": "Rare",
+        "socketed_runes": [
+          "Desert Rune"
+        ],
+        "sockets_total": 2
+      },
+      "raw": "Rarity: RARE\nDoom Bangle\nGold Amulet\nItem Level: 80\nQuality: +18%\nSockets: B G\nImplicits: 1\n+25 to Strength\n{enchant}Allocates Relentless\n{range:0.5}+(50-100) to maximum Life\nAdds 10 to 20 Fire Damage\n{rune}{desecrated}Bonded: +12% Chaos Resistance\nCorrupted\nRune: Desert Rune\nUnique ID : secret-uid-123\n"
+    },
+    "thunderstep": {
+      "projected": {
+        "base": "镶钉长靴",
+        "corrupted": false,
+        "ilvl": 82,
+        "mods": [
+          {
+            "field": "implicits",
+            "fields": [
+              {
+                "max": 20,
+                "min": 20,
+                "step": 0,
+                "value": 20
+              }
+            ],
+            "id": 0,
+            "text": "+20% Movement Speed"
+          },
+          {
+            "field": "granted_skills",
+            "fields": [],
+            "id": 1,
+            "text": "获得技能：等级 8 雷鸣飞跃"
+          }
+        ],
+        "name": "雷鸣步伐",
+        "quality": 0,
+        "rarity": "Unique",
+        "socketed_runes": [],
+        "sockets_total": 0
+      },
+      "raw": "Rarity: UNIQUE\nThunderstep\nStudded Boots\nItem Level: 82\nImplicits: 1\n+20% Movement Speed\nGrants Skill: Level 8 Thunderous Leap\n"
+    }
+  }
+}

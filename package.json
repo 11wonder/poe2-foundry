@@ -1,0 +1,11 @@
+{
+  "name": "poe2-foundry-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @p2f/web build",
+    "dev": "pnpm --filter @p2f/web dev"
+  }
+}

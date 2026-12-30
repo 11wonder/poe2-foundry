@@ -1,0 +1,815 @@
+{
+  "comment_preservation_note": "Top-level XML comment preserved via lossless DOM in Rust; stdlib ET strips comments on parse.",
+  "cow_shared_item": {
+    "input_xml": "<PathOfBuilding2>\n  <!-- top comment -->\n  <Build level=\"87\" className=\"Warrior\" customBuild=\"keep\"/>\n  <Tree activeSpec=\"1\"><Spec customTree=\"keep\"><Sockets><Socket itemId=\"1\" nodeId=\"123\"/></Sockets></Spec></Tree>\n  <Items activeItemSet=\"2\" customItems=\"keep\">\n    <Item id=\"1\" customItem=\"keep\">Rarity: RARE\nShared Ring\nIron Ring\n+10 to maximum Life\n<ModRange id=\"1\" range=\"0.5\"/></Item>\n    <Item id=\"2\">Rarity: NORMAL\nSquire Sword\nSword</Item>\n    <Item id=\"3\">Rarity: NORMAL\nHelmet\nLeather Cap</Item>\n    <ItemSet id=\"2\" title=\"Active player\">\n      <Slot name=\"Weapon 1\" itemId=\"1\"/>\n      <Slot name=\"Ring 1\" itemId=\"1\"/>\n      <Slot name=\"Helmet\" itemId=\"3\"/>\n    </ItemSet>\n    <ItemSet id=\"3\" title=\"Squire\">\n      <Slot name=\"Weapon 1\" itemId=\"2\"/>\n    </ItemSet>\n  </Items>\n  <Skills activeSkillSet=\"1\" customSkills=\"keep\">\n    <SkillSet id=\"1\" title=\"Active skills\">\n      <Skill enabled=\"true\" label=\"First main\" mainActiveSkill=\"1\">\n        <Gem nameSpec=\"Fireball\" gemId=\"Fireball\" level=\"20\" quality=\"10\" enabled=\"true\" customGem=\"keep\"/>\n        <Gem nameSpec=\"Added Fire Damage\" skillId=\"SupportTwo\" level=\"19\" quality=\"6\" enabled=\"true\"/>\n      </Skill>\n      <Skill enabled=\"false\" label=\"Squire Skill\" source=\"Item:2:Squire Sword\">\n        <Gem nameSpec=\"Spark\" gemId=\"Spark\" level=\"10\" quality=\"0\" enabled=\"true\"/>\n      </Skill>\n    </SkillSet>\n  </Skills>\n</PathOfBuilding2>",
+    "item_count_after": 4,
+    "op": {
+      "item": "Rarity: NORMAL\nGold Ring\nGold Ring",
+      "kind": "item",
+      "slot": "Ring 1"
+    },
+    "original_item_1_preserved": true,
+    "ring_1_item_id_after": "4",
+    "weapon_1_item_id_after": "1"
+  },
+  "gem_batch_edit": {
+    "changes": [
+      {
+        "enabled": true,
+        "gem": 0,
+        "group": 0,
+        "kind": "gem",
+        "level": 21,
+        "quality": 20
+      }
+    ],
+    "gem_attrs_after": {
+      "customGem": "keep",
+      "enabled": "true",
+      "gemId": "Fireball",
+      "level": "21",
+      "nameSpec": "Fireball",
+      "quality": "20"
+    }
+  },
+  "ritualist_94": {
+    "code_prefix": "eNrtfWtz3Day6OfVr2D51r3lVEY2ARJ8-DrnlF62FVuWopHt",
+    "fields": {
+      "groups": [
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 20,
+              "name": "Ritual Sacrifice",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 0,
+          "label": "",
+          "primary": false,
+          "protected": true
+        },
+        {
+          "display": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 20,
+              "name": "Shadow Illusion",
+              "quality": 0,
+              "role": "active"
+            },
+            {
+              "enabled": true,
+              "index": 1,
+              "level": 1,
+              "name": "Vorana's Siege",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 2,
+              "level": 1,
+              "name": "Rigwald's Ferocity",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 3,
+              "level": 1,
+              "name": "Supercritical",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 4,
+              "level": 1,
+              "name": "Close Combat II",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 5,
+              "level": 1,
+              "name": "Dialla's Desire",
+              "quality": 0,
+              "role": "support"
+            }
+          ],
+          "index": 1,
+          "label": "",
+          "primary": false,
+          "protected": true
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 12,
+              "name": "Arc",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 2,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0,
+            1
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Wind Dancer",
+              "quality": 0,
+              "role": "active"
+            },
+            {
+              "enabled": true,
+              "index": 1,
+              "level": 1,
+              "name": "Life Leech III",
+              "quality": 0,
+              "role": "support"
+            }
+          ],
+          "index": 3,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 17,
+              "name": "Frost Wall",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 4,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Orb of Storms",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 5,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Ember Fusillade",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 6,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Living Bomb",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 7,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Spark",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 8,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0,
+            1
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Berserk",
+              "quality": 20,
+              "role": "active"
+            },
+            {
+              "enabled": true,
+              "index": 1,
+              "level": 1,
+              "name": "Vitality I",
+              "quality": 0,
+              "role": "support"
+            }
+          ],
+          "index": 9,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 12,
+              "name": "Frost Bomb",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 10,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 12,
+              "name": "Ice Nova",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 11,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 20,
+              "name": "Temporal Chains",
+              "quality": 20,
+              "role": "active"
+            },
+            {
+              "enabled": true,
+              "index": 1,
+              "level": 1,
+              "name": "Heightened Curse",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 2,
+              "level": 1,
+              "name": "Abiding Hex",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 3,
+              "level": 1,
+              "name": "Atziri's Allure",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 4,
+              "level": 1,
+              "name": "Prolonged Duration II",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 5,
+              "level": 1,
+              "name": "Magnified Area II",
+              "quality": 0,
+              "role": "support"
+            }
+          ],
+          "index": 12,
+          "label": "",
+          "primary": true,
+          "protected": false
+        },
+        {
+          "display": [
+            0,
+            1,
+            2
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 16,
+              "name": "Herald of Ash",
+              "quality": 20,
+              "role": "active"
+            },
+            {
+              "enabled": true,
+              "index": 1,
+              "level": 1,
+              "name": "Magnified Area II",
+              "quality": 0,
+              "role": "support"
+            },
+            {
+              "enabled": true,
+              "index": 2,
+              "level": 1,
+              "name": "Fire Mastery",
+              "quality": 0,
+              "role": "support"
+            }
+          ],
+          "index": 13,
+          "label": "",
+          "primary": false,
+          "protected": false
+        },
+        {
+          "display": [
+            0
+          ],
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "index": 0,
+              "level": 20,
+              "name": "Mace Strike",
+              "quality": 0,
+              "role": "active"
+            }
+          ],
+          "index": 14,
+          "label": "",
+          "primary": false,
+          "protected": true
+        }
+      ],
+      "level": 94,
+      "slots": [
+        {
+          "item": "",
+          "name": "Weapon 1"
+        },
+        {
+          "item": "",
+          "name": "Weapon 2"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nElevore\nHunter Hood\nEvasion: 258\nUnique ID: 0c8dda72c961a1d96c18457d0769c608e6866033526b003cd1bac873598ba551\nItem Level: 77\nQuality: 0\nSockets: S S\nRune: Carved Tenacity\nRune: Perfect Resolve Rune\nLevelReq: 60\nImplicits: 5\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+15 to Intelligence\n{enchant}{rune}Bonded: 20% increased Blind Effect\n{enchant}{rune}Enemies have no Critical Damage Bonus for 4 seconds after you Blind them\n{tags:defences,evasion}{range:0.433333}(50-80)% increased Evasion Rating\n{tags:charm,resource,life}{range:0.35}+(30-50) to maximum Life per Charm\n{tags:attribute}{range:0.8}+(20-30) to Dexterity\n{tags:charm,defences}Use a Random Charm when you Deflect a Hit\n{tags:charm}Charms use no Charges\nCorrupted\n\t\t\t",
+          "name": "Helmet"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nGloomform\nWaxed Jacket\nEvasion: 150\nEnergy Shield: 71\nUnique ID: d6909f9ee6f93f4ebc4483adfc4243719ddf9432d994bbf039140e62b6e7ef16\nItem Level: 72\nQuality: 20\nSockets: S S S\nRune: Idol of Maxarius\nRune: Greater Body Rune\nRune: Hawk Idol\nLevelReq: 50\nImplicits: 8\n{enchant}{rune}+75 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}Bonded: +12% to Cold Resistance\n{enchant}{rune}+1 Charm Slot\n{enchant}{rune}Bonded: Storm Skills have +1 to Limit\n{enchant}{rune}10% increased Deflection Rating\nGrants Skill: Level 20 Shadow Illusion\n{tags:defences,evasion,energy_shield}{range:0.72}(100-150)% increased Evasion and Energy Shield\n{tags:attribute}{range:0.6}+(10-20) to Dexterity\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{range:0.9}+(10-20)% to Fire Resistance\n20% reduced Light Radius\nEvasion Rating is doubled while Sprinting\n{tags:ailment}Enemies in your Presence are Blinded\nCorrupted\n\t\t\t",
+          "name": "Body Armour"
+        },
+        {
+          "item": "\n\t\t\tRarity: RARE\nDread Palm\nSirenscale Gloves\nEnergy Shield: 65\nUnique ID: e1e64323073e178d9f87ea4da86b0218f79419748794f0c654461d03ba60ccde\nCrafted: true\nPrefix: {desecrated}{range:0.421}IncreasedLife9\nPrefix: {desecrated}{range:0}DecayInfluenceAilmentMagnitude2\nPrefix: {fractured}{range:0.25,1}AddedFireDamage8\nSuffix: {desecrated}{range:0}ItemFoundRarityIncrease3\nSuffix: {desecrated}{range:0.714}DecayInfluenceCurseMagnitude2\nSuffix: {desecrated}{range:0.959}DecayInfluenceIncreasedCurseDuration1\nItem Level: 82\nQuality: 20\nSockets: S\nRune: Katla's Gloom\nLevelReq: 80\nImplicits: 2\n{enchant}{rune}Bonded: 25% reduced Effect of Non-Damaging Ailments on you\n{enchant}{rune}Can roll Decay modifiers\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}{fractured}Adds 21 to 36 Fire damage to Attacks\n{tags:resource,life}{prefix}{desecrated}{range:0.421053}+(140-159) to maximum Life\n{tags:drop}{suffix}{desecrated}{range:0}(15-18)% increased Rarity of Items found\n{tags:caster,curse}{suffix}{desecrated}{range:0.959184}(50-99)% increased Curse Duration\n{tags:caster,curse}{suffix}{desecrated}{range:0.714286}(22-29)% increased Curse Magnitudes\n{tags:damage,ailment}{prefix}{desecrated}{range:0}(26-32)% increased Magnitude of Ailments you inflict\nCorrupted\n\t\t\t",
+          "name": "Gloves"
+        },
+        {
+          "item": "\n\t\t\tRarity: RARE\nHypnotic Hoof\nDrakeskin Boots\nEvasion: 306\nUnique ID: d49697d86b2ae4ae50faa50b55cef90373809523970559a98fd4a69fc995f94c\nCrafted: true\nPrefix: {range:0.833}TimeInfluenceSprintSpeed2\nPrefix: {range:1,0.5}TimeInfluenceMovementSpeed2\nPrefix: {range:0.474}IncreasedMana9\nSuffix: {desecrated}{range:0.778}TimeInfluenceIncreasedDuration2\nSuffix: {range:0.833}TimeInfluenceCooldownRecovery3\nSuffix: {range:0.667}ChaosResist5\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Uhtred's Sidereus\nRune: Rune of the Hunt\nLevelReq: 80\nImplicits: 4\n{enchant}{rune}Bonded: 50% increased Stun Recovery\n{enchant}{rune}Bonded: 10% increased Cooldown Recovery Rate\n{enchant}{rune}8% increased Movement Speed while Sprinting\n{enchant}{rune}Can roll Chronomancy modifiers\n{tags:speed}{prefix}{range:1}(27-29)% increased Movement Speed\n{tags:resource,mana}{prefix}{range:0.473684}+(105-124) to maximum Mana\n{tags:chaos_resistance,chaos,resistance}{suffix}{range:0.666667}+(20-23)% to Chaos Resistance\n{suffix}{desecrated}{range:0.777778}(20-29)% increased Skill Effect Duration\n{suffix}{range:0.833333}(24-30)% increased Cooldown Recovery Rate\n{tags:speed}{prefix}{range:0.5}(16-20)% reduced Slowing Potency of Debuffs on You\n{tags:speed}{prefix}{range:0.833333}(17-23)% increased Movement Speed while Sprinting\n\t\t\t",
+          "name": "Boots"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nStrugglescream\nStellar Amulet\nUnique ID: 251694f76a4537428a8de52a1113b94f215e3ddbf3df797d315aa8ee28101078\nItem Level: 80\nLevelReq: 52\nImplicits: 5\n{enchant}Allocates Flow of Time\n{enchant}Allocates Lasting Boons\n{enchant}Allocates Thaumaturgic Generator\n{enchant}Allocates Magnum Opus\n{tags:attribute}{range:1}+(5-7) to all Attributes\nCan have 3 additional Instilled Modifiers\n\t\t\t",
+          "name": "Amulet"
+        },
+        {
+          "item": "\n\t\t\tRarity: RARE\nGrim Coil\nEmerald Ring\nUnique ID: 740df921c14ff6c81174ded1e7048f3cb8caaf3c5f46a955342bd2701633360f\nCrafted: true\nPrefix: {range:0,1}AddedFireDamage9\nPrefix: {range:0,0.363636}AddedLightningDamage9\nPrefix: {range:0.357}IncreasedMana12\nSuffix: {crafted}{range:0.5}AlloyAttackSpeedRing1\nSuffix: {fractured}{range:0}Strength7\nSuffix: None\nItem Level: 79\nLevelReq: 60\nImplicits: 1\n{tags:attack}{range:0.525}+(120-160) to Accuracy Rating\n{tags:attribute}{suffix}{fractured}{range:0}+(28-30) to Strength\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 25 to 45 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning,attack}{prefix}Adds 1 to 64 Lightning damage to Attacks\n{tags:resource,mana}{prefix}{range:0.357143}+(165-179) to maximum Mana\n{tags:attack,speed}{suffix}{crafted}{range:0.5}(7-9)% increased Attack Speed\n{tags:unveiled_mod,kurgal_mod}{suffix}{desecrated}{custom}{range:1}(8-12)% increased Cooldown Recovery Rate\n\t\t\t",
+          "name": "Ring 1"
+        },
+        {
+          "item": "\n\t\t\tRarity: RARE\nKraken Grasp\nPrismatic Ring\nUnique ID: 61bd5c0975d4695848dca9e806ecd6919913f1387caac4756f868e2dce244f4f\nCrafted: true\nPrefix: {range:0.25,0.5}AddedPhysicalDamage7\nPrefix: {range:1,1}AddedLightningDamage7\nPrefix: {range:0.666667,1}AddedColdDamage9\nSuffix: {crafted}{range:0.5}AlloyAttackSpeedRing1\nSuffix: {range:0}Strength8\nSuffix: None\nItem Level: 79\nLevelReq: 60\nImplicits: 1\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}{range:0.333333}+(7-10)% to all Elemental Resistances\n{tags:physical_damage,damage,physical,attack}{prefix}Adds 8 to 17 Physical Damage to Attacks\n{tags:elemental_damage,damage,elemental,cold,attack}{prefix}Adds 23 to 37 Cold damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning,attack}{prefix}{range:1}Adds (1-2) to (41-47) Lightning damage to Attacks\n{tags:attribute}{suffix}{range:0}+(31-33) to Strength\n{tags:attack,speed}{suffix}{crafted}{range:0.5}(7-9)% increased Attack Speed\n{tags:unveiled_mod,kurgal_mod}{suffix}{desecrated}{custom}{range:1}(8-12)% increased Cooldown Recovery Rate\n\t\t\t",
+          "name": "Ring 2"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nMageblood\nUtility Belt\nCharm Slots: 2\nUnique ID: c9a49b4c17d8996c425193808e4c68278d718d348de81bbde0953d649045ed18\nItem Level: 80\nLevelReq: 55\nImplicits: 2\n{tags:charm}Has 2 Charm Slots\n20% of Flask Recovery applied Instantly\n{range:0.92}All Mage's Legacies have (25-50)% increased effect per duplicate Mage's Legacy you have\nLegacy of Bismuth\nLegacy of Jade\nLegacy of Bismuth\nLegacy of Stibnite\n\t\t\t",
+          "name": "Belt"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nThe Hammer of Faith\nGiant Maul\nUnique ID: ba6712f0e4e15c43d3059f8770023e2ef788875253025650e63756c3782e8339\nItem Level: 81\nQuality: 25\nSockets: S S S\nRune: Rune of Liberation\nRune: Perfect Iron Rune\nRune: Soul Core of Ticaba\nLevelReq: 61\nImplicits: 5\n{enchant}{rune}20% increased Physical Damage\n{enchant}{rune}+5% to Critical Damage Bonus\n{enchant}{rune}+1 Charm Slot\n{enchant}{rune}Bonded: 20% increased effect of Fully Broken Armour\n{enchant}{rune}Bonded: Charms gain 0.25 charges per Second\n{tags:physical_damage,damage,physical,attack}{range:1}(300-350)% increased Physical Damage\n{tags:attack,speed}10% reduced Attack Speed\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+10% to all Elemental Resistances\n{tags:resource,mana}50% increased Mana Regeneration Rate\nEvery 10 seconds, gain a random non-damaging Shrine buff for 20 seconds\nCorrupted\n\t\t\t",
+          "name": "Weapon 1 Swap"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nThe Hammer of Faith\nGiant Maul\nUnique ID: 2543d4fe7781dc237029078454634847e85f10c353f3944bac026a3711811ce3\nItem Level: 81\nQuality: 25\nSockets: S S S\nRune: Saqawal's Rune of the Sky\nRune: Perfect Resolve Rune\nRune: Soul Core of Azcapa\nLevelReq: 61\nImplicits: 6\n{enchant}{rune}Bonded: Adds 6 to 10 Physical Damage to Attacks\n{enchant}{rune}Bonded: Adds 5 to 8 Cold damage to Attacks\n{enchant}{rune}Gain 5% of Damage as Extra Damage of all Elements\n{enchant}{rune}+15 to Spirit\n{enchant}{rune}+15 to Intelligence\n{enchant}{rune}Bonded: 8% chance to gain an additional random Charge when you gain a Charge\n{tags:physical_damage,damage,physical,attack}{range:0.98}(300-350)% increased Physical Damage\n{tags:attack,speed}10% reduced Attack Speed\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+10% to all Elemental Resistances\n{tags:resource,mana}50% increased Mana Regeneration Rate\nEvery 10 seconds, gain a random non-damaging Shrine buff for 20 seconds\nCorrupted\n\t\t\t",
+          "name": "Weapon 2 Swap"
+        },
+        {
+          "item": "",
+          "name": "Weapon 1 Set 3"
+        },
+        {
+          "item": "",
+          "name": "Weapon 2 Set 3"
+        },
+        {
+          "item": "\n\t\t\tRarity: MAGIC\nSaturated Ultimate Life Flask of the Bottomless\nUnique ID: acc2ff996db568fcfd1e924c1eb5bbee54be9dff54479e2cb25fadcf8a34acb0\nCrafted: true\nPrefix: {range:0}FlaskIncreasedRecoveryAmount8\nSuffix: {range:0.429}FlaskChargesAddedIncreasePercent4_\nItem Level: 83\nQuality: 0\nLevelReq: 66\nImplicits: 0\n{tags:flask}{prefix}{range:0}(76-80)% increased Amount Recovered\n{tags:flask}{suffix}{range:0.428571}(47-54)% increased Charges gained\n\t\t\t",
+          "name": "Flask 1"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nLavianga's Spirits\nGargantuan Mana Flask\nUnique ID: 2fccade679c98c2360f65563a6cabbc6a09904704c42a4f4f657aff4d356da4e\nItem Level: 82\nQuality: 20\nLevelReq: 49\nImplicits: 0\n{tags:flask}This Flask cannot be Used but applies its Effect constantly\n{tags:flask}{range:0}(70-80)% reduced Amount Recovered\n\t\t\t",
+          "name": "Flask 2"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nNgamahu's Chosen\nRuby Charm\nUnique ID: aac95bed439557679dc0a267ba5396eed260350f05c95b4d46bb9698f81fa5fa\nItem Level: 66\nQuality: 0\nLevelReq: 5\nImplicits: 1\nUsed when you take Fire damage from a Hit\n{tags:flask}{range:0.6}(30-40)% increased maximum Charges\n{tags:charm,attack}Grants up to your maximum Rage on use\n\t\t\t",
+          "name": "Charm 1"
+        },
+        {
+          "item": "\n\t\t\tRarity: MAGIC\nSunburst Thawing Charm of the Distiller\nUnique ID: 063021f6fc8d856077791e2361bfd94480e433ad2512f9ccf336fa8b77d0d03f\nCrafted: true\nPrefix: {range:0.966}CharmGuardWhileActive6\nSuffix: {range:0}FlaskChargesUsed4__\nItem Level: 79\nQuality: 0\nLevelReq: 60\nImplicits: 1\nUsed when you become Frozen\n{tags:charm}{prefix}{range:0.965517}Also grants (355-500) Guard\n{tags:flask}{suffix}{range:0}(24-26)% reduced Charges per use\n\t\t\t",
+          "name": "Charm 2"
+        },
+        {
+          "item": "",
+          "name": "Charm 3"
+        },
+        {
+          "item": "\n\t\t\tRarity: UNIQUE\nGrip of Kulemak\nAbyssal Signet\nUnique ID: f7a0f804b2abfafb99c2d28fcf411693617fa1e8ea5bbbf91b83d703aebcbd77\nItem Level: 79\nLevelReq: 0\nImplicits: 1\nInflict Abyssal Wasting on Hit\n{tags:elemental_damage,damage,elemental,fire,attribute}{range:1}Gain (8-12)% of Damage as Extra Fire Damage\n{tags:elemental_damage,damage,elemental,cold,attribute}{range:0}Gain (8-12)% of Damage as Extra Cold Damage\n{tags:elemental_damage,damage,elemental,fire,attribute}{range:1}(4-6)% increased Strength\n{tags:elemental_damage,damage,elemental,cold,attribute}{range:1}(4-6)% increased Intelligence\n{tags:aura}{range:0.6}(20-30)% reduced Presence Area of Effect\n{range:1}(20-30)% reduced Light Radius\n{range:0.166667}(10-16)% increased Skill Effect Duration\nAbyssal Wasting you inflict has Infinite Duration\n\t\t\t",
+          "name": "Ring 3"
+        },
+        {
+          "item": "",
+          "name": "Charm 4"
+        },
+        {
+          "item": "",
+          "name": "Charm 5"
+        },
+        {
+          "item": "",
+          "name": "Charm 6"
+        },
+        {
+          "item": "",
+          "name": "Arm 1"
+        },
+        {
+          "item": "",
+          "name": "Arm 2"
+        },
+        {
+          "item": "",
+          "name": "Leg 1"
+        },
+        {
+          "item": "",
+          "name": "Leg 2"
+        },
+        {
+          "item": "",
+          "name": "Prospero's Coin 1"
+        },
+        {
+          "item": "",
+          "name": "Prospero's Coin 2"
+        }
+      ]
+    },
+    "source_file": "examples/ritualist-94.txt",
+    "tree_plan": {
+      "anoint": "",
+      "app": "poe2-foundry",
+      "ascendancy": "Ritualist(仪式行者)",
+      "ascendancy_passives": [
+        "3223",
+        "7068",
+        "22661",
+        "30100",
+        "30233",
+        "34785",
+        "36365",
+        "38813",
+        "58574"
+      ],
+      "ascendancy_start": "36365",
+      "attr_choices": {
+        "10909": "dex",
+        "1140": "str",
+        "11825": "int",
+        "14340": "str",
+        "15507": "dex",
+        "16489": "str",
+        "16845": "str",
+        "21274": "int",
+        "21280": "str",
+        "21387": "str",
+        "21755": "str",
+        "21762": "str",
+        "24287": "str",
+        "24786": "str",
+        "26786": "int",
+        "27082": "int",
+        "27500": "int",
+        "28050": "str",
+        "28175": "str",
+        "28304": "str",
+        "2847": "str",
+        "30657": "str",
+        "34015": "str",
+        "3446": "int",
+        "35901": "int",
+        "37258": "str",
+        "48401": "str",
+        "48568": "str",
+        "48635": "int",
+        "49657": "str",
+        "51561": "int",
+        "52125": "str",
+        "52298": "str",
+        "53719": "int",
+        "54099": "str",
+        "54282": "str",
+        "54984": "int",
+        "56608": "str",
+        "56978": "str",
+        "58109": "str",
+        "61312": "str",
+        "62498": "int",
+        "63114": "str",
+        "63526": "str",
+        "63888": "int",
+        "64471": "str",
+        "8493": "str"
+      },
+      "class": "Huntress(女猎人)",
+      "class_key": "Huntress",
+      "class_start": "50459",
+      "jewel_radii": {},
+      "kind": "passive-build",
+      "name": "Ritualist 94",
+      "passives": [
+        "331",
+        "1019",
+        "1140",
+        "2843",
+        "2847",
+        "3446",
+        "3608",
+        "3999",
+        "4577",
+        "7855",
+        "8493",
+        "9654",
+        "10048",
+        "10273",
+        "10909",
+        "10998",
+        "11037",
+        "11825",
+        "12120",
+        "13828",
+        "14340",
+        "14354",
+        "14572",
+        "15435",
+        "15507",
+        "15625",
+        "16489",
+        "16618",
+        "16845",
+        "17386",
+        "18073",
+        "18221",
+        "18505",
+        "19442",
+        "20397",
+        "21205",
+        "21274",
+        "21280",
+        "21387",
+        "21438",
+        "21755",
+        "21762",
+        "22820",
+        "23643",
+        "24287",
+        "24511",
+        "24786",
+        "24912",
+        "25170",
+        "26176",
+        "26786",
+        "27082",
+        "27500",
+        "28050",
+        "28175",
+        "28304",
+        "29041",
+        "29997",
+        "30636",
+        "30657",
+        "30762",
+        "30820",
+        "31388",
+        "32349",
+        "32891",
+        "34015",
+        "34570",
+        "35901",
+        "36027",
+        "36044",
+        "36522",
+        "37084",
+        "37258",
+        "41263",
+        "42103",
+        "42280",
+        "43650",
+        "44176",
+        "45090",
+        "45272",
+        "45278",
+        "46213",
+        "48343",
+        "48401",
+        "48568",
+        "48635",
+        "49123",
+        "49308",
+        "49657",
+        "49696",
+        "50273",
+        "50673",
+        "51394",
+        "51561",
+        "51606",
+        "52125",
+        "52298",
+        "52660",
+        "53386",
+        "53719",
+        "54099",
+        "54282",
+        "54984",
+        "55625",
+        "56608",
+        "56978",
+        "57047",
+        "57292",
+        "57619",
+        "58109",
+        "58815",
+        "58953",
+        "61312",
+        "61396",
+        "61559",
+        "61963",
+        "62427",
+        "62498",
+        "63114",
+        "63132",
+        "63267",
+        "63526",
+        "63888",
+        "64471",
+        "64768",
+        "65161",
+        "65424"
+      ],
+      "version": 1,
+      "weapon_set_1": [],
+      "weapon_set_2": [
+        "3170",
+        "22811",
+        "25055",
+        "36576",
+        "41580",
+        "57388"
+      ],
+      "weapon_set_3": []
+    },
+    "tree_writeback_nodes_count": 143,
+    "tree_writeback_ws1": [],
+    "tree_writeback_ws2": [
+      "3170",
+      "22811",
+      "25055",
+      "36576",
+      "41580",
+      "57388"
+    ],
+    "xml_bytes": 46707
+  },
+  "skill_group_and_squire_guard": {
+    "primary_group_main_socket_group": "1",
+    "squire_remove_error": "ValueError: Generated and Squire skill groups are read-only / 生成型和侍从技能组只读"
+  }
+}

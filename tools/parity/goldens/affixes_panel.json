@@ -1,0 +1,252 @@
+{
+  "decorate": {
+    "en": {
+      "id": "fixture-affix-1",
+      "snapshot": {
+        "items": [
+          {
+            "affix_details": {},
+            "base": "Studded Boots",
+            "explicit_mods": [
+              "Grants Skill: Level 8 Thunderous Leap",
+              "+30% to Lightning Resistance"
+            ],
+            "ilvl": 82,
+            "implicit_mods": [
+              "+20% Movement Speed"
+            ],
+            "name": "Thunderstep",
+            "panel": {
+              "category": "Boots",
+              "requirements": [],
+              "stats": [
+                {
+                  "label": "Evasion",
+                  "origin": "base",
+                  "value": "102"
+                }
+              ]
+            },
+            "quality": 20,
+            "rarity": "UNIQUE",
+            "raw": "Rarity: UNIQUE\nThunderstep\nStudded Boots\nItem Level: 82\nQuality: +20%\nImplicits: 1\n+20% Movement Speed\nGrants Skill: Level 8 Thunderous Leap\n+30% to Lightning Resistance\n",
+            "skill_details": [],
+            "slot": "Boots"
+          }
+        ],
+        "jewels": [
+          {
+            "affix_details": {
+              "explicits": []
+            },
+            "base": "Ruby",
+            "explicit_mods": [
+              "Allocates Beef",
+              "Small Passive Skills grant +10% Fire Damage"
+            ],
+            "name": "Pale Sovereign's Demand",
+            "panel": {
+              "category": "",
+              "requirements": [],
+              "stats": []
+            },
+            "rarity": "UNIQUE",
+            "skill_details": []
+          }
+        ]
+      },
+      "source": "pob"
+    },
+    "zh": {
+      "id": "fixture-affix-1",
+      "snapshot": {
+        "items": [
+          {
+            "affix_details": {},
+            "base": "Studded Boots",
+            "explicit_mods": [
+              "Grants Skill: Level 8 Thunderous Leap",
+              "+30% to Lightning Resistance"
+            ],
+            "ilvl": 82,
+            "implicit_mods": [
+              "+20% Movement Speed"
+            ],
+            "name": "Thunderstep",
+            "panel": {
+              "category": "鞋子",
+              "requirements": [],
+              "stats": [
+                {
+                  "label": "闪避值",
+                  "origin": "base",
+                  "value": "102"
+                }
+              ]
+            },
+            "quality": 20,
+            "rarity": "UNIQUE",
+            "raw": "Rarity: UNIQUE\nThunderstep\nStudded Boots\nItem Level: 82\nQuality: +20%\nImplicits: 1\n+20% Movement Speed\nGrants Skill: Level 8 Thunderous Leap\n+30% to Lightning Resistance\n",
+            "skill_details": [],
+            "slot": "Boots"
+          }
+        ],
+        "jewels": [
+          {
+            "affix_details": {
+              "explicits": []
+            },
+            "base": "Ruby",
+            "explicit_mods": [
+              "Allocates Beef",
+              "Small Passive Skills grant +10% Fire Damage"
+            ],
+            "name": "Pale Sovereign's Demand",
+            "panel": {
+              "category": "珠宝",
+              "requirements": [],
+              "stats": []
+            },
+            "rarity": "UNIQUE",
+            "skill_details": []
+          }
+        ]
+      },
+      "source": "pob"
+    }
+  },
+  "equipment_panel": {
+    "en": {
+      "category": "Boots",
+      "requirements": [],
+      "stats": [
+        {
+          "label": "Evasion",
+          "origin": "base",
+          "value": "102"
+        }
+      ]
+    },
+    "zh": {
+      "category": "鞋子",
+      "requirements": [],
+      "stats": [
+        {
+          "label": "闪避值",
+          "origin": "base",
+          "value": "102"
+        }
+      ]
+    }
+  },
+  "granted_skill": {
+    "fireball_18_en": {
+      "hover": {
+        "category": "Skill Gem",
+        "color": "Intelligence (Blue)",
+        "description": "Launch a large ball of Fire which explodes on impact. The explosion Consumes a Fire Infusion if possible to launch a ring of smaller firebolts.",
+        "en": "Fireball",
+        "explicit_mods": [
+          "Deals (16—266) to (24—399) Fire Damage",
+          "Deals (16—266) to (24—399) Fire Damage",
+          "Explosion radius is 1.7 metres",
+          "Number of Projectiles cannot be modified",
+          "Fires 12 Projectiles",
+          "Inflicts 100% more Flammability Magnitude"
+        ],
+        "lv_headers": [
+          "Level",
+          "Requires Level",
+          "Int",
+          "Mana",
+          "Deals 9 to 13 Fire Damage"
+        ],
+        "lv_row": [
+          "18",
+          "78",
+          "137",
+          "85",
+          "205, 307"
+        ],
+        "properties": [
+          "Tier: 3",
+          "Level: (3—20)",
+          "Cost: (14—104) Mana",
+          "Cast Time: 1.20 sec",
+          "Critical Hit Chance: 7.00%",
+          "Projectile Speed: 10.4 metres per Second"
+        ],
+        "quality_mods": [
+          "+(0—10)% chance to fire 2 additional Projectiles"
+        ],
+        "requirements": "Requires: Level (6—90), (14—157) Int",
+        "tags": [
+          "Projectile",
+          "AoE",
+          "Fire",
+          "Repeatable"
+        ]
+      },
+      "icon": "/skill-icons/Fireball.webp",
+      "level": 18,
+      "name": "Fireball"
+    },
+    "fireball_18_zh": {
+      "hover": {
+        "category": "技能宝石",
+        "color": "智慧(蓝)",
+        "description": "发射一个大型火球，击中时爆炸。爆炸尽量消耗一次火焰灌注来发射一圈较小的火弹。",
+        "en": "Fireball",
+        "explicit_mods": [
+          "造成 (16—266) - (24—399) 火焰伤害",
+          "造成 (16—266) - (24—399) 火焰伤害",
+          "爆炸范围为 1.7 米",
+          "投射物数量无法被修改",
+          "发射 12 个投射物",
+          "易燃强度总增 100%"
+        ],
+        "lv_headers": [
+          "等级",
+          "Requires 等级",
+          "智慧",
+          "魔力",
+          "造成 9 - 13 火焰伤害"
+        ],
+        "lv_row": [
+          "18",
+          "78",
+          "137",
+          "85",
+          "205, 307"
+        ],
+        "properties": [
+          "等阶: 3",
+          "等级: (3—20)",
+          "消耗: (14—104) 点魔力",
+          "施放时间: 1.20 秒",
+          "暴击率: 7.00%",
+          "投射物速度: 10.4 metres per Second"
+        ],
+        "quality_mods": [
+          "+(0—10)% 的几率发射 2 个额外投射物"
+        ],
+        "requirements": "需求： 等级 (6—90), (14—157) 智慧",
+        "tags": [
+          "投射物",
+          "效果区域",
+          "火焰",
+          "可重复"
+        ]
+      },
+      "icon": "/skill-icons/Fireball.webp",
+      "level": 18,
+      "name": "火球"
+    },
+    "thunderous_leap_en": null,
+    "thunderous_leap_zh": null
+  },
+  "pale_sovereign_affinity": {
+    "en": [],
+    "zh": []
+  }
+}

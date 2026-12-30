@@ -1,0 +1,15 @@
+[package]
+name = "p2f-timeless-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Thin wasm-bindgen wrapper over p2f-core::timeless for browser Web Workers."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+p2f-core = { path = "../p2f-core", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

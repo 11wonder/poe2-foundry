@@ -1,0 +1,221 @@
+{
+  "steps": [
+    {
+      "result": {
+        "added_count": 0,
+        "added_notables_keystones": [],
+        "asc_after": 0,
+        "asc_before": 0,
+        "message": "已直接更新右侧天赋树：0 点 → 0 点（+0 点），新增 0 节点 / 移除 0 节点。",
+        "ok": true,
+        "points_after": 0,
+        "points_before": 0,
+        "points_delta": 0,
+        "removed_count": 0,
+        "removed_notables_keystones": [],
+        "updated_tree": {
+          "anoint": "",
+          "ascendancy": "",
+          "ascendancy_passives": [],
+          "ascendancy_start": "",
+          "attr_choices": {},
+          "class_key": "Huntress",
+          "class_start": "50459",
+          "jewel_radii": {},
+          "name": "Parity Planner",
+          "passives": [],
+          "weapon_set_1": [],
+          "weapon_set_2": [],
+          "weapon_set_3": []
+        },
+        "warnings": [
+          "Passive node not found: Acrobatics"
+        ]
+      },
+      "state_after": {
+        "anoint": "",
+        "ascendancy": "",
+        "ascendancy_passives": [],
+        "ascendancy_start": "",
+        "attr_choices": {},
+        "class_key": "Huntress",
+        "class_start": "50459",
+        "jewel_radii": {},
+        "name": "Parity Planner",
+        "passives": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "step": "bfs_add_acrobatics"
+    },
+    {
+      "result": {
+        "added_count": 0,
+        "added_notables_keystones": [],
+        "asc_after": 0,
+        "asc_before": 0,
+        "message": "已直接更新右侧天赋树：0 点 → 0 点（+0 点），新增 0 节点 / 移除 0 节点。",
+        "ok": true,
+        "points_after": 0,
+        "points_before": 0,
+        "points_delta": 0,
+        "removed_count": 0,
+        "removed_notables_keystones": [],
+        "updated_tree": {
+          "anoint": "7721",
+          "ascendancy": "",
+          "ascendancy_passives": [],
+          "ascendancy_start": "",
+          "attr_choices": {},
+          "class_key": "Huntress",
+          "class_start": "50459",
+          "jewel_radii": {},
+          "name": "Parity Planner",
+          "passives": [],
+          "weapon_set_1": [],
+          "weapon_set_2": [],
+          "weapon_set_3": []
+        },
+        "warnings": []
+      },
+      "state_after": {
+        "anoint": "7721",
+        "ascendancy": "",
+        "ascendancy_passives": [],
+        "ascendancy_start": "",
+        "attr_choices": {},
+        "class_key": "Huntress",
+        "class_start": "50459",
+        "jewel_radii": {},
+        "name": "Parity Planner",
+        "passives": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "step": "set_anoint"
+    },
+    {
+      "result": {
+        "added_count": 0,
+        "added_notables_keystones": [],
+        "asc_after": 0,
+        "asc_before": 0,
+        "message": "已直接更新右侧天赋树：0 点 → 0 点（+0 点），新增 0 节点 / 移除 0 节点。",
+        "ok": true,
+        "points_after": 0,
+        "points_before": 0,
+        "points_delta": 0,
+        "removed_count": 0,
+        "removed_notables_keystones": [],
+        "updated_tree": {
+          "anoint": "7721",
+          "ascendancy": "",
+          "ascendancy_passives": [],
+          "ascendancy_start": "",
+          "attr_choices": {},
+          "class_key": "Huntress",
+          "class_start": "50459",
+          "jewel_radii": {
+            "16878": {
+              "color": "#8ce06c",
+              "enabled": true,
+              "size": "ring_medium"
+            }
+          },
+          "name": "Parity Planner",
+          "passives": [],
+          "weapon_set_1": [],
+          "weapon_set_2": [],
+          "weapon_set_3": []
+        },
+        "warnings": []
+      },
+      "socket_id": "16878",
+      "state_after": {
+        "anoint": "7721",
+        "ascendancy": "",
+        "ascendancy_passives": [],
+        "ascendancy_start": "",
+        "attr_choices": {},
+        "class_key": "Huntress",
+        "class_start": "50459",
+        "jewel_radii": {
+          "16878": {
+            "color": "#8ce06c",
+            "enabled": true,
+            "size": "ring_medium"
+          }
+        },
+        "name": "Parity Planner",
+        "passives": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "step": "set_jewel_radius"
+    },
+    {
+      "result": {
+        "added_count": 0,
+        "added_notables_keystones": [],
+        "asc_after": 0,
+        "asc_before": 0,
+        "message": "已直接更新右侧天赋树：0 点 → 0 点（+0 点），新增 0 节点 / 移除 0 节点。",
+        "ok": true,
+        "points_after": 0,
+        "points_before": 0,
+        "points_delta": 0,
+        "removed_count": 0,
+        "removed_notables_keystones": [],
+        "updated_tree": {
+          "anoint": "7721",
+          "ascendancy": "",
+          "ascendancy_passives": [],
+          "ascendancy_start": "",
+          "attr_choices": {},
+          "class_key": "Huntress",
+          "class_start": "50459",
+          "jewel_radii": {
+            "16878": {
+              "color": "#8ce06c",
+              "enabled": true,
+              "size": "ring_medium"
+            }
+          },
+          "name": "Parity Planner",
+          "passives": [],
+          "weapon_set_1": [],
+          "weapon_set_2": [],
+          "weapon_set_3": []
+        },
+        "warnings": [
+          "Cannot remove node: Acrobatics"
+        ]
+      },
+      "state_after": {
+        "anoint": "7721",
+        "ascendancy": "",
+        "ascendancy_passives": [],
+        "ascendancy_start": "",
+        "attr_choices": {},
+        "class_key": "Huntress",
+        "class_start": "50459",
+        "jewel_radii": {
+          "16878": {
+            "color": "#8ce06c",
+            "enabled": true,
+            "size": "ring_medium"
+          }
+        },
+        "name": "Parity Planner",
+        "passives": [],
+        "weapon_set_1": [],
+        "weapon_set_2": [],
+        "weapon_set_3": []
+      },
+      "step": "remove_trim_reconnect"
+    }
+  ]
+}

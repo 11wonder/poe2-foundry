@@ -1,0 +1,18 @@
+{
+  "name": "@p2f/types",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node -e \"console.log('@p2f/types: no runtime tests')\""
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
