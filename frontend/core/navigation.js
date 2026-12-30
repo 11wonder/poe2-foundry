@@ -37,6 +37,7 @@ function toggleAtlasFullscreen(forceState) {
   if (!shell) return;
   const next = typeof forceState === "boolean" ? forceState : !shell.classList.contains("atlas-fullscreen");
   shell.classList.toggle("atlas-fullscreen", next);
+  if (next) switchMobilePane("atlas");
   syncAtlasFsBtn();
   const refresh = () => {
     if (typeof TREE !== "undefined" && TREE.loaded) {
@@ -45,6 +46,9 @@ function toggleAtlasFullscreen(forceState) {
     }
     if (typeof BD_CARDS !== "undefined" && BD_CARDS.treeView && typeof drawBdStarMap === "function") {
       drawBdStarMap();
+    }
+    if (typeof TIMELESS_STATE !== "undefined" && TIMELESS_STATE.loaded && document.getElementById("view-timeless")?.classList.contains("active")) {
+      if (typeof renderTimelessRight === "function") renderTimelessRight();
     }
   };
   refresh();
@@ -76,7 +80,7 @@ for (const trigger of document.querySelectorAll(".pane-bar [popovertarget]")) {
 
 function switchLeftTab(tab) {
   window.AffixTip?.close();
-  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "anoint", "monsters", "logic", "bdcards"].forEach(t => {
+  ["uniques", "mods", "bases", "craft", "skills", "tree", "asc", "timeless", "anoint", "monsters", "logic", "bdcards"].forEach(t => {
     const tb = document.getElementById("tab-" + t);
     const vw = document.getElementById("view-" + t);
     if (tb) tb.classList.toggle("active", tab === t);
@@ -101,6 +105,7 @@ function switchLeftTab(tab) {
   if (tab === "skills" && !document.getElementById("sk-grid").children.length) runSkillSearch();
   if (tab === "tree") ensureTreeLoaded();
   if (tab === "asc") ensureAscLoaded();
+  if (tab === "timeless") ensureTimelessLoaded();
   if (tab === "anoint") ensureAnointsLoaded();
   if (tab === "monsters") ensureMonsterModsLoaded();
   if (tab === "logic") loadCustomLogic();

@@ -95,6 +95,108 @@ class LlmHttpCallsTests(unittest.TestCase):
         self.assertNotIn("tools", body)
         self.assertNotIn("tool_choice", body)
 
+    def test_call_chat_api_falls_back_to_responses_on_reasoning_effort_conflict(self):
+        agent_demo._RESPONSES_API_MODELS.clear()
+        self.addCleanup(agent_demo._RESPONSES_API_MODELS.clear)
+        requests_seen = []
+
+        err_payload = json.dumps({
+            "error": {
+                "message": (
+                    "On this model, function tools conflict with the default 'reasoning_effort' "
+                    "in Chat Completions. For reasoning across tool turns, check whether "
+                    "/v1/responses supports your model and settings. To use its sampling defaults, omit 'temperature'."
+                ),
+                "type": "invalid_request_error",
+                "param": "reasoning_effort",
+                "code": None,
+            }
+        }).encode("utf-8")
+
+        def fake_urlopen(req, timeout=None):
+            requests_seen.append(req)
+            if req.full_url.endswith("/chat/completions"):
+                raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(err_payload))
+            self.assertEqual(req.full_url, "https://api.openai.com/v1/responses")
+            return _FakeResponse({
+                "id": "resp_123",
+                "output": [
+                    {
+                        "type": "function_call",
+                        "call_id": "call_abc",
+                        "name": "search_uniques",
+                        "arguments": '{"keywords":["信仰之锤"]}',
+                    }
+                ],
+            })
+
+        tools = [{
+            "type": "function",
+            "function": {
+                "name": "search_uniques",
+                "description": "search",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        }]
+        with mock.patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+            res1 = agent_demo.call_chat_api(
+                "https://api.openai.com/v1",
+                "sk-oai",
+                "gpt-6.3-astra",
+                [{"role": "system", "content": "rules"}, {"role": "user", "content": "hi"}],
+                tools=tools,
+                tool_choice="required",
+            )
+            # Second turn should hit /responses directly without wasting a /chat/completions 400
+            res2 = agent_demo.call_chat_api(
+                "https://api.openai.com/v1",
+                "sk-oai",
+                "gpt-6.3-astra",
+                [{"role": "user", "content": "next"}],
+                tools=tools,
+            )
+
+        self.assertEqual([r.full_url for r in requests_seen], [
+            "https://api.openai.com/v1/chat/completions",
+            "https://api.openai.com/v1/responses",
+            "https://api.openai.com/v1/responses",
+        ])
+        resp_body = json.loads(requests_seen[1].data.decode("utf-8"))
+        self.assertNotIn("temperature", resp_body)
+        self.assertEqual(resp_body["instructions"], "rules")
+        self.assertEqual(resp_body["tools"][0]["name"], "search_uniques")
+        self.assertEqual(resp_body["tool_choice"], "required")
+        self.assertEqual(res1["choices"][0]["message"]["tool_calls"][0]["id"], "call_abc")
+        self.assertEqual(res2["choices"][0]["message"]["tool_calls"][0]["function"]["name"], "search_uniques")
+
+    def test_call_chat_api_retries_without_temperature_and_max_completion_tokens(self):
+        agent_demo._RESPONSES_API_MODELS.clear()
+        seen = []
+
+        def fake_urlopen(req, timeout=None):
+            body = json.loads(req.data.decode("utf-8"))
+            seen.append(body)
+            if len(seen) == 1:
+                err = json.dumps({"error": {"message": "Unsupported parameter: 'temperature' and 'max_tokens' is not supported, use 'max_completion_tokens'."}}).encode("utf-8")
+                raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(err))
+            return _FakeResponse({"choices": [{"message": {"content": "retried ok"}}]})
+
+        with mock.patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+            res = agent_demo.call_chat_api(
+                "https://api.openai.com/v1",
+                "sk-oai",
+                "o3-mini",
+                [{"role": "user", "content": "hi"}],
+                tools=None,
+                max_tokens=1024,
+            )
+
+        self.assertEqual(res["choices"][0]["message"]["content"], "retried ok")
+        self.assertEqual(len(seen), 2)
+        self.assertNotIn("temperature", seen[1])
+        self.assertNotIn("max_tokens", seen[1])
+        self.assertEqual(seen[1]["max_completion_tokens"], 1024)
+
     def test_synthesize_reports_uses_unified_headers_and_surfaces_http_body(self):
         captured = {}
 

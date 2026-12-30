@@ -1861,6 +1861,74 @@ def _aggregate_passive_stats(passive_hashes: List[str], pnodes: Dict[str, Any]) 
     return out
 
 
+def _expand_pale_sovereign_affinities(
+    jewel: Dict[str, Any],
+    db: Any = None,
+    is_en: bool = False,
+) -> List[str]:
+    """Expand rolled Pale Sovereign's Demand (苍白王谕) affinity mods into full tag + stage effects."""
+    if not isinstance(jewel, dict):
+        return []
+    slug = (jewel.get("db_slug") or "").strip()
+    names = {(jewel.get("db_name") or "").strip(), (jewel.get("name") or "").strip()}
+    if slug != "Pale_Sovereigns_Demand" and not (names & {"Pale Sovereign's Demand", "苍白王谕", "蒼白王諭"}):
+        return []
+    mods = [m for m in (jewel.get("mods") or []) if isinstance(m, str) and m.strip()]
+    if not mods:
+        return []
+
+    affinity_rows: List[str] = []
+    if db is not None and hasattr(db, "get_unique_by_slug"):
+        try:
+            u = db.get_unique_by_slug("Pale_Sovereigns_Demand")
+            if isinstance(u, dict) and u.get("affinity_mods"):
+                affinity_rows = list(u.get("affinity_mods") or [])
+        except Exception:
+            affinity_rows = []
+
+    try:
+        from build_affixes import _AFFINITY_ZH, _affinities
+    except Exception:
+        _AFFINITY_ZH = {}
+        _affinities = lambda: {}
+
+    # Build lookup: normalized key (EN or ZH) -> full formatted description line
+    lookup: Dict[str, str] = {}
+    for row in affinity_rows:
+        if not isinstance(row, str) or "—" not in row:
+            continue
+        tier_prefix, _, rest = row.partition("】")
+        if not rest:
+            continue
+        en_name = rest.partition(" [")[0].strip()
+        zh_name = _AFFINITY_ZH.get(en_name, "")
+        display_line = (
+            f"{tier_prefix}】{zh_name} ({en_name}) [{rest.partition(' [')[2]}"
+            if (zh_name and not is_en and " [" in rest)
+            else row
+        )
+        lookup[en_name.casefold()] = display_line
+        if zh_name:
+            lookup[zh_name.casefold()] = display_line
+
+    fallback_map = _affinities() if not lookup else {}
+    expanded: List[str] = []
+    for raw_mod in mods:
+        key = re.sub(r"^(?:Grants |获得|獲得)\s*", "", raw_mod.strip(), flags=re.I).strip()
+        if not key:
+            continue
+        hit = lookup.get(key.casefold())
+        if not hit and fallback_map:
+            fb = fallback_map.get(key.casefold())
+            if fb:
+                en_name, effects = fb
+                zh_name = _AFFINITY_ZH.get(en_name, en_name)
+                hit = f"{en_name} — {effects}" if is_en else f"{zh_name} ({en_name}) — {effects}"
+        if hit:
+            expanded.append(hit)
+    return expanded
+
+
 def format_full_build_for_llm(
     record: Dict[str, Any],
     db: Any = None,
@@ -2026,6 +2094,15 @@ def format_full_build_for_llm(
                 + (f"（{bt}）" if bt and bt != nm else "")
                 + (f": {' ; '.join(mods)}" if mods else "")
             )
+            affinity_lines = _expand_pale_sovereign_affinities(jw, db=db, is_en=is_en)
+            if affinity_lines:
+                lines.append(
+                    "  · Affinity rule: Each equipped item carrying a mod with the matching tag grants +1 stage (multiple matching mods on one item do not double-count); stages unlock cumulatively:"
+                    if is_en
+                    else "  · 苍白王谕亲和机制：每件已装备物品只要含对应标签词缀即计 1 层（单件多条同标签词缀不重复计数），按层数依次解锁对应阶段效果："
+                )
+                for aline in affinity_lines:
+                    lines.append(f"  · {aline}")
 
     # 5. Complete Skill Links (with level/quality/tags & gem scaling)
     skills = snapshot.get("skills") or []

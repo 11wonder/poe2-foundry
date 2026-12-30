@@ -323,6 +323,8 @@ def _stage(archive, dest, version):
     src = roots[0] if len(roots) == 1 and roots[0].is_dir() else dest
     required = ["web_ui.py", "web_ui.html", "updater.py", "p2f_runtime.py", "VERSION",
                 "agent_demo.py", "skill_links.py", "build_diagnosis.py", "shortcut.py"]
+    if (src / "timeless_jewel.py").is_file() or parse_version(version) >= (0, 4, 0):
+        required.extend(["timeless_jewel.py", "output/timeless/poe2_timeless_meta.json"])
     # Older releases still support rollback without a Taiwanese catalog.
     has_tw = (src / "output/tw").is_dir()
     prefixes = ["output/", "output/en/"]
@@ -344,6 +346,8 @@ def _stage(archive, dest, version):
                  "web_ui.get_db('en'); web_ui.get_db('zh')")
     if has_tw:
         preflight += "; assert web_ui.get_db('tw').lang == 'tw'"
+    if (src / "timeless_jewel.py").is_file():
+        preflight += "; import timeless_jewel; assert len(timeless_jewel.load_meta()['sockets']) == 60"
     test = subprocess.run([sys.executable, "-I", "-B", "-c", preflight], cwd=src,
                           capture_output=True, timeout=90)
     if test.returncode:

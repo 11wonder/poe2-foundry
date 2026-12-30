@@ -126,7 +126,7 @@ async function sendChat() {
       </div>
     </div>`;
   elScroll.appendChild(loadingEl);
-  elScroll.scrollTop = elScroll.scrollHeight;
+  scrollChatToBottom(true);
 
   const startMs = Date.now();
   const reqIdForPoll = currentRequestId;
@@ -148,7 +148,7 @@ async function sendChat() {
           `<div class="progress-step ${idx === recent.length - 1 ? "latest" : ""}">${idx === recent.length - 1 ? "▸ " : "✓ "}${escHtml(s)}</div>`
         ).join("");
       }
-      elScroll.scrollTop = elScroll.scrollHeight;
+      scrollChatToBottom(false);
     } catch (_) {}
   }, 450);
 

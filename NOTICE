@@ -1,0 +1,50 @@
+PoE2 Foundry (P2F)
+Copyright (c) 2026 PoE2 Foundry (P2F) Contributors
+
+Starting from version v0.4.0, this project's source code is licensed under the
+GNU General Public License v3.0 (GPL-3.0). See the LICENSE file for full terms.
+
+-------------------------------------------------------------------------------
+Prior MIT-Licensed Contributions (v0.1.0 – v0.3.4)
+-------------------------------------------------------------------------------
+Earlier releases of PoE2 Foundry (v0.3.4 and prior), including community pull
+requests and contributions submitted prior to v0.4.0, were licensed under the
+MIT License. In accordance with the MIT License, the original copyright and
+permission notice is retained below:
+
+  MIT License
+
+  Copyright (c) 2026 PoE2 Foundry (P2F) Contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-Party Algorithm Reference
+-------------------------------------------------------------------------------
+The offline TinyMT32 Timeless Jewel engine (`timeless_jewel.py` and
+`frontend/atlas/timeless.js`) is algorithmically compatible with the open-source
+Path of Building (PoE2) Timeless Jewel implementation (MIT License).
+
+-------------------------------------------------------------------------------
+Game Data & Artwork Notice
+-------------------------------------------------------------------------------
+The GNU GPL v3.0 license applies solely to the source code and tooling scripts
+in this repository. All Path of Exile 2 game text, numeric data, icons, fonts,
+and artwork are the property of Grinding Gear Games and are included for
+personal theorycrafting and educational use only.

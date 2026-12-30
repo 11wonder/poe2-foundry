@@ -163,6 +163,24 @@ def _load_passive_atlas() -> dict:
 
 
 PASSIVE_ATLAS = _load_passive_atlas()
+TIMELESS_PAYLOAD_BY_LANG: dict[str, dict] = {}
+TIMELESS_PAYLOAD_LOCK = threading.Lock()
+
+
+def get_timeless_payload(lang: str | None = None) -> dict:
+    """按语种缓存永恒珠宝元数据与全树 60 个插槽局部几何。"""
+    import timeless_jewel
+
+    db = get_db(lang)
+    lg = db.lang
+    if lg in TIMELESS_PAYLOAD_BY_LANG:
+        return TIMELESS_PAYLOAD_BY_LANG[lg]
+    with TIMELESS_PAYLOAD_LOCK:
+        if lg in TIMELESS_PAYLOAD_BY_LANG:
+            return TIMELESS_PAYLOAD_BY_LANG[lg]
+        payload = timeless_jewel.get_ui_payload(lg, db=db)
+        TIMELESS_PAYLOAD_BY_LANG[lg] = payload
+        return payload
 
 
 def get_passive_payload(lang: str | None = None) -> dict:
@@ -1107,6 +1125,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(decorate(rec, lang))
         elif path_only == "/api/passive_graph":
             self._send_json(get_passive_payload(lang))
+        elif path_only == "/api/timeless/meta":
+            self._send_json(get_timeless_payload(lang))
         elif self.path == "/api/passive_atlas":
             # 图标/边框图集索引（Art 路径 → webp 裁切矩形），节流后与图一起进浏览器缓存
             self._send_json(PASSIVE_ATLAS)
@@ -1205,6 +1225,51 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     saved = save_runtime_settings(body.get("settings") or body)
                 self._send_json({"ok": True, "settings": saved})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif path_only == "/api/timeless/inspect":
+            try:
+                import timeless_jewel
+
+                res = timeless_jewel.inspect_seed(
+                    jewel_type=int(body.get("jewelType") or 7),
+                    seed=int(body.get("seed") or 0),
+                    socket_id=int(body.get("socketId") or 0),
+                    conqueror=str(body.get("conqueror") or ""),
+                    override1=str(body.get("override1") or ""),
+                    override2=str(body.get("override2") or ""),
+                    lang=lang,
+                    db=db,
+                )
+                self._send_json(res)
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif path_only == "/api/timeless/trade_url":
+            try:
+                import timeless_jewel
+
+                raw_seeds = body.get("seeds")
+                if not isinstance(raw_seeds, list):
+                    raw_seeds = [body.get("seed")] if body.get("seed") is not None else []
+                batches = timeless_jewel.build_trade_batches(
+                    jewel_type=int(body.get("jewelType") or 7),
+                    seeds=[int(s) for s in raw_seeds if str(s).strip().isdigit()],
+                    conqueror=str(body.get("conqueror") or ""),
+                    league=str(body.get("league") or ""),
+                    buyout_only=bool(body.get("buyoutOnly", True)),
+                    batch_size=int(body.get("batchSize") or 4),
+                    server=str(body.get("server") or "intl"),
+                )
+                if not batches:
+                    self._send_json({"error": "No valid seeds provided"}, 400)
+                    return
+                self._send_json({"batches": batches, "url": batches[0]["url"]})
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
 
@@ -1672,6 +1737,51 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     saved = save_runtime_settings(body.get("settings") or body)
                 self._send_json({"ok": True, "settings": saved})
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif path_only == "/api/timeless/inspect":
+            try:
+                import timeless_jewel
+
+                res = timeless_jewel.inspect_seed(
+                    jewel_type=int(body.get("jewelType") or 7),
+                    seed=int(body.get("seed") or 0),
+                    socket_id=int(body.get("socketId") or 0),
+                    conqueror=str(body.get("conqueror") or ""),
+                    override1=str(body.get("override1") or ""),
+                    override2=str(body.get("override2") or ""),
+                    lang=lang,
+                    db=db,
+                )
+                self._send_json(res)
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+
+        elif path_only == "/api/timeless/trade_url":
+            try:
+                import timeless_jewel
+
+                raw_seeds = body.get("seeds")
+                if not isinstance(raw_seeds, list):
+                    raw_seeds = [body.get("seed")] if body.get("seed") is not None else []
+                batches = timeless_jewel.build_trade_batches(
+                    jewel_type=int(body.get("jewelType") or 7),
+                    seeds=[int(s) for s in raw_seeds if str(s).strip().isdigit()],
+                    conqueror=str(body.get("conqueror") or ""),
+                    league=str(body.get("league") or ""),
+                    buyout_only=bool(body.get("buyoutOnly", True)),
+                    batch_size=int(body.get("batchSize") or 4),
+                    server=str(body.get("server") or "intl"),
+                )
+                if not batches:
+                    self._send_json({"error": "No valid seeds provided"}, 400)
+                    return
+                self._send_json({"batches": batches, "url": batches[0]["url"]})
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
 

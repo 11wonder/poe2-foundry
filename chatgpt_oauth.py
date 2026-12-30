@@ -534,6 +534,131 @@ def convert_chat_tools_to_responses_tools(tools: list[dict] | None) -> list[dict
     return out
 
 
+def _responses_output_to_chat_completion(output_items: list, fallback_text: str = "") -> dict:
+    text_parts: list[str] = []
+    tool_calls: list[dict] = []
+    for item in output_items or []:
+        if not isinstance(item, dict):
+            continue
+        itype = item.get("type")
+        if itype == "message":
+            for part in item.get("content") or []:
+                if isinstance(part, dict) and part.get("type") in ("output_text", "text") and part.get("text"):
+                    text_parts.append(part["text"])
+        elif itype == "function_call":
+            tool_calls.append({
+                "id": item.get("call_id") or item.get("id") or f"call_{uuid.uuid4().hex[:12]}",
+                "type": "function",
+                "function": {
+                    "name": item.get("name") or "",
+                    "arguments": item.get("arguments") or "{}",
+                },
+            })
+
+    final_text = "".join(text_parts) if text_parts else fallback_text
+    msg: dict = {"role": "assistant", "content": final_text}
+    if tool_calls:
+        msg["tool_calls"] = tool_calls
+    return {"choices": [{"message": msg}]}
+
+
+def parse_responses_json_payload(resp_obj: dict) -> dict:
+    """解析非流式 Responses API JSON 响应并组装为 Chat Completions 兼容 dict。"""
+    if not isinstance(resp_obj, dict):
+        return {"choices": [{"message": {"role": "assistant", "content": ""}}]}
+    if resp_obj.get("error"):
+        err = resp_obj["error"]
+        msg = err.get("message") if isinstance(err, dict) else str(err)
+        raise RuntimeError(f"Responses API 错误: {msg}")
+    output_items = resp_obj.get("output") if isinstance(resp_obj.get("output"), list) else []
+    fallback = resp_obj.get("output_text") if isinstance(resp_obj.get("output_text"), str) else ""
+    return _responses_output_to_chat_completion(output_items, fallback_text=fallback)
+
+
+def call_openai_responses_api(
+    base_url: str,
+    api_key: str,
+    model: str,
+    messages: list,
+    tools: list | None = None,
+    tool_choice: str = "auto",
+    max_tokens: int | None = None,
+    temperature: float | None = None,
+    timeout: float = 120.0,
+    headers: dict | None = None,
+) -> dict:
+    """使用普通 API Key 调用标准 /v1/responses 接口，返回 Chat Completions 兼容结构。"""
+    url = base_url.rstrip("/") + "/responses"
+    instructions, input_items = convert_chat_messages_to_responses_input(messages)
+    resp_tools = convert_chat_tools_to_responses_tools(tools)
+
+    payload: dict = {
+        "model": model,
+        "input": input_items,
+        "store": False,
+        "stream": False,
+    }
+    if instructions:
+        payload["instructions"] = instructions
+    if resp_tools:
+        payload["tools"] = resp_tools
+        if tool_choice:
+            payload["tool_choice"] = tool_choice
+    if max_tokens and max_tokens > 0:
+        payload["max_output_tokens"] = max_tokens
+    if temperature is not None:
+        payload["temperature"] = temperature
+
+    req_headers = dict(headers) if headers else {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+
+    def _do_request(body_dict: dict) -> dict:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body_dict, ensure_ascii=False).encode("utf-8"),
+            headers=req_headers,
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = ""
+            if hasattr(resp, "headers") and resp.headers:
+                ctype = str(resp.headers.get("Content-Type") or "").lower()
+            if "text/event-stream" in ctype:
+                return parse_responses_sse_lines(resp)
+            raw = resp.read().decode("utf-8")
+            if raw.lstrip().startswith("event:") or raw.lstrip().startswith("data:"):
+                return parse_responses_sse_lines(raw.splitlines())
+            return parse_responses_json_payload(json.loads(raw))
+
+    try:
+        return _do_request(payload)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        if e.code == 400 and "temperature" in payload and "temperature" in body.lower():
+            retry_payload = dict(payload)
+            retry_payload.pop("temperature", None)
+            try:
+                return _do_request(retry_payload)
+            except urllib.error.HTTPError as e2:
+                body = e2.read().decode("utf-8", errors="replace")
+                raise RuntimeError(f"API 请求失败 HTTP {e2.code}: {body}") from e2
+        raise RuntimeError(f"API 请求失败 HTTP {e.code}: {body}") from e
+    except (TimeoutError, socket.timeout) as e:
+        raise RuntimeError(
+            f"请求超时（{timeout}s 内模型没有返回）：推理模型 + 长上下文常见，"
+            "可在 设置中心 → 模型与 API 调大 request_timeout_sec"
+        ) from e
+    except urllib.error.URLError as e:
+        if isinstance(getattr(e, "reason", None), (TimeoutError, socket.timeout)):
+            raise RuntimeError(
+                f"请求超时（{timeout}s 内模型没有返回）：推理模型 + 长上下文常见，"
+                "可在 设置中心 → 模型与 API 调大 request_timeout_sec"
+            ) from e
+        raise
+
+
 def parse_responses_sse_lines(lines) -> dict:
     """解析 Responses API SSE 事件流并组装为 Chat Completions 兼容响应 dict。"""
     completed_response: dict | None = None
@@ -594,31 +719,7 @@ def parse_responses_sse_lines(lines) -> dict:
     if not isinstance(output_items, list):
         output_items = done_items
 
-    text_parts: list[str] = []
-    tool_calls: list[dict] = []
-    for item in output_items:
-        if not isinstance(item, dict):
-            continue
-        itype = item.get("type")
-        if itype == "message":
-            for part in item.get("content") or []:
-                if isinstance(part, dict) and part.get("type") in ("output_text", "text") and part.get("text"):
-                    text_parts.append(part["text"])
-        elif itype == "function_call":
-            tool_calls.append({
-                "id": item.get("call_id") or item.get("id") or f"call_{uuid.uuid4().hex[:12]}",
-                "type": "function",
-                "function": {
-                    "name": item.get("name") or "",
-                    "arguments": item.get("arguments") or "{}",
-                },
-            })
-
-    final_text = "".join(text_parts) if text_parts else "".join(text_deltas)
-    msg: dict = {"role": "assistant", "content": final_text}
-    if tool_calls:
-        msg["tool_calls"] = tool_calls
-    return {"choices": [{"message": msg}]}
+    return _responses_output_to_chat_completion(output_items, fallback_text="".join(text_deltas))
 
 
 def call_responses_api(

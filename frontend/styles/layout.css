@@ -4,6 +4,7 @@
      Density: 6/10 Balanced | Motion: Spring Physics (transform/opacity only)
      ========================================================================== */
   :root {
+    color-scheme: dark;
     --bg: #111214;
     --bg-deep: #0D0E10;
     --panel: #16181C;
@@ -194,8 +195,16 @@
   input, select, textarea {
     width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text);
     border-radius: var(--radius); padding: 7px 10px; font-size: 13px; outline: none;
-    font-family: var(--font-sans);
+    font-family: var(--font-sans); color-scheme: dark;
     transition: border-color 0.16s var(--ease-snap), box-shadow 0.16s var(--ease-snap), background 0.16s;
+  }
+  select option, select optgroup {
+    background-color: var(--panel, #16181C);
+    color: var(--text, #ECEEF2);
+  }
+  select option:checked {
+    background-color: var(--panel-hover, #232730);
+    color: var(--gold-strong, #D4AE74);
   }
   input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   input::placeholder, textarea::placeholder { color: var(--dim); }

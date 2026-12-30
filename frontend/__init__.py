@@ -19,6 +19,7 @@ STYLES = (
     "styles/cards.css",
     "styles/workspace.css",
     "styles/unique-card.css",
+    "styles/timeless.css",
 )
 
 SCRIPTS = (
@@ -52,6 +53,7 @@ SCRIPTS = (
     "planner/import.js",
     "atlas/ascendancy.js",
     "atlas/anoint.js",
+    "atlas/timeless.js",
     "cards/controller.js",
     "cards/tooltips.js",
     "cards/library.js",

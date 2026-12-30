@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const read = path => fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
 
-test('four pinned categories and six secondary categories, with no duplicates', () => {
+test('five pinned categories and six secondary categories, with no duplicates', () => {
   const html = read('web_ui.html');
   const tabs = id => Array.from(html.split('id="'+id+'"')[1].split('</div>')[0].matchAll(/id="tab-(\w+)"/g), m => m[1]);
-  assert.deepEqual(tabs('atlas-nav-tabs'), ['uniques','tree','skills','asc']);
+  assert.deepEqual(tabs('atlas-nav-tabs'), ['uniques','tree','skills','asc','timeless']);
   assert.deepEqual(tabs('extra-sections'), ['mods','bases','craft','anoint','monsters','logic']);
 });
 

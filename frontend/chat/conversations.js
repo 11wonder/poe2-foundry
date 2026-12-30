@@ -156,6 +156,7 @@ function renderActiveConvMessages() {
   if (!conv || !conv.messages.length) {
     elScroll.innerHTML = WELCOME_HTML;
     applyUiI18n(ACTIVE_LANG);
+    if (typeof scrollChatToBottom === "function") scrollChatToBottom(true);
     return;
   }
   for (const m of conv.messages) {
@@ -185,5 +186,6 @@ function renderActiveConvMessages() {
     }
     appendMessage(m.role, displayText, m.toolTrace, m.toolSkills, m.routeInfo, m.expertTrace, m.passivePath, false, m.elapsedSec, m.images || [], visionSummary, m.builds || [], m.trees || [], m.plannerTreeUpdate || null, m.plannerTreePrev || null);
   }
-  elScroll.scrollTop = elScroll.scrollHeight;
+  if (typeof scrollChatToBottom === "function") scrollChatToBottom(true);
+  else elScroll.scrollTop = elScroll.scrollHeight;
 }

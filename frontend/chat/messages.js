@@ -1,3 +1,57 @@
+let chatAutoScrollPinned = true;
+
+function isChatNearBottom(threshold = 56) {
+  if (!elScroll) return true;
+  return (elScroll.scrollHeight - elScroll.scrollTop - elScroll.clientHeight) <= threshold;
+}
+
+function syncChatJumpBtn() {
+  const btn = document.getElementById("chat-jump-bottom");
+  if (!btn || !elScroll) return;
+  const scrollable = elScroll.scrollHeight > elScroll.clientHeight + 80;
+  const show = scrollable && !chatAutoScrollPinned;
+  btn.hidden = !show;
+  if (show) {
+    const isEn = typeof ACTIVE_LANG !== "undefined" && ACTIVE_LANG === "us";
+    btn.textContent = isEn ? "↓ Jump to latest" : (typeof zhLabel === "function" ? zhLabel("↓ 回到底部", "↓ 回到底部") : "↓ 回到底部");
+  }
+}
+
+function scrollChatToBottom(force = false, smooth = false) {
+  if (!elScroll) return;
+  if (force) {
+    chatAutoScrollPinned = true;
+  } else if (!chatAutoScrollPinned) {
+    syncChatJumpBtn();
+    return;
+  }
+  if (smooth && typeof elScroll.scrollTo === "function") {
+    elScroll.scrollTo({ top: elScroll.scrollHeight, behavior: "smooth" });
+  } else {
+    elScroll.scrollTop = elScroll.scrollHeight;
+  }
+  syncChatJumpBtn();
+}
+
+if (elScroll) {
+  elScroll.addEventListener("wheel", (ev) => {
+    if (ev.deltaY < 0 && elScroll.scrollHeight > elScroll.clientHeight + 20) {
+      chatAutoScrollPinned = false;
+      syncChatJumpBtn();
+    }
+  }, { passive: true });
+  elScroll.addEventListener("touchmove", () => {
+    if (!isChatNearBottom(56)) {
+      chatAutoScrollPinned = false;
+      syncChatJumpBtn();
+    }
+  }, { passive: true });
+  elScroll.addEventListener("scroll", () => {
+    chatAutoScrollPinned = isChatNearBottom(56);
+    syncChatJumpBtn();
+  }, { passive: true });
+}
+
 function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTrace, passivePath, autoJump = true, elapsedSec = null, images = [], visionSummary = "", builds = [], trees = [], plannerTreeUpdate = null, plannerTreePrev = null) {
   const welcome = document.getElementById("welcome");
   if (welcome) welcome.remove();
@@ -201,7 +255,7 @@ function appendMessage(role, content, toolTrace, toolSkills, routeInfo, expertTr
   }
 
   elScroll.appendChild(wrap);
-  elScroll.scrollTop = elScroll.scrollHeight;
+  scrollChatToBottom(role === "user");
 
   // 自动联动左侧：仅在实时收到新回复时自动跳转（切换历史对话时不强切左侧）
   if (autoJump && role === "assistant") {

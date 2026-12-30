@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Architecture-Domain%20Agent%20Harness-C29B61?style=flat-square&labelColor=16181C" alt="Domain Agent Harness" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Data-poe2db.tw%20EN%20%2B%20CN%20%2B%20TW-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw EN + CN + TW" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/MCP-Stdio%20Server-5AB3AC?style=flat-square&labelColor=16181C" alt="MCP Stdio Server" height="22" />&nbsp;
-  <img src="https://img.shields.io/badge/License-MIT-78B886?style=flat-square&labelColor=16181C" alt="MIT License" height="22" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-78B886?style=flat-square&labelColor=16181C" alt="GNU GPL v3.0 License" height="22" />
 </p>
 
 <p align="center">
@@ -22,18 +22,21 @@
 
 ---
 
-## v0.3.4 · Traditional Chinese (TW), Authentic Unique Cards & Workspace Polish
+## v0.4.0 · Timeless Jewel Engine, Full-Tree Socket Picker, Multi-Region Trade & UX Overhaul
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.4/PoE2-Foundry-v0.3.4-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.4) · Game data 1.0.1
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.4.0/PoE2-Foundry-v0.4.0-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.4.0) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
-- **Full Traditional Chinese (`tw`) support** Switch directly to **繁** in the header (or `?lang=tw` / `?lang=zh-TW`), backed by a complete `output/tw/` offline catalog, tri-lingual cross-language search (`EN / 简 / 繁`), Traditional Chinese AI/multi-expert answers, and MCP `--lang tw` / `P2F_LANG=tw` (see [P2F_TW.md](P2F_TW.md)).
-- **Game-authentic offline Unique item cards** Full structured unique cards across Simplified Chinese, Traditional Chinese, and English with Fontin typography, classic unique header/separator art, flavor text, and legacy translation search compatibility.
-- **Workspace UI polish & image paste fix** Streamlined atlas navigation (4 pinned main tabs + 6 secondary tabs), refined gold workspace styling, and deduplicated clipboard/drag-and-drop image insertion in chat.
-- **Updater preflight & tests** Extended `updater.py` staging checks to validate the `tw` catalog before restart; 392 Python unit tests + 16 Node frontend tests passing with 0 catalog errors.
+- **Real-Time Offline Timeless Jewel Workbench (`永恒` / `Timeless` 5th pinned tab)** Zero-dependency bit-exact TinyMT32 engine (`timeless_jewel.py` + `frontend/atlas/timeless.js`, compact 76 KB metadata with no 37 MB LUT) covering **Undying Hate (79–30,977)** and **Heroic Tragedy (100–8,000)** across all **60 jewel sockets**, 101 tri-lingual conquered passives, 35 quick presets, and dual Desecrated Override placement preview.
+- **Multi-Core Web Worker Search & Interactive Full-Tree Socket Picker** Off-thread parallel worker pool with per-socket RAM caching and live progress/cancel bar scans all 60 sockets × 30,899 seeds in ~1.7s on first run and **~60ms** on repeat queries with zero UI freeze. Click **Pick Socket on Tree** to inspect all 60 highlighted sockets over the faded full passive tree with orbital arcs, zoom/pan, and live `1200` Very Large radius preview.
+- **CN / International / TW Trade 2 Search** 1-click direct search for single seeds or 4-seed equivalent groups across **CN (`poe.game.qq.com/trade2`)**, **International (`pathofexile.com/trade2`)**, and **TW (`pathofexile.tw/trade2`)** with per-server league lists and saved preferences.
+- **BD Diagnosis, Chat & Reasoning Model Fixes** Automatically expands rolled **Pale Sovereign's Demand** affinity stages and matching item tags inside full BD LLM context; fixes chat auto-scroll snapping back down while reading earlier history (adds floating **↓ Jump to latest** button); fixes dark-mode native `<select>` popups (`color-scheme: dark`), responsive canvas aspect-ratio distortion, and narrow-screen atlas fullscreen conflict; adds automatic `/v1/responses` fallback and parameter retry (`temperature` / `max_completion_tokens`) for newer OpenAI reasoning models.
+- **License Update (GPL-3.0)** Starting from `v0.4.0`, P2F source code is licensed under **GNU GPL v3.0** (prior MIT contributions and GGG game-data attribution are preserved in [NOTICE](NOTICE)).
 
 ### Previously available
+
+- **Full Traditional Chinese (`tw`) & Game-Authentic Unique Cards (from v0.3.4)** Instant `EN / 简 / 繁` global switching backed by `output/tw/`, tri-lingual structured unique cards with Fontin typography and classic art, MCP `--lang tw`, and deduplicated chat image paste.
 
 - **SQLite build library & edit previews (from v0.3.3)** Unlimited SQLite build storage (`userdata/p2f.db`) with on-demand summary loading, restored gem/skill group editing (PR #17 by @signseven), preview-before-apply for manual and AI planner/card edits with 1-click undo, preserved Weapon Set I–III granted skills, and fixed Mageblood/Pale Sovereign's Demand artwork and translations.
 
@@ -252,7 +255,8 @@ poe2-foundry/
 ├── agent_demo.py             # Bilingual ModDatabase, 16 deterministic tools & single-agent loop
 ├── multi_agent.py            # 4-specialist parallel collaboration engine & synthesizer
 ├── mcp_server.py             # Zero-dependency MCP stdio server (--lang en / zh)
-├── chatgpt_oauth.py          # Official Sign in with ChatGPT OAuth flow
+├── chatgpt_oauth.py          # Official Sign in with ChatGPT OAuth & /v1/responses client
+├── timeless_jewel.py         # Zero-dependency TinyMT32 Timeless Jewel engine & Trade 2 URL builder
 ├── scrape_poe2db_en.py       # Unified concurrent English scraper -> output/en/
 ├── scrape_poe2db_*.py        # Chinese dataset scrapers -> output/
 ├── data_health.py            # Offline database integrity checker
@@ -268,5 +272,5 @@ poe2-foundry/
 ## Changelog & License
 
 - See [CHANGELOG.md](CHANGELOG.md) for release history.
-- Source code is licensed under the [MIT License](LICENSE).
-- **Game Data Notice**: All *Path of Exile 2* game text, stats, and artwork are the property of **Grinding Gear Games**. Offline data is structured from **[poe2db.tw](https://poe2db.tw/us/)** for personal theorycrafting and educational use only.
+- Starting from `v0.4.0`, source code is licensed under the [GNU General Public License v3.0](LICENSE) (see [NOTICE](NOTICE) for prior MIT contributions and third-party attributions).
+- **Game Data Notice**: The GPL-3.0 license applies solely to this repository's source code and tooling scripts. All *Path of Exile 2* game text, stats, and artwork are the property of **Grinding Gear Games**. Offline data is structured from **[poe2db.tw](https://poe2db.tw/us/)** for personal theorycrafting and educational use only.

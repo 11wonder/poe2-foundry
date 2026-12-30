@@ -3106,6 +3106,18 @@ def build_api_headers(
     return headers
 
 
+_RESPONSES_API_MODELS: set[tuple[str, str]] = set()
+
+
+def _needs_responses_api_fallback(err_body: str) -> bool:
+    bl = (err_body or "").lower()
+    return (
+        "reasoning_effort" in bl
+        or "/v1/responses" in bl
+        or "responses api" in bl
+    )
+
+
 def call_chat_api(
     base_url: str,
     api_key: str,
@@ -3117,7 +3129,8 @@ def call_chat_api(
     temperature: float | None = None,
     timeout: float | None = None,
 ) -> dict:
-    url = base_url.rstrip("/") + "/chat/completions"
+    norm_base = base_url.rstrip("/")
+    url = norm_base + "/chat/completions"
     rs = load_runtime_settings()
     temp = rs["temperature"] if temperature is None else temperature
     if max_tokens is None:
@@ -3126,7 +3139,7 @@ def call_chat_api(
         max_tokens = rs["max_output_tokens"] or None
     if timeout is None:
         timeout = rs["request_timeout_sec"]
-    from chatgpt_oauth import SIWC_SENTINEL, call_responses_api
+    from chatgpt_oauth import SIWC_SENTINEL, call_openai_responses_api, call_responses_api
 
     if api_key == SIWC_SENTINEL:
         return call_responses_api(
@@ -3138,6 +3151,23 @@ def call_chat_api(
             temperature=temp,
             timeout=timeout,
         )
+
+    req_headers = build_api_headers(api_key, {"Content-Type": "application/json"})
+    cache_key = (norm_base, model)
+    if cache_key in _RESPONSES_API_MODELS:
+        return call_openai_responses_api(
+            base_url=norm_base,
+            api_key=api_key,
+            model=model,
+            messages=messages,
+            tools=tools,
+            tool_choice=tool_choice,
+            max_tokens=max_tokens,
+            temperature=None,
+            timeout=timeout,
+            headers=req_headers,
+        )
+
     payload = {
         "model": model,
         "messages": messages,
@@ -3148,17 +3178,59 @@ def call_chat_api(
         payload["tool_choice"] = tool_choice
     if max_tokens:
         payload["max_tokens"] = max_tokens
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers=build_api_headers(api_key, {"Content-Type": "application/json"}),
-        method="POST",
-    )
-    try:
+
+    def _post_chat(body_dict: dict) -> dict:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body_dict, ensure_ascii=False).encode("utf-8"),
+            headers=req_headers,
+            method="POST",
+        )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
+
+    def _fallback_to_responses() -> dict:
+        res = call_openai_responses_api(
+            base_url=norm_base,
+            api_key=api_key,
+            model=model,
+            messages=messages,
+            tools=tools,
+            tool_choice=tool_choice,
+            max_tokens=max_tokens,
+            temperature=None,
+            timeout=timeout,
+            headers=req_headers,
+        )
+        _RESPONSES_API_MODELS.add(cache_key)
+        return res
+
+    try:
+        return _post_chat(payload)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
+        if e.code == 400:
+            body_lower = body.lower()
+            # OpenAI 新一代推理模型（如 gpt-6.3-astra / gpt-5.x / o3）在 Chat Completions 下
+            # 默认 reasoning_effort 与 function tools 冲突，自动切到 /v1/responses 并省略 temperature。
+            if _needs_responses_api_fallback(body_lower):
+                return _fallback_to_responses()
+            retry_payload = dict(payload)
+            retried = False
+            if "temperature" in retry_payload and "temperature" in body_lower:
+                retry_payload.pop("temperature", None)
+                retried = True
+            if "max_tokens" in retry_payload and "max_completion_tokens" in body_lower:
+                retry_payload["max_completion_tokens"] = retry_payload.pop("max_tokens")
+                retried = True
+            if retried:
+                try:
+                    return _post_chat(retry_payload)
+                except urllib.error.HTTPError as e2:
+                    body2 = e2.read().decode("utf-8", errors="replace")
+                    if e2.code == 400 and _needs_responses_api_fallback(body2):
+                        return _fallback_to_responses()
+                    raise RuntimeError(f"API 请求失败 HTTP {e2.code}: {body2}") from e2
         raise RuntimeError(f"API 请求失败 HTTP {e.code}: {body}") from e
     except (TimeoutError, socket.timeout) as e:
         raise RuntimeError(

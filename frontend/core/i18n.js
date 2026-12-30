@@ -11,7 +11,7 @@ const UI_I18N = {
     concise: "简洁", detailed: "详细", clear: "清空",
     newConv: "新建对话", defaultConvTitle: "新对话", settingsBtn: "设置中心",
     send: "发送", inputPh: "输入问题，或粘贴、拖入图片",
-    tabs: { uniques: "传奇", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", anoint: "涂油", monsters: "其他", logic: "逻辑" },
+    tabs: { uniques: "传奇", mods: "词缀", bases: "底材", craft: "工艺", skills: "技能", tree: "天赋树", asc: "升华", timeless: "永恒", anoint: "涂油", monsters: "其他", logic: "逻辑" },
     mSubMods: "怪物词条 (612)", mSubBosses: "终局 Boss 掉落 (24)", mSubSock: "增幅器图鉴",
     mmKwLabel: "关键词（词条名 / 效果，支持空格多词）", mmKwPh: "如：额外投射物、护甲、光环、速度、免疫、暴击…", mmTypeLabel: "词条类型", mmLoading: "加载怪物词条中…",
     thMmType: "类型", thMmName: "名称", thMmText: "怪物词条效果", mmMetaFmt: (f, tot) => `显示 ${f} / ${tot} 条怪物词缀`,
@@ -143,7 +143,7 @@ const UI_I18N = {
     concise: "Concise", detailed: "Detailed", clear: "Clear",
     newConv: "New Chat", defaultConvTitle: "New Chat", settingsBtn: "Settings",
     send: "Send", inputPh: "Ask, paste or drop an image",
-    tabs: { uniques: "Uniques", mods: "Mods", bases: "Bases", craft: "Crafting", skills: "Skills", tree: "Passive Tree", asc: "Ascendancy", anoint: "Anoints", monsters: "Other", logic: "Logic" },
+    tabs: { uniques: "Uniques", mods: "Mods", bases: "Bases", craft: "Crafting", skills: "Skills", tree: "Passive Tree", asc: "Ascendancy", timeless: "Timeless", anoint: "Anoints", monsters: "Other", logic: "Logic" },
     mSubMods: "Monster Mods (612)", mSubBosses: "Pinnacle Boss Drops (24)", mSubSock: "Socketables Atlas",
     mmKwLabel: "Keywords (name / effect, space-separated)", mmKwPh: "e.g. Projectiles, Armour, Aura, Speed, Area…", mmTypeLabel: "Mod Type", mmLoading: "Loading monster mods…",
     thMmType: "Type", thMmName: "Name", thMmText: "Monster Modifier Effect", mmMetaFmt: (f, tot) => `Showing ${f} / ${tot} monster mods`,
@@ -275,7 +275,7 @@ const UI_I18N = {
     concise: "精簡", detailed: "詳細", clear: "清空",
     newConv: "新建對話", defaultConvTitle: "新對話", settingsBtn: "設定中心",
     send: "發送", inputPh: "輸入問題，或貼上、拖入圖片",
-    tabs: { uniques: "傳奇", mods: "詞綴", bases: "底材", craft: "工藝", skills: "技能", tree: "天賦樹", asc: "昇華", anoint: "塗油", monsters: "其他", logic: "邏輯" },
+    tabs: { uniques: "傳奇", mods: "詞綴", bases: "底材", craft: "工藝", skills: "技能", tree: "天賦樹", asc: "昇華", timeless: "永恆", anoint: "塗油", monsters: "其他", logic: "邏輯" },
     mSubMods: "怪物詞條 (612)", mSubBosses: "終局 Boss 掉落 (24)", mSubSock: "增幅器圖鑑",
     mmKwLabel: "關鍵詞（詞條名 / 效果）", mmKwPh: "如：額外投射物、護甲、光環、速度…", mmTypeLabel: "詞條類型", mmLoading: "載入怪物詞條中…",
     thMmType: "類型", thMmName: "名稱", thMmText: "怪物詞條效果", mmMetaFmt: (f, tot) => `顯示 ${f} / ${tot} 條怪物詞綴`,
@@ -407,7 +407,7 @@ const UI_I18N = {
     concise: "간결", detailed: "상세", clear: "비우기",
     newConv: "새 대화", defaultConvTitle: "새 대화", settingsBtn: "설정",
     send: "전송", inputPh: "PoE2 질문을 입력하세요… (Enter 전송, Shift+Enter 줄바꿈)",
-    tabs: { uniques: "고유", mods: "모드", bases: "베이스", craft: "제작", skills: "스킬", tree: "패시브 트리", asc: "전직", anoint: "성유", monsters: "기타", logic: "로직" },
+    tabs: { uniques: "고유", mods: "모드", bases: "베이스", craft: "제작", skills: "스킬", tree: "패시브 트리", asc: "전직", timeless: "영원", anoint: "성유", monsters: "기타", logic: "로직" },
     mSubMods: "몬스터 모드 (612)", mSubBosses: "최종 보스 드롭 (24)", mSubSock: "소켓 아이템 도감",
     mmKwLabel: "키워드 (이름 / 효과)", mmKwPh: "예: 투사체, 방어도, 오라, 속도…", mmTypeLabel: "유형", mmLoading: "몬스터 모드 로딩 중…",
     thMmType: "유형", thMmName: "이름", thMmText: "몬스터 모드 효과", mmMetaFmt: (f, tot) => `${f} / ${tot}개 몬스터 모드 표시`,
@@ -777,6 +777,7 @@ async function switchGlobalLang(lang) {
   if (typeof BD_CARDS !== "undefined") { BD_CARDS.graph = null; }
   if (typeof ASC_LIST !== "undefined") ASC_LIST = [];
   if (typeof ANOINT_DATA !== "undefined") ANOINT_DATA = { loaded: false, emotions: [], anoints: [] };
+  if (typeof TIMELESS_STATE !== "undefined") { TIMELESS_STATE.loaded = false; TIMELESS_STATE.loading = false; TIMELESS_STATE.fullGraph = null; }
   if (typeof SKILL_FACETS !== "undefined") SKILL_FACETS = [];
   ["u-grid", "b-tbody", "s-tbody", "sk-grid", "asc-grid", "an-tbody", "cr-tbody", "mm-tbody", "mb-tbody", "ms-tbody", "ma-tbody", "msp-tbody", "mst-tbody", "mc-tbody", "mq-tbody", "mw-tbody", "mgc-tbody"].forEach(id => {
     const el = document.getElementById(id);
@@ -807,6 +808,7 @@ async function switchGlobalLang(lang) {
   else if (tid === "skills") runSkillSearch();
   else if (tid === "tree" && typeof ensureTreeLoaded === "function") ensureTreeLoaded();
   else if (tid === "asc" && typeof ensureAscLoaded === "function") ensureAscLoaded();
+  else if (tid === "timeless" && typeof ensureTimelessLoaded === "function") ensureTimelessLoaded();
   else if (tid === "anoint" && typeof ensureAnointsLoaded === "function") ensureAnointsLoaded();
   else if (tid === "monsters") switchMonsterSub(ACTIVE_MONSTER_SUB || "mods");
   else if (tid === "logic" && typeof loadCustomLogic === "function") loadCustomLogic();

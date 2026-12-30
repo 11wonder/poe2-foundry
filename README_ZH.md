@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Dependencies-Zero%20Third--Party-5AB3AC?style=flat-square&labelColor=16181C" alt="Zero Dependencies" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Architecture-Domain%20Agent%20Harness-C29B61?style=flat-square&labelColor=16181C" alt="Domain Agent Harness" height="22" />&nbsp;
   <img src="https://img.shields.io/badge/Data-poe2db.tw%20简%20%2B%20繁%20%2B%20EN-8B92A0?style=flat-square&labelColor=16181C" alt="poe2db.tw 简 + 繁 + EN" height="22" />&nbsp;
-  <img src="https://img.shields.io/badge/License-MIT-78B886?style=flat-square&labelColor=16181C" alt="MIT License" height="22" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-78B886?style=flat-square&labelColor=16181C" alt="GNU GPL v3.0 License" height="22" />
 </p>
 
 <p align="center">
@@ -21,18 +21,25 @@
 
 ---
 
-## v0.3.4 · 繁體中文支持、原版风格暗金卡片与工作台精修
+## v0.4.0 · 永恒珠宝实时引擎、全树选槽星图、国服市集与多项交互修复
 
-[下载完整包](https://github.com/11wonder/poe2-foundry/releases/download/v0.3.4/PoE2-Foundry-v0.3.4-all-in-one.zip) · [查看更新日志](https://github.com/11wonder/poe2-foundry/releases/tag/v0.3.4) · 游戏数据 1.0.1
+[下载完整包](https://github.com/11wonder/poe2-foundry/releases/download/v0.4.0/PoE2-Foundry-v0.4.0-all-in-one.zip) · [查看更新日志](https://github.com/11wonder/poe2-foundry/releases/tag/v0.4.0) · 游戏数据 1.0.1
 
 已有用户可在 **设置中心 → 数据与在线更新 → 检查更新** 中选择 **一键更新并重启**。首次安装请解压完整包，确保已安装 Python 3.9+，再运行 `start.bat`（Windows）或 `start.command`（macOS）。
 
-- **完整繁體中文（台服 `tw`）支持**：顶部一键切换「繁」（或 `?lang=tw` / `?lang=zh-TW`），附带完整 `output/tw/` 离线数据库，支持简/繁/英三语跨语言搜索、台服繁中 AI 问答以及 MCP `--lang tw` / `P2F_LANG=tw`（详情见 [P2F_TW.md](P2F_TW.md)）。
-- **游戏原版风格「传奇装备离线卡片」**：简中/繁中/英文三语全覆盖，使用原版 Fontin 字体与暗金标题栏/分隔线贴图，完整展示词缀、属性需求与背景故事，并兼容新旧译名检索。
-- **工作台 UI 精修与传图修复**：图鉴导航精简为 4 个常驻主分类 + 6 个二级分类，优化工作台金色视觉细节，修复剪贴板/拖拽图片重复插入的问题。
-- **更新预检与测试**：`updater.py` 新增繁中离线库完整性校验与启动预检，392 项 Python 单测 + 16 项 Node 测试全通过，离线库自检 0 error。
+- **全新「永恒珠宝」独立实时查找与星图预览板块（图鉴第 5 常驻主导航）**：零第三方依赖、双端位精确 TinyMT32 实时引擎（`timeless_jewel.py` + `frontend/atlas/timeless.js`，仅 76 KB 离线元数据、无需 37 MB 查表文件），完整覆盖 **不朽之恨（79–30,977）** 与 **英雄的悲歌（100–8,000）**、全树 **60 个珠宝插槽**、101 个简/繁/英三语征服节点、35 套快捷预设、双亵渎覆写落点紫光预览与小点贡品交互模拟。
+- **多核 Web Worker 极速后台扫描 + 全树 60 槽位淡化星图选点**：全树跨插槽寻优迁入多核后台 Worker 池并按槽缓存，首次扫全树 60 槽 × 30,899 种子仅需 ~1.7 秒、二次及后续搜索 **~60ms 瞬出**，全程带实时进度条与取消按钮、界面零卡顿；「全树选槽位」弹窗以淡化全量主天赋树（含真实轨道弧线）为底盘，重点标注全部 60 个珠宝槽并支持滚轮缩放、拖拽平移与悬停 `1200` 极大范围预览。
+- **国服 / 国际服 / 台服三服市集直搜**：底部市集栏一键切换 **国服（`poe.game.qq.com/trade2`）**、**国际服（`pathofexile.com/trade2`）** 与 **台服（`pathofexile.tw/trade2`）**，自动匹配对应区服赛季、官译珠宝名与一口价过滤，支持单种子及 4 颗等效种子合并直达，自动记忆区服与赛季偏好。
+- **BD 诊断、聊天与推理模型体验修复**：
+  - 本地 BD 推送给 AI 分析时，自动展开 **苍白王谕（Pale Sovereign's Demand）** 的 3 条亲和词缀、对应装备 `[标签]` 与全阶段数值（同时兼容 PoB2 英文与 WeGame 中文导入）；
+  - 修复 AI 思考/轮询期间聊天框强行下弹导致无法翻看历史记录的问题，新增悬浮「↓ 回到底部」快捷按钮；
+  - 全局补齐暗色 `color-scheme: dark` 与深色 `<select>` 下拉样式、修复两个永恒星图画布随窗口/分栏缩放变形的问题及 `<= 960px` 窄屏全屏黑屏冲突；
+  - 增强 OpenAI 新一代推理模型兼容性：遇到 Chat Completions 的 `reasoning_effort` / `/v1/responses` 冲突或 `temperature` / `max_completion_tokens` 报错时自动切换 `/v1/responses` 或重试参数。
+- **开源协议更新（GPL-3.0）**：自 `v0.4.0` 起项目源码切换为 **GNU GPL v3.0** 协议（此前 `v0.3.4` 及以前版本的 MIT 贡献声明与 GGG 游戏素材版权声明完整保留于 [NOTICE](NOTICE)）。
 
 ### 已有功能
+
+- **完整繁體中文支持与原版暗金卡片（v0.3.4 基线）**：顶部一键切换简/繁/英三语离线库（`output/tw/`）、三语原版风格结构化传奇卡片（Fontin 字体与经典贴图）、MCP `--lang tw` 支持及聊天传图防重修复。
 
 - **SQLite 卡片库与编辑预览（v0.3.3 基线）**：改用 SQLite（`userdata/p2f.db`）取消 50 张上限并按需加载摘要；恢复宝石选择与技能组编辑（PR #17 by @signseven），手动与 AI 改树/改卡均先预览再确认并支持一键撤销；完整识别三套武器自带技能并修复苍白王谕、法师之血及药剂/咒符贴图。
 
@@ -302,6 +309,7 @@ poe2-foundry/
 ├── web_ui.html               # 三栏工作台前端（Obsidian Foundry 视觉体系）
 ├── agent_demo.py             # 本地知识库加载、确定性工具集与单 Agent 循环
 ├── multi_agent.py            # 4 专家并发协作引擎与主控汇总器
+├── timeless_jewel.py         # 零依赖永恒珠宝 TinyMT32 推演引擎与三服市集链接生成
 ├── data_health.py            # 离线库结构自检（抓完数据跑一遍）
 ├── updater.py                # 零依赖 GitHub Releases 自动检测与一键热更新模块
 ├── VERSION                   # 本地当前版本号标识（供自动检测更新对比）
@@ -318,5 +326,5 @@ poe2-foundry/
 ## 更新日志与开源协议
 
 - 完整版本变更记录请参阅 [CHANGELOG.md](CHANGELOG.md)。
-- 代码部分采用 [MIT License](LICENSE) 开源。
-- **数据声明**：所有《流放之路 2》游戏文本、数值与美术资源版权归 **Grinding Gear Games** 所有，离线中文数据整理自 **[poe2db.tw](https://poe2db.tw/cn/)**，本项目仅用于个人学习与构筑研究，请勿用于商业用途。
+- 自 `v0.4.0` 起，本项目源码采用 [GNU General Public License v3.0 (GPL-3.0)](LICENSE) 开源（历史 `v0.3.4` 及以前版本的 MIT 贡献声明与第三方说明见 [NOTICE](NOTICE)）。
+- **数据声明**：GPL-3.0 协议仅适用于本项目源码与工具脚本；所有《流放之路 2》游戏文本、数值与美术资源版权归 **Grinding Gear Games** 所有，离线中文数据整理自 **[poe2db.tw](https://poe2db.tw/cn/)**，本项目仅用于个人学习与构筑研究，请勿用于商业用途。
