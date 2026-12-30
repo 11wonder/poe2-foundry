@@ -22,6 +22,31 @@ import type {
 interface TauriInternals {
   invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T>;
   convertFileSrc?(filePath: string, protocol?: string): string;
+  transformCallback?<T = unknown>(
+    callback: (response: T) => void,
+    once?: boolean
+  ): number;
+  unregisterCallback?(id: number): void;
+}
+
+export interface ChatGptOAuthStatus {
+  logged_in: boolean;
+  account: { email?: string; name?: string; sub?: string } | null;
+  client_id: string | null;
+  expires_at: number | null;
+}
+
+export interface ExtendedDesktopCapabilities extends DesktopCapabilities {
+  oauth?: {
+    getChatGptStatus(): Promise<ChatGptOAuthStatus>;
+    startChatGptLogin(): Promise<ChatGptOAuthStatus>;
+    logoutChatGpt(): Promise<void>;
+  };
+  importLegacyDir?(opts: {
+    sourceDir: string;
+    browserExportJson?: string;
+    outputZip?: string;
+  }): Promise<Record<string, unknown>>;
 }
 
 declare global {
@@ -125,12 +150,66 @@ export function createTauriTransport(): P2FTransport {
       onEvent: (event: ChatStreamEvent) => void,
       signal?: AbortSignal
     ): Promise<void> {
-      const events = await invoke<ChatStreamEvent[]>('p2f_chat_stream_invoke', {
-        payload,
-      });
-      for (const evt of events) {
-        if (signal?.aborted) break;
-        onEvent(evt);
+      const internals = getInternals();
+      const abortListener = () => {
+        void invoke<void>('p2f_cancel_chat', {
+          requestId: payload.requestId,
+        }).catch(() => {});
+      };
+      signal?.addEventListener('abort', abortListener, { once: true });
+
+      try {
+        if (typeof internals.transformCallback === 'function') {
+          const callbackId = internals.transformCallback<unknown>((raw) => {
+            if (signal?.aborted || raw === null || raw === undefined) return;
+            const candidate =
+              typeof raw === 'object' && 'message' in raw && !('type' in raw)
+                ? (raw as { message: unknown }).message
+                : raw;
+            if (
+              candidate &&
+              typeof candidate === 'object' &&
+              'type' in candidate
+            ) {
+              onEvent(candidate as ChatStreamEvent);
+            }
+          }, false);
+
+          const onEventChannel = {
+            id: callbackId,
+            toJSON() {
+              return `__CHANNEL__:${callbackId}`;
+            },
+          };
+
+          try {
+            await invoke<void>('p2f_chat_stream', {
+              payload,
+              onEvent: onEventChannel,
+            });
+            return;
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            const isMissingCmd =
+              /command .* not found/i.test(msg) || /unknown command/i.test(msg);
+            if (!isMissingCmd) {
+              throw err;
+            }
+          } finally {
+            internals.unregisterCallback?.(callbackId);
+          }
+        }
+
+        // Fallback to buffered invoke when Tauri 2 Channel API is unavailable.
+        const events = await invoke<ChatStreamEvent[]>('p2f_chat_stream_invoke', {
+          payload,
+        });
+        for (const evt of events) {
+          if (signal?.aborted) break;
+          onEvent(evt);
+        }
+      } finally {
+        signal?.removeEventListener('abort', abortListener);
       }
     },
 
@@ -146,7 +225,7 @@ export function createTauriTransport(): P2FTransport {
   };
 }
 
-export function createDesktopCapabilities(): DesktopCapabilities {
+export function createDesktopCapabilities(): ExtendedDesktopCapabilities {
   if (!isTauriEnvironment()) {
     return { isDesktop: false };
   }
@@ -166,6 +245,19 @@ export function createDesktopCapabilities(): DesktopCapabilities {
       checkUpdate: () => invoke('p2f_updater_check'),
       installAndRestart: () => invoke<void>('p2f_updater_install_and_restart'),
     },
+    oauth: {
+      getChatGptStatus: () =>
+        invoke<ChatGptOAuthStatus>('p2f_oauth_chatgpt_status'),
+      startChatGptLogin: () =>
+        invoke<ChatGptOAuthStatus>('p2f_oauth_chatgpt_start'),
+      logoutChatGpt: () => invoke<void>('p2f_oauth_chatgpt_logout'),
+    },
+    importLegacyDir: (opts) =>
+      invoke<Record<string, unknown>>('p2f_import_legacy_dir', {
+        sourceDir: opts.sourceDir,
+        browserExportJson: opts.browserExportJson,
+        outputZip: opts.outputZip,
+      }),
     native: {
       openSaveDialog: (opts) => invoke<string | null>('p2f_dialog_save', { opts }),
       openFileDialog: (opts) => invoke<string[]>('p2f_dialog_open', { opts }),

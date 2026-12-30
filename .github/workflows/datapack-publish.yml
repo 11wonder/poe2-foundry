@@ -1,0 +1,194 @@
+name: DataPack Publish
+
+on:
+  push:
+    branches:
+      - refactor/rust-tauri
+      - main
+    paths:
+      - "output/**"
+      - "pipeline/**"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      pack_version:
+        description: "DataPack version to compile and package"
+        required: false
+        default: "1.0.1"
+        type: string
+      publish_release:
+        description: "Publish DataPack artifacts to a GitHub Release (datapack-v<version>)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datapack-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-datapack:
+    name: Compile, Compress & Sign DataPack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install zstd
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
+
+      - name: Resolve DataPack version
+        id: meta
+        shell: bash
+        run: |
+          PACK_VERSION="${{ inputs.pack_version }}"
+          if [ -z "${PACK_VERSION}" ]; then
+            PACK_VERSION=$(python -c 'import re, pathlib; m = re.search(r"^PACK_VERSION\s*=\s*\"([^\"]+)\"", pathlib.Path("pipeline/compile_datapack.py").read_text(encoding="utf-8"), re.M); print(m.group(1) if m else "1.0.1")')
+          fi
+          echo "version=${PACK_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "tag=datapack-v${PACK_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved DataPack version: ${PACK_VERSION}"
+
+      - name: Compile and verify SQLite DataPack
+        shell: bash
+        run: |
+          PACK_DIR="dist/packs/${{ steps.meta.outputs.version }}"
+          python pipeline/compile_datapack.py --output "${PACK_DIR}" --verify
+
+      - name: Compress databases with zstd and generate pack manifest
+        shell: bash
+        run: |
+          PACK_VERSION="${{ steps.meta.outputs.version }}"
+          PACK_DIR="dist/packs/${PACK_VERSION}"
+          OUT_DIR="dist/datapack-release"
+          mkdir -p "${OUT_DIR}"
+
+          for db in core.sqlite lang-zh.sqlite lang-en.sqlite lang-tw.sqlite; do
+            zstd -19 -k -f "${PACK_DIR}/${db}" -o "${OUT_DIR}/${db}.zst"
+          done
+          cp "${PACK_DIR}/media-manifest.json" "${OUT_DIR}/media-manifest.json"
+          cp LICENSE "${OUT_DIR}/LICENSE"
+          cp NOTICE "${OUT_DIR}/NOTICE"
+
+          python - <<PY
+          import datetime
+          import hashlib
+          import json
+          import pathlib
+
+          pack_version = "${PACK_VERSION}"
+          pack_dir = pathlib.Path("${PACK_DIR}")
+          out_dir = pathlib.Path("${OUT_DIR}")
+
+          files = []
+          for name in sorted(["core.sqlite", "lang-zh.sqlite", "lang-en.sqlite", "lang-tw.sqlite", "media-manifest.json"]):
+              p = pack_dir / name
+              h = hashlib.sha256(p.read_bytes()).hexdigest()
+              files.append({"path": name, "sha256": h, "size": p.stat().st_size})
+
+          manifest = {
+              "format": "poe2-foundry-datapack",
+              "schema_version": 1,
+              "pack_id": f"poe2-foundry-{pack_version}",
+              "version": pack_version,
+              "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "files": files,
+          }
+          manifest_json = json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))
+          (out_dir / "manifest.json").write_text(manifest_json, encoding="utf-8")
+          print(f"Wrote manifest.json ({len(files)} files).")
+          PY
+
+      - name: Sign manifest with Ed25519 (when signing key secret is configured)
+        id: sign
+        shell: bash
+        env:
+          P2F_DATAPACK_SIGNING_KEY: ${{ secrets.P2F_DATAPACK_SIGNING_KEY }}
+        run: |
+          if [ -z "${P2F_DATAPACK_SIGNING_KEY}" ]; then
+            echo "P2F_DATAPACK_SIGNING_KEY not configured (e.g. fork build); skipping Ed25519 signature."
+            echo "signed=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          python -m pip install --quiet cryptography
+          python - <<'PY'
+          import base64
+          import json
+          import os
+          import pathlib
+          from cryptography.hazmat.primitives import serialization
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+          raw_key = os.environ["P2F_DATAPACK_SIGNING_KEY"].strip()
+          if raw_key.startswith("-----BEGIN"):
+              priv = serialization.load_pem_private_key(raw_key.encode("utf-8"), password=None)
+              if not isinstance(priv, Ed25519PrivateKey):
+                  raise TypeError("P2F_DATAPACK_SIGNING_KEY PEM must be an Ed25519 private key")
+          else:
+              try:
+                  seed = bytes.fromhex(raw_key)
+              except ValueError:
+                  seed = base64.b64decode(raw_key)
+              if len(seed) != 32:
+                  raise ValueError(f"Expected 32-byte Ed25519 seed (got {len(seed)} bytes)")
+              priv = Ed25519PrivateKey.from_private_bytes(seed)
+
+          out_dir = pathlib.Path("dist/datapack-release")
+          manifest_json = (out_dir / "manifest.json").read_text(encoding="utf-8")
+          sig_hex = priv.sign(manifest_json.encode("utf-8")).hex()
+          envelope = {
+              "manifest_json": manifest_json,
+              "signature_hex": sig_hex,
+          }
+          (out_dir / "manifest.signed.json").write_text(
+              json.dumps(envelope, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          pub_hex = priv.public_key().public_bytes(
+              encoding=serialization.Encoding.Raw,
+              format=serialization.PublicFormat.Raw,
+          ).hex()
+          print(f"Signed manifest.signed.json with Ed25519 public key: {pub_hex}")
+          PY
+          echo "signed=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          cd dist/datapack-release
+          LC_ALL=C sha256sum $(ls -1 | grep -v '^SHA256SUMS\.txt$' | sort) > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload DataPack workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: datapack-${{ steps.meta.outputs.version }}
+          path: dist/datapack-release/*
+          if-no-files-found: error
+
+      - name: Publish DataPack GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "DataPack ${{ steps.meta.outputs.version }}"
+          files: dist/datapack-release/*
+          body: |
+            ## PoE2 Foundry DataPack `${{ steps.meta.outputs.version }}`
+
+            Independent game data release — no desktop, CLI, or server binary rebuild required.
+
+            - Databases: `core.sqlite.zst`, `lang-zh.sqlite.zst`, `lang-en.sqlite.zst`, `lang-tw.sqlite.zst` (`zstd -19`)
+            - Media index: `media-manifest.json`
+            - Pack manifest: `manifest.json` (Ed25519 envelope signed: `${{ steps.sign.outputs.signed }}`)
+            - Checksums: `SHA256SUMS.txt`
+
+            Game text, numeric data, and artwork belong to Grinding Gear Games (see `NOTICE`).

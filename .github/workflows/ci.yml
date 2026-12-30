@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - refactor/rust-tauri
+      - main
+  pull_request:
+    branches:
+      - refactor/rust-tauri
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-core:
+    name: Rust Workspace & WASM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and verify seed DataPack
+        run: |
+          python pipeline/compile_datapack.py --verify
+          python tools/parity/run_parity.py --validate-only
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run workspace tests (including p2f-parity and pure_core_guard)
+        run: cargo test --workspace --locked
+
+      - name: Check p2f-timeless-wasm for wasm32-unknown-unknown
+        run: cargo check --locked --target wasm32-unknown-unknown -p p2f-timeless-wasm
+
+  web:
+    name: Web Typecheck, Test, Build & Design Bans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck workspace packages
+        run: pnpm typecheck
+
+      - name: Run workspace tests
+        run: pnpm test
+
+      - name: Build @p2f/web
+        run: pnpm --filter @p2f/web build
+
+      - name: Design & Emoji ban check
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          targets = [pathlib.Path("apps/web"), pathlib.Path("packages/ui-canvas")]
+          allowed_suffixes = {".ts", ".tsx", ".js", ".jsx", ".css", ".html", ".json"}
+          emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF]")
+          inter_re = re.compile(r"\bInter\b")
+          policy_note_re = re.compile(r"\b(ban|banned|forbid|forbidden|avoid|avoided|never|no)\b", re.IGNORECASE)
+
+          findings = []
+          for root in targets:
+              if not root.exists():
+                  continue
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  if "node_modules" in path.parts or "dist" in path.parts:
+                      continue
+                  if path.suffix.lower() not in allowed_suffixes:
+                      continue
+                  if path.name.endswith(".test.ts") or path.name.endswith(".test.tsx"):
+                      continue
+                  text = path.read_text(encoding="utf-8", errors="ignore")
+                  for lineno, line in enumerate(text.splitlines(), 1):
+                      low = line.lower()
+                      stripped = line.lstrip()
+                      is_comment = stripped.startswith(("//", "/*", "*", "<!--"))
+                      if "fonts.googleapis" in low:
+                          findings.append(f"{path}:{lineno}: banned Google Fonts reference")
+                      if "#000000" in low and not (is_comment and policy_note_re.search(line)):
+                          findings.append(f"{path}:{lineno}: banned pure black (#000000)")
+                      if inter_re.search(line) and not (is_comment and policy_note_re.search(line)):
+                          findings.append(f"{path}:{lineno}: banned font 'Inter'")
+                      if emoji_re.search(line):
+                          findings.append(f"{path}:{lineno}: banned emoji character")
+
+          if findings:
+              print("Design/Emoji policy violations detected:", file=sys.stderr)
+              for item in findings:
+                  print(f"  - {item}", file=sys.stderr)
+              sys.exit(1)
+
+          print("Design/Emoji ban check passed (0 violations).")
+          PY
+
+  desktop-check:
+    name: Desktop Check (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: "10"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Build @p2f/web frontendDist
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @p2f/web build
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache desktop Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Check Tauri desktop crate
+        run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml

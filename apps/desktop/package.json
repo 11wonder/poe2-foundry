@@ -1,0 +1,12 @@
+{
+  "name": "@p2f/desktop",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "description": "PoE2 Foundry Windows desktop shell (Tauri 2 + native Rust core)",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "package:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/package-portable-windows.ps1",
+    "tauri": "tauri"
+  }
+}

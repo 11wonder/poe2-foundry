@@ -18,6 +18,7 @@ import {
   isTauriEnvironment,
 } from './tauriTransport.js';
 import { createLocalStorageAdapter } from './localStorageAdapter.js';
+import { createTauriStorageAdapter } from './tauriStorageAdapter.js';
 import { useAppStore } from '../stores/appStore.js';
 
 export interface PlatformContextValue {
@@ -48,7 +49,9 @@ export function PlatformProvider({
     const isTauri = isTauriEnvironment();
     const transport =
       customTransport ?? (isTauri ? createTauriTransport() : createHttpTransport());
-    const storage = customStorage ?? createLocalStorageAdapter();
+    const storage =
+      customStorage ??
+      (isTauri ? createTauriStorageAdapter() : createLocalStorageAdapter());
     const desktop = customDesktop ?? createDesktopCapabilities();
     return { transport, storage, desktop };
   }, [customTransport, customStorage, customDesktop]);
