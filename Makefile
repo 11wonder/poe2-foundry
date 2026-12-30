@@ -8,12 +8,13 @@ PACK_DIR ?= dist/packs/$(PACK_VERSION)
 SERVER_HOST ?= 127.0.0.1
 SERVER_PORT ?= 8765
 WEB_PORT ?= 5173
+INSTALL_DIR ?= D:\Program Files\PoE2 Foundry
 PYTHON ?= python
 PNPM ?= pnpm
 
 .PHONY: help install datapack datapack-verify \
 	dev-server dev-web dev dev-desktop \
-	build-web build-server build-cli build-desktop package-portable build \
+	build-web build-server build-cli build-desktop-bin install-desktop build-desktop package-portable build \
 	typecheck test-web test-rust test-desktop test \
 	clean clean-all
 
@@ -41,6 +42,8 @@ help:
 	@echo   make build-web         Build @p2f/web frontend bundle
 	@echo   make build-server      Build release p2f-server binary
 	@echo   make build-cli         Build release p2f-cli binary
+	@echo   make build-desktop-bin Build @p2f/web and production poe2-foundry.exe [embedded dist]
+	@echo   make install-desktop   Build production exe, stop running app, replace in INSTALL_DIR, restart
 	@echo   make build-desktop     Build @p2f/web and Tauri NSIS installer
 	@echo   make package-portable  Package Windows portable ZIP for pack $(PACK_VERSION)
 	@echo.
@@ -58,7 +61,7 @@ help:
 	@echo Variables [override via VAR=value]:
 	@echo   PACK_VERSION=$(PACK_VERSION)  PACK_DIR=$(PACK_DIR)
 	@echo   SERVER_HOST=$(SERVER_HOST)  SERVER_PORT=$(SERVER_PORT)  WEB_PORT=$(WEB_PORT)
-	@echo   PYTHON=$(PYTHON)  PNPM=$(PNPM)
+	@echo   PYTHON=$(PYTHON)  PNPM=$(PNPM)  INSTALL_DIR=$(INSTALL_DIR)
 
 dev-web:
 	set "P2F_API_TARGET=http://$(SERVER_HOST):$(SERVER_PORT)" && set "P2F_WEB_PORT=$(WEB_PORT)" && $(PNPM) --filter @p2f/web dev
@@ -68,6 +71,9 @@ dev:
 
 dev-desktop:
 	cd apps\desktop\src-tauri && cargo tauri dev
+
+install-desktop: build-desktop-bin
+	powershell -NoProfile -ExecutionPolicy Bypass -File tools/install-desktop.ps1 -InstallDir "$(INSTALL_DIR)" -PackDir "$(PACK_DIR)"
 
 build-desktop: build-web
 	cd apps\desktop\src-tauri && cargo tauri build --bundles nsis
@@ -105,6 +111,8 @@ help:
 		'  make build-web         Build @p2f/web frontend bundle' \
 		'  make build-server      Build release p2f-server binary' \
 		'  make build-cli         Build release p2f-cli binary' \
+		'  make build-desktop-bin Build @p2f/web and production poe2-foundry.exe (embedded dist)' \
+		'  make install-desktop   Build production exe, stop running app, replace, restart (Windows only)' \
 		'  make build-desktop     Build @p2f/web and Tauri NSIS installer' \
 		'  make package-portable  Package Windows portable ZIP (Windows only)' \
 		'' \
@@ -168,6 +176,10 @@ dev-desktop:
 build-desktop: build-web
 	cd apps/desktop/src-tauri && cargo tauri build --bundles nsis
 
+install-desktop:
+	@echo "install-desktop targets Windows only (runs tools/install-desktop.ps1)." >&2
+	@exit 1
+
 package-portable:
 	@echo "package-portable targets Windows only (runs apps/desktop/scripts/package-portable-windows.ps1)." >&2
 	@exit 1
@@ -200,6 +212,9 @@ build-server:
 
 build-cli:
 	cargo build --release --locked -p p2f-cli
+
+build-desktop-bin: build-web
+	cargo build --release --manifest-path apps/desktop/src-tauri/Cargo.toml --features tauri/custom-protocol --locked
 
 build: datapack build-web build-server build-cli
 
