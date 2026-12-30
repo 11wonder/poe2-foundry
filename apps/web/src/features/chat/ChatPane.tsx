@@ -14,7 +14,13 @@ import { useCardsStore } from '../../stores/cardsStore.js';
 import { useChatStore } from '../../stores/chatStore.js';
 import { usePlannerStore } from '../../stores/plannerStore.js';
 import { useSettingsStore } from '../../stores/settingsStore.js';
-import { IconSidebar } from '../../components/Icons.js';
+import {
+  IconChevronDown,
+  IconGlobe,
+  IconLines,
+  IconSidebar,
+  IconSparkle,
+} from '../../components/Icons.js';
 import { AutoLinkMarkdown } from './AutoLinkMarkdown.js';
 import { Composer, type ComposerSendPayload } from './Composer.js';
 import { TraceDrawer } from './TraceDrawer.js';
@@ -63,6 +69,8 @@ function LinkedEntityStrip({
           key={`${ent.kind}:${ent.id}`}
           type="button"
           className={`p2f-entity-chip compact ${kindClass}`}
+          data-unique-slug={ent.kind === 'unique' ? ent.id : undefined}
+          data-skill-slug={ent.kind === 'skill' ? ent.id : undefined}
           onClick={(ev) => {
             const rect = ev.currentTarget.getBoundingClientRect();
             openHover({
@@ -463,25 +471,29 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
         <div className="p2f-chat-header-row p2f-chat-header-top">
           <button
             type="button"
-            className="p2f-btn p2f-btn-ghost p2f-btn-icon"
+            className="p2f-btn p2f-btn-ghost p2f-btn-icon p2f-rail-toggle-btn"
             onClick={toggleRail}
             title={t('wbHistoryPane')}
             aria-label={t('wbHistoryPane')}
           >
-            <IconSidebar size={15} />
+            <IconSidebar size={17} />
           </button>
           <span className="p2f-header-title p2f-chat-title">{headerTitle}</span>
           <div className="p2f-chat-header-right">
-            <select
-              className="p2f-select p2f-lang-select"
-              aria-label={t('wbLangLabel')}
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Lang)}
-            >
-              <option value="zh">简</option>
-              <option value="tw">繁</option>
-              <option value="en">EN</option>
-            </select>
+            <div className="p2f-lang-trigger">
+              <IconGlobe size={16} className="p2f-lang-ic" />
+              <select
+                className="p2f-lang-select"
+                aria-label={t('wbLangLabel')}
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Lang)}
+              >
+                <option value="zh">简</option>
+                <option value="tw">繁</option>
+                <option value="en">EN</option>
+              </select>
+              <IconChevronDown size={13} className="p2f-lang-caret" />
+            </div>
             <button
               type="button"
               className="p2f-btn p2f-btn-ghost p2f-btn-icon p2f-clear-chat-btn"
@@ -490,21 +502,25 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
               aria-label={t('clear')}
               disabled={messages.length === 0 && !streamState}
             >
-              <IconTrash size={15} />
+              <IconTrash size={16} />
             </button>
           </div>
         </div>
 
         <div className="p2f-chat-header-row p2f-chat-header-sub">
-          <select
-            className="p2f-mode-select"
-            aria-label="Agent mode"
-            value={agentMode}
-            onChange={(e) => setAgentMode(e.target.value as 'single' | 'multi')}
-          >
-            <option value="single">{t('singleMode')}</option>
-            <option value="multi">{t('multiMode')}</option>
-          </select>
+          <div className="p2f-choose">
+            <IconSparkle size={15} className="p2f-choose-lead" />
+            <select
+              className="p2f-mode-select"
+              aria-label="Agent mode"
+              value={agentMode}
+              onChange={(e) => setAgentMode(e.target.value as 'single' | 'multi')}
+            >
+              <option value="single">{t('singleMode')}</option>
+              <option value="multi">{t('multiMode')}</option>
+            </select>
+            <IconChevronDown size={13} className="p2f-choose-caret" />
+          </div>
 
           <button
             type="button"
@@ -512,6 +528,7 @@ export function ChatPane({ stopRef }: ChatPaneProps = {}) {
             onClick={() => setConcise(!concise)}
             title={concise ? t('concise') : t('detailed')}
           >
+            <IconLines size={16} />
             <span>{concise ? t('concise') : t('detailed')}</span>
           </button>
         </div>

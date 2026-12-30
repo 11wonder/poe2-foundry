@@ -42,32 +42,20 @@ function EntityChip({ match }: { match: MatchedEntity }) {
     });
   }
 
-  function handleMouseEnter(ev: MouseEvent<HTMLButtonElement>) {
-    if (!ev.altKey) return;
-    const rect = ev.currentTarget.getBoundingClientRect();
-    openHover({
-      kind: toHoverKind(match.kind),
-      id: match.id,
-      label: match.label,
-      anchorRect: {
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-        right: rect.right,
-        bottom: rect.bottom,
-      },
-      pinned: false,
-    });
-  }
+  const hoverDataAttr =
+    match.kind === 'unique'
+      ? { 'data-unique-slug': match.id }
+      : match.kind === 'skill'
+        ? { 'data-skill-slug': match.id }
+        : undefined;
 
   return (
     <button
       type="button"
       className={`p2f-entity-chip ${match.kind}`}
       title={match.label}
+      {...hoverDataAttr}
       onClick={handleActivate}
-      onMouseEnter={handleMouseEnter}
     >
       {match.text}
     </button>

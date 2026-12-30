@@ -250,9 +250,17 @@
   flex-direction: column;
   min-width: 0;
   height: 100dvh;
-  background: var(--bg-obsidian);
-  border-right: 1px solid var(--border-slate);
+  background: var(--bg);
+  border-right: 1px solid var(--border);
   overflow: hidden;
+  container-type: inline-size;
+}
+
+.p2f-chat-pane > .p2f-chat-pane {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  border-right: 0;
 }
 
 .p2f-pane-header {
@@ -459,8 +467,9 @@
   flex-direction: column;
   min-width: 0;
   height: 100dvh;
-  background: var(--bg-cast-iron);
+  background: var(--bg-deep);
   overflow: hidden;
+  container-type: inline-size;
 }
 
 .p2f-atlas-tabs {
@@ -687,67 +696,88 @@
 .p2f-atlas-header-top {
   height: 52px;
   padding: 0 18px;
-  background: var(--bg-cast-iron);
-  border-bottom: 1px solid var(--border-slate);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
 }
 
 .p2f-atlas-title-icon {
   display: inline-flex;
   align-items: center;
-  color: var(--accent-bronze);
+  color: var(--gold);
 }
 
 .p2f-atlas-title-text {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--ink-primary);
+  color: var(--text);
 }
 
 .p2f-atlas-header-actions {
-  gap: 10px;
+  gap: 16px;
 }
 
 .p2f-bdcards-btn {
-  color: var(--accent-bronze-strong);
+  border: 0;
+  background: none;
+  color: var(--gold-strong);
   font-size: 13px;
   font-weight: 500;
-  padding: 0 8px;
+  height: 34px;
+  padding: 0 4px;
+}
+
+.p2f-bdcards-btn:hover {
+  background: var(--panel-2);
+  color: var(--text);
 }
 
 .p2f-bdcards-btn.active {
-  background: var(--accent-bronze-tint);
-  border-color: var(--accent-bronze-ring);
-  color: var(--accent-bronze-strong);
+  background: var(--gold-dim);
+  color: var(--gold-strong);
+}
+
+.p2f-atlas-header-actions .p2f-btn-icon {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  width: 32px;
+  height: 34px;
+  padding: 0;
+}
+
+.p2f-atlas-header-actions .p2f-btn-icon:hover {
+  background: var(--panel-2);
+  color: var(--text);
 }
 
 .p2f-atlas-tabs {
   height: 51px;
-  padding: 0 14px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  background: var(--bg-cast-iron);
-  border-bottom: 1px solid var(--border-slate);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
   overflow: visible;
 }
 
 .p2f-atlas-tabs-primary {
   display: flex;
   align-items: center;
-  gap: clamp(4px, 1.4vw, 12px);
+  gap: clamp(4px, 1.6cqw, 14px);
   min-width: 0;
   overflow: hidden;
 }
 
 .p2f-atlas-tab {
   height: 33px;
-  padding: 0 clamp(10px, 1.8vw, 18px);
+  padding: 0 clamp(10px, 2.4cqw, 19px);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -756,14 +786,14 @@
 }
 
 .p2f-atlas-tab:hover {
-  color: var(--ink-primary);
-  background: var(--bg-smoked-steel);
+  color: var(--text);
+  background: var(--panel-2);
 }
 
 .p2f-atlas-tab.active {
-  background: var(--accent-bronze-tint);
-  box-shadow: inset 0 0 0 1px var(--accent-bronze-ring);
-  color: var(--accent-bronze-strong);
+  background: var(--gold-dim);
+  box-shadow: inset 0 0 0 1px var(--gold-border);
+  color: var(--gold-strong);
   font-weight: 600;
 }
 
@@ -773,9 +803,22 @@
   margin-left: auto;
 }
 
+.p2f-more-btn {
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+}
+
+.p2f-more-btn:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
 .p2f-more-btn.active {
-  color: var(--accent-bronze);
-  background: var(--accent-bronze-tint);
+  color: var(--gold);
+  background: var(--gold-dim);
 }
 
 .p2f-more-menu {

@@ -367,7 +367,7 @@ export function Composer({ onSend, onStop }: ComposerProps) {
             onClick={() => fileInputRef.current?.click()}
             title={t('visionImageBtnTitle')}
           >
-            <IconImage size={14} />
+            <IconImage size={15} />
             <span>{t('visionImageBtn')}</span>
           </button>
           <input
@@ -403,7 +403,7 @@ export function Composer({ onSend, onStop }: ComposerProps) {
                   alignItems: 'center',
                   gap: 6,
                   fontSize: 12,
-                  color: 'var(--accent-bronze)',
+                  color: 'var(--gold)',
                 }}
               >
                 <span className="p2f-chat-dot" />

@@ -28,6 +28,7 @@ export interface PlatformContextValue {
 }
 
 const PlatformContext = createContext<PlatformContextValue | null>(null);
+const loadedFontUrls = new Set<string>();
 
 export interface PlatformProviderProps {
   children: ReactNode;
@@ -66,6 +67,45 @@ export function PlatformProvider({
       unsub?.();
     };
   }, [value.storage, setQuotaBreakdown, setQuotaWarning]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const style = document.documentElement.style;
+    const hdrLeft = value.transport.assetUrl('/assets/header-double-unique-left.webp');
+    const hdrMid = value.transport.assetUrl('/assets/header-double-unique-middle.webp');
+    const hdrRight = value.transport.assetUrl('/assets/header-double-unique-right.webp');
+    const sep = value.transport.assetUrl('/assets/seperator-unique.webp');
+    if (hdrLeft) style.setProperty('--p2f-uc-hdr-left', `url("${hdrLeft}")`);
+    if (hdrMid) style.setProperty('--p2f-uc-hdr-mid', `url("${hdrMid}")`);
+    if (hdrRight) style.setProperty('--p2f-uc-hdr-right', `url("${hdrRight}")`);
+    if (sep) style.setProperty('--p2f-uc-sep', `url("${sep}")`);
+
+    const fontUrl = value.transport.assetUrl('/assets/fontin-smallcaps-webfont.woff');
+    if (
+      fontUrl &&
+      typeof FontFace !== 'undefined' &&
+      document.fonts &&
+      typeof document.fonts.add === 'function' &&
+      !loadedFontUrls.has(fontUrl)
+    ) {
+      loadedFontUrls.add(fontUrl);
+      try {
+        const face = new FontFace('FoundryFontin', `url("${fontUrl}") format("woff")`, {
+          display: 'swap',
+        });
+        void face
+          .load()
+          .then((loaded) => {
+            document.fonts.add(loaded);
+          })
+          .catch(() => {
+            loadedFontUrls.delete(fontUrl);
+          });
+      } catch {
+        loadedFontUrls.delete(fontUrl);
+      }
+    }
+  }, [value.transport]);
 
   return (
     <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>

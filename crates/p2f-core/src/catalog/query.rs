@@ -1597,23 +1597,41 @@ pub fn get_unique_detail(
     slug: &str,
     user_tags: &HashMap<String, Vec<String>>,
 ) -> Result<Option<Value>> {
-    let raw_opt: Option<String> = pack.with_conn(Some(lang), |conn| {
-        let mut stmt = conn.prepare_cached(
-            "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'unique' AND entity_id = ?1",
-        )?;
-        let mut rows = stmt.query([slug])?;
-        if let Some(r) = rows.next()? {
-            Ok(Some(r.get::<_, String>(0)?))
-        } else {
-            Ok(None)
-        }
-    })?;
+    let (raw_opt, card_opt): (Option<String>, Option<String>) =
+        pack.with_conn(Some(lang), |conn| {
+            let mut stmt = conn.prepare_cached(
+                "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'unique' AND entity_id = ?1",
+            )?;
+            let mut rows = stmt.query([slug])?;
+            let Some(r) = rows.next()? else {
+                return Ok((None, None));
+            };
+            let raw = r.get::<_, String>(0)?;
+            let mut card_stmt = conn.prepare_cached(
+                "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'unique_card' AND entity_id = ?1",
+            )?;
+            let mut card_rows = card_stmt.query([slug])?;
+            let card_raw = if let Some(cr) = card_rows.next()? {
+                Some(cr.get::<_, String>(0)?)
+            } else {
+                None
+            };
+            Ok((Some(raw), card_raw))
+        })?;
     let Some(raw) = raw_opt else {
         return Ok(None);
     };
     let u = parse_json(&raw)?;
+    let card_val = match card_opt {
+        Some(card_raw) => parse_json(&card_raw)?,
+        None => Value::Null,
+    };
     let skill_icons = load_skill_icon_map(pack, lang)?;
-    Ok(Some(format_unique_item(&u, &skill_icons, user_tags)))
+    let mut out = format_unique_item(&u, &skill_icons, user_tags);
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert("card".to_string(), card_val);
+    }
+    Ok(Some(out))
 }
 
 // ---------------------------------------------------------------------------
@@ -4691,5 +4709,28 @@ mod tests {
                 "emotion {slug} unexpected icon_web_path={icon:?}"
             );
         }
+    }
+
+    #[test]
+    fn get_unique_detail_includes_unique_card_for_winters_bite() {
+        let pack = test_pack();
+        let val = get_unique_detail(&pack, Lang::Zh, "Winters_Bite", &HashMap::new())
+            .unwrap()
+            .expect("Winters_Bite detail");
+        assert_eq!(val["card"]["title"], json!(["寒冬噬咬", "玻璃利片"]));
+        let rows = val["card"]["rows"]
+            .as_array()
+            .expect("card.rows should be an array");
+        assert!(!rows.is_empty(), "card.rows should be non-empty");
+        assert!(
+            rows.iter()
+                .any(|r| r.get(0).and_then(Value::as_str) == Some("separator")),
+            "expected a separator row in card.rows"
+        );
+        assert!(
+            rows.iter()
+                .any(|r| r.get(0).and_then(Value::as_str) == Some("FlavourText")),
+            "expected a FlavourText row in card.rows"
+        );
     }
 }

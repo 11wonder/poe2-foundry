@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
 import { usePlatform } from '../../platform/PlatformProvider.js';
-import { useAppStore } from '../../stores/appStore.js';
 import {
   EmptyState,
   ErrorBanner,
@@ -30,7 +29,6 @@ export function UniquesView({
 }: UniquesViewProps) {
   const { lang, t } = useI18n();
   const { transport, storage } = usePlatform();
-  const openHover = useAppStore((s) => s.openHover);
 
   const [keywords, setKeywords] = useState('');
   const [tabFilter, setTabFilter] = useState('');
@@ -194,26 +192,6 @@ export function UniquesView({
     } catch {
       // Revert only if storage write explicitly throws
     }
-  }
-
-  function handleCardHover(e: React.MouseEvent<HTMLElement>, u: UniqueItemRecord) {
-    const slug = str(u.slug);
-    if (!slug) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    openHover({
-      kind: 'unique',
-      id: slug,
-      label: str(u.name),
-      payload: u,
-      anchorRect: {
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-        right: rect.right,
-        bottom: rect.bottom,
-      },
-    });
   }
 
   if (selectedSlug) {
@@ -390,62 +368,64 @@ export function UniquesView({
         />
       ) : (
         <div className="p2f-atlas-scroll">
-          <div className="p2f-atlas-card-grid p2f-uniques-list">
-            {items.map((u, idx) => {
-              const uSlug = str(u.slug) || `u-${idx}`;
-              const explicitMods = strArr(u.explicit_mods);
-              const extraCount = Math.max(0, explicitMods.length - 3);
-              const tags = customTagsMap[uSlug] ?? strArr(u.custom_tags);
-              const imgSrc = u.image_web_path ? transport.assetUrl(str(u.image_web_path)) : '';
-              return (
-                <button
-                  key={uSlug}
-                  type="button"
-                  className="p2f-u-list-card"
-                  onClick={() => void openDetail(uSlug)}
-                  onMouseEnter={(e) => handleCardHover(e, u)}
-                >
-                  {imgSrc && (
-                    <img className="p2f-u-list-img" src={imgSrc} alt="" loading="lazy" />
-                  )}
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div className="p2f-u-list-name">{str(u.name)}</div>
-                    <div className="p2f-u-list-sub">
-                      {str(u.base_type || u.item_class)}
-                      {u.item_class && u.base_type && u.item_class !== u.base_type
-                        ? ` · ${str(u.item_class)}`
-                        : ''}
+          <div className="p2f-results-wrap">
+            <div className="p2f-atlas-card-grid p2f-uniques-list">
+              {items.map((u, idx) => {
+                const uSlug = str(u.slug) || `u-${idx}`;
+                const explicitMods = strArr(u.explicit_mods);
+                const extraCount = Math.max(0, explicitMods.length - 3);
+                const tags = customTagsMap[uSlug] ?? strArr(u.custom_tags);
+                const imgSrc = u.image_web_path ? transport.assetUrl(str(u.image_web_path)) : '';
+                return (
+                  <button
+                    key={uSlug}
+                    type="button"
+                    className="p2f-u-list-card"
+                    data-unique-slug={uSlug}
+                    onClick={() => void openDetail(uSlug)}
+                  >
+                    {imgSrc && (
+                      <img className="p2f-u-list-img" src={imgSrc} alt="" loading="lazy" />
+                    )}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="p2f-u-list-name">{str(u.name)}</div>
+                      <div className="p2f-u-list-sub">
+                        {str(u.base_type || u.item_class)}
+                        {u.item_class && u.base_type && u.item_class !== u.base_type
+                          ? ` · ${str(u.item_class)}`
+                          : ''}
+                      </div>
+                      {explicitMods.length > 0 && (
+                        <div className="p2f-u-list-preview">
+                          {explicitMods.slice(0, 3).map((m, mi) => (
+                            <div key={mi}>{m}</div>
+                          ))}
+                        </div>
+                      )}
+                      {extraCount > 0 && (
+                        <div className="p2f-u-more mono-num">
+                          {tx(
+                            lang,
+                            `还有 ${extraCount} 条词缀（悬浮查看全部）`,
+                            `還有 ${extraCount} 條詞綴（懸浮檢視全部）`,
+                            `+${extraCount} more mods (hover for all)`
+                          )}
+                        </div>
+                      )}
+                      {tags.length > 0 && (
+                        <div style={{ marginTop: 5 }}>
+                          {tags.map((tag) => (
+                            <span key={tag} className="p2f-atlas-pill bronze">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    {explicitMods.length > 0 && (
-                      <div className="p2f-u-list-preview">
-                        {explicitMods.slice(0, 3).map((m, mi) => (
-                          <div key={mi}>{m}</div>
-                        ))}
-                      </div>
-                    )}
-                    {extraCount > 0 && (
-                      <div className="p2f-u-more mono-num">
-                        {tx(
-                          lang,
-                          `还有 ${extraCount} 条词缀（点击看全部）`,
-                          `還有 ${extraCount} 條詞綴（點擊看全部）`,
-                          `+${extraCount} more mods (click for all)`
-                        )}
-                      </div>
-                    )}
-                    {tags.length > 0 && (
-                      <div style={{ marginTop: 5 }}>
-                        {tags.map((tag) => (
-                          <span key={tag} className="p2f-atlas-pill bronze">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

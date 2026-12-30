@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.js';
 import { usePlatform } from '../../platform/PlatformProvider.js';
-import { useAppStore } from '../../stores/appStore.js';
 import {
   EmptyState,
   ErrorBanner,
@@ -48,7 +47,6 @@ export interface BasesViewProps {
 export function BasesView({ onOpenSkill }: BasesViewProps) {
   const { lang, t } = useI18n();
   const { transport } = usePlatform();
-  const openHover = useAppStore((s) => s.openHover);
 
   const [keywords, setKeywords] = useState('');
   const [category, setCategory] = useState('');
@@ -159,27 +157,6 @@ export function BasesView({ onOpenSkill }: BasesViewProps) {
       active = false;
     };
   }, [vaalOpen, category, lang, transport]);
-
-  function handleSkillHover(
-    e: React.MouseEvent<HTMLElement>,
-    slug: string,
-    name: string
-  ) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    openHover({
-      kind: 'skill',
-      id: slug,
-      label: name,
-      anchorRect: {
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height,
-        right: rect.right,
-        bottom: rect.bottom,
-      },
-    });
-  }
 
   return (
     <div className="p2f-atlas-view">
@@ -443,8 +420,8 @@ export function BasesView({ onOpenSkill }: BasesViewProps) {
                             key={`sk-${si}`}
                             type="button"
                             className="p2f-hover-chip"
+                            data-skill-slug={skSlug}
                             style={{ marginRight: 6, marginBottom: 2 }}
-                            onMouseEnter={(e) => handleSkillHover(e, skSlug, skName)}
                             onClick={() => onOpenSkill?.(skSlug)}
                           >
                             {skName}

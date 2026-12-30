@@ -6,10 +6,11 @@
   height: 100%;
   min-height: 0;
   min-width: 0;
-  background: var(--bg-obsidian);
-  color: var(--ink-primary);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
   overflow: hidden;
+  container-type: inline-size;
 }
 
 .p2f-atlas-view {
@@ -470,137 +471,16 @@
   color: var(--ink-graphite);
 }
 
-/* Authentic PoE2 Unique Card */
+/* Unique Detail Wrapper (ornate card styles live in unique-card.css) */
 .p2f-unique-detail {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
-  padding: 14px;
+  padding: 18px 20px;
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
-}
-
-.p2f-unique-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0;
-  border-radius: var(--radius-modal);
-  border: 1px solid rgba(201, 126, 70, 0.45);
-  background: #141518;
-  box-shadow: var(--shadow-deep);
-  overflow: hidden;
-}
-
-.p2f-uc-panel {
-  flex: 1 1 300px;
-  min-width: 0;
-}
-
-.p2f-uc-title {
-  padding: 12px 16px;
-  background: linear-gradient(180deg, rgba(201, 126, 70, 0.24) 0%, rgba(201, 126, 70, 0.08) 100%);
-  border-bottom: 1px solid rgba(201, 126, 70, 0.42);
-  text-align: center;
-}
-
-.p2f-uc-title-name {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--poe-unique-copper);
-}
-
-.p2f-uc-title-base {
-  font-size: 13px;
-  font-weight: 500;
-  color: #D89A6C;
-  margin-top: 2px;
-}
-
-.p2f-uc-content {
-  padding: 12px 16px 14px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.p2f-uc-separator {
-  height: 1px;
-  margin: 9px 18%;
-  background: linear-gradient(90deg, transparent 0%, rgba(201, 126, 70, 0.38) 50%, transparent 100%);
-}
-
-.p2f-uc-property {
-  color: var(--ink-muted);
-}
-
-.p2f-uc-requirements {
-  color: var(--ink-muted);
-  font-size: 12px;
-}
-
-.p2f-uc-implicitMod {
-  color: var(--poe-affix-blue);
-}
-
-.p2f-uc-explicitMod {
-  color: var(--poe-affix-blue);
-}
-
-.p2f-uc-runeMod,
-.p2f-uc-enchantMod {
-  color: var(--poe-gem-verdigris);
-}
-
-.p2f-uc-mod-value {
-  color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.p2f-uc-dash {
-  color: var(--ink-graphite);
-  margin: 0 2px;
-}
-
-.p2f-uc-FlavourText {
-  color: #B48A5E;
-  font-style: italic;
-  font-size: 12px;
-}
-
-.p2f-uc-corrupted {
-  margin-top: 4px;
-  font-weight: 600;
-  color: var(--status-crimson);
-  letter-spacing: 0.04em;
-}
-
-.p2f-uc-english {
-  margin-top: 6px;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  color: var(--ink-graphite);
-}
-
-.p2f-uc-art-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  min-width: 140px;
-  flex: 0 0 auto;
-  align-self: center;
-}
-
-.p2f-uc-art {
-  max-width: 170px;
-  max-height: 220px;
-  object-fit: contain;
 }
 
 .p2f-hover-chip {
@@ -625,85 +505,6 @@
 .p2f-hover-chip.kw {
   color: var(--accent-bronze);
   border-bottom-color: rgba(194, 155, 97, 0.6);
-}
-
-.p2f-uc-extra-box {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border-slate);
-  background: var(--bg-cast-iron);
-  padding: 11px 13px;
-}
-
-.p2f-uc-extra-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.p2f-uc-extra-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-bronze);
-  letter-spacing: 0.02em;
-}
-
-.p2f-uc-extra-list {
-  max-height: 280px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.p2f-uc-extra-item {
-  padding: 5px 0;
-  border-bottom: 1px solid var(--border-soft);
-  font-size: 12.5px;
-  color: var(--poe-affix-blue);
-  line-height: 1.48;
-}
-
-.p2f-uc-extra-item:last-child {
-  border-bottom: none;
-}
-
-.p2f-tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.p2f-utag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 1px solid rgba(194, 155, 97, 0.5);
-  background: var(--accent-bronze-tint);
-  color: var(--accent-bronze);
-  font-size: 11.5px;
-}
-
-.p2f-utag-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--accent-bronze);
-  cursor: pointer;
-}
-
-.p2f-utag-remove:hover {
-  background: rgba(201, 93, 99, 0.2);
-  color: var(--status-crimson);
 }
 
 /* ==================== Virtualized Mods Table & Probability Calc ==================== */
@@ -1176,12 +977,13 @@
 
 /* ==================== Upstream gold-workspace Uniques Parity ==================== */
 .p2f-uniques-toolbar {
-  padding: 18px 18px 12px;
-  background: var(--bg-obsidian);
-  border-bottom: 0;
+  padding: 18px 18px 10px;
+  background: transparent;
+  border: 0;
 }
 
 .p2f-uniques-filter-grid {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(190px, 2fr) repeat(3, minmax(85px, 1fr)) auto;
   gap: 11px;
@@ -1192,12 +994,13 @@
 .p2f-uniques-filter-grid .p2f-atlas-select,
 .p2f-uniques-search-btn {
   height: 35px;
-  background: var(--bg-cast-iron);
-  border-color: var(--border-slate);
+  background: var(--panel);
+  border-color: var(--border);
+  border-radius: var(--radius);
 }
 
 .p2f-uniques-search-btn {
-  background: var(--accent-bronze);
+  background: var(--gold);
   border: 0;
   color: var(--bg-deep);
   font-weight: 600;
@@ -1205,16 +1008,35 @@
 }
 
 .p2f-uniques-search-btn:hover:not(:disabled) {
-  background: var(--accent-bronze-strong);
+  background: var(--gold-strong);
+  border: 0;
 }
 
 .p2f-uniques-meta-bar {
-  padding: 0 18px 12px;
+  padding: 0 18px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-slate);
-  background: var(--bg-obsidian);
+  border-bottom: 0;
+  background: transparent;
+  line-height: 1.5;
+}
+
+.p2f-uniques-meta-bar .p2f-atlas-check {
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+.p2f-results-wrap,
+.p2f-atlas-scroll:has(> .p2f-uniques-list) {
+  flex: 1;
+  min-height: 0;
+  margin: 0 18px 18px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0 10px;
 }
 
 .p2f-uniques-list {
@@ -1225,17 +1047,21 @@
 
 .p2f-uniques-list .p2f-u-list-card {
   border: 0;
-  border-bottom: 1px solid var(--border-slate);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
-  padding: 16px 6px;
+  padding: 16px 5px;
   gap: 14px;
   transform: none;
 }
 
+.p2f-uniques-list .p2f-u-list-card:last-child {
+  border-bottom: 0;
+}
+
 .p2f-uniques-list .p2f-u-list-card:hover {
-  background: var(--bg-cast-iron);
-  border-color: var(--border-slate);
+  background: var(--panel-2);
+  border-color: var(--border);
   transform: none;
 }
 
@@ -1243,28 +1069,49 @@
   width: 66px;
   height: 66px;
   border: none;
-  border-radius: 6px;
-  background: var(--bg-cast-iron);
+  background: transparent;
+  object-fit: contain;
   padding: 2px;
 }
 
 .p2f-uniques-list .p2f-u-list-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--poe-unique-copper);
+  color: var(--unique-text);
 }
 
 .p2f-uniques-list .p2f-u-list-preview {
   font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--poe-affix-blue);
+  line-height: 1.65;
+  color: var(--mod-blue);
 }
 
 @container (max-width: 680px) {
   .p2f-uniques-filter-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    gap: 10px 12px;
   }
   .p2f-uniques-filter-grid > .p2f-atlas-field:first-child {
     grid-column: 1 / -1;
+    padding-right: 78px;
+  }
+  .p2f-uniques-filter-grid > .p2f-atlas-field:first-child .p2f-atlas-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .p2f-uniques-search-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 68px;
+    height: 35px;
+    padding: 0;
+  }
+  .p2f-uniques-filter-grid .p2f-atlas-select {
+    padding: 0 7px;
   }
 }

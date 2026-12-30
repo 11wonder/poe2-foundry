@@ -6,6 +6,8 @@ import { useAppStore } from '../../stores/appStore.js';
 import { useChatStore } from '../../stores/chatStore.js';
 import { useSettingsStore } from '../../stores/settingsStore.js';
 import {
+  IconConvBubble,
+  IconLayers,
   IconPlus,
   IconSettings,
   IconSidebar,
@@ -149,50 +151,51 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
       <div className="p2f-conv-rail-actions">
         <button
           type="button"
-          className="p2f-btn p2f-btn-gold-outline p2f-btn-block p2f-new-conv-btn"
+          className="p2f-btn p2f-btn-block p2f-new-conv-btn"
           onClick={handleNewConversation}
         >
-          <IconPlus size={14} />
+          <IconPlus size={16} />
           <span>{t('newConv')}</span>
         </button>
       </div>
 
       <div className="p2f-conv-rail-meta">
-        <span>
-          {t('wbConversations')} ({conversations.length})
+        <span>{t('wbConversations')}</span>
+        <span className="p2f-conv-meta-right">
+          {conversations.length > 0 && !confirmClearAll && (
+            <button
+              type="button"
+              className="p2f-conv-clear-all"
+              onClick={() => setConfirmClearAll(true)}
+              title={lang === 'en' ? 'Clear all conversations' : '清空全部对话'}
+            >
+              {t('clear')}
+            </button>
+          )}
+          {confirmClearAll && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+              <button
+                type="button"
+                className="p2f-conv-icon-btn danger"
+                onClick={() => void handleClearAll()}
+                title={lang === 'en' ? 'Confirm clear all' : '确认清空'}
+                aria-label={lang === 'en' ? 'Confirm clear all' : '确认清空'}
+              >
+                <IconCheck size={12} />
+              </button>
+              <button
+                type="button"
+                className="p2f-conv-icon-btn"
+                onClick={() => setConfirmClearAll(false)}
+                title={t('cancelBtn')}
+                aria-label={t('cancelBtn')}
+              >
+                <IconClose size={12} />
+              </button>
+            </span>
+          )}
+          <small className="p2f-conv-count">{conversations.length}</small>
         </span>
-        {conversations.length > 0 && !confirmClearAll && (
-          <button
-            type="button"
-            className="p2f-conv-clear-all"
-            onClick={() => setConfirmClearAll(true)}
-            title={lang === 'en' ? 'Clear all conversations' : '清空全部对话'}
-          >
-            {t('clear')}
-          </button>
-        )}
-        {confirmClearAll && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-            <button
-              type="button"
-              className="p2f-conv-icon-btn danger"
-              onClick={() => void handleClearAll()}
-              title={lang === 'en' ? 'Confirm clear all' : '确认清空'}
-              aria-label={lang === 'en' ? 'Confirm clear all' : '确认清空'}
-            >
-              <IconCheck size={12} />
-            </button>
-            <button
-              type="button"
-              className="p2f-conv-icon-btn"
-              onClick={() => setConfirmClearAll(false)}
-              title={t('cancelBtn')}
-              aria-label={t('cancelBtn')}
-            >
-              <IconClose size={12} />
-            </button>
-          </span>
-        )}
       </div>
 
       <div className="p2f-conv-list">
@@ -237,6 +240,7 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
                       onClick={() => void handleSelectConversation(conv)}
                       title={conv.title}
                     >
+                      <IconConvBubble size={15} className="p2f-conv-bubble-ic" />
                       <span className="p2f-conv-row-title">{conv.title}</span>
                       {conv.compressed && (
                         <span
@@ -293,12 +297,13 @@ export function ConversationRail({ onBeforeSwitch }: ConversationRailProps) {
           className="p2f-btn p2f-btn-ghost p2f-btn-block p2f-settings-trigger"
           onClick={() => setSettingsModalOpen(true)}
         >
-          <IconSettings size={14} />
+          <IconSettings size={16} />
           <span>{t('settingsBtn')}</span>
         </button>
         {activeModel && (
           <div className="p2f-model-badge mono-num" title={activeModel}>
-            {activeModel}
+            <IconLayers size={14} className="p2f-model-ic" />
+            <span className="p2f-model-text">{activeModel}</span>
           </div>
         )}
       </div>

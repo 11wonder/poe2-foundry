@@ -5,35 +5,62 @@
 @import '@fontsource/jetbrains-mono/500.css';
 
 :root {
-  /* Upstream gold-workspace Neutral Scale (matches poe2-foundry.qaer.io, zero pure black) */
-  --bg-obsidian: #141518;
+  color-scheme: dark;
+
+  /* Upstream gold-workspace canonical tokens (matches poe2-foundry.qaer.io verbatim) */
+  --bg: #141518;
   --bg-deep: #101114;
-  --bg-cast-iron: #18191d;
-  --bg-smoked-steel: #24252a;
-  --border-slate: #303036;
-  --border-soft: rgba(240, 238, 232, 0.08);
+  --panel: #18191d;
+  --panel-2: #24252a;
+  --panel-hover: #24252a;
+  --border: #303036;
+  --border-subtle: rgba(240, 238, 232, 0.08);
+  --gold: #e4bd81;
+  --gold-strong: #edcc96;
+  --gold-dim: rgba(228, 189, 129, 0.11);
+  --gold-border: rgba(228, 189, 129, 0.30);
+  --gold-ring: rgba(228, 189, 129, 0.11);
+  --muted: #a09fa7;
+  --dim: #6e6e78;
+  --text: #f0eee8;
+  --mod-blue: #a6b4d4;
+  --unique-text: #dfa36b;
+  --gem-teal: #5ab3ac;
+  --danger: #e97474;
+  --ok: #5ab3ac;
+  --shadow-elev: 0 12px 32px rgba(7, 8, 10, 0.55);
+  --radius: 9px;
+  --radius-sm: 7px;
+  --radius-lg: 12px;
+
+  /* Aliases preserved for workbench modules */
+  --bg-obsidian: var(--bg);
+  --bg-cast-iron: var(--panel);
+  --bg-smoked-steel: var(--panel-2);
+  --border-slate: var(--border);
+  --border-soft: var(--border-subtle);
 
   /* Ink Hierarchy */
-  --ink-primary: #f0eee8;
-  --ink-muted: #a09fa7;
-  --ink-graphite: #6e6e78;
+  --ink-primary: var(--text);
+  --ink-muted: var(--muted);
+  --ink-graphite: var(--dim);
 
   /* Singular Primary Accent: Warm Gold */
-  --accent-bronze: #e4bd81;
-  --accent-bronze-strong: #edcc96;
-  --accent-bronze-tint: rgba(228, 189, 129, 0.11);
-  --accent-bronze-ring: rgba(228, 189, 129, 0.30);
+  --accent-bronze: var(--gold);
+  --accent-bronze-strong: var(--gold-strong);
+  --accent-bronze-tint: var(--gold-dim);
+  --accent-bronze-ring: var(--gold-border);
 
   /* Semantic Status */
-  --status-crimson: #e97474;
+  --status-crimson: var(--danger);
 
   /* Subordinate PoE2 Domain Semantic Tints (Game Data Cards Only) */
-  --poe-unique-copper: #dfa36b;
-  --poe-affix-blue: #a6b4d4;
-  --poe-gem-verdigris: #5ab3ac;
+  --poe-unique-copper: var(--unique-text);
+  --poe-affix-blue: var(--mod-blue);
+  --poe-gem-verdigris: var(--gem-teal);
 
   /* Elevation */
-  --shadow-deep: 0 12px 32px rgba(7, 8, 10, 0.55);
+  --shadow-deep: var(--shadow-elev);
 
   /* Typography */
   --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang TC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
@@ -44,9 +71,25 @@
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Radii & Spacing */
-  --radius-control: 7px;
-  --radius-card: 9px;
-  --radius-modal: 12px;
+  --radius-control: var(--radius-sm);
+  --radius-card: var(--radius);
+  --radius-modal: var(--radius-lg);
+}
+
+/* Custom Refined Scrollbars (matches upstream layout.css) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 146, 160, 0.22);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(228, 189, 129, 0.45);
 }
 
 *,

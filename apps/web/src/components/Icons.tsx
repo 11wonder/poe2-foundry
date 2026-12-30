@@ -97,3 +97,56 @@ export function IconClock(props: IconProps) {
     </SvgBase>
   );
 }
+
+export function IconGlobe(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" />
+    </SvgBase>
+  );
+}
+
+export function IconChevronDown(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </SvgBase>
+  );
+}
+
+export function IconSparkle(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z" />
+    </SvgBase>
+  );
+}
+
+export function IconLines(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <path d="M4 6h16M4 12h12M4 18h7" />
+    </SvgBase>
+  );
+}
+
+export function IconLayers(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <path d="m12 3 10 5-10 5L2 8Z" />
+      <path d="m2 12 10 5 10-5" />
+      <path d="m2 16 10 5 10-5" />
+    </SvgBase>
+  );
+}
+
+export function IconConvBubble(props: IconProps) {
+  return (
+    <SvgBase {...props}>
+      <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z" />
+      <path d="M8 9h8M8 13h5" />
+    </SvgBase>
+  );
+}
