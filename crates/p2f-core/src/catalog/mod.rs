@@ -30,8 +30,8 @@ pub use health::{
 #[cfg(feature = "datapack")]
 pub use query::{
     get_ascendancy, get_hover_data, get_monster_stats, get_skill_detail, get_slug_map,
-    get_unique_detail, list_metadata, list_skill_tag_facets, normalize_catalog_query_json,
-    query_catalog, rank_skills_by_level, search_anoints, search_atlas_passives, search_bases,
+    get_unique_detail, list_ascendancies_full, list_emotions, list_metadata,
+    list_skill_tag_facets, normalize_catalog_query_json, query_catalog, rank_skills_by_level, search_anoints, search_atlas_passives, search_bases,
     search_bosses, search_catalysts, search_constants, search_crafting, search_keywords,
     search_mechanism, search_mods, search_monster_mods, search_quest_rewards, search_skills,
     search_socketables, search_spectres, search_uniques, search_vaal_enchants, search_waystones,

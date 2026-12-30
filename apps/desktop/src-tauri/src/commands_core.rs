@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use p2f_adapters::{fetch_pobbin, fetch_wegame};
 use p2f_core::catalog::{
-    get_skill_detail, get_slug_map, get_unique_detail, list_metadata,
-    normalize_catalog_query_json, query_catalog, rank_skills_by_level, search_anoints,
+    get_skill_detail, get_slug_map, get_unique_detail, list_ascendancies_full, list_emotions,
+    list_metadata, normalize_catalog_query_json, query_catalog, rank_skills_by_level, search_anoints,
     search_atlas_passives, search_bases, search_bosses, search_catalysts, search_constants,
     search_crafting, search_keywords, search_mechanism, search_mods, search_monster_mods,
     search_pob_gems, search_quest_rewards, search_skills, search_socketables, search_spectres,
@@ -224,27 +224,16 @@ pub fn p2f_get_catalog(
     let normalized = kind.trim().to_ascii_lowercase();
 
     if normalized == "emotions" || normalized == "emotion" {
-        let items: Vec<Value> = pack
-            .with_conn(Some(lang), |conn| {
-                let mut stmt = conn.prepare_cached(
-                    "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'emotion' ORDER BY rowid",
-                )?;
-                let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
-                let mut out = Vec::new();
-                for row in rows {
-                    let raw = row?;
-                    let parsed: Value = serde_json::from_str(&raw)
-                        .map_err(|e| p2f_core::CoreError::DataPack(e.to_string()))?;
-                    out.push(parsed);
-                }
-                Ok(out)
-            })
-            .map_err(|e| e.to_string())?;
+        let items = list_emotions(&pack, lang).map_err(|e| e.to_string())?;
         return Ok(Value::Array(items));
     }
 
     let ck = parse_catalog_kind(&normalized)
         .ok_or_else(|| format!("unknown catalog kind: {kind}"))?;
+    if ck == CatalogKind::Ascendancies {
+        let result = list_ascendancies_full(&pack, lang).map_err(|e| e.to_string())?;
+        return Ok(result.get("items").cloned().unwrap_or_else(|| json!([])));
+    }
     let tags = load_user_tags(&state);
     let result = query_catalog(&pack, ck, lang, &json!({}), &tags).map_err(|e| e.to_string())?;
     if let Some(items) = result.get("items").cloned() {

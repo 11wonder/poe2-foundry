@@ -53,6 +53,7 @@ interface AscendancyRecord {
   tree_name?: string;
   base_class?: string;
   art_web_path?: string;
+  node_count?: number;
   url?: string;
   start?: AscNode;
   nodes?: AscNode[];
@@ -512,7 +513,8 @@ export function AscendancyView() {
           <div className="p2f-asc-grid">
             {filteredList.map((a) => {
               const artUrl = a.art_web_path ? transport.assetUrl(a.art_web_path) : '';
-              const nodeCount = (a.nodes ?? []).filter((n) => !n.placeholder).length;
+              const nonPlaceholderCount = (a.nodes ?? []).filter((n) => !n.placeholder).length;
+              const nodeCount = nonPlaceholderCount || a.node_count || 0;
               return (
                 <button
                   key={a.slug}

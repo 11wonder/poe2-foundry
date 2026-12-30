@@ -2371,8 +2371,16 @@ fn asc_node_search_text(node: &Value) -> String {
     terms.join(" ").to_lowercase()
 }
 
-pub fn get_ascendancy(pack: &DataPack, lang: Lang, name: Option<&str>) -> Result<Value> {
-    let rows: Vec<Value> = pack.with_conn(Some(lang), |conn| {
+fn canonical_pack_asset_path(raw: String, legacy_prefix: &str, canonical_prefix: &str) -> String {
+    if let Some(rest) = raw.strip_prefix(legacy_prefix) {
+        format!("{canonical_prefix}{rest}")
+    } else {
+        raw
+    }
+}
+
+fn load_enriched_ascendancies(pack: &DataPack, lang: Lang) -> Result<Vec<Value>> {
+    pack.with_conn(Some(lang), |conn| {
         let mut stmt = conn.prepare_cached(
             "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'ascendancy' ORDER BY rowid",
         )?;
@@ -2383,27 +2391,110 @@ pub fn get_ascendancy(pack: &DataPack, lang: Lang, name: Option<&str>) -> Result
             .into_iter()
             .map(|s| {
                 let mut val = parse_json(&s)?;
-                let art = ascendancy_asset_web_path(&val, "art_file");
-                let icon = ascendancy_asset_web_path(&val, "icon_file");
-                let base_icon = ascendancy_asset_web_path(&val, "base_icon_file");
+                let art = canonical_pack_asset_path(
+                    ascendancy_asset_web_path(&val, "art_file"),
+                    "/ascendancy-images/",
+                    "/pack-assets/ascendancy/",
+                );
+                let icon = canonical_pack_asset_path(
+                    ascendancy_asset_web_path(&val, "icon_file"),
+                    "/ascendancy-images/",
+                    "/pack-assets/ascendancy/",
+                );
+                let base_icon = canonical_pack_asset_path(
+                    ascendancy_asset_web_path(&val, "base_icon_file"),
+                    "/ascendancy-images/",
+                    "/pack-assets/ascendancy/",
+                );
                 if let Some(obj) = val.as_object_mut() {
-                    if !art.is_empty() {
-                        obj.entry("art_web_path".to_string())
-                            .or_insert_with(|| Value::String(art));
+                    for (key, path) in [
+                        ("art_web_path", art),
+                        ("icon_web_path", icon),
+                        ("base_icon_web_path", base_icon),
+                    ] {
+                        if !path.is_empty()
+                            && !obj
+                                .get(key)
+                                .and_then(Value::as_str)
+                                .is_some_and(|existing| !existing.is_empty())
+                        {
+                            obj.insert(key.to_string(), Value::String(path));
+                        }
                     }
-                    if !icon.is_empty() {
-                        obj.entry("icon_web_path".to_string())
-                            .or_insert_with(|| Value::String(icon));
-                    }
-                    if !base_icon.is_empty() {
-                        obj.entry("base_icon_web_path".to_string())
-                            .or_insert_with(|| Value::String(base_icon));
+                    let has_node_count = obj
+                        .get("node_count")
+                        .and_then(Value::as_u64)
+                        .is_some_and(|n| n > 0);
+                    if !has_node_count {
+                        let computed = obj
+                            .get("nodes")
+                            .and_then(Value::as_array)
+                            .map(|arr| {
+                                arr.iter()
+                                    .filter(|n| {
+                                        !n.get("placeholder")
+                                            .and_then(Value::as_bool)
+                                            .unwrap_or(false)
+                                    })
+                                    .count()
+                            })
+                            .unwrap_or(0);
+                        obj.insert("node_count".to_string(), json!(computed));
                     }
                 }
                 Ok(val)
             })
             .collect()
-    })?;
+    })
+}
+
+/// Return full ascendancy records enriched with canonical `/pack-assets/ascendancy/*` paths
+/// and non-placeholder `node_count` for UI views (HTTP catalog & Tauri desktop).
+pub fn list_ascendancies_full(pack: &DataPack, lang: Lang) -> Result<Value> {
+    let rows = load_enriched_ascendancies(pack, lang)?;
+    Ok(json!({
+        "total": rows.len(),
+        "items": rows,
+    }))
+}
+
+/// Return all liquid emotion records enriched with canonical `/pack-assets/emotion/*` `icon_web_path`.
+pub fn list_emotions(pack: &DataPack, lang: Lang) -> Result<Vec<Value>> {
+    pack.with_conn(Some(lang), |conn| {
+        let mut stmt = conn.prepare_cached(
+            "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'emotion' ORDER BY rowid",
+        )?;
+        let raw_list = stmt
+            .query_map([], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        raw_list
+            .into_iter()
+            .map(|s| {
+                let mut val = parse_json(&s)?;
+                let icon = canonical_pack_asset_path(
+                    emotion_icon_web_path(&val),
+                    "/emotion-images/",
+                    "/pack-assets/emotion/",
+                );
+                if !icon.is_empty() {
+                    if let Some(obj) = val.as_object_mut() {
+                        if !obj
+                            .get("icon_web_path")
+                            .and_then(Value::as_str)
+                            .is_some_and(|existing| !existing.is_empty())
+                        {
+                            obj.insert("icon_web_path".to_string(), Value::String(icon));
+                        }
+                    }
+                }
+                Ok(val)
+            })
+            .collect()
+    })
+}
+
+pub fn get_ascendancy(pack: &DataPack, lang: Lang, name: Option<&str>) -> Result<Value> {
+    let rows = load_enriched_ascendancies(pack, lang)?;
 
     let Some(query) = name.map(str::trim).filter(|s| !s.is_empty()) else {
         let items: Vec<Value> = rows
@@ -4560,5 +4651,45 @@ mod tests {
         assert!(get_hover_data(&pack, Lang::En, "skill", "__nonexistent_slug__", None)
             .unwrap()
             .is_none());
+    }
+
+    #[test]
+    fn list_ascendancies_full_and_list_emotions_return_enriched_records() {
+        let pack = test_pack();
+
+        let asc = list_ascendancies_full(&pack, Lang::Zh).unwrap();
+        let items = asc["items"].as_array().expect("ascendancies items array");
+        assert_eq!(items.len(), 27, "expected 27 ascendancies");
+        assert_eq!(asc["total"].as_u64(), Some(27));
+        for item in items {
+            let slug = s_field(item, "slug");
+            let node_count = item["node_count"].as_u64().unwrap_or(0);
+            assert!(node_count > 0, "ascendancy {slug} has node_count={node_count}");
+            assert!(
+                item["nodes"].as_array().is_some_and(|a| !a.is_empty()),
+                "ascendancy {slug} missing nodes array"
+            );
+            let art = s_field(item, "art_web_path");
+            assert!(
+                art.starts_with("/pack-assets/ascendancy/"),
+                "ascendancy {slug} unexpected art_web_path={art:?}"
+            );
+        }
+
+        // get_ascendancy(pack, lang, None) remains compact (no nodes payload).
+        let compact = get_ascendancy(&pack, Lang::Zh, None).unwrap();
+        assert_eq!(compact["total"].as_u64(), Some(27));
+        assert!(compact["items"][0].get("nodes").is_none());
+
+        let emotions = list_emotions(&pack, Lang::Zh).unwrap();
+        assert!(!emotions.is_empty(), "expected non-empty emotions list");
+        for em in &emotions {
+            let slug = s_field(em, "slug");
+            let icon = s_field(em, "icon_web_path");
+            assert!(
+                !icon.is_empty() && icon.starts_with("/pack-assets/emotion/"),
+                "emotion {slug} unexpected icon_web_path={icon:?}"
+            );
+        }
     }
 }

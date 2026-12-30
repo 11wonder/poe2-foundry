@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use axum::extract::{Path, Query, State};
 use axum::Json;
 use p2f_core::catalog::{
-    get_hover_data, get_skill_detail, get_slug_map, get_unique_detail, list_metadata,
-    normalize_catalog_query_json, query_catalog, search_anoints, search_atlas_passives,
+    get_hover_data, get_skill_detail, get_slug_map, get_unique_detail, list_ascendancies_full,
+    list_emotions, list_metadata, normalize_catalog_query_json, query_catalog, search_anoints, search_atlas_passives,
     search_bases, search_bosses, search_catalysts, search_constants, search_crafting,
     search_keywords, search_mods, search_monster_mods, search_quest_rewards, search_skills,
     search_socketables, search_spectres, search_uniques, search_vaal_enchants, search_waystones,
@@ -134,20 +134,7 @@ pub async fn get_catalog(
     let normalized = kind_raw.trim().to_ascii_lowercase();
 
     if normalized == "emotions" || normalized == "emotion" {
-        let items: Vec<Value> = state.pack.with_conn(Some(lang), |conn| {
-            let mut stmt = conn.prepare_cached(
-                "SELECT payload_json FROM lang.i18n_records WHERE entity_type = 'emotion' ORDER BY rowid",
-            )?;
-            let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
-            let mut out = Vec::new();
-            for row in rows {
-                let raw = row?;
-                let parsed: Value = serde_json::from_str(&raw)
-                    .map_err(|e| p2f_core::CoreError::DataPack(e.to_string()))?;
-                out.push(parsed);
-            }
-            Ok(out)
-        })?;
+        let items = list_emotions(&state.pack, lang)?;
         return Ok(Json(json!({
             "kind": "emotions",
             "lang": lang.as_str(),
@@ -159,8 +146,13 @@ pub async fn get_catalog(
     let kind = parse_catalog_kind(&normalized)
         .ok_or_else(|| AppError::NotFound(format!("unknown catalog kind: {kind_raw}")))?;
 
+    let kw = q.q.filter(|s| !s.trim().is_empty());
+    if kind == CatalogKind::Ascendancies && kw.is_none() {
+        return Ok(Json(list_ascendancies_full(&state.pack, lang)?));
+    }
+
     let mut params = serde_json::Map::new();
-    if let Some(kw) = q.q.filter(|s| !s.trim().is_empty()) {
+    if let Some(kw) = kw {
         params.insert("keywords".to_string(), json!([kw]));
         params.insert("query".to_string(), json!(kw));
     }
