@@ -1,0 +1,290 @@
+/* Obsidian Forge styles for SettingsModal */
+
+.p2f-settings-modal {
+  width: min(860px, 100%);
+  height: min(88dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-modal);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-deep);
+  overflow: hidden;
+}
+
+.p2f-settings-shell {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+}
+
+.p2f-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  background: var(--bg-obsidian);
+  border-right: 1px solid var(--border-slate);
+}
+
+.p2f-settings-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms var(--ease-snap), color 140ms var(--ease-snap), border-color 140ms var(--ease-snap);
+}
+
+.p2f-settings-tab:hover {
+  background: var(--bg-smoked-steel);
+  color: var(--ink-primary);
+}
+
+.p2f-settings-tab.active {
+  background: var(--accent-bronze-tint);
+  border-color: rgba(194, 155, 97, 0.35);
+  color: var(--accent-bronze);
+}
+
+.p2f-settings-content {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-cast-iron);
+}
+
+.p2f-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-obsidian);
+}
+
+.p2f-settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.p2f-settings-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.p2f-provider-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p2f-provider-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-snap), color 140ms var(--ease-snap), background 140ms var(--ease-snap);
+}
+
+.p2f-provider-pill:hover {
+  color: var(--ink-primary);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.p2f-provider-pill.active {
+  background: var(--accent-bronze-tint);
+  border-color: rgba(194, 155, 97, 0.55);
+  color: var(--accent-bronze);
+}
+
+.p2f-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.p2f-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.p2f-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.p2f-field.span-2 {
+  grid-column: span 2;
+}
+
+.p2f-field-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.p2f-input,
+.p2f-textarea {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  color: var(--ink-primary);
+  font-size: 13px;
+}
+
+.p2f-input:focus-visible,
+.p2f-textarea:focus-visible {
+  border-color: var(--accent-bronze);
+  box-shadow: 0 0 0 2px var(--accent-bronze-ring);
+}
+
+.p2f-textarea {
+  height: auto;
+  min-height: 92px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.p2f-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p2f-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.p2f-check-row input[type='checkbox'] {
+  accent-color: var(--accent-bronze);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.p2f-settings-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-graphite);
+}
+
+.p2f-settings-banner {
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(194, 155, 97, 0.35);
+  background: var(--accent-bronze-tint);
+  color: var(--ink-primary);
+  font-size: 12px;
+}
+
+.p2f-settings-banner.error {
+  border-color: rgba(201, 93, 99, 0.45);
+  background: rgba(201, 93, 99, 0.12);
+  color: var(--status-crimson);
+}
+
+.p2f-preview-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(194, 155, 97, 0.35);
+  background: var(--bg-cast-iron);
+}
+
+.p2f-conflict-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.p2f-about-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-cast-iron);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 720px) {
+  .p2f-settings-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .p2f-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-slate);
+    padding: 8px;
+  }
+
+  .p2f-settings-tab {
+    width: auto;
+    white-space: nowrap;
+    min-height: 40px;
+  }
+
+  .p2f-form-grid,
+  .p2f-form-grid-3,
+  .p2f-conflict-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .p2f-field.span-2 {
+    grid-column: span 1;
+  }
+}

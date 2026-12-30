@@ -158,4 +158,35 @@ describe('localStorageAdapter', () => {
     expect(keys.every((k) => k.startsWith('p2f.'))).toBe(true);
     expect(keys.some((k) => /v2/i.test(k))).toBe(false);
   });
+
+  it('prunes selected conversations, updates index, and reduces quota breakdown', async () => {
+    const mem = createMemoryStorage();
+    const adapter = createLocalStorageAdapter({
+      storage: mem,
+      hotConversationCount: 2,
+    });
+
+    await adapter.saveConversation(makeConv('old-1', 1000, 12));
+    await adapter.saveConversation(makeConv('old-2', 2000, 12));
+    await adapter.saveConversation(makeConv('new-1', 3000, 12));
+    await adapter.saveConversation(makeConv('new-2', 4000, 12));
+
+    const beforeQuota = await adapter.getQuotaBreakdown();
+    const pruned = (await adapter.pruneConversations?.(['old-1', 'old-2', 'missing-id'])) ?? 0;
+
+    expect(pruned).toBe(2);
+    expect(await adapter.getConversation('old-1')).toBeNull();
+    expect(await adapter.getConversation('old-2')).toBeNull();
+    expect(mem.getItem(`${STORAGE_KEYS.convPrefix}old-1`)).toBeNull();
+    expect(mem.getItem(`${STORAGE_KEYS.convPrefix}old-2`)).toBeNull();
+
+    const remaining = await adapter.listConversations();
+    expect(remaining.map((m) => m.id)).toEqual(['new-2', 'new-1']);
+
+    const afterQuota = await adapter.getQuotaBreakdown();
+    expect(afterQuota.conversationsBytes).toBeLessThan(beforeQuota.conversationsBytes);
+
+    // Pruning empty list returns 0 without error
+    expect(await adapter.pruneConversations?.([])).toBe(0);
+  });
 });

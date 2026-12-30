@@ -14,6 +14,23 @@
   grid-template-columns: 0px minmax(380px, 1fr) 50%;
 }
 
+.p2f-shell.atlas-fullscreen {
+  grid-template-columns: 0px 0px 1fr;
+}
+
+.p2f-shell.atlas-fullscreen .p2f-rail,
+.p2f-shell.atlas-fullscreen .p2f-chat-pane {
+  display: none;
+}
+
+.p2f-atlas-body-full {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 /* Left Conversation Rail */
 .p2f-rail {
   display: flex;

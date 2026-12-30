@@ -1,0 +1,1175 @@
+/* ==================== PoE2 Foundry Atlas — Obsidian Forge ==================== */
+
+.p2f-atlas-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.p2f-atlas-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  animation: p2f-reveal 180ms var(--ease-spring);
+}
+
+.p2f-atlas-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  background: var(--bg-cast-iron);
+  border-bottom: 1px solid var(--border-slate);
+  flex-shrink: 0;
+}
+
+.p2f-atlas-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.p2f-atlas-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.p2f-atlas-field.grow {
+  flex: 1 1 180px;
+}
+
+.p2f-atlas-field.sm {
+  flex: 0 1 116px;
+}
+
+.p2f-atlas-field.md {
+  flex: 0 1 152px;
+}
+
+.p2f-atlas-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p2f-atlas-input,
+.p2f-atlas-select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-size: 13px;
+  min-width: 0;
+  transition: border-color 140ms var(--ease-snap), box-shadow 140ms var(--ease-snap);
+}
+
+.p2f-atlas-input::placeholder {
+  color: var(--ink-graphite);
+}
+
+.p2f-atlas-input:focus,
+.p2f-atlas-select:focus {
+  outline: none;
+  border-color: var(--accent-bronze);
+  box-shadow: 0 0 0 2px var(--accent-bronze-ring);
+}
+
+.p2f-atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-smoked-steel);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms var(--ease-snap), border-color 140ms var(--ease-snap), color 140ms var(--ease-snap), transform 90ms var(--ease-snap);
+}
+
+.p2f-atlas-btn:hover:not(:disabled) {
+  border-color: rgba(194, 155, 97, 0.5);
+  background: #232730;
+}
+
+.p2f-atlas-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.p2f-atlas-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.p2f-atlas-btn-primary {
+  background: var(--accent-bronze);
+  border-color: var(--accent-bronze);
+  color: var(--bg-obsidian);
+  font-weight: 600;
+}
+
+.p2f-atlas-btn-primary:hover:not(:disabled) {
+  background: #CFA970;
+  border-color: #CFA970;
+}
+
+.p2f-atlas-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+
+.p2f-atlas-btn-ghost:hover:not(:disabled) {
+  background: var(--bg-smoked-steel);
+  border-color: var(--border-slate);
+  color: var(--ink-primary);
+}
+
+.p2f-atlas-btn-danger {
+  background: transparent;
+  border-color: rgba(201, 93, 99, 0.45);
+  color: var(--status-crimson);
+}
+
+.p2f-atlas-btn-danger:hover:not(:disabled) {
+  background: rgba(201, 93, 99, 0.12);
+  border-color: var(--status-crimson);
+}
+
+.p2f-atlas-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.p2f-atlas-check input[type="checkbox"] {
+  accent-color: var(--accent-bronze);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.p2f-atlas-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(22, 24, 28, 0.72);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.p2f-atlas-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 20px;
+}
+
+.p2f-atlas-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.p2f-atlas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.p2f-atlas-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: var(--bg-smoked-steel);
+  border-bottom: 1px solid var(--border-slate);
+  white-space: nowrap;
+}
+
+.p2f-atlas-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+
+.p2f-atlas-table tbody tr {
+  transition: background 110ms var(--ease-snap);
+}
+
+.p2f-atlas-table tbody tr:hover {
+  background: rgba(29, 32, 38, 0.65);
+}
+
+/* Segmented sub-tabs */
+.p2f-atlas-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 9px 14px;
+  background: var(--bg-cast-iron);
+  border-bottom: 1px solid var(--border-slate);
+  flex-shrink: 0;
+}
+
+.p2f-atlas-subtab {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-slate);
+  background: var(--bg-obsidian);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 130ms var(--ease-snap), border-color 130ms var(--ease-snap), color 130ms var(--ease-snap);
+}
+
+.p2f-atlas-subtab:hover {
+  color: var(--ink-primary);
+  background: var(--bg-smoked-steel);
+}
+
+.p2f-atlas-subtab.active {
+  background: var(--accent-bronze-tint);
+  border-color: var(--accent-bronze);
+  color: var(--accent-bronze);
+}
+
+/* Pills & Badges */
+.p2f-atlas-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  margin: 0 4px 3px 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-slate);
+  background: var(--bg-smoked-steel);
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.p2f-atlas-pill.bronze {
+  border-color: rgba(194, 155, 97, 0.45);
+  background: var(--accent-bronze-tint);
+  color: var(--accent-bronze);
+}
+
+.p2f-atlas-pill.copper {
+  border-color: rgba(201, 126, 70, 0.45);
+  background: rgba(201, 126, 70, 0.12);
+  color: var(--poe-unique-copper);
+}
+
+.p2f-atlas-pill.blue {
+  border-color: rgba(142, 162, 216, 0.35);
+  background: rgba(142, 162, 216, 0.1);
+  color: var(--poe-affix-blue);
+}
+
+.p2f-atlas-pill.verdigris {
+  border-color: rgba(90, 179, 172, 0.4);
+  background: rgba(90, 179, 172, 0.1);
+  color: var(--poe-gem-verdigris);
+}
+
+.p2f-atlas-pill.crimson {
+  border-color: rgba(201, 93, 99, 0.45);
+  background: rgba(201, 93, 99, 0.1);
+  color: var(--status-crimson);
+}
+
+.p2f-atlas-pill.clickable {
+  cursor: pointer;
+}
+
+.p2f-atlas-pill.clickable:hover {
+  border-color: var(--accent-bronze);
+  color: var(--ink-primary);
+}
+
+/* Skeletal Shimmer Loader (No circular spinners) */
+.p2f-atlas-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.p2f-atlas-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-cast-iron);
+}
+
+.p2f-atlas-skel-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--bg-smoked-steel);
+}
+
+.p2f-atlas-skel-block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(236, 238, 242, 0.06) 50%,
+    transparent 100%
+  );
+  animation: p2f-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Empty & Error States */
+.p2f-atlas-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 24px;
+  color: var(--ink-muted);
+}
+
+.p2f-atlas-empty-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.p2f-atlas-empty-desc {
+  max-width: 44ch;
+  font-size: 12.5px;
+  color: var(--ink-graphite);
+}
+
+.p2f-atlas-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(201, 93, 99, 0.45);
+  background: rgba(201, 93, 99, 0.1);
+  color: var(--status-crimson);
+  font-size: 12.5px;
+}
+
+/* ==================== Uniques & PoE2 Item Card ==================== */
+.p2f-atlas-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.p2f-u-list-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-snap), background 140ms var(--ease-snap), transform 120ms var(--ease-snap);
+}
+
+.p2f-u-list-card:hover {
+  border-color: rgba(201, 126, 70, 0.55);
+  background: #1A1D23;
+  transform: translateY(-1px);
+}
+
+.p2f-u-list-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 7px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-obsidian);
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.p2f-u-list-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--poe-unique-copper);
+  letter-spacing: -0.01em;
+}
+
+.p2f-u-list-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+.p2f-u-list-preview {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--poe-affix-blue);
+}
+
+.p2f-u-more {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ink-graphite);
+}
+
+/* Authentic PoE2 Unique Card */
+.p2f-unique-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.p2f-unique-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  border-radius: var(--radius-modal);
+  border: 1px solid rgba(201, 126, 70, 0.45);
+  background: #141518;
+  box-shadow: var(--shadow-deep);
+  overflow: hidden;
+}
+
+.p2f-uc-panel {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.p2f-uc-title {
+  padding: 12px 16px;
+  background: linear-gradient(180deg, rgba(201, 126, 70, 0.24) 0%, rgba(201, 126, 70, 0.08) 100%);
+  border-bottom: 1px solid rgba(201, 126, 70, 0.42);
+  text-align: center;
+}
+
+.p2f-uc-title-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--poe-unique-copper);
+}
+
+.p2f-uc-title-base {
+  font-size: 13px;
+  font-weight: 500;
+  color: #D89A6C;
+  margin-top: 2px;
+}
+
+.p2f-uc-content {
+  padding: 12px 16px 14px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.p2f-uc-separator {
+  height: 1px;
+  margin: 9px 18%;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 126, 70, 0.38) 50%, transparent 100%);
+}
+
+.p2f-uc-property {
+  color: var(--ink-muted);
+}
+
+.p2f-uc-requirements {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.p2f-uc-implicitMod {
+  color: var(--poe-affix-blue);
+}
+
+.p2f-uc-explicitMod {
+  color: var(--poe-affix-blue);
+}
+
+.p2f-uc-runeMod,
+.p2f-uc-enchantMod {
+  color: var(--poe-gem-verdigris);
+}
+
+.p2f-uc-mod-value {
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2f-uc-dash {
+  color: var(--ink-graphite);
+  margin: 0 2px;
+}
+
+.p2f-uc-FlavourText {
+  color: #B48A5E;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.p2f-uc-corrupted {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--status-crimson);
+  letter-spacing: 0.04em;
+}
+
+.p2f-uc-english {
+  margin-top: 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--ink-graphite);
+}
+
+.p2f-uc-art-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  min-width: 140px;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.p2f-uc-art {
+  max-width: 170px;
+  max-height: 220px;
+  object-fit: contain;
+}
+
+.p2f-hover-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  border: none;
+  border-bottom: 1px dashed rgba(90, 179, 172, 0.7);
+  background: transparent;
+  color: var(--poe-gem-verdigris);
+  font-size: inherit;
+  cursor: pointer;
+  transition: color 120ms var(--ease-snap), border-color 120ms var(--ease-snap);
+}
+
+.p2f-hover-chip:hover {
+  color: #82CEC7;
+  border-bottom-color: #82CEC7;
+}
+
+.p2f-hover-chip.kw {
+  color: var(--accent-bronze);
+  border-bottom-color: rgba(194, 155, 97, 0.6);
+}
+
+.p2f-uc-extra-box {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  padding: 11px 13px;
+}
+
+.p2f-uc-extra-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.p2f-uc-extra-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-bronze);
+  letter-spacing: 0.02em;
+}
+
+.p2f-uc-extra-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.p2f-uc-extra-item {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12.5px;
+  color: var(--poe-affix-blue);
+  line-height: 1.48;
+}
+
+.p2f-uc-extra-item:last-child {
+  border-bottom: none;
+}
+
+.p2f-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.p2f-utag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(194, 155, 97, 0.5);
+  background: var(--accent-bronze-tint);
+  color: var(--accent-bronze);
+  font-size: 11.5px;
+}
+
+.p2f-utag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent-bronze);
+  cursor: pointer;
+}
+
+.p2f-utag-remove:hover {
+  background: rgba(201, 93, 99, 0.2);
+  color: var(--status-crimson);
+}
+
+/* ==================== Virtualized Mods Table & Probability Calc ==================== */
+.p2f-vmod-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.p2f-vmod-header,
+.p2f-vmod-row {
+  display: grid;
+  grid-template-columns: 78px 68px 136px 54px minmax(200px, 1fr) 72px 150px;
+  align-items: start;
+  gap: 8px;
+  padding: 7px 12px;
+  min-width: 780px;
+}
+
+.p2f-vmod-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg-smoked-steel);
+  border-bottom: 1px solid var(--border-slate);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.p2f-vmod-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12px;
+  line-height: 1.45;
+  transition: background 100ms var(--ease-snap);
+}
+
+.p2f-vmod-row:hover {
+  background: rgba(29, 32, 38, 0.72);
+}
+
+.p2f-calc-drawer {
+  border-bottom: 1px solid var(--border-slate);
+  background: #14161B;
+  padding: 10px 14px;
+  flex-shrink: 0;
+}
+
+.p2f-calc-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12.5px;
+}
+
+.p2f-calc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p2f-calc-stat-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.p2f-calc-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-bronze);
+}
+
+/* ==================== Bases & Vaal Drawer ==================== */
+.p2f-item-thumb {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-obsidian);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.p2f-vaal-drawer {
+  max-height: 240px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border-slate);
+  background: #14161B;
+  padding: 10px 14px;
+  flex-shrink: 0;
+}
+
+/* ==================== Skills & Facets & Detail ==================== */
+.p2f-skill-tagbar {
+  padding: 8px 14px;
+  background: #14161B;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.p2f-skill-tagcloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 116px;
+  overflow-y: auto;
+}
+
+.p2f-facet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease-snap), background 120ms var(--ease-snap), color 120ms var(--ease-snap);
+}
+
+.p2f-facet-chip:hover {
+  border-color: rgba(90, 179, 172, 0.55);
+  color: var(--ink-primary);
+}
+
+.p2f-facet-chip.active {
+  border-color: var(--poe-gem-verdigris);
+  background: rgba(90, 179, 172, 0.14);
+  color: var(--poe-gem-verdigris);
+}
+
+.p2f-facet-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--ink-graphite);
+}
+
+.p2f-facet-chip.active .p2f-facet-num {
+  color: var(--poe-gem-verdigris);
+}
+
+.p2f-skill-card-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--poe-gem-verdigris);
+}
+
+.p2f-skill-detail-card {
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(90, 179, 172, 0.35);
+  background: var(--bg-cast-iron);
+  overflow: hidden;
+}
+
+.p2f-skill-detail-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(90, 179, 172, 0.16) 0%, rgba(90, 179, 172, 0.04) 100%);
+  border-bottom: 1px solid rgba(90, 179, 172, 0.28);
+}
+
+.p2f-skill-detail-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.p2f-skill-section {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  overflow: hidden;
+}
+
+.p2f-skill-sec-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  background: var(--bg-smoked-steel);
+  border-bottom: 1px solid var(--border-slate);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.p2f-sup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+
+.p2f-sup-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-obsidian);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease-snap), background 120ms var(--ease-snap);
+}
+
+.p2f-sup-item:hover {
+  border-color: rgba(90, 179, 172, 0.55);
+  background: #1A1E24;
+}
+
+/* ==================== Ascendancy ==================== */
+.p2f-asc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.p2f-asc-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 108px;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background-color: var(--bg-cast-iron);
+  background-size: cover;
+  background-position: center 22%;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 150ms var(--ease-snap), transform 140ms var(--ease-spring);
+}
+
+.p2f-asc-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 18, 20, 0.22) 0%, rgba(17, 18, 20, 0.9) 100%);
+}
+
+.p2f-asc-cover:hover {
+  border-color: var(--accent-bronze);
+  transform: translateY(-1px);
+}
+
+.p2f-asc-cover-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.p2f-asc-portrait {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(194, 155, 97, 0.55);
+  background-color: var(--bg-obsidian);
+  background-size: cover;
+  background-position: center 18%;
+  flex-shrink: 0;
+}
+
+.p2f-asc-detail-split {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1fr);
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.p2f-asc-map-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: #14161B;
+  overflow: hidden;
+  min-height: 260px;
+}
+
+.p2f-asc-svg-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.p2f-asc-line {
+  stroke: rgba(194, 155, 97, 0.42);
+  stroke-width: 14;
+  fill: none;
+}
+
+.p2f-asc-line.marked {
+  stroke: var(--accent-bronze);
+  stroke-width: 22;
+}
+
+.p2f-asc-node {
+  cursor: pointer;
+  transition: opacity 120ms var(--ease-snap);
+}
+
+.p2f-asc-node.dim {
+  opacity: 0.25;
+}
+
+.p2f-asc-node circle.rim {
+  fill: #1D2026;
+  stroke: rgba(194, 155, 97, 0.65);
+  stroke-width: 10;
+}
+
+.p2f-asc-node.marked circle.rim {
+  stroke: var(--accent-bronze);
+  stroke-width: 18;
+}
+
+.p2f-asc-node circle.ring {
+  fill: none;
+  stroke: rgba(194, 155, 97, 0.45);
+  stroke-width: 6;
+}
+
+.p2f-asc-index {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  overflow: hidden;
+}
+
+.p2f-asc-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.p2f-asc-row {
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-obsidian);
+  transition: border-color 120ms var(--ease-snap), background 120ms var(--ease-snap);
+}
+
+.p2f-asc-row:hover,
+.p2f-asc-row.marked {
+  border-color: var(--accent-bronze);
+  background: rgba(194, 155, 97, 0.06);
+}
+
+.p2f-asc-choice {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-left: 2px solid rgba(194, 155, 97, 0.55);
+  background: var(--bg-cast-iron);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+}
+
+/* ==================== Anoints ==================== */
+.p2f-emo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  background: #14161B;
+  border-bottom: 1px solid var(--border-slate);
+  max-height: 240px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.p2f-emo-card {
+  display: flex;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  font-size: 11.5px;
+}
+
+/* ==================== Logic Editor ==================== */
+.p2f-logic-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 14px 14px;
+  gap: 10px;
+}
+
+.p2f-logic-textarea {
+  flex: 1 1 auto;
+  min-height: 200px;
+  width: 100%;
+  resize: none;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-slate);
+  background: var(--bg-cast-iron);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.p2f-logic-textarea:focus {
+  outline: none;
+  border-color: var(--accent-bronze);
+  box-shadow: 0 0 0 2px var(--accent-bronze-ring);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .p2f-asc-detail-split {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .p2f-atlas-btn,
+  .p2f-atlas-input,
+  .p2f-atlas-select {
+    min-height: 40px;
+  }
+}

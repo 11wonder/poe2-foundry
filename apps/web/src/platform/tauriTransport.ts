@@ -8,6 +8,7 @@ import type {
   P2FTransport,
   ProviderProfile,
   SearchResult,
+  ServerConfigResponse,
   SlugMap,
   StoredCard,
   TimelessInspectPayload,
@@ -57,6 +58,8 @@ export function createTauriTransport(): P2FTransport {
       return convert ? convert(clean, 'p2f-pack') : `p2f-pack://localhost/${clean}`;
     },
 
+    getConfig: (lang: Lang) =>
+      invoke<ServerConfigResponse>('p2f_get_config', { lang }),
     getStats: (lang: Lang) => invoke<CatalogStats>('p2f_get_stats', { lang }),
     getSlugMap: () => invoke<SlugMap>('p2f_get_slug_map'),
     getHoverKeywords: (lang: Lang) =>
@@ -98,10 +101,13 @@ export function createTauriTransport(): P2FTransport {
       invoke<TimelessMeta>('p2f_get_timeless_meta', { lang }),
     inspectTimeless: (payload: TimelessInspectPayload) =>
       invoke<Record<string, unknown>>('p2f_inspect_timeless', { payload }),
+    sweepTimeless: (payload: Record<string, unknown>) =>
+      invoke<Record<string, unknown>>('p2f_sweep_timeless', { payload }),
     buildTimelessTradeUrl: (payload: TimelessTradeUrlPayload) =>
-      invoke<{ url: string; urls?: string[] }>('p2f_build_timeless_trade_url', {
-        payload,
-      }),
+      invoke<{ url: string; urls?: string[]; batches?: Array<Record<string, unknown>> }>(
+        'p2f_build_timeless_trade_url',
+        { payload }
+      ),
 
     importBuild: (payload) =>
       invoke<{ card: StoredCard; warnings: string[] }>('p2f_import_build', {
@@ -109,6 +115,8 @@ export function createTauriTransport(): P2FTransport {
       }),
     parseDecorateBuild: (payload) =>
       invoke<Record<string, unknown>>('p2f_parse_decorate_build', { payload }),
+    diagnoseBuild: (payload) =>
+      invoke<Record<string, unknown>>('p2f_diagnose_build', { payload }),
     pobEditorAction: (action, payload) =>
       invoke<Record<string, unknown>>('p2f_pob_editor_action', { action, payload }),
 

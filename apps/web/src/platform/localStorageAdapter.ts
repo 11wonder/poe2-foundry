@@ -331,6 +331,40 @@ export function createLocalStorageAdapter(
       writeConvIndex(nextIndex);
     },
 
+    async pruneConversations(ids: string[]): Promise<number> {
+      if (ids.length === 0) return 0;
+      const toRemove = new Set(ids);
+      const current = readConvIndex();
+      const remaining: ConvMeta[] = [];
+      let removedCount = 0;
+
+      for (const meta of current) {
+        if (toRemove.has(meta.id)) {
+          store.removeItem(`${STORAGE_KEYS.convPrefix}${meta.id}`);
+          removedCount++;
+        } else {
+          remaining.push(meta);
+        }
+      }
+
+      // Also clean up any orphaned keys matching listed ids
+      for (const id of toRemove) {
+        const key = `${STORAGE_KEYS.convPrefix}${id}`;
+        if (store.getItem(key) !== null) {
+          store.removeItem(key);
+          removedCount++;
+        }
+      }
+
+      if (removedCount > 0) {
+        const sorted = [...remaining].sort((a, b) => b.updatedAt - a.updatedAt);
+        // Write index directly so pruning succeeds even when storage is at 100% quota
+        store.setItem(STORAGE_KEYS.convsIndex, JSON.stringify(sorted));
+      }
+
+      return removedCount;
+    },
+
     async clearConversations(): Promise<void> {
       const idx = readConvIndex();
       for (const meta of idx) {

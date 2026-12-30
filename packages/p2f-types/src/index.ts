@@ -213,12 +213,33 @@ export interface ChatStreamEvent {
     | 'step_start'
     | 'step_end'
     | 'proposal'
+    | 'status'
+    | 'route'
+    | 'tool_call'
+    | 'tool_result'
+    | 'specialist_start'
+    | 'specialist_done'
+    | 'token'
+    | 'tree_proposal'
     | 'done'
     | 'error'
     | 'cancelled';
   requestId?: string;
   text?: string;
+  delta?: string;
+  message?: string;
   specialist?: string;
+  expert?: string;
+  tool?: string;
+  name?: string;
+  args?: Record<string, unknown>;
+  summary?: string;
+  elapsed_ms?: number;
+  ok?: boolean;
+  diff?: Record<string, unknown>;
+  updated_tree?: Record<string, unknown>;
+  specialists?: string[];
+  reason?: string;
   step?: {
     id: string;
     tool: string;
@@ -230,6 +251,13 @@ export interface ChatStreamEvent {
     payload: Record<string, unknown>;
   };
   error?: string;
+}
+
+export interface ServerConfigResponse {
+  data_version?: string;
+  auth_required?: boolean;
+  metadata?: CatalogStats & Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface StorageQuotaBreakdown {
@@ -353,12 +381,13 @@ export interface P2FTransport {
   assetUrl(assetKey: string): string;
 
   // Config & Catalogs
+  getConfig(lang: Lang): Promise<ServerConfigResponse>;
   getStats(lang: Lang): Promise<CatalogStats>;
   getSlugMap(): Promise<SlugMap>;
   getHoverKeywords(lang: Lang): Promise<Record<string, unknown>>;
   getCatalog<T = Record<string, unknown>>(kind: CatalogKind, lang: Lang): Promise<T[]>;
   searchCatalog<T = Record<string, unknown>>(
-    kind: 'mods' | 'uniques' | 'skills' | 'bases' | 'vaal' | 'monster_mods',
+    kind: 'mods' | 'uniques' | 'skills' | 'bases' | 'vaal' | 'monster_mods' | string,
     lang: Lang,
     query: Record<string, unknown>,
     signal?: AbortSignal
@@ -384,7 +413,11 @@ export interface P2FTransport {
   // Timeless Jewel
   getTimelessMeta(lang: Lang): Promise<TimelessMeta>;
   inspectTimeless(payload: TimelessInspectPayload): Promise<Record<string, unknown>>;
-  buildTimelessTradeUrl(payload: TimelessTradeUrlPayload): Promise<{ url: string; urls?: string[] }>;
+  sweepTimeless(
+    payload: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<Record<string, unknown>>;
+  buildTimelessTradeUrl(payload: TimelessTradeUrlPayload): Promise<{ url: string; urls?: string[]; batches?: Array<Record<string, unknown>> }>;
 
   // Build Import & Lossless PoB2 Editor
   importBuild(payload: {
@@ -394,10 +427,12 @@ export interface P2FTransport {
   }): Promise<{ card: StoredCard; warnings: string[] }>;
   parseDecorateBuild(payload: {
     lang: Lang;
-    pobXml: string;
+    pobXml?: string;
+    pobCode?: string;
   }): Promise<Record<string, unknown>>;
+  diagnoseBuild(payload: Record<string, unknown>): Promise<Record<string, unknown>>;
   pobEditorAction(
-    action: 'inspect' | 'preview' | 'edit' | 'export' | 'gear' | 'gear-search' | 'gear-mods' | 'gem-search',
+    action: 'inspect' | 'preview' | 'edit' | 'export' | 'apply-tree' | 'gear' | 'gear-search' | 'gear-mods' | 'gem-search',
     payload: Record<string, unknown>
   ): Promise<Record<string, unknown>>;
 
@@ -439,6 +474,7 @@ export interface StorageAdapter {
   getConversation(id: string): Promise<Conversation | null>;
   saveConversation(conv: Conversation): Promise<void>;
   deleteConversation(id: string): Promise<void>;
+  pruneConversations?(ids: string[]): Promise<number>;
   clearConversations(): Promise<void>;
 
   // Preferences, Logic, Tags & Secrets

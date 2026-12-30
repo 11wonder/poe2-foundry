@@ -7,6 +7,7 @@ import type {
   P2FTransport,
   ProviderProfile,
   SearchResult,
+  ServerConfigResponse,
   SlugMap,
   StoredCard,
   TimelessInspectPayload,
@@ -48,11 +49,32 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
 
     assetUrl(assetKey: string): string {
       const clean = assetKey.replace(/^\/+/, '');
-      return `${baseUrl}/assets/pack/${clean}`;
+      return `${baseUrl}/pack-assets/${clean}`;
     },
 
-    getStats(lang: Lang): Promise<CatalogStats> {
-      return requestJson<CatalogStats>(`/stats?lang=${encodeURIComponent(lang)}`);
+    getConfig(lang: Lang): Promise<ServerConfigResponse> {
+      return requestJson<ServerConfigResponse>(`/config?lang=${encodeURIComponent(lang)}`);
+    },
+
+    async getStats(lang: Lang): Promise<CatalogStats> {
+      const cfg = await requestJson<ServerConfigResponse>(
+        `/config?lang=${encodeURIComponent(lang)}`
+      );
+      const meta = (cfg.metadata ?? {}) as Record<string, unknown>;
+      return {
+        total_records: Number(meta.total_records ?? meta.total_mods ?? 0),
+        category_count: Number(meta.category_count ?? 0),
+        base_count: Number(meta.base_count ?? 0),
+        base_categories: Array.isArray(meta.base_categories)
+          ? (meta.base_categories as string[])
+          : [],
+        vaal_enchant_count: Number(meta.vaal_enchant_count ?? 0),
+        crafting_count: Number(meta.crafting_count ?? 0),
+        unique_count: Number(meta.unique_count ?? 0),
+        skill_count: Number(meta.skill_count ?? 0),
+        passive_count: Number(meta.passive_count ?? 0),
+        data_version: cfg.data_version ?? (meta.data_version as string | undefined),
+      };
     },
 
     getSlugMap(): Promise<SlugMap> {
@@ -65,17 +87,19 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
       );
     },
 
-    getCatalog<T = Record<string, unknown>>(
+    async getCatalog<T = Record<string, unknown>>(
       kind: CatalogKind,
       lang: Lang
     ): Promise<T[]> {
-      return requestJson<T[]>(
+      const data = await requestJson<T[] | { items?: T[] }>(
         `/catalog/${encodeURIComponent(kind)}?lang=${encodeURIComponent(lang)}`
       );
+      if (Array.isArray(data)) return data;
+      return Array.isArray(data?.items) ? data.items : [];
     },
 
     searchCatalog<T = Record<string, unknown>>(
-      kind: 'mods' | 'uniques' | 'skills' | 'bases' | 'vaal' | 'monster_mods',
+      kind: 'mods' | 'uniques' | 'skills' | 'bases' | 'vaal' | 'monster_mods' | string,
       lang: Lang,
       query: Record<string, unknown>,
       signal?: AbortSignal
@@ -167,13 +191,27 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
       });
     },
 
-    buildTimelessTradeUrl(
-      payload: TimelessTradeUrlPayload
-    ): Promise<{ url: string; urls?: string[] }> {
-      return requestJson<{ url: string; urls?: string[] }>('/timeless/trade-url', {
+    sweepTimeless(
+      payload: Record<string, unknown>,
+      signal?: AbortSignal
+    ): Promise<Record<string, unknown>> {
+      return requestJson<Record<string, unknown>>('/timeless/sweep', {
         method: 'POST',
         body: JSON.stringify(payload),
+        signal,
       });
+    },
+
+    buildTimelessTradeUrl(
+      payload: TimelessTradeUrlPayload
+    ): Promise<{ url: string; urls?: string[]; batches?: Array<Record<string, unknown>> }> {
+      return requestJson<{ url: string; urls?: string[]; batches?: Array<Record<string, unknown>> }>(
+        '/timeless/trade-url',
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
     },
 
     importBuild(payload: {
@@ -189,9 +227,17 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
 
     parseDecorateBuild(payload: {
       lang: Lang;
-      pobXml: string;
+      pobXml?: string;
+      pobCode?: string;
     }): Promise<Record<string, unknown>> {
       return requestJson<Record<string, unknown>>('/build/parse-decorate', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    diagnoseBuild(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+      return requestJson<Record<string, unknown>>('/build/diagnose', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -203,6 +249,7 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
         | 'preview'
         | 'edit'
         | 'export'
+        | 'apply-tree'
         | 'gear'
         | 'gear-search'
         | 'gear-mods'
@@ -280,22 +327,27 @@ export function createHttpTransport(opts: HttpTransportOptions = {}): P2FTranspo
       payload: VisionAnalyzePayload,
       signal?: AbortSignal
     ): Promise<VisionAnalyzeResult> {
-      return requestJson<VisionAnalyzeResult>('/vision/analyze', {
+      return requestJson<VisionAnalyzeResult>('/vision/parse', {
         method: 'POST',
         body: JSON.stringify(payload),
         signal,
       });
     },
 
-    fetchModels(payload: {
+    async fetchModels(payload: {
       baseUrl: string;
       protocol: ProviderProfile['protocol'];
       apiKey?: string;
     }): Promise<string[]> {
-      return requestJson<string[]>('/models', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      const res = await requestJson<string[] | { models?: string[] }>(
+        '/providers/models',
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
+      if (Array.isArray(res)) return res;
+      return Array.isArray(res?.models) ? res.models : [];
     },
   };
 }
