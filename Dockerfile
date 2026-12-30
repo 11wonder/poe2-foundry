@@ -1,12 +1,13 @@
 # Multi-stage production Dockerfile for PoE2 Foundry stateless server (`p2f-server`).
 #
-# Stage 1: Build React SPA (`apps/web/dist`) using Node 22 + pnpm
-# Stage 2: Compile static-SQLite Rust binary (`p2f-server`) using Rust 1.96
-# Stage 3: Minimal non-root Debian runtime compatible with `--read-only` rootfs
+# Stage 1: Build React SPA (`apps/web/dist`) using Node 22 + pnpm 12.31.0
+# Stage 2: Compile and verify seed SQLite DataPack using Python 3.12 stdlib
+# Stage 3: Compile static-SQLite Rust binary (`p2f-server`) using Rust 1.x (bookworm)
+# Stage 4: Minimal non-root Debian runtime compatible with `--read-only` rootfs
 
 FROM node:22-alpine AS web-builder
 WORKDIR /src
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@12.31.0 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/ ./packages/
@@ -14,7 +15,18 @@ COPY apps/web/ ./apps/web/
 
 RUN pnpm install --frozen-lockfile && pnpm --filter @p2f/web build
 
-FROM rust:1.96-bookworm AS rust-builder
+FROM python:3.12-slim AS pack-builder
+WORKDIR /src
+
+COPY VERSION ./
+COPY pipeline/compile_datapack.py ./pipeline/compile_datapack.py
+COPY output/ ./output/
+COPY docs/ ./docs/
+COPY assets/ ./assets/
+
+RUN python pipeline/compile_datapack.py --output /out/1.0.1 --verify
+
+FROM rust:1-bookworm AS rust-builder
 WORKDIR /src
 
 COPY Cargo.toml Cargo.lock ./
@@ -33,6 +45,10 @@ RUN apt-get update \
 
 COPY --from=rust-builder /src/target/release/p2f-server /usr/local/bin/p2f-server
 COPY --from=web-builder /src/apps/web/dist /app/web
+COPY --from=pack-builder /out/1.0.1 /data/packs/1.0.1
+COPY LICENSE NOTICE /app/
+
+RUN chmod -R a+rX /app /data/packs
 
 ENV P2F_HOST=0.0.0.0 \
     P2F_PORT=8765 \
@@ -40,7 +56,6 @@ ENV P2F_HOST=0.0.0.0 \
     P2F_WEB_DIR=/app/web \
     RUST_LOG=info,tower_http=info
 
-VOLUME ["/data/packs"]
 EXPOSE 8765
 
 USER 10001:10001

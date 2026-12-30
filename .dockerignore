@@ -1,0 +1,15 @@
+.git
+.github
+target
+dist
+node_modules
+apps/desktop
+tools
+*.zip
+*.exe
+*.msi
+*.log
+**/__pycache__
+**/*.pyc
+.env
+.env.*

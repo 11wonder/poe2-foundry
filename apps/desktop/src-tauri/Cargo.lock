@@ -2470,7 +2470,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
 name = "p2f-adapters"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -2495,7 +2495,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-ai"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "p2f-core",
  "reqwest 0.12.28",
@@ -2509,7 +2509,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-core"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "aho-corasick",
  "base64 0.22.1",
@@ -2717,7 +2717,7 @@ dependencies = [
 
 [[package]]
 name = "poe2-foundry-desktop"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "ed25519-dalek",
  "hex",

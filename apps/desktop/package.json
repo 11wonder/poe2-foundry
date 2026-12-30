@@ -1,6 +1,6 @@
 {
   "name": "@p2f/desktop",
-  "version": "2.0.0-alpha.1",
+  "version": "0.4.0",
   "private": true,
   "description": "PoE2 Foundry Windows desktop shell (Tauri 2 + native Rust core)",
   "scripts": {

@@ -61,8 +61,6 @@ jobs:
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: "10"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -147,10 +145,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and verify seed DataPack
+        run: python pipeline/compile_datapack.py --verify
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: "10"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

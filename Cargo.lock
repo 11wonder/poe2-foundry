@@ -1206,7 +1206,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
 name = "p2f-adapters"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -1231,7 +1231,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-ai"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "p2f-core",
  "reqwest",
@@ -1245,7 +1245,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-cli"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "clap",
  "ed25519-dalek",
@@ -1263,7 +1263,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-core"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "aho-corasick",
  "base64 0.22.1",
@@ -1282,7 +1282,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-parity"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -1293,7 +1293,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-server"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "axum",
  "http-body",
@@ -1310,7 +1310,7 @@ dependencies = [
 
 [[package]]
 name = "p2f-timeless-wasm"
-version = "2.0.0-alpha.1"
+version = "0.4.0"
 dependencies = [
  "p2f-core",
  "serde",
