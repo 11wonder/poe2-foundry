@@ -12,14 +12,13 @@ Tracks dual-track synchronization from `11wonder/poe2-foundry` (`upstream/main`)
 
 | Remote | URL | Role |
 |---|---|---|
-| `origin` | `http://192.168.10.26:3080/graydove/poe2-foundry.git` | Existing Gitea deployment repo (untouched) |
 | `upstream` | `https://github.com/11wonder/poe2-foundry.git` | Read-only upstream Python repo |
-| `fork` | `https://github.com/graydovee/poe2-foundry.git` | GitHub fork hosting `refactor/rust-tauri` |
+| `fork` | `https://github.com/<your-user>/poe2-foundry.git` | GitHub fork hosting the refactor branch |
 
 | Branch | Tracking | Policy |
 |---|---|---|
 | `upstream-main` | `upstream/main` | Strict `--ff-only` mirror of upstream; zero refactor commits |
-| `refactor/rust-tauri` | (fork target) | Clean-break Rust + Tauri + React rewrite; never `git merge upstream-main` |
+| `rust-tauri` / `refactor/rust-tauri` | (dedicated refactor branch) | Clean-break Rust + Tauri + React rewrite; never `git merge upstream-main` |
 
 ## Recurring Sync SOP
 

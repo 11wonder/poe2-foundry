@@ -49,10 +49,10 @@ pub use paths::{
     AppMode, DataDirSource, ResolvedDataDir,
 };
 pub use secrets::{
-    canonical_scope_hash, is_oauth_secret_key, provider_api_key_name, KeyringSecretsStore,
-    MemorySecretsStore, PortableVaultStore, SecretsStore, VaultKdfParams,
+    canonical_scope_hash, is_oauth_secret_key, load_or_create_portable_key, provider_api_key_name,
+    KeyringSecretsStore, MemorySecretsStore, PortableVaultStore, SecretsStore, VaultKdfParams,
     DEFAULT_ARGON2_M_COST_KIB, DEFAULT_ARGON2_P_COST, DEFAULT_ARGON2_T_COST, OAUTH_STATE_KEY,
-    PROVIDER_API_KEY_PREFIX, VISION_API_KEY,
+    PORTABLE_KEY_FILE, PROVIDER_API_KEY_PREFIX, VISION_API_KEY,
 };
 pub use ssrf::{
     is_blocked_ip, read_limited_bytes, SsrfPolicy, SsrfResolver, DEFAULT_MAX_RESPONSE_BYTES,

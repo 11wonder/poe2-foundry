@@ -1,14 +1,6 @@
 name: DataPack Publish
 
 on:
-  push:
-    branches:
-      - refactor/rust-tauri
-      - main
-    paths:
-      - "output/**"
-      - "assets/**"
-      - "pipeline/compile_datapack.py"
   workflow_dispatch:
     inputs:
       pack_version:

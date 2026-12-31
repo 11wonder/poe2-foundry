@@ -10,6 +10,7 @@ import argparse
 import base64
 import copy
 import json
+import os
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -17,9 +18,7 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-DEFAULT_UPSTREAM = Path(
-    r"C:\Users\grayd\.gemini\antigravity\brain\ca95a1eb-3deb-423f-8a53-c32002e3d3a6\scratch\poe2-foundry-upstream"
-)
+DEFAULT_UPSTREAM = os.environ.get("P2F_UPSTREAM_DIR") or None
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "goldens"
 
 
@@ -685,11 +684,20 @@ def export_diagnosis_precheck(upstream: Path, bd: Any, db_zh: Any, db_en: Any) -
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Export deterministic parity golden JSON fixtures.")
-    parser.add_argument("--upstream", type=Path, default=DEFAULT_UPSTREAM)
+    parser.add_argument(
+        "--upstream",
+        type=Path,
+        default=Path(DEFAULT_UPSTREAM) if DEFAULT_UPSTREAM else None,
+        help="Path to upstream Python checkout (or set P2F_UPSTREAM_DIR).",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
+    if args.upstream is None:
+        parser.error("Provide --upstream <path-to-upstream-checkout> or set P2F_UPSTREAM_DIR.")
     upstream: Path = args.upstream.resolve()
+    if not upstream.is_dir():
+        parser.error(f"Upstream directory does not exist: {upstream}")
     out_dir: Path = args.output.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 

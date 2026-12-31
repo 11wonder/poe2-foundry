@@ -70,7 +70,7 @@ Shared contract between `@p2f/backup-ts` and `crates/p2f-adapters/src/backup.rs`
 
 ### Local Secrets & Desktop-Only OAuth Loopback
 
-- Local credentials use the OS Credential Manager (`keyring`), scoped by a SHA-256 hash of the canonical data directory path (`poe2-foundry:<hash16>`), or the portable Argon2id (`64 MiB`, `t=3`, `p=1`) + AES-256-GCM vault (`<data_dir>/vault.enc`).
+- Local credentials use the OS Credential Manager (`keyring`), scoped by a SHA-256 hash of the canonical data directory path (`poe2-foundry:<hash16>`), or the portable Argon2id (`64 MiB`, `t=3`, `p=1`) + AES-256-GCM vault (`<data_dir>/vault.enc`). Portable mode stores an independent 32-byte random key in `<data_dir>/.vault.key` (decoupled from the directory path or drive letter, with `P2F_VAULT_PASSPHRASE` env override); legacy vaults keyed by `canonical_scope_hash(data_dir)` are migrated in place on first unlock.
 - Sign in with ChatGPT (SIWC) OAuth2 + PKCE (`S256`) runs **strictly on Desktop** via an ephemeral loopback HTTP listener on `/auth/callback`. Tokens are stored exclusively inside `SecretsStore` under `oauth:chatgpt_siwc`; plaintext `chatgpt_oauth.json` is never written.
 
 ### Signed DataPacks
@@ -86,11 +86,10 @@ Full ledger and history live in [`UPSTREAM_SYNC.md`](../UPSTREAM_SYNC.md).
 
 | Remote / Branch | URL / Tracking | Policy |
 |---|---|---|
-| `origin` | `http://192.168.10.26:3080/graydove/poe2-foundry.git` | Existing Gitea deployment repo — **untouched** |
 | `upstream` | `https://github.com/11wonder/poe2-foundry.git` | Read-only upstream Python repository |
-| `fork` | `https://github.com/graydovee/poe2-foundry.git` | GitHub fork hosting `refactor/rust-tauri` |
+| `fork` | `https://github.com/<your-user>/poe2-foundry.git` | GitHub fork hosting the refactor branch |
 | `upstream-main` | tracks `upstream/main` | Strict `--ff-only` mirror; zero refactor commits |
-| `refactor/rust-tauri` | fork target branch | Clean-break Rust + Tauri + React codebase; **never** `git merge upstream-main` |
+| `rust-tauri` / `refactor/rust-tauri` | dedicated refactor branch | Clean-break Rust + Tauri + React codebase; **never** `git merge upstream-main` |
 
 Routine sync workflow:
 1. Mirror upstream: `git fetch upstream; git checkout upstream-main; git merge --ff-only upstream/main; git push fork upstream-main:main`.
@@ -106,10 +105,10 @@ Routine sync workflow:
 
 | Workflow | Trigger | Outputs |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR & push to `refactor/rust-tauri`, `main` | DataPack compile/verify, `cargo test --workspace` (incl. `p2f-parity`, `pure_core_guard`), `wasm32-unknown-unknown` check, pnpm `typecheck`/`test`/`@p2f/web build`, Design/Emoji ban scan, Windows `desktop-check`. |
-| `.github/workflows/release-windows.yml` | `v*` tag / `workflow_dispatch` | Windows-only per-user NSIS `.exe`, portable `.zip`, `p2f-windows-x86_64.exe`, `SHA256SUMS.txt`, `LICENSE`, `NOTICE`. |
-| `.github/workflows/release-server-docker.yml` | `v*` tag / `workflow_dispatch` | Multi-arch (`linux/amd64`, `linux/arm64`) `p2f-server` image published to GHCR. |
-| `.github/workflows/datapack-publish.yml` | `output/**`, `pipeline/**`, weekly schedule, `workflow_dispatch` | `zstd -19` SQLite archives, `media-manifest.json`, `manifest.json`, optional Ed25519 `manifest.signed.json`, `SHA256SUMS.txt` (zero binary rebuild). |
+| `.github/workflows/ci.yml` | PR & push to `rust-tauri`, `refactor/rust-tauri`, `main` | DataPack compile/verify, `cargo test --workspace` (incl. `p2f-parity`, `pure_core_guard`), `wasm32-unknown-unknown` check, pnpm `typecheck`/`test`/`@p2f/web build`, Design/Emoji ban scan, Windows `desktop-check`. |
+| `.github/workflows/release-windows.yml` | `workflow_dispatch` (manual) | Windows-only per-user NSIS `.exe`, portable `.zip`, `p2f-windows-x86_64.exe`, `SHA256SUMS.txt`, `LICENSE`, `NOTICE`. |
+| `.github/workflows/release-server-docker.yml` | `workflow_dispatch` (manual) | Multi-arch (`linux/amd64`, `linux/arm64`) `p2f-server` image published to GHCR. |
+| `.github/workflows/datapack-publish.yml` | `workflow_dispatch` (manual) | `zstd -19` SQLite archives, `media-manifest.json`, `manifest.json`, optional Ed25519 `manifest.signed.json`, `SHA256SUMS.txt` (zero binary rebuild). |
 
 ## 6. GPL-3.0 Compliance & Dependency Licenses
 

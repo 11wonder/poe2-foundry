@@ -11,7 +11,7 @@ use serde_json::Value;
 pub use p2f_core;
 pub use p2f_core::datapack::DataPack;
 
-/// Repository root (`D:\Projects\poe2-third\poe2-foundry`).
+/// Repository root.
 pub fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()

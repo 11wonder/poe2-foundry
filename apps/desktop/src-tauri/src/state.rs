@@ -9,9 +9,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use p2f_adapters::{
-    canonical_scope_hash, resolve_data_dir, AppMode, FetchCache,
+    canonical_scope_hash, load_or_create_portable_key, resolve_data_dir, AppMode, FetchCache,
     KeyringSecretsStore, MemorySecretsStore, PackManager, PortableVaultStore, ResolvedDataDir,
-    SecretsStore, SsrfPolicy as AdapterSsrfPolicy, UserStore, ACTIVE_POINTER_FILE,
+    SecretsStore, SsrfPolicy as AdapterSsrfPolicy, UserStore, ACTIVE_POINTER_FILE, PORTABLE_KEY_FILE,
 };
 #[cfg(test)]
 use p2f_adapters::DataDirSource;
@@ -325,26 +325,105 @@ impl DesktopState {
 }
 
 /// Select `PortableVaultStore` when `portable.mode` exists, otherwise OS `KeyringSecretsStore`.
-fn init_secrets_store(data_dir: &Path, portable_mode: bool) -> (Arc<dyn SecretsStore>, String) {
+///
+/// Portable vaults use a path-independent random key stored in `<data_dir>/.vault.key`
+/// (unless `P2F_VAULT_PASSPHRASE` is set) so moving/renaming the portable directory or
+/// changing drive letters preserves stored secrets. Legacy vaults previously keyed by
+/// `canonical_scope_hash(data_dir)` are automatically migrated in place on first unlock.
+pub(crate) fn init_secrets_store(data_dir: &Path, portable_mode: bool) -> (Arc<dyn SecretsStore>, String) {
     if portable_mode {
         let vault_path = data_dir.join(PortableVaultStore::FILE_NAME);
-        let passphrase = std::env::var("P2F_VAULT_PASSPHRASE")
+        if let Some(env_pass) = std::env::var("P2F_VAULT_PASSPHRASE")
             .ok()
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| format!("p2f-portable:{}", canonical_scope_hash(data_dir)));
-        match PortableVaultStore::open_or_create(&vault_path, &passphrase) {
-            Ok(vault) => return (Arc::new(vault), "portable_vault".to_string()),
+        {
+            return match PortableVaultStore::open_or_create(&vault_path, &env_pass) {
+                Ok(vault) => (Arc::new(vault), "portable_vault".to_string()),
+                Err(err) => {
+                    tracing::warn!(
+                        "Failed to unlock portable vault '{}': {err}; falling back to ephemeral memory store",
+                        vault_path.display()
+                    );
+                    (
+                        Arc::new(MemorySecretsStore::new()),
+                        "portable_vault_locked".to_string(),
+                    )
+                }
+            };
+        }
+
+        let key_path = data_dir.join(PORTABLE_KEY_FILE);
+        // Legacy migration: vault.enc exists without .vault.key -> unlock with old path hash and rekey.
+        if !key_path.is_file() && vault_path.is_file() {
+            let legacy_pass = format!("p2f-portable:{}", canonical_scope_hash(data_dir));
+            match PortableVaultStore::unlock(&vault_path, &legacy_pass) {
+                Ok(vault) => {
+                    match load_or_create_portable_key(data_dir) {
+                        Ok(new_key) => {
+                            let new_pass = format!("p2f-portable-key:{new_key}");
+                            if let Err(err) = vault.rekey(&new_pass) {
+                                tracing::warn!(
+                                    "Failed to rekey legacy portable vault '{}': {err}; removing incomplete key file",
+                                    vault_path.display()
+                                );
+                                let _ = fs::remove_file(&key_path);
+                            } else {
+                                tracing::info!(
+                                    "Migrated legacy portable vault '{}' to path-independent key '{}'",
+                                    vault_path.display(),
+                                    key_path.display()
+                                );
+                            }
+                        }
+                        Err(err) => {
+                            tracing::warn!(
+                                "Failed to generate portable key file '{}': {err}; continuing with legacy vault key",
+                                key_path.display()
+                            );
+                        }
+                    }
+                    return (Arc::new(vault), "portable_vault".to_string());
+                }
+                Err(err) => {
+                    tracing::warn!(
+                        "Failed to unlock legacy portable vault '{}': {err}; falling back to ephemeral memory store",
+                        vault_path.display()
+                    );
+                    return (
+                        Arc::new(MemorySecretsStore::new()),
+                        "portable_vault_locked".to_string(),
+                    );
+                }
+            }
+        }
+
+        let key = match load_or_create_portable_key(data_dir) {
+            Ok(k) => k,
             Err(err) => {
                 tracing::warn!(
-                    "Failed to unlock portable vault '{}': {err}; falling back to ephemeral memory store",
-                    vault_path.display()
+                    "Failed to load/create portable key '{}': {err}; falling back to ephemeral memory store",
+                    key_path.display()
                 );
                 return (
                     Arc::new(MemorySecretsStore::new()),
                     "portable_vault_locked".to_string(),
                 );
             }
-        }
+        };
+        let passphrase = format!("p2f-portable-key:{key}");
+        return match PortableVaultStore::open_or_create(&vault_path, &passphrase) {
+            Ok(vault) => (Arc::new(vault), "portable_vault".to_string()),
+            Err(err) => {
+                tracing::warn!(
+                    "Failed to unlock portable vault '{}': {err}; falling back to ephemeral memory store",
+                    vault_path.display()
+                );
+                (
+                    Arc::new(MemorySecretsStore::new()),
+                    "portable_vault_locked".to_string(),
+                )
+            }
+        };
     }
 
     let keyring = KeyringSecretsStore::for_data_dir(data_dir);

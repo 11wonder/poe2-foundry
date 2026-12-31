@@ -399,4 +399,71 @@ mod tests {
         drop(state);
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn portable_vault_survives_directory_move() {
+        let base = make_temp_dir("portable_move");
+        let dir_a = base.join("portable_a");
+        let dir_b = base.join("portable_renamed_drive");
+        fs::create_dir_all(&dir_a).unwrap();
+
+        let (store_a, backend_a) = crate::state::init_secrets_store(&dir_a, true);
+        assert_eq!(backend_a, "portable_vault");
+        assert!(dir_a.join(p2f_adapters::PORTABLE_KEY_FILE).is_file());
+        store_a.set("openai", "sk-portable-move-test").unwrap();
+        drop(store_a);
+
+        fs::rename(&dir_a, &dir_b).unwrap();
+
+        let (store_b, backend_b) = crate::state::init_secrets_store(&dir_b, true);
+        assert_eq!(backend_b, "portable_vault");
+        assert_eq!(
+            store_b.get("openai").unwrap().as_deref(),
+            Some("sk-portable-move-test")
+        );
+
+        drop(store_b);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn portable_vault_migrates_legacy_path_key_and_survives_move() {
+        use p2f_adapters::SecretsStore;
+
+        let base = make_temp_dir("portable_legacy_migrate");
+        let dir_a = base.join("old_path");
+        let dir_b = base.join("new_path");
+        fs::create_dir_all(&dir_a).unwrap();
+
+        let vault_path = dir_a.join(p2f_adapters::PortableVaultStore::FILE_NAME);
+        let legacy_pass = format!("p2f-portable:{}", p2f_adapters::canonical_scope_hash(&dir_a));
+        let legacy = p2f_adapters::PortableVaultStore::open_or_create(&vault_path, &legacy_pass)
+            .expect("create legacy vault");
+        legacy.set("anthropic", "sk-legacy-migrated").unwrap();
+        drop(legacy);
+
+        assert!(!dir_a.join(p2f_adapters::PORTABLE_KEY_FILE).is_file());
+
+        // First open triggers in-place migration to .vault.key.
+        let (migrated, backend) = crate::state::init_secrets_store(&dir_a, true);
+        assert_eq!(backend, "portable_vault");
+        assert!(dir_a.join(p2f_adapters::PORTABLE_KEY_FILE).is_file());
+        assert_eq!(
+            migrated.get("anthropic").unwrap().as_deref(),
+            Some("sk-legacy-migrated")
+        );
+        drop(migrated);
+
+        // Renaming/moving the directory after migration must still decrypt cleanly.
+        fs::rename(&dir_a, &dir_b).unwrap();
+        let (reopened, backend_b) = crate::state::init_secrets_store(&dir_b, true);
+        assert_eq!(backend_b, "portable_vault");
+        assert_eq!(
+            reopened.get("anthropic").unwrap().as_deref(),
+            Some("sk-legacy-migrated")
+        );
+
+        drop(reopened);
+        let _ = fs::remove_dir_all(&base);
+    }
 }

@@ -218,6 +218,40 @@ impl Drop for VaultInner {
     }
 }
 
+/// Default filename storing the path-independent random portable vault key.
+pub const PORTABLE_KEY_FILE: &str = ".vault.key";
+
+/// Load an existing path-independent portable key from `<data_dir>/.vault.key`,
+/// or generate and atomically persist a new 32-byte CSPRNG hex key.
+pub fn load_or_create_portable_key(data_dir: &Path) -> Result<String> {
+    let key_path = data_dir.join(PORTABLE_KEY_FILE);
+    if key_path.is_file() {
+        let raw = fs::read_to_string(&key_path)?;
+        let trimmed = raw.trim();
+        if trimmed.len() < 32 {
+            return Err(AdapterError::Crypto(format!(
+                "invalid portable vault key file '{}'",
+                key_path.display()
+            )));
+        }
+        return Ok(trimmed.to_string());
+    }
+
+    let mut bytes = [0u8; 32];
+    OsRng.fill_bytes(&mut bytes);
+    let key_hex = hex::encode(bytes);
+    zeroize_bytes(&mut bytes);
+    atomic_write_file(&key_path, key_hex.as_bytes())?;
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&key_path, fs::Permissions::from_mode(0o600));
+    }
+
+    Ok(key_hex)
+}
+
 /// Portable encrypted secret vault stored at `<data_dir>/vault.enc`.
 /// Encrypted with Argon2id key derivation and AES-256-GCM authenticated encryption.
 pub struct PortableVaultStore {
@@ -333,6 +367,35 @@ impl PortableVaultStore {
 
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Re-encrypt all stored entries under a new passphrase with a fresh random salt
+    /// and atomically replace the vault file on disk.
+    pub fn rekey(&self, new_passphrase: &str) -> Result<()> {
+        if new_passphrase.is_empty() {
+            return Err(AdapterError::Validation(
+                "vault passphrase must not be empty".to_string(),
+            ));
+        }
+        let mut inner = self
+            .inner
+            .lock()
+            .map_err(|_| AdapterError::Secret("vault mutex poisoned".to_string()))?;
+        let mut new_salt = [0u8; 16];
+        OsRng.fill_bytes(&mut new_salt);
+        let new_key = derive_argon2id_key(new_passphrase.as_bytes(), &new_salt, inner.kdf_params)?;
+        let mut old_key = inner.derived_key;
+        let mut old_salt = inner.salt;
+        inner.derived_key = new_key;
+        inner.salt = new_salt;
+        let res = self.persist_locked(&inner);
+        if res.is_err() {
+            inner.derived_key = old_key;
+            inner.salt = old_salt;
+        }
+        zeroize_bytes(&mut old_key);
+        zeroize_bytes(&mut old_salt);
+        res
     }
 
     fn persist_locked(&self, inner: &VaultInner) -> Result<()> {

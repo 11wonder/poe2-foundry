@@ -7,7 +7,7 @@
 :root {
   color-scheme: dark;
 
-  /* Upstream gold-workspace canonical tokens (matches poe2-foundry.qaer.io verbatim) */
+  /* Upstream gold-workspace canonical tokens (matches upstream v0.4.0 verbatim) */
   --bg: #141518;
   --bg-deep: #101114;
   --panel: #18191d;
