@@ -529,6 +529,8 @@ const BUILDS = [
   {
     id: "s1msr2-gemling",
     title: "彗星落 · 古灵使徒斗士",
+    author: "流放者Msr",
+    authorUrl: "https://search.bilibili.com/upuser?keyword=%E6%B5%81%E6%94%BE%E8%80%85Msr",
     sourceLabel: "WeGame 角色分享",
     character: "S1Msr2",
     level: 95,
@@ -548,6 +550,8 @@ const BUILDS = [
   {
     id: "s1msr-lich-coa",
     title: "万盾秒回大气魔力 CoA · 巫妖",
+    author: "流放者Msr",
+    authorUrl: "https://search.bilibili.com/upuser?keyword=%E6%B5%81%E6%94%BE%E8%80%85Msr",
     sourceLabel: "WeGame 角色分享",
     character: "S1Msr",
     level: 96,
@@ -562,6 +566,27 @@ const BUILDS = [
       { k: "核心防线", v: "秒回万盾 + 20% 穿透直减", cls: "m-ok" },
       { k: "资源引擎", v: "大气魔力 · 无限施法", cls: "m-cool" },
       { k: "天赋 / 武器套", v: "144 + 0 / 0", cls: "" }
+    ]
+  },
+  {
+    id: "msr-invoker-unbound-coa",
+    title: "不羁化身全伤三异常 × 项链 CoA 彗星双触发 · 祈求者(白僧)",
+    author: "流放者Msr",
+    authorUrl: "https://search.bilibili.com/upuser?keyword=%E6%B5%81%E6%94%BE%E8%80%85Msr",
+    sourceLabel: "WeGame 角色分享",
+    character: "拳打猫猫子",
+    level: 96,
+    ascendancy: "祈求者",
+    league: "PoE2 1.0 · 瓦尔克拉斯征服者",
+    href: "guides/msr-invoker-unbound-coa.html",
+    wegame: "https://www.wegame.com.cn/helper/poe2/#/share/l0F6yckiNnHP6KiOzR4FbXzRh-HzB_iMknKh4H9x8XUChyHEXeVtLrHmFnQPBg28",
+    tags: ["祈求者", "不羁化身", "全伤三异常", "CoA彗星", "WeGame"],
+    summary: "白僧升华技能《不羁化身》让全部伤害同时贡献感电/点燃/冰缓/冻结三元素异常并附带 50% 元素总增，直接驱动项链自带 Lv.22《元素异常状态时施放 (CoA)》双触发 15.40M DPS 彗星落 + 8.30M DPS 活动炸弹，并联《元素祈求》双触发 11.56M 彗星落 + 5.22M 电弧；3,019 闪避胸甲白嫖 150 精魂 +《阿兹里的圣礼》血保三位一体 +《主宰》涂油零回复期无限执政官 +《抗衡黑暗》8 核心 +64% 额外元素！",
+    metrics: [
+      { k: "CoA 彗星落", v: "15.40M DPS", cls: "m-accent" },
+      { k: "电球 / 祈求", v: "10.69M / 11.56M", cls: "m-cool" },
+      { k: "闪避 / 护盾", v: "16,873 / 3,448", cls: "m-ok" },
+      { k: "精魂 / 移速", v: "250 精魂 · 145%", cls: "" }
     ]
   }
 ];
@@ -662,7 +687,9 @@ function renderBuilds() {
   const el = document.getElementById("build-list");
   el.innerHTML = BUILDS.map(b => {
     const metaHead = b.author
-      ? `UP主：<a class="ext-bili" href="${b.authorUrl || 'https://space.bilibili.com/454947479'}" target="_blank" rel="noopener">${b.author}</a>`
+      ? (b.authorUrl
+          ? `UP主：<a class="ext-bili" href="${b.authorUrl}" target="_blank" rel="noopener">${b.author}</a>`
+          : `UP主：<span>${b.author}</span>`)
       : `来源：<span>${b.sourceLabel || '角色档案'}</span>`;
     const links = [];
     if (b.bilibili) links.push(`<a class="ext-bili" href="${b.bilibili}" target="_blank" rel="noopener">B站实机视频 ↗</a>`);
