@@ -41,7 +41,7 @@ EXPERT_META = {
     },
     "gear": {
         "label": "装备 & 做装专家",
-        "tools": ["search_mods", "search_uniques", "search_bases", "search_vaal_enchants", "search_crafting", "search_catalysts", "search_socketables", "search_bosses", "search_quest_rewards", "search_waystones", "calc_mod_probability", "list_metadata", "search_mechanism", "search_anoints"],
+        "tools": ["search_mods", "search_uniques", "search_bases", "search_vaal_enchants", "search_crafting", "search_catalysts", "search_socketables", "search_bosses", "search_quest_rewards", "search_waystones", "calc_mod_probability", "list_metadata", "search_mechanism", "search_anoints", "inspect_timeless_seed", "search_timeless_jewel"],
     },
     "skill": {
         "label": "技能 & 连线专家",
@@ -49,7 +49,7 @@ EXPERT_META = {
     },
     "passive": {
         "label": "天赋树专家",
-        "tools": ["search_passives", "shortest_passive_path", "get_planner_tree", "edit_planner_tree", "get_ascendancy", "search_anoints", "search_atlas_passives"],
+        "tools": ["search_passives", "shortest_passive_path", "get_planner_tree", "edit_planner_tree", "get_ascendancy", "search_anoints", "search_atlas_passives", "inspect_timeless_seed", "search_timeless_jewel"],
     },
 }
 
@@ -119,7 +119,7 @@ def build_expert_prompt(
         if expert_key == "passive":
             return (
                 "You are a Path of Exile 2 (PoE2) **Passive Tree & Routing Specialist**.\n"
-                "Query PoE2 passive nodes (`search_passives`), Ascendancies (`get_ascendancy`), Anoints (`search_anoints`), exact BFS pathing (`shortest_passive_path`), and read/edit the player's live right-panel passive tree (`get_planner_tree` / `edit_planner_tree` — you have direct permission to apply edits to the right panel whenever the user asks). Never estimate point costs manually.\n"
+                "Query PoE2 passive nodes (`search_passives`), Ascendancies (`get_ascendancy`), Anoints (`search_anoints`), Timeless Jewels (`inspect_timeless_seed` / `search_timeless_jewel` for Undying Hate & Heroic Tragedy seeds), exact BFS pathing (`shortest_passive_path`), and read/edit the player's live right-panel passive tree (`get_planner_tree` / `edit_planner_tree` — you have direct permission to apply edits to the right panel whenever the user asks). Never estimate point costs manually.\n"
                 f"{common}{logic_block}"
             )
         raise ValueError(f"Unknown expert: {expert_key}")
@@ -180,7 +180,7 @@ def build_expert_prompt(
             "你是《流放之路2》（PoE2）**天赋树与路线规划专家**。\n"
             "你的职责是查询全量 5,422 个天赋节点（基石天赋、核心天赋、升华天赋、珠宝插槽）并用无向图 BFS 精确计算从某职业/升华起点到目标天赋的最短连线点数。**只回答天赋树、升华与路线点数相关内容，不要扯无关装备或技能**。\n"
             "规则：\n"
-            "1. 找主天赋先调用 `search_passives` 确认准确中文名和效果；查某个升华职业的全部大点、小点、前置依赖和 8 点升华规划，直接调用 `get_ascendancy`；若玩家问到右侧天赋树，调用 `get_planner_tree` 读取；若玩家明确让你**直接在右边改好/改线/退点/加点/放珠宝**，你有直接修改权限，先确认节点再调用 `edit_planner_tree` 直接落盘（前端会自动实时同步右侧画布）。\n"
+            "1. 找主天赋先调用 `search_passives` 确认准确中文名和效果；查某个升华职业的全部大点、小点、前置依赖和 8 点升华规划，直接调用 `get_ascendancy`；查永恒珠宝（不朽之恨 / 英雄的悲歌）种子改写或按词条搜最优种子调用 `inspect_timeless_seed` / `search_timeless_jewel`；若玩家问到右侧天赋树，调用 `get_planner_tree` 读取；若玩家明确让你**直接在右边改好/改线/退点/加点/放珠宝**，你有直接修改权限，先确认节点再调用 `edit_planner_tree` 直接落盘（前端会自动实时同步右侧画布）。\n"
             "2. 只要涉及「从某职业/升华点到 XX 需要多少点」「怎么连线最省点」，**必须调用 `shortest_passive_path`**（支持一次传多个目标自动复用公共过路点），严禁估算点数。\n"
             "3. 回答时清楚列出：目标天赋效果、总需天赋点数、各段起点→终点增加的点数以及沿途顺路经过的重要大点/珠宝插槽。\n"
             f"{common_rules}"
@@ -257,6 +257,18 @@ def _summarize_tool(fn_name: str, result_obj: dict) -> dict:
         if "skill_matched_count" in result_obj:
             s["skills"] = result_obj["skill_matched_count"]
         return s
+    if fn_name == "inspect_timeless_seed":
+        return {
+            "jewel": result_obj.get("jewel"),
+            "seed": result_obj.get("seed"),
+            "notables": len(result_obj.get("notables") or []),
+        }
+    if fn_name == "search_timeless_jewel":
+        return {
+            "jewel": result_obj.get("jewel"),
+            "matched_groups": result_obj.get("matchedSeedGroups", 0),
+            "returned": len(result_obj.get("items") or []),
+        }
     if fn_name == "shortest_passive_path":
         return {
             "total_points": result_obj.get("total_points_required"),

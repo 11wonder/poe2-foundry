@@ -73,7 +73,7 @@ function renderBdCardDetail(rec) {
   const hasWs3 = ws3Count > 0 || Number(s.active_weapon_set) === 3 ||
     items.some(it => it.slot === "Weapon3" || it.slot === "Offhand3") ||
     [c.ascendancy, c.ascendancy_en, c.ascendancy_raw, s.tree_build?.ascendancy].some(name =>
-      /master[ _-]*at[ _-]*arms|万兵之主|武器大师/i.test(name || ""));
+      /master[ _-]*at[ _-]*arms|万兵之主|萬兵之主|武器大师|武器大師/i.test(name || ""));
   const selectedSet = Number(BD_CARDS.weaponSet);
   const wset = selectedSet === 3 && hasWs3 ? 3 : selectedSet === 2 ? 2 : 1;
   const ascDisp = (isEn && c.ascendancy_en) ? c.ascendancy_en : (c.ascendancy || (isEn ? "Exile" : "流放者"));
@@ -125,9 +125,9 @@ function renderBdCardDetail(rec) {
   const hasRing3 = Boolean(bySlot["Ring3"]);
 
   const squire = skills.find(sk => ["Summon Squire", "召唤侍从", "召喚侍從", "SquireCompanionPlayer"].includes(sk.name));
-  const knight = squire || [c.ascendancy_raw, c.ascendancy_en, c.ascendancy].some(n => /^(knight|骑士|断罪骁骑)$/i.test(n));
+  const knight = squire || [c.ascendancy_raw, c.ascendancy_en, c.ascendancy].some(n => /^(knight|骑士|騎士|断罪骁骑|斷罪驍騎)$/i.test(n));
   const squireItems = s.squire_items || [];
-  const squireSlots = {Weapon:"主手", Offhand:"副手", Helm:"头盔", BodyArmour:"胸甲", Gloves:"手套", Boots:"鞋子", Amulet:"项链", Ring:"戒指 1", Ring2:"戒指 2", Belt:"腰带"};
+  const squireSlots = {Weapon:zhLabel("主手","主手"), Offhand:zhLabel("副手","副手"), Helm:zhLabel("头盔","頭盔"), BodyArmour:zhLabel("胸甲","胸甲"), Gloves:zhLabel("手套","手套"), Boots:zhLabel("鞋子","鞋子"), Amulet:zhLabel("项链","項鍊"), Ring:zhLabel("戒指 1","戒指 1"), Ring2:zhLabel("戒指 2","戒指 2"), Belt:zhLabel("腰带","腰帶")};
   const squireLinks = (squire?.socketedGems || []).map(g => {
     const label = g.is_support === false ? (isEn ? "Active" : zhLabel("主动", "主動")) : g.is_support === true ? (isEn ? "Support" : zhLabel("辅助", "輔助")) : "";
     return `<span style="display:inline-block;margin:3px 12px 3px 0"><span class="sub">${label}</span> ${escHtml(g.db_name || g.name)}</span>`;

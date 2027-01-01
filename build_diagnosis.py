@@ -77,32 +77,132 @@ SLOT_LABELS_EN = {
 ASCENDANCY_ALIASES = {
     "titan": ("泰坦", "Titan"),
     "warbringer": ("战争使者", "Warbringer"),
-    "smith of kitava": ("奇塔弗铁匠", "Smith of Kitava"),
-    "chronomancer": ("时空术士", "Chronomancer"),
+    "smith of kitava": ("奇塔弗匠师", "Smith of Kitava"),
+    "chronomancer": ("塑时术师", "Chronomancer"),
     "stormweaver": ("风暴编织者", "Stormweaver"),
-    "infernalist": ("狱火师", "Infernalist"),
-    "blood mage": ("血法师", "Blood Mage"),
+    "infernalist": ("驱炎使", "Infernalist"),
+    "blood mage": ("命源法师", "Blood Mage"),
     "lich": ("巫妖", "Lich"),
     "abyssal lich": ("深渊巫妖", "Abyssal Lich"),
     "deadeye": ("锐眼", "Deadeye"),
     "pathfinder": ("追猎者", "Pathfinder"),
     "invoker": ("祈求者", "Invoker"),
-    "acolyte of chayula": ("夏乌拉侍僧", "Acolyte of Chayula"),
+    "acolyte of chayula": ("夏乌拉追随者", "Acolyte of Chayula"),
     "witchhunter": ("猎巫人", "Witchhunter"),
-    "gemling legionnaire": ("古灵使徒", "Gemling Legionnaire"),
+    "gemling legionnaire": ("古灵使徒斗士", "Gemling Legionnaire"),
     "tactician": ("战术家", "Tactician"),
     "amazon": ("亚马逊", "Amazon"),
-    "ritualist": ("仪式行者", "Ritualist"),
-    "oracle": ("先知", "Oracle"),
+    "ritualist": ("仪祭师", "Ritualist"),
+    "oracle": ("神谕者", "Oracle"),
     "shaman": ("萨满", "Shaman"),
     "master at arms": ("武器大师", "Master at Arms"),
-    "infiltrator": ("渗透者", "Infiltrator"),
-    "knight": ("断罪骁骑", "Knight"),
+    "infiltrator": ("潜行者", "Infiltrator"),
+    "knight": ("骑士", "Knight"),
     "assassin": ("刺客", "Assassin"),
-    "spirit walker": ("魂灵行者", "Spirit Walker"),
+    "spirit walker": ("灵魂行者", "Spirit Walker"),
     "martial artist": ("武圣", "Martial Artist"),
-    "disciple of varashta": ("瓦拉什塔门徒", "Disciple of Varashta"),
+    "disciple of varashta": ("瓦拉煞的门徒", "Disciple of Varashta"),
 }
+
+ASCENDANCY_TW_NAMES = {
+    "Titan": "泰坦",
+    "Warbringer": "戰爭使者",
+    "Smith of Kitava": "奇塔弗工匠",
+    "Chronomancer": "時空幻術師",
+    "Stormweaver": "風暴編織者",
+    "Infernalist": "獄火師",
+    "Blood Mage": "血法師",
+    "Lich": "巫妖",
+    "Abyssal Lich": "深淵妖巫",
+    "Deadeye": "銳眼",
+    "Pathfinder": "追獵者",
+    "Invoker": "祈靈者",
+    "Acolyte of Chayula": "夏烏拉侍僧",
+    "Witchhunter": "女巫獵人",
+    "Gemling Legionnaire": "古靈軍團",
+    "Tactician": "智勇軍師",
+    "Amazon": "亞馬遜",
+    "Ritualist": "儀式行者",
+    "Oracle": "天啟先知",
+    "Shaman": "狂徒薩滿",
+    "Master at Arms": "萬兵之主",
+    "Infiltrator": "潛伏者",
+    "Knight": "斷罪驍騎",
+    "Assassin": "刺客",
+    "Spirit Walker": "魂靈行者",
+    "Martial Artist": "武聖",
+    "Disciple of Varashta": "瓦拉什塔門徒",
+}
+
+_ASCENDANCY_LEGACY_ALIASES = {
+    "奇塔弗铁匠": "smith of kitava",
+    "奇塔弗工匠": "smith of kitava",
+    "时空术士": "chronomancer",
+    "时空幻术师": "chronomancer",
+    "狱火师": "infernalist",
+    "血法师": "blood mage",
+    "深渊妖巫": "abyssal lich",
+    "祈灵者": "invoker",
+    "夏乌拉侍僧": "acolyte of chayula",
+    "女巫猎人": "witchhunter",
+    "古灵使徒": "gemling legionnaire",
+    "古灵军团": "gemling legionnaire",
+    "智勇军师": "tactician",
+    "仪式行者": "ritualist",
+    "先知": "oracle",
+    "天启先知": "oracle",
+    "狂徒萨满": "shaman",
+    "万兵之主": "master at arms",
+    "渗透者": "infiltrator",
+    "潜伏者": "infiltrator",
+    "断罪骁骑": "knight",
+    "魂灵行者": "spirit walker",
+    "瓦拉什塔门徒": "disciple of varashta",
+}
+
+
+def _asc_key_norm(text: str) -> str:
+    return re.sub(r"[\s_-]+", " ", (text or "").strip()).casefold()
+
+
+def _build_ascendancy_lookup() -> Dict[str, Tuple[str, str, str]]:
+    table: Dict[str, Tuple[str, str, str]] = {}
+    for en_lower, (zh, en) in ASCENDANCY_ALIASES.items():
+        tw = ASCENDANCY_TW_NAMES.get(en, zh)
+        triple = (zh, en, tw)
+        for token in (en_lower, en, en.replace(" ", "_"), zh, tw):
+            table[_asc_key_norm(token)] = triple
+            table[re.sub(r"\s+", "", _asc_key_norm(token))] = triple
+    for alias, target in _ASCENDANCY_LEGACY_ALIASES.items():
+        zh, en = ASCENDANCY_ALIASES[target]
+        triple = (zh, en, ASCENDANCY_TW_NAMES.get(en, zh))
+        table[_asc_key_norm(alias)] = triple
+    return table
+
+
+_ASCENDANCY_LOOKUP = _build_ascendancy_lookup()
+
+
+def resolve_ascendancy_names(raw: str | None) -> Optional[Tuple[str, str, str]]:
+    """Resolve any CN / TW / EN / legacy ascendancy label to (zh_cn, en, tw)."""
+    val = (raw or "").strip()
+    if not val:
+        return None
+    for part in [val, *(p for p in re.split(r"[()（）]", val) if p.strip())]:
+        k = _asc_key_norm(part)
+        hit = _ASCENDANCY_LOOKUP.get(k) or _ASCENDANCY_LOOKUP.get(re.sub(r"\s+", "", k))
+        if hit:
+            return hit
+    return None
+
+
+def _ascendancy_for_lang(triple: Tuple[str, str, str], lang: str) -> str:
+    zh, en, tw = triple
+    if lang == "en":
+        return en
+    if lang == "tw":
+        return tw
+    return zh
 
 _WEGAME_TAG_RE = re.compile(r"\[([^|\]]+)\|([^\]]+)\]")
 _WEGAME_SHARE_RE = re.compile(r"wegame\.com\.cn/helper/poe2/?#?/share/([A-Za-z0-9_\-]+)")
@@ -266,7 +366,7 @@ SQUIRE_SKILLS = {"召唤侍从", "召喚侍從", "Summon Squire", "SquireCompani
 
 def has_squire(snapshot: Dict[str, Any]) -> bool:
     char = snapshot.get("character") or {}
-    return (any(str(char.get(k) or "").casefold() in {"knight", "骑士", "断罪骁骑"}
+    return (any(str(char.get(k) or "").casefold() in {"knight", "骑士", "騎士", "断罪骁骑", "斷罪驍騎"}
                 for k in ("ascendancy_raw", "ascendancy", "ascendancy_en"))
             or any(sk.get("name") in SQUIRE_SKILLS for sk in snapshot.get("skills") or []))
 
@@ -1354,11 +1454,10 @@ def _resolve_ascendancy_avatar(db: Any, asc_candidates: List[str]) -> str:
     """Match full names, including the tree's English(Chinese) labels."""
     targets = {_portrait_key(part) for name in asc_candidates if name
                for part in re.split(r"[()（）]", name) if part.strip()}
-    if "万兵之主" in targets:
-        targets.add("masteratarms")
-    for zh, en in ASCENDANCY_ALIASES.values():
-        if zh in targets:
-            targets.add(_portrait_key(en))
+    for name in asc_candidates:
+        triple = resolve_ascendancy_names(name)
+        if triple:
+            targets.add(_portrait_key(triple[1]))
     rows = getattr(db, "ascendancies", []) or []
     for row in rows:
         names = [row.get(k) or "" for k in ("name", "english_name", "slug", "tree_name")]
@@ -1407,24 +1506,27 @@ def normalize_with_db(snapshot: Dict[str, Any], db: Any) -> Dict[str, Any]:
     data = registry(db)
     build = Build.read(snapshot, data)
     build.project()
-    is_en = getattr(db, "lang", "zh") == "en"
+    lang = getattr(db, "lang", "zh")
+    is_en = lang == "en"
     trans = None if is_en else _get_en_zh_translator(db)
 
     # 1. Resolve Ascendancy display name, local avatar portrait & localize auto-generated PoB character name
     char = snapshot.get("character") or {}
     asc_raw = (char.get("ascendancy_raw") or "").strip()
-    asc_pair = ASCENDANCY_ALIASES.get(asc_raw.lower())
-    if asc_pair:
-        char["ascendancy"] = asc_pair[1] if is_en else asc_pair[0]
-        char["ascendancy_en"] = asc_pair[1]
-        char["ascendancy_zh"] = asc_pair[0]
+    asc_triple = resolve_ascendancy_names(asc_raw)
+    if asc_triple:
+        asc_zh, asc_en, asc_tw = asc_triple
+        char["ascendancy"] = _ascendancy_for_lang(asc_triple, lang)
+        char["ascendancy_en"] = asc_en
+        char["ascendancy_zh"] = asc_zh
+        char["ascendancy_tw"] = asc_tw
     else:
         char["ascendancy"] = asc_raw
         char["ascendancy_en"] = asc_raw
         char["ascendancy_zh"] = asc_raw
 
-    if not is_en and char.get("name") and asc_pair and char["name"].startswith(asc_pair[1]):
-        char["name"] = char["name"].replace(asc_pair[1], asc_pair[0], 1)
+    if not is_en and char.get("name") and asc_triple and char["name"].startswith(asc_triple[1]):
+        char["name"] = char["name"].replace(asc_triple[1], char["ascendancy"], 1)
 
     # 2. Align gear & resolve local icons + translate EN PoB bases/mods into ZH + detect all anoints
     anoint_names: List[str] = []
@@ -2369,15 +2471,21 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
 
     # 2. Character ascendancy & auto-generated PoB name
     c = s.get("character") or {}
-    asc_en = c.get("ascendancy_en") or ""
-    asc_zh = c.get("ascendancy_zh") or ""
-    if not asc_en or not asc_zh:
-        pair = ASCENDANCY_ALIASES.get((c.get("ascendancy_raw") or c.get("ascendancy") or "").strip().lower())
-        if pair:
-            asc_zh, asc_en = pair
-            c["ascendancy_zh"] = asc_zh
-            c["ascendancy_en"] = asc_en
-    c["ascendancy"] = (asc_en or c.get("ascendancy") or "") if is_en else (asc_zh or c.get("ascendancy") or "")
+    lang = getattr(db, "lang", "zh")
+    prev_names = [c.get("ascendancy"), c.get("ascendancy_zh"), c.get("ascendancy_tw"), c.get("ascendancy_en"), c.get("ascendancy_raw")]
+    triple = next((r for n in prev_names if n for r in [resolve_ascendancy_names(n)] if r), None)
+    if triple:
+        asc_zh, asc_en, asc_tw = triple
+        c["ascendancy_zh"] = asc_zh
+        c["ascendancy_en"] = asc_en
+        c["ascendancy_tw"] = asc_tw
+        target_asc = _ascendancy_for_lang(triple, lang)
+        c["ascendancy"] = target_asc
+    else:
+        asc_en = c.get("ascendancy_en") or ""
+        asc_zh = c.get("ascendancy_zh") or ""
+        target_asc = (asc_en or c.get("ascendancy") or "") if is_en else (asc_zh or c.get("ascendancy") or "")
+        c["ascendancy"] = target_asc
     # Refresh saved cards without rewriting the original snapshot.
     avatar = _resolve_ascendancy_avatar(db, [
         c.get("ascendancy_raw"), asc_en, asc_zh, c.get("ascendancy"),
@@ -2386,10 +2494,11 @@ def localize_build_record(record: Dict[str, Any], db: Any) -> Dict[str, Any]:
     if avatar:
         c["avatar"] = avatar
     nm = c.get("name") or ""
-    if is_en and asc_zh and asc_en and nm.startswith(asc_zh):
-        c["name"] = nm.replace(asc_zh, asc_en, 1)
-    elif not is_en and asc_zh and asc_en and nm.startswith(asc_en):
-        c["name"] = nm.replace(asc_en, asc_zh, 1)
+    if triple and nm:
+        for candidate in {asc_en, asc_zh, asc_tw, *(x for x in prev_names if isinstance(x, str) and x)}:
+            if candidate and candidate != target_asc and nm.startswith(candidate):
+                c["name"] = nm.replace(candidate, target_asc, 1)
+                break
 
     # 3. Lookup tables from target-language db
     data = registry(db)
@@ -2798,7 +2907,7 @@ def load_live_planner_tree() -> Dict[str, Any]:
 
 def _is_attr_travel_node(node: Dict[str, Any]) -> bool:
     blob = f"{node.get('name') or ''} {' '.join(node.get('stats') or [])}"
-    return bool(re.search(r"^Attribute\b|\(能力\)|任何能力值\+5|\+5 to any Attribute", blob, re.I))
+    return bool(re.search(r"^Attribute\b|\(能力\)|\(属性\)|任何能力值\+5|\+5\s*任意属性|\+5 to any Attribute", blob, re.I))
 
 
 def _planner_tree_signature(tree: Dict[str, Any]) -> str:

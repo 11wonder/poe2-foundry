@@ -98,5 +98,19 @@ for (const md of ["怨毒之花", "**怨毒之花**", "**怨毒**之花", "怨�
 const overlap = renderMarkdown("甲怨毒之花与怨毒", [unique], [poison, { name:"甲怨", slug:"Other" }]);
 assert.match(overlap, /甲<a class="unique-ref"/);
 assert.equal((overlap.match(/skill-ref/g)||[]).length, 1);
+
+// 引号内单一专有名词禁止被拆出半截子串加链，但完整匹配或并列项仍正常加链
+const comrade = { id: "49153", name: "Comradery(同舟共济)", matchText: "同舟共济" };
+const bro = { id: "17600", name: "Brother in Arms(战友)", matchText: "战友" };
+const quotedMatched = new Set();
+const quotedOut = renderMarkdown("那就是「同舟共济」，不是「同袍战友」。", [], [], [], [comrade, bro], quotedMatched);
+assert.deepEqual([...quotedMatched], ["同舟共济"]);
+assert.equal((quotedOut.match(/<a /g) || []).length, 1);
+assert.match(quotedOut, /「<a class="passive-ref"[^>]*>同舟共济<\/a>」/);
+assert.match(quotedOut, /不是「同袍战友」/);
+
+const quotedList = renderMarkdown("「怨毒之花和怨毒」与「战友」", [unique], [poison], [], [bro]);
+assert.equal((quotedList.match(/<a /g) || []).length, 3);
+assert.match(quotedList, /「<a class="passive-ref"[^>]*>战友<\/a>」/);
 """
         subprocess.run(["node", "-"], input=js + test, text=True, check=True)

@@ -34,12 +34,12 @@ SUPPORTED_PROTOCOL_VERSIONS = (
 SERVER_INSTRUCTIONS_ZH = (
     "这是 PoE2 Foundry (P2F) 本地离线《流放之路 2》(Path of Exile 2) 数据库 MCP 服务。"
     "严格只回答 PoE2 机制与数据，绝不混入 PoE1 的机制、词缀、升华或装备。"
-    "回答 PoE2 装备、暗金、词缀、底材、技能、天赋路线、做装概率前，请先调用对应 P2F 工具查证。"
+    "回答 PoE2 装备、暗金、词缀、底材、技能、天赋路线、永恒珠宝种子、做装概率前，请先调用对应 P2F 工具查证。"
 )
 SERVER_INSTRUCTIONS_EN = (
     "This is PoE2 Foundry (P2F), a local offline Path of Exile 2 (PoE2) database MCP server. "
     "Answer strictly about PoE2 mechanics and data — never mix in Path of Exile 1 (PoE1) mechanics, modifiers, ascendancies, or items. "
-    "Always query the corresponding P2F tools before answering questions about PoE2 gear, uniques, modifiers, bases, skills, passive paths, or crafting odds."
+    "Always query the corresponding P2F tools before answering questions about PoE2 gear, uniques, modifiers, bases, skills, passive paths, timeless jewel seeds, or crafting odds."
 )
 SERVER_INSTRUCTIONS = SERVER_INSTRUCTIONS_ZH
 
@@ -223,6 +223,8 @@ class P2FMcpServer:
                 "passives": len(db.passive_nodes),
                 "ascendancies": len(db.ascendancies),
                 "anoints": len(db.anoints),
+                "timeless_sockets": 60,
+                "timeless_passives": 101,
             }
             return self._result(req_id, {
                 "contents": [{"uri": uri, "mimeType": "application/json", "text": json.dumps(stats, ensure_ascii=False, indent=2)}]

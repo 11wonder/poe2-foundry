@@ -229,12 +229,24 @@ def enrich_ascendancies(records, english=False):
     if read(GRAPH_JSON.parent / "poe2_passive_atlas.json")["version"] != "1.0":
         raise ValueError("Update the versioned ascendancy reference before rebuilding a different tree.")
     raw = read(english_tree_path(read(GRAPH_JSON)))["nodes"]
+    cn_path = GRAPH_JSON.parent / "raw_tree_cn_1.0.json"
+    cn_nodes = read(cn_path)["nodes"] if cn_path.exists() else {}
     tw = read(GRAPH_JSON.parent / "raw_tree_tw_1.0.json")["nodes"]
     refs = read(OUT_DIR / "reference_1.0.json")
     path_icons = {v["p"].split("PathfinderPathofthe")[-1].split(".")[0]: i
                   for i, v in enumerate(read(GRAPH_JSON.parent / "poe2_passive_atlas.json")["icons"])
                   if "PathfinderPathofthe" in v["p"]}
     convert = _load_t2s_converter()
+
+    def clean_cn_html_stat(s: str) -> str:
+        if not s or 'class="secondary"' in s:
+            return ""
+        text = re.sub(r"<br\s*/?>", "\n", s)
+        text = re.sub(r"<[^>]+>", "", text)
+        text = html.unescape(text)
+        lines = [clean_stat(ln) for ln in text.splitlines()]
+        return "\n".join(ln for ln in lines if ln)
+
     for a in records:
         ref = refs.get(a["slug"])
         if not ref:
@@ -246,10 +258,11 @@ def enrich_ascendancies(records, english=False):
         # 编年史将追猎者的两条出发路线单独列成子节点，界面按互斥选项展示。
         if a["slug"] == "Pathfinder" and raw.get("16433", {}).get("isMultipleChoice"):
             options = sorted(k for k in raw["16433"]["out"] if raw[k].get("isMultipleChoiceOption"))
-            for source in (raw, tw):
-                source["16433"]["variantEffects"] = [
-                    dict(source[k], effect=int(k)) for k in options
-                ]
+            for source in (raw, tw, cn_nodes):
+                if "16433" in source and all(k in source for k in options):
+                    source["16433"]["variantEffects"] = [
+                        dict(source[k], effect=int(k)) for k in options
+                    ]
             a["nodes"] = [n for n in a["nodes"] if n["id"] not in options]
             a["edges"] = [[x, y] for x, y in a["edges"] if x not in options and y not in options]
             a["node_count"] = len(a["nodes"])
@@ -270,29 +283,45 @@ def enrich_ascendancies(records, english=False):
             variants = src.get("variantEffects", [])
             if not variants:
                 continue
-            local = {v["effect"]: v for v in tw[key]["variantEffects"]}
+            local_tw = {v["effect"]: v for v in tw.get(key, {}).get("variantEffects", [])}
+            local_cn = {v["effect"]: v for v in cn_nodes.get(key, {}).get("variantEffects", [])}
             n["choices"] = []
             for variant in variants:
                 effect = variant["effect"]
-                v = variant if english else local[effect]
+                v_tw = local_tw.get(effect) or variant
+                v_cn = local_cn.get(effect)
                 def clean(s):
                     return clean_stat(s if english else convert(s))
-                stats = [clean(x) for x in v["stats"]]
-                if not english and effect == 60964:
-                    stats = ["每点怒火防止击中造成的 0.5% 生命损失，最多 50%，随后在 4 秒内失去等量生命", "怒火效果总降 30%"]
-                if not english and effect == 14514:
-                    stats = ["生命偷取可以溢出生命上限", "满血时，生命偷取总量总降 80%"]
-                if not english and effect == 12795:
-                    stats[0] = "可从魔巫的起点配置天赋"
-                if not english and effect == 25284:
-                    stats = ["若近期未偏转击中，则偏转受到的击中", "若近期没有偏转，偏转时获得一个狂怒能量球"]
+                if english:
+                    stats = [clean_stat(x) for x in variant.get("stats", []) if clean_stat(x)]
+                elif v_cn and v_cn.get("stats"):
+                    stats = [cs for cs in (clean_cn_html_stat(x) for x in v_cn["stats"]) if cs]
+                    if not stats:
+                        stats = [clean(x) for x in v_tw.get("stats", []) if clean(x)]
+                else:
+                    stats = [clean(x) for x in v_tw.get("stats", []) if clean(x)]
+                    if effect == 60964:
+                        stats = ["每点怒火防止击中造成的 0.5% 生命损失，最多 50%，随后在 4 秒内失去等量生命", "怒火效果总降 30%"]
+                    if effect == 14514:
+                        stats = ["生命偷取可以溢出生命上限", "满血时，生命偷取总量总降 80%"]
+                    if effect == 12795 and stats:
+                        stats[0] = "可从魔巫的起点配置天赋"
+                    if effect == 25284:
+                        stats = ["若近期未偏转击中，则偏转受到的击中", "若近期没有偏转，偏转时获得一个狂怒能量球"]
                 choice = dict(effect=effect, stats=stats)
                 if effect_name := ref["names"].get(str(effect)):
                     choice["alias"] = effect_name
-                if v.get("grantedSkill"):
-                    skill = v["grantedSkill"]
+                if variant.get("grantedSkill"):
+                    skill = variant["grantedSkill"] if english else (v_tw.get("grantedSkill") or variant["grantedSkill"])
                     en = variant["grantedSkill"]["typeLine"]
-                    cn = ref["skills"].get(en.replace(" ", "_"))
+                    cn_skill = ""
+                    if not english and v_cn:
+                        for raw_st in v_cn.get("stats") or []:
+                            m_gem = re.search(r'<a[^>]*class="gemitem"[^>]*>([^<]+)</a>', raw_st)
+                            if m_gem:
+                                cn_skill = html.unescape(m_gem.group(1)).strip()
+                                break
+                    cn = cn_skill or ref["skills"].get(en.replace(" ", "_"))
                     choice.update(skill=cn if cn and not english else clean(skill["typeLine"]),
                                   english_name=en, description=clean(skill.get("secDescrText", "")))
                 if key == "16433":

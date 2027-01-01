@@ -653,8 +653,8 @@ poe2-foundry/
 
 ### 15.4 版权与致谢
 
-- 代码部分采用 [MIT License](LICENSE)。
-- 所有《流放之路 2》游戏文本、数值与美术资源版权归 **Grinding Gear Games** 所有；离线中文数据整理自 [poe2db.tw](https://poe2db.tw/cn/)。
+- 自 `v0.4.0` 起，本项目源码与工具脚本采用 [GNU General Public License v3.0 (GPL-3.0)](LICENSE) 开源（`v0.3.4` 及以前版本的历史 MIT 贡献声明与第三方说明见 [NOTICE](NOTICE)）。
+- 所有《流放之路 2》游戏文本、数值与美术资源版权归 **Grinding Gear Games** 所有；离线数据整理自 [poe2db.tw](https://poe2db.tw/)。
 - 本项目仅供个人学习与构筑研究，请勿用于商业用途，与 GGG 无关联。
 
 ---

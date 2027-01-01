@@ -56,6 +56,26 @@ class TraditionalChineseTests(HttpServerTestCase):
         self.assertTrue(db.search_uniques(["Winter's Bite"])["items"])
         self.assertTrue(db.search_bases(["Crude Claw"])["items"])
 
+        # 国服简中 / 台服繁中 / 英文三语天赋、涂油与升华互通验证
+        zh_db = self.web_ui.get_db("zh")
+        en_db = self.web_ui.get_db("en")
+        self.assertEqual(zh_db.passive_nodes["17600"]["name"], "Brother in Arms(同袍战友)")
+        self.assertEqual(zh_db.passive_nodes["49153"]["name"], "Comradery(同舟共济)")
+        self.assertEqual(db.passive_nodes["17600"]["name"], "戰友")
+        self.assertEqual(db.passive_nodes["49153"]["name"], "同袍情誼")
+        self.assertEqual(en_db.passive_nodes["17600"]["name"], "Brother in Arms")
+        self.assertEqual(en_db.passive_nodes["49153"]["name"], "Comradery")
+        for term in ("同袍战友", "戰友", "Brother in Arms"):
+            ids = [x["id"] for x in zh_db.search_passives([term])["items"]]
+            self.assertIn("17600", ids, term)
+        for term in ("同舟共济", "同袍情谊", "同袍情誼", "Comradery"):
+            ids = [x["id"] for x in zh_db.search_passives([term])["items"]]
+            self.assertIn("49153", ids, term)
+        self.assertEqual(zh_db.get_ascendancy("武器大师")["items"][0]["slug"], "Master_at_Arms")
+        self.assertEqual(zh_db.get_ascendancy("万兵之主")["items"][0]["slug"], "Master_at_Arms")
+        self.assertEqual(zh_db.get_ascendancy("仪祭师")["items"][0]["slug"], "Ritualist")
+        self.assertEqual(zh_db.get_ascendancy("仪式行者")["items"][0]["slug"], "Ritualist")
+
     def test_web_and_filters(self):
         status, _, cfg = self.get_json("/api/config?lang=zh-TW")
         self.assertEqual((status, cfg["lang"]), (200, "tw"))

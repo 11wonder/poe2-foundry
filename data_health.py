@@ -540,13 +540,63 @@ def check_catalog(root, assets=True):
 
 
 
+def check_timeless(db) -> list[Issue]:
+    issues: list[Issue] = []
+    meta = getattr(db, "timeless_meta", None)
+    if meta is None:
+        cat_root = getattr(db, "catalog_root", None)
+        pnodes_check = getattr(db, "passive_nodes", None) or {}
+        if not cat_root and len(pnodes_check) < MIN_COUNTS["passives"][0]:
+            return issues
+        base = Path(cat_root) if cat_root else ROOT
+        meta_path = base / "output" / "timeless" / "poe2_timeless_meta.json"
+        if not meta_path.is_file():
+            return [_error("timeless.missing", "缺少 output/timeless/poe2_timeless_meta.json")]
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            return [_error("timeless.invalid", f"永恒珠宝元数据无法解析：{exc}")]
+
+    sockets = meta.get("sockets") or []
+    passives = meta.get("passives") or {}
+    if len(sockets) != 60:
+        issues.append(_error("timeless.sockets", f"永恒珠宝插槽数量异常：{len(sockets)}（预期 60）"))
+    if len(passives) < 100:
+        issues.append(_error("timeless.passives", f"永恒珠宝节点池数量过少：{len(passives)}"))
+
+    pnodes = getattr(db, "passive_nodes", None) or {}
+    if len(pnodes) >= MIN_COUNTS["passives"][0]:
+        missing_sockets = [s.get("id") for s in sockets if str(s.get("id")) not in pnodes]
+        if missing_sockets:
+            issues.append(_error("timeless.socket_ref", f"永恒珠宝插槽未在天赋树中找到：{_sample(missing_sockets)}"))
+        missing_nodes = [
+            f"{s.get('id')}->{nid}"
+            for s in sockets
+            for nid in [*(s.get("notables") or []), *(s.get("keystones") or [])]
+            if str(nid) not in pnodes
+        ]
+        if missing_nodes:
+            issues.append(_error("timeless.node_ref", f"永恒珠宝范围内节点未在天赋树中找到：{_sample(missing_nodes)}"))
+
+    bad_i18n = []
+    for pid, pdef in passives.items():
+        nm = pdef.get("name") or {}
+        st = pdef.get("stats") or {}
+        for lg in ("zh", "tw", "en"):
+            if not str(nm.get(lg) or "").strip() or not (st.get(lg) or []):
+                bad_i18n.append(f"{pid}:{lg}")
+    if bad_i18n:
+        issues.append(_error("timeless.i18n", f"永恒珠宝节点缺少三语名称或词条：{_sample(bad_i18n)}"))
+    return issues
+
+
 def run_checks(db, root: Path | None = None) -> list[Issue]:
     """跑全部检查，返回问题清单（error 在前）。"""
     issues: list[Issue] = []
     for check in (
         check_scale, check_mods, check_uniques, check_skills, check_keywords,
         check_passive_tree, check_anoints, check_ascendancies, check_emotions,
-        check_spectres,
+        check_spectres, check_timeless,
     ):
         issues.extend(check(db))
     issues.extend(check_assets(db, root))

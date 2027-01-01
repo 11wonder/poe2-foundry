@@ -30,6 +30,7 @@ SOURCE_LABEL = "poe.ninja .build"
 
 _SKILL_FILE = Path("skills") / "poe2_skills.jsonl"
 _GRAPH_FILE = Path("passive_tree") / "poe2_passive_graph.json"
+_NINJA_IDS_FILE = Path("passive_tree") / "ninja_passive_ids.json"
 _RAW_TREE_FILE = Path("passive_tree") / "raw_tree_tw_1.0.json"
 _SUPPORT_CATEGORIES = {"辅助宝石", "Support Gem"}
 
@@ -370,20 +371,43 @@ def _passive_reference() -> Dict[str, Any]:
     except (OSError, ValueError) as exc:
         errors.append(f"graph: {exc}")
         graph = {}
-    try:
-        raw_tree = _load_json(DATA_DIR / _RAW_TREE_FILE)
-        if not isinstance(raw_tree, dict) or not isinstance(raw_tree.get("nodes"), dict):
-            raise ValueError("原始天赋树缺少 nodes 对象。")
-    except (OSError, ValueError) as exc:
-        errors.append(f"raw_tree: {exc}")
-        raw_tree = {}
-
     nodes = graph.get("nodes") or {}
     by_ninja_id: Dict[str, set] = defaultdict(set)
-    for node_id, row in (raw_tree.get("nodes") or {}).items():
-        if (str(node_id) in nodes and isinstance(row, dict)
-                and isinstance(row.get("id"), str) and row["id"]):
-            by_ninja_id[row["id"]].add(str(node_id))
+    compact_ids_path = DATA_DIR / _NINJA_IDS_FILE
+    raw_tree_path = DATA_DIR / _RAW_TREE_FILE
+    if compact_ids_path.is_file() and not raw_tree_path.is_file():
+        try:
+            compact_map = _load_json(compact_ids_path)
+            if not isinstance(compact_map, dict):
+                raise ValueError("ninja_passive_ids 缺少映射对象。")
+            for node_id, ninja_key in compact_map.items():
+                if str(node_id) in nodes and isinstance(ninja_key, str) and ninja_key:
+                    by_ninja_id[ninja_key].add(str(node_id))
+        except (OSError, ValueError) as exc:
+            errors.append(f"raw_tree: {exc}")
+    else:
+        try:
+            raw_tree = _load_json(raw_tree_path)
+            if not isinstance(raw_tree, dict) or not isinstance(raw_tree.get("nodes"), dict):
+                raise ValueError("原始天赋树缺少 nodes 对象。")
+        except (OSError, ValueError) as exc:
+            if compact_ids_path.is_file():
+                try:
+                    compact_map = _load_json(compact_ids_path)
+                    for node_id, ninja_key in (compact_map or {}).items():
+                        if str(node_id) in nodes and isinstance(ninja_key, str) and ninja_key:
+                            by_ninja_id[ninja_key].add(str(node_id))
+                    raw_tree = {}
+                except (OSError, ValueError):
+                    errors.append(f"raw_tree: {exc}")
+                    raw_tree = {}
+            else:
+                errors.append(f"raw_tree: {exc}")
+                raw_tree = {}
+        for node_id, row in (raw_tree.get("nodes") or {}).items():
+            if (str(node_id) in nodes and isinstance(row, dict)
+                    and isinstance(row.get("id"), str) and row["id"]):
+                by_ninja_id[row["id"]].add(str(node_id))
 
     ascendancy_names: Dict[str, str] = {}
     for group in graph.get("class_groups") or []:

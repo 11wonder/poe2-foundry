@@ -464,37 +464,178 @@ def build():
     graph_path = Path("passive_tree/poe2_passive_graph.json")
     graph = local(json.loads((CN / graph_path).read_text()))
     tree = json.loads((CN / "passive_tree/raw_tree_tw_1.0.json").read_text())
+    us_tree = json.loads((CN / "passive_tree/raw_tree_cn.json").read_text())
     raw = tree["nodes"]
-    # Class names are authoritative. A starting passive may have a different name,
-    # and Lich and Abyssal Lich share a start ID.
+    tw_overrides = tree.get("skillOverrides") or {}
+    us_classes = us_tree.get("classes") or []
+    tw_classes = tree.get("classes") or []
+    # Class and ascendancy names from raw_tree_tw_1.0.json are authoritative for TW.
     by_class_id = {
         asc["id"]: asc["name"]
-        for cls in tree["classes"]
-        for asc in cls["ascendancies"]
+        for cls in tw_classes
+        for asc in cls.get("ascendancies", [])
         if asc.get("name")
     }
-    by_english = {
-        asc["name"].split("(")[0]: by_class_id[asc["id"]]
-        for cls in graph["class_options"]
-        for asc in cls["ascendancies"]
-        if asc["id"] in by_class_id
+    class_en_to_tw = {
+        uc["name"]: tc["name"]
+        for uc, tc in zip(us_classes, tw_classes)
+        if uc.get("name") and tc.get("name")
     }
+    asc_en_to_tw = {}
+    for uc, tc in zip(us_classes, tw_classes):
+        tc_by_id = {a.get("id"): a.get("name") for a in tc.get("ascendancies", []) if a.get("id") and a.get("name")}
+        for ua in uc.get("ascendancies", []):
+            if ua.get("name") and ua.get("id") in tc_by_id:
+                asc_en_to_tw[ua["name"]] = tc_by_id[ua["id"]]
+    # Abyssal Lich is absent from classes[] in raw tree; preserve authentic TW name.
+    asc_en_to_tw.setdefault("Abyssal Lich", "深淵妖巫")
+    by_english = dict(asc_en_to_tw)
     graph["meta"]["source"] = graph["meta"]["source"].replace("data_us", "data_tw")
+    graph["meta"].pop("cn_source", None)
+    graph["meta"]["machine_translated"] = False
+    graph["meta"]["translation_notice"] = ""
+
+    def fmt_tw_bilingual(en_name: str, tw_name: str) -> str:
+        en_s = (en_name or "").strip()
+        tw_s = (tw_name or "").strip()
+        if not en_s:
+            return tw_s
+        if not tw_s or tw_s == en_s:
+            return en_s
+        return f"{en_s}({tw_s})"
+
+    def clean_tw_stat(s: str) -> str:
+        s = clean_bracket_markup(s)
+        s = re.sub(r"<underline>\{([^}]*)\}", r"\1", s)
+        s = re.sub(r"[ \t]+", " ", s).strip()
+        if re.search(r"\[-?\d+\]", s) and not re.search(r"[\u4e00-\u9fff]", s):
+            return ""
+        if re.fullmatch(r"[a-z][a-z0-9_]+", s):
+            return ""
+        return s
+
+    # Rebuild class_groups / class_options / ascendancy_starts / class_starts with authentic TW names & overrides.
+    us_class_by_name = {c.get("name", ""): c for c in us_classes}
+    for cg in graph.get("class_groups", []):
+        cg["names"] = [
+            fmt_tw_bilingual(nm.split("(")[0], class_en_to_tw.get(nm.split("(")[0], nm.split("(")[-1].rstrip(")")))
+            for nm in cg.get("names", [])
+        ]
+        for a in cg.get("ascendancies", []):
+            en_a = a["name"].split("(")[0]
+            tw_a = by_class_id.get(a.get("id", "")) or asc_en_to_tw.get(en_a, "")
+            if tw_a:
+                a["name"] = fmt_tw_bilingual(en_a, tw_a)
+
+    for opt in graph.get("class_options", []):
+        ckey = opt.get("key") or opt["name"].split("(")[0]
+        if ckey in class_en_to_tw:
+            opt["name"] = fmt_tw_bilingual(ckey, class_en_to_tw[ckey])
+        for a in opt.get("ascendancies", []):
+            en_a = a["name"].split("(")[0]
+            tw_a = by_class_id.get(a.get("id", "")) or asc_en_to_tw.get(en_a, "")
+            if tw_a:
+                a["name"] = fmt_tw_bilingual(en_a, tw_a)
+        raw_c = us_class_by_name.get(ckey) or {}
+        op_raw = raw_c.get("overridePairs") or {}
+        if isinstance(op_raw, dict):
+            for nid_str, ov_id in op_raw.items():
+                ov_tw = tw_overrides.get(str(ov_id))
+                ov_entry = (opt.get("overrides") or {}).get(str(nid_str))
+                if isinstance(ov_tw, dict) and isinstance(ov_entry, dict):
+                    en_n = ov_entry.get("n", "").split("(")[0]
+                    tw_n = clean_tw_stat(ov_tw.get("name") or "")
+                    if tw_n:
+                        ov_entry["n"] = fmt_tw_bilingual(en_n, tw_n) if en_n else tw_n
+                    tw_s = [cs for cs in (clean_tw_stat(x) for x in (ov_tw.get("stats") or []) if x) if cs]
+                    if tw_s:
+                        ov_entry["s"] = tw_s
+
+    graph["ascendancy_starts"] = {
+        a["name"]: a["start"]
+        for cg in graph.get("class_groups", [])
+        for a in cg.get("ascendancies", [])
+        if a.get("start")
+    }
+    tw_class_starts = {}
+    for opt in graph.get("class_options", []):
+        ckey = opt.get("key") or ""
+        start_id = opt.get("start") or ""
+        if not start_id:
+            continue
+        for alias in filter(None, [ckey, class_en_to_tw.get(ckey, ""), opt.get("name", "")]):
+            tw_class_starts[alias] = start_id
+        for a in opt.get("ascendancies", []):
+            en_a = a["name"].split("(")[0]
+            tw_a = by_class_id.get(a.get("id", "")) or asc_en_to_tw.get(en_a, "")
+            for alias in filter(None, [en_a, tw_a, a["name"]]):
+                tw_class_starts[alias] = start_id
+    if tw_class_starts:
+        graph["class_starts"] = tw_class_starts
+
     for nid, node in graph["nodes"].items():
         src = raw[nid]
         if src.get("name") and not src.get("isAscendancyStart"):
             node["name"] = src["name"]
         if src.get("stats"):
-            node["stats"] = [clean_bracket_markup(x) for x in src["stats"]]
+            node["stats"] = [cs for cs in (clean_tw_stat(x) for x in src["stats"]) if cs]
+        if node.get("ascendancy"):
+            en_asc = node["ascendancy"].split("(")[0]
+            tw_asc = asc_en_to_tw.get(en_asc)
+            if tw_asc:
+                node["ascendancy"] = fmt_tw_bilingual(en_asc, tw_asc)
+        node.pop("class_variants", None)
+
+    for opt in graph.get("class_options", []):
+        for nid_str, ov in (opt.get("overrides") or {}).items():
+            base_n = graph["nodes"].get(nid_str)
+            if not base_n:
+                continue
+            if ov.get("n") != base_n.get("name") or ov.get("s") != base_n.get("stats"):
+                cv = base_n.setdefault("class_variants", [])
+                cv.append({
+                    "class_key": opt["key"],
+                    "class_name": opt["name"],
+                    "name": ov["n"],
+                    "stats": ov["s"],
+                    "node_type": ov.get("t") or base_n.get("node_type", "小天賦"),
+                })
+
     data["passives"] = [graph["nodes"][r["id"]] for r in source["passives"]]
+    # Use authentic TW variantEffects for ascendancy choices as well
+    tw_choice_by_node = {}
+    for nid, src in raw.items():
+        if src.get("variantEffects"):
+            tw_choice_by_node[nid] = {v["effect"]: v for v in src["variantEffects"]}
+    if "16433" in raw and "57253" in raw and "12795" in raw:
+        tw_choice_by_node["16433"] = {
+            57253: dict(raw["57253"], effect=57253),
+            12795: dict(raw["12795"], effect=12795),
+        }
     for asc in data["ascendancies"]:
-        asc["name"] = asc["page_name"] = by_english.get(
-            asc["english_name"], asc["name"]
-        )
+        tw_name = by_english.get(asc["english_name"], asc["name"])
+        asc["name"] = asc["page_name"] = tw_name
+        asc["tree_name"] = fmt_tw_bilingual(asc["english_name"], tw_name) if asc.get("tree_name") else ""
+        if asc.get("base_class_slug") in class_en_to_tw:
+            asc["base_class"] = class_en_to_tw[asc["base_class_slug"]]
         for n in asc["nodes"]:
             g = graph["nodes"].get(str(n["id"]))
             if g:
                 n.update(name=g["name"], stats=g["stats"])
+            if n.get("choices") and str(n["id"]) in tw_choice_by_node:
+                ve_map = tw_choice_by_node[str(n["id"])]
+                for ch in n["choices"]:
+                    v_tw = ve_map.get(ch.get("effect"))
+                    if v_tw and v_tw.get("stats"):
+                        tw_stats = [cs for cs in (clean_tw_stat(x) for x in v_tw["stats"]) if cs]
+                        if tw_stats:
+                            ch["stats"] = tw_stats
+                    if v_tw and v_tw.get("grantedSkill"):
+                        gs = v_tw["grantedSkill"]
+                        if gs.get("typeLine"):
+                            ch["skill"] = clean_tw_stat(gs["typeLine"])
+                        if gs.get("secDescrText"):
+                            ch["description"] = clean_tw_stat(gs["secDescrText"])
     for kind, key in (("atlas_tree", "id"), ("keywords", "slug")):
         present = {r[key] for r in data[kind]}
         missing = [local(r) for r in source[kind] if r[key] not in present]
@@ -504,8 +645,9 @@ def build():
         report[kind] = [r[key] for r in missing]
     for r in data["catalysts"]:
         r["description"] = re.sub(r"^堆疊數量: 1 / 20", "", r["description"])
+    t2s_convert = lru_cache(None)(OpenCC("tw2s").convert)
     aliases = {}
-    for kind in ("skills", "uniques", "bases", "passives", "ascendancies"):
+    for kind in ("skills", "uniques", "bases", "passives", "ascendancies", "anoints"):
         group = aliases[kind] = {}
         for lang, records in [
             ("cn", source[kind]),
@@ -515,6 +657,13 @@ def build():
             for r in records:
                 key = r["id"] if kind == "passives" else r["slug"]
                 group.setdefault(key, {})[lang] = r["name"]
+        for entry in group.values():
+            tw_val = entry.get("tw") or ""
+            cn_val = entry.get("cn") or ""
+            if tw_val and re.search("[一-龥]", tw_val):
+                tw_s = t2s_convert(tw_val)
+                if tw_s and tw_s != tw_val and tw_s not in cn_val:
+                    entry["tw_s"] = tw_s
     if len(paths) != 20 or any(len(data[k]) < len(source[k]) * 0.95 for k in paths):
         raise ValueError(
             "Incomplete Taiwanese catalog, refusing to replace existing files"

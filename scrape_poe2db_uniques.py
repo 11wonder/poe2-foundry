@@ -232,7 +232,7 @@ def apply_overlay(items: list[dict]) -> list[dict]:
 
     for it in items:
         name = names.get(it.get("slug", ""))
-        if name:
+        if name and not re.search(r"[\u4e00-\u9fff]", it.get("name") or ""):
             it["name"] = name
         it["base_type"] = fix(it.get("base_type") or "")
         it["item_class"] = fix(it.get("item_class") or "")

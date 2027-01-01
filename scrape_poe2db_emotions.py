@@ -170,20 +170,23 @@ def main():
                 url=f"{BASE}/cn/{slug}",
             ))
 
-    # 套用中文译制表（名称/词条）
+    # 套用中文译制表（仅作官网仍缺中文名称/词条时的兜底，不覆盖官网已有的国服官译）
     if OVERLAY_FILE.exists():
         overlay = json.loads(OVERLAY_FILE.read_text(encoding="utf-8"))
         names_map = overlay.get("names") or {}
         stats_map = overlay.get("stats") or {}
         fixed = 0
         for a in anoints:
-            if names_map.get(a["slug"]):
+            if names_map.get(a["slug"]) and not re.search(r"[\u4e00-\u9fff]", a.get("name") or ""):
                 a["name"] = names_map[a["slug"]]
                 fixed += 1
-            if stats_map.get(a["slug"]) is not None:
+            if stats_map.get(a["slug"]) is not None and (
+                not a.get("stats")
+                or not any(re.search(r"[\u4e00-\u9fff]", st) for st in a["stats"])
+            ):
                 a["stats"] = list(stats_map[a["slug"]])
                 fixed += 1
-        print(f"已套用中文译制表：{fixed} 处")
+        print(f"已套用中文译制表兜底：{fixed} 处")
 
     with open(EMOTIONS_JSONL, "w", encoding="utf-8") as f:
         for e in emotions:

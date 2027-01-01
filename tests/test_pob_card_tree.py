@@ -51,12 +51,12 @@ def plan_from(root, db):
                         if spec.find("WeaponSet%d" % number) is not None else []) for number in (1, 2, 3)}
     weapon_ids = {node_id for values in weapons.values() for node_id in values if node_id}
     class_start = db.passive_class_starts["Huntress"]
-    ascendancy = db.passive_ascendancy_starts["Ritualist(仪式行者)"]
+    ascendancy = db.passive_ascendancy_starts["Ritualist(仪祭师)"]
     return {
         "app": "poe2-foundry", "kind": "passive-build", "version": 1,
-        "name": "Ritualist 94", "class": "Huntress(女猎人)",
+        "name": "Ritualist 94", "class": "Huntress(女猎手)",
         "class_key": "Huntress", "class_start": class_start,
-        "ascendancy": "Ritualist(仪式行者)", "ascendancy_start": ascendancy,
+        "ascendancy": "Ritualist(仪祭师)", "ascendancy_start": ascendancy,
         "passives": sorted((node_id for node_id in ids - weapon_ids - {ascendancy, class_start}
                             if not db.passive_nodes[node_id].get("ascendancy")), key=int),
         "ascendancy_passives": sorted((node_id for node_id in ids if db.passive_nodes[node_id].get("ascendancy")), key=int),

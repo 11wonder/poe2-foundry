@@ -40,7 +40,8 @@ DEFAULT_CENTRE_INNER_RADIUS = 130
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "output" / "passive_tree"
 RAW_JSON = OUT_DIR / "raw_tree_cn.json"
-REF_JSON = OUT_DIR / "raw_tree_cn_ref.json"  # 0.5 官方中文参考库
+RAW_CN_10 = OUT_DIR / "raw_tree_cn_1.0.json"  # 1.0 官方简中原始树（poe2db data_cn.json）
+NINJA_IDS_JSON = OUT_DIR / "ninja_passive_ids.json"  # 轻量级 Ninja 内部 ID -> 节点编号映射（免打包 5.3MB raw_tree）
 TM_JSON = OUT_DIR / "tm_1.0_en_cn.json"      # 1.0 英文 ↔ 1.0 繁中（转简）对照翻译记忆
 TM_FIXUPS = OUT_DIR / "tm_1.0_fixups.json"    # 正体树个别漏译/错译的人工订正（按节点 ID）
 ASC_PAGE = ROOT / "cache" / "Ascendancy_class.html"  # /cn/Ascendancy_class 页面：升华简中官方名（以网站为准）
@@ -100,9 +101,11 @@ def clean_stat(s: str) -> str:
     # 去掉 [Key|显示词] 里的键前缀，只保留显示词
     s = re.sub(r"\[[^|\]]+\|([^\]]+)\]", r"\1", s)
     s = re.sub(r"[ \t]+", " ", s).strip()
-    # 编年史里混着一批内部占位词条（如 "base physical damage reduction rating no display [200]"），
-    # 纯英文 + 方括号数值 = 游戏内不展示的隐藏属性，留着只会污染悬浮卡片与汇总
-    if re.search(r"\[\d+\]", s) and not re.search(r"[\u4e00-\u9fff]", s):
+    # 编年史里混着一批内部占位词条（如 "base physical damage reduction rating no display [200]" / "stone skin grants damage taken +% final [-40]" / "carried_spectral_bell"），
+    # 纯英文 + 方括号数值或纯 snake_case = 游戏内不展示的隐藏属性，留着只会污染悬浮卡片与汇总
+    if re.search(r"\[-?\d+\]", s) and not re.search(r"[\u4e00-\u9fff]", s):
+        return ""
+    if re.fullmatch(r"[a-z][a-z0-9_]+", s):
         return ""
     # 去掉 GGG 原文里的单词高亮方括号（如 [Fire] / [Attack] / [Unlucky]）
     s = re.sub(r"\[([A-Za-z][A-Za-z0-9 _'-]*)\]", r"\1", s)
@@ -369,7 +372,78 @@ def load_ggg_translation_maps(
     asc_en_to_cn: dict[str, str] = {}
     stat_tpl_votes: dict[str, Counter] = defaultdict(Counter)
 
-    # 优先使用 1.0 同版本对照翻译记忆（英文 ↔ 官方繁中），避免跨版本节点 ID 复用造成的错译
+    # 优先使用 1.0 官方简中树（poe2db data_cn.json）按节点 ID 精确对照，彻底对齐国服官译
+    if RAW_CN_10.exists():
+        try:
+            cn_raw = json.loads(RAW_CN_10.read_text(encoding="utf-8"))
+            cn_nodes = cn_raw.get("nodes") or {}
+            ggg_nodes = raw_ggg.get("nodes") or {}
+            stat_map: dict[str, str] = {}
+            stats_by_id: dict[str, list[str]] = {}
+            for uc, cc in zip(raw_ggg.get("classes") or [], cn_raw.get("classes") or []):
+                u_cname = (uc.get("name") or "").strip()
+                c_cname = (cc.get("name") or "").strip()
+                if u_cname and c_cname and re.search(r"[\u4e00-\u9fff]", c_cname):
+                    class_en_to_cn[u_cname] = c_cname
+                cn_asc_by_id = {
+                    (a.get("id") or ""): (a.get("name") or "").strip()
+                    for a in (cc.get("ascendancies") or [])
+                    if a.get("id") and a.get("name")
+                }
+                for ua in (uc.get("ascendancies") or []):
+                    u_aname = (ua.get("name") or "").strip()
+                    u_aid = (ua.get("id") or "").strip()
+                    c_aname = cn_asc_by_id.get(u_aid, "")
+                    if u_aname and c_aname and re.search(r"[\u4e00-\u9fff]", c_aname):
+                        asc_en_to_cn[u_aname] = c_aname
+            for nid, gn in ggg_nodes.items():
+                sid = str(nid)
+                if sid == "root" or sid not in cn_nodes:
+                    continue
+                cn_node = cn_nodes[sid]
+                en_name = clean_stat(gn.get("name") or "")
+                cn_name = clean_stat(cn_node.get("name") or "")
+                g_stats = [cs for cs in (clean_stat(x) for x in (gn.get("stats") or []) if x) if cs]
+                c_stats = [
+                    cs for cs in (clean_stat(x) for x in (cn_node.get("stats") or []) if x)
+                    if cs and "DNT" not in cs
+                ]
+                # 仅翻译英文源中真实存在的命名/专精与词条，避免拉入未实装升华的内部 DNT 占位节点
+                if (en_name or gn.get("isMastery")) and cn_name and re.search(r"[\u4e00-\u9fff]", cn_name) and "DNT" not in cn_name:
+                    id_to_cn[sid] = cn_name
+                    if en_name:
+                        en_to_cn.setdefault(en_name, cn_name)
+                if g_stats and c_stats:
+                    stats_by_id[sid] = c_stats
+                    if len(g_stats) == len(c_stats):
+                        for gs, cs_ in zip(g_stats, c_stats):
+                            if re.search(r"[\u4e00-\u9fff]", cs_):
+                                stat_map.setdefault(gs, cs_)
+                                gtpl, gnums = _stat_to_template(gs)
+                                ctpl, cnums = _stat_to_template(cs_)
+                                if [x.lstrip("+") for x in gnums] == [x.lstrip("+") for x in cnums]:
+                                    stat_tpl_votes[gtpl][ctpl] += 1
+            for k, v in stat_tpl_votes.items():
+                stat_map.setdefault(k, v.most_common(1)[0][0])
+            if GGG_DICT_JSON.exists():
+                try:
+                    d = json.loads(GGG_DICT_JSON.read_text(encoding="utf-8"))
+                    for k, v in (d.get("classes") or {}).items():
+                        class_en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("ascendancies") or {}).items():
+                        asc_en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("nodes") or {}).items():
+                        en_to_cn.setdefault(k, v)
+                    for k, v in (d.get("stat_templates") or {}).items():
+                        stat_map.setdefault(k, v)
+                except Exception as e:
+                    print(f"[警告] 读取补充词典失败（{e}）")
+            print(f"[翻译] 已载入 1.0 官方简中树（data_cn.json）：名称 {len(id_to_cn)} 个、按节点词条 {len(stats_by_id)} 组")
+            return id_to_cn, en_to_cn, class_en_to_cn, asc_en_to_cn, stat_map, stats_by_id
+        except Exception as e:
+            print(f"[警告] 读取 1.0 官方简中树失败（{e}），回退到对照翻译记忆")
+
+    # 其次使用 1.0 同版本对照翻译记忆（英文 ↔ 官方繁中），避免跨版本节点 ID 复用造成的错译
     if TM_JSON.exists():
         try:
             tm = json.loads(TM_JSON.read_text(encoding="utf-8"))
@@ -403,10 +477,9 @@ def load_ggg_translation_maps(
         except Exception as e:
             print(f"[警告] 读取 1.0 翻译记忆失败（{e}），回退到 0.5 对照流程")
 
-    ref_path = REF_JSON if REF_JSON.exists() else RAW_JSON
-    if ref_path.exists():
+    if RAW_JSON.exists():
         try:
-            old = json.loads(ref_path.read_text(encoding="utf-8"))
+            old = json.loads(RAW_JSON.read_text(encoding="utf-8"))
             old_nodes = old.get("nodes") or {}
             ggg_nodes = raw_ggg.get("nodes") or {}
             for nid, gn in ggg_nodes.items():
@@ -565,6 +638,12 @@ def build_class_options(
     """构建全部 12 个独立职业选项（含各自升华列表与专属出门节点覆盖 overrides），解决共享出生点职业（如暗影 vs 武僧）出门天赋差异。"""
     nodes = raw.get("nodes") or {}
     skill_overrides = raw.get("skillOverrides") or {}
+    cn_overrides: dict = {}
+    if translate and RAW_CN_10.exists():
+        try:
+            cn_overrides = (json.loads(RAW_CN_10.read_text(encoding="utf-8")) or {}).get("skillOverrides") or {}
+        except Exception:
+            cn_overrides = {}
     tw_overrides: dict = {}
     tw_path = OUT_DIR / "raw_tree_tw_1.0.json"
     if translate and tw_path.exists():
@@ -625,14 +704,20 @@ def build_class_options(
                 raw_n = clean_stat(ov_en.get("name") or "")
                 raw_s = [cs for cs in (clean_stat(st) for st in (ov_en.get("stats") or []) if st) if cs]
                 if translate:
+                    ov_cn = cn_overrides.get(ov_key) if isinstance(cn_overrides, dict) else None
                     ov_tw = tw_overrides.get(ov_key) if isinstance(tw_overrides, dict) else None
-                    if isinstance(ov_tw, dict) and ov_tw.get("name"):
+                    if isinstance(ov_cn, dict) and ov_cn.get("name"):
+                        cn_n = clean_stat(ov_cn.get("name") or "")
+                        name_final = _format_bilingual(raw_n, cn_n) if raw_n else cn_n
+                    elif isinstance(ov_tw, dict) and ov_tw.get("name"):
                         cn_n = t2s(clean_stat(ov_tw.get("name") or ""))
                         name_final = _format_bilingual(raw_n, cn_n) if raw_n else cn_n
                     else:
                         cn_n = en_map.get(raw_n, "")
                         name_final = _format_bilingual(raw_n, cn_n) if raw_n else cn_n
-                    if isinstance(ov_tw, dict) and ov_tw.get("stats"):
+                    if isinstance(ov_cn, dict) and ov_cn.get("stats"):
+                        stats_final = [cs for cs in (clean_stat(st) for st in ov_cn.get("stats") or [] if st) if cs]
+                    elif isinstance(ov_tw, dict) and ov_tw.get("stats"):
                         stats_final = [t2s(clean_stat(st)) for st in ov_tw.get("stats") or [] if st]
                     else:
                         stats_final = [translate_stat_line(st, tpl_map)[0] for st in raw_s]
@@ -745,6 +830,14 @@ def load_raw(version: str, force: bool) -> dict:
                 if json.loads(tw_data)["nodes"].keys() != json.loads(data)["nodes"].keys():
                     raise ValueError("英文与繁中节点编号不一致")
                 (OUT_DIR / "raw_tree_tw_1.0.json").write_bytes(tw_data)
+                try:
+                    cn_req = urllib.request.Request(tree_data_url(version, "cn"), headers={"User-Agent": UA})
+                    with urllib.request.urlopen(cn_req, timeout=90) as r:
+                        cn_data = r.read()
+                    if json.loads(data)["nodes"].keys() <= json.loads(cn_data)["nodes"].keys():
+                        RAW_CN_10.write_bytes(cn_data)
+                except Exception as cn_err:
+                    print(f"[警告] 官方简中树下载失败（{cn_err}），将沿用本地缓存或回退翻译记忆")
             RAW_JSON.write_bytes(data)
             RAW_META.write_text(
                 json.dumps({"version": version, "url": url, "fetched_at": time.strftime("%Y-%m-%d %H:%M")},
@@ -910,7 +1003,7 @@ def main(argv: list[str] | None = None):
         raw_stats = [cs for cs in (clean_stat(st) for st in (n.get("stats") or []) if st) if cs]
         if translate and not is_dnt:
             preset = stats_by_id.get(sid)
-            if preset is not None and len(preset) == len(raw_stats):
+            if preset:
                 stats = list(preset)
             else:
                 stats = []
@@ -1001,8 +1094,10 @@ def main(argv: list[str] | None = None):
     }
 
     # 写标准图结构 JSON
+    using_official_cn = bool(translate and not is_ggg and RAW_CN_10.exists())
     meta = {
         "source": source_url,
+        "cn_source": tree_data_url(version, "cn") if using_official_cn else "",
         "source_type": args.source,
         "data_version": version,
         "generated_at": time.strftime("%Y-%m-%d %H:%M"),
@@ -1011,13 +1106,17 @@ def main(argv: list[str] | None = None):
         "edge_count": len(edges),
         "counts_by_type": counts_by_type,
         "asset_bytes": asset_sizes,
-        "machine_translated": translate,
+        "machine_translated": False if using_official_cn else translate,
         "translation_notice": (
-            (f"当前天赋树数据来自 GGG 官方 {version} 英文导出，节点名（英文(中文)）与词条文本均为 0.5 参考对照与机器翻译，不一定完全准确，请以游戏内实际文本为准。"
-             if is_ggg
-             else f"当前天赋树数据来自 poe2db {version}（简中页面仍为英文），中文名称与词条由编年史正体中文版对照译制（繁转简），少数未翻译词条为机器翻译，不一定完全准确，请以游戏内实际文本为准。")
-            if translate
-            else ""
+            ""
+            if using_official_cn
+            else (
+                (f"当前天赋树数据来自 GGG 官方 {version} 英文导出，节点名（英文(中文)）与词条文本均为 0.5 参考对照与机器翻译，不一定完全准确，请以游戏内实际文本为准。"
+                 if is_ggg
+                 else f"当前天赋树数据来自 poe2db {version}（简中页面仍为英文），中文名称与词条由编年史正体中文版对照译制（繁转简），少数未翻译词条为机器翻译，不一定完全准确，请以游戏内实际文本为准。")
+                if translate
+                else ""
+            )
         ),
     }
     graph_payload = {
@@ -1040,6 +1139,19 @@ def main(argv: list[str] | None = None):
         "edges": edges,
     }
     GRAPH_JSON.write_text(json.dumps(graph_payload, ensure_ascii=False), encoding="utf-8")
+
+    # 写出轻量级 Ninja 内部节点标识映射，供发布包在不携带 5MB+ raw_tree_*.json 时照常导入 .build
+    ninja_id_map: dict[str, str] = {}
+    for nid, n in raw_nodes.items():
+        sid = str(nid)
+        internal_id = n.get("id") if isinstance(n, dict) else None
+        if sid in graph_nodes and isinstance(internal_id, str) and internal_id and sid != internal_id:
+            ninja_id_map[sid] = internal_id
+    if ninja_id_map:
+        NINJA_IDS_JSON.write_text(
+            json.dumps(ninja_id_map, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
 
     # 写节点 JSONL
     with open(NODES_JSONL, "w", encoding="utf-8") as f:

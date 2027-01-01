@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 _ATTRS = ("str", "dex", "int")
 _ID = re.compile(r"[0-9]+\Z")
-_ATTR_NODE = re.compile(r"^Attribute\b|\(能力\)|任何能力值\+5|\+5 to any Attribute", re.I)
+_ATTR_NODE = re.compile(r"^Attribute\b|\(能力\)|\(属性\)|任何能力值\+5|\+5\s*任意属性|\+5 to any Attribute", re.I)
 
 
 def _fail(reason):
@@ -58,9 +58,11 @@ def _identity(value, starts, expected_start, field):
     expected = starts.get(value)
     if expected is None:
         folded = value.casefold()
+        folded_en = value.split("(", 1)[0].strip().casefold() if "(" in value else ""
         expected = next((start for name, start in starts.items()
                          if folded in (name.casefold(), name.split("(", 1)[0].casefold(),
-                                       name.rsplit("(", 1)[-1].rstrip(")").casefold())), None)
+                                       name.rsplit("(", 1)[-1].rstrip(")").casefold())
+                         or (folded_en and folded_en == name.split("(", 1)[0].strip().casefold())), None)
     if expected != expected_start:
         _fail("%s does not match the current build / %s 与当前构筑不一致"
               % (field, field))

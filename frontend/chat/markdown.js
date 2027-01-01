@@ -207,12 +207,22 @@ function linkifyEntitiesInHtml(htmlStr, mentionedUniques, mentionedSkills, menti
         text += part;
       }
     }
+    // 识别中文成对引号/书名号包裹的单一专有名词（如「同袍战友」），禁止把其中半截子串拆成超链接
+    const quotedTerms = [];
+    const quotePairs = { "「": "」", "『": "』", "《": "》", "“": "”" };
+    const quoteRe = /([「『《“])([^「」『』《》“”\s、，,。；;：:！？!?/\\|()（）\[\]【】和与及或與]{2,14})([」』》”])/g;
+    for (let m; (m = quoteRe.exec(text)); ) {
+      if (quotePairs[m[1]] === m[3]) {
+        quotedTerms.push([m.index + 1, m.index + 1 + m[2].length]);
+      }
+    }
     const candidates = [];
     for (const [word, ent] of byName) {
       for (let start = text.indexOf(word); start >= 0; start = text.indexOf(word, start + 1)) {
         const end = start + word.length;
         if (/[A-Za-z]/.test(word[0]) && /[A-Za-z]/.test(text[start - 1] || "")) continue;
         if (/[A-Za-z]/.test(word.at(-1)) && /[A-Za-z]/.test(text[end] || "")) continue;
+        if (quotedTerms.some(([qs, qe]) => start >= qs && end <= qe && (start !== qs || end !== qe))) continue;
         candidates.push({ start, end, ent });
       }
     }

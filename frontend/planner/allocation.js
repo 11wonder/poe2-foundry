@@ -15,7 +15,7 @@ function treeWsShort(key) {
   return ACTIVE_LANG === "us" ? m.shortEn : m.short;
 }
 function treeIsMasterAtArms() {
-  return /master at arms|万兵之主|武器大师/i.test(TREE.ascKey || "");
+  return /master at arms|万兵之主|萬兵之主|武器大师|武器大師/i.test(TREE.ascKey || "");
 }
 function treeSupportsSet3() {
   return treeIsMasterAtArms() || TREE.set3.size > 0;

@@ -1287,6 +1287,7 @@ class ModDatabase:
             blob = " ".join([
                 a.get("name", ""),
                 a.get("english_name", ""),
+                search_names("anoints", a.get("slug", "")),
                 a.get("recipe_str", ""),
                 " ".join(a.get("stats") or []),
             ]).lower()
@@ -1325,6 +1326,7 @@ class ModDatabase:
             or q in a["english_name"].lower()
             or q in a["base_class"].lower()
             or q in a["tree_name"].lower()
+            or q in search_names("ascendancies", a["slug"]).lower()
             or q == a["slug"].lower()
         ]
         if not hits:
@@ -1360,7 +1362,7 @@ class ModDatabase:
             "核心天赋": 4, "Notable": 4,
             "升华天赋": 3, "Ascendancy": 3, "Ascendancy Notable": 3,
             "珠宝插槽": 2, "Jewel Socket": 2,
-            "专精": 1,
+            "专精": 1, "Mastery": 1,
             "小天赋": 0, "Small": 0,
         }
         hits = []
@@ -3065,6 +3067,57 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "inspect_timeless_seed",
+            "description": "反查 PoE2 永恒珠宝（不朽之恨 79-30977 / 英雄的悲歌 100-8000）指定种子号在某个天赋树珠宝插槽范围内的精确改写结果（TinyMT32 位精确引擎）：返回改写后的基石、全部圈内核心大点新旧对比、小点最大贡品、等效种子组与官方市集直搜链接。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "seed": {"type": "integer", "description": "永恒珠宝种子编号（不朽之恨 79–30977，英雄的悲歌 100–8000）"},
+                    "socket": {"type": "string", "description": "目标珠宝插槽节点 ID（如 '38615'）或附近核心大点/方位名（如 '神圣捍卫者'、'光明堡垒'、'右下(敏)'）；不确定时可传空字符串获取全部 60 个插槽列表"},
+                    "jewel": {"type": "string", "description": "珠宝类型：'undying_hate'（不朽之恨，默认）或 'heroic_tragedy'（英雄的悲歌）"},
+                    "conqueror": {"type": "string", "description": "可选首领或基石名（如 '阿曼娜姆'/'Amanamu'、'特克罗德'/'Tecrod'、'沃拉娜'/'Vorana'、'奥尔罗斯'/'Olroth'）"},
+                    "override1": {"type": "string", "description": "可选：不朽之恨第一条亵渎覆写大点名或 ID"},
+                    "override2": {"type": "string", "description": "可选：不朽之恨第二条亵渎覆写大点名或 ID"},
+                    "server": {"type": "string", "enum": ["cn", "intl", "tw"], "description": "市集区服：'cn'（国服）、'intl'（国际服）、'tw'（台服）"},
+                },
+                "required": ["seed", "socket"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_timeless_jewel",
+            "description": "按期望的征服大点名称或属性词条（最多 6 项条件 + 单项最低数量 + 全局最少命中数）在指定珠宝插槽或全树 60 个珠宝插槽中极速扫描最优永恒珠宝种子（不朽之恨 / 英雄的悲歌），返回 Top 种子、等效种子组、插槽位置与官方市集直搜链接。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "wanted": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "query": {"type": "string", "description": "目标征服大点名称或词条关键词，如 '不屑凝视'、'急速腐朽'、'能量护盾'、'攻击速度'"},
+                                "min_count": {"type": "integer", "description": "该项在单插槽范围内至少出现的次数，默认 1"},
+                            },
+                            "required": ["query"],
+                        },
+                        "description": "期望命中的征服大点或属性条件列表（1–6 项）",
+                    },
+                    "jewel": {"type": "string", "description": "珠宝类型：'undying_hate'（不朽之恨，默认）或 'heroic_tragedy'（英雄的悲歌）"},
+                    "socket": {"type": "string", "description": "限定单个或某区域珠宝插槽（传插槽 ID、附近大点名如 '光明堡垒' 或区域如 '右下(敏)'）；留空或传 'all' 则一次扫描全树全部 60 个珠宝插槽"},
+                    "conqueror": {"type": "string", "description": "可选首领名（用于生成带指定首领过滤的市集链接）"},
+                    "min_total": {"type": "integer", "description": "所有目标条件合计最少命中大点数，默认 1"},
+                    "server": {"type": "string", "enum": ["cn", "intl", "tw"], "description": "市集区服：'cn'（国服）、'intl'（国际服）、'tw'（台服）"},
+                    "limit": {"type": "integer", "description": "返回最优种子组数量上限，默认 10（最大 30）"},
+                },
+                "required": ["wanted"],
+            },
+        },
+    },
 ]
 
 
@@ -3284,6 +3337,8 @@ def get_tools(lang: str = "zh") -> list[dict]:
         "search_game_constants": "Search PoE2 core Game Constants (resist caps, crit, ES recharge, character/monster defaults, 1-100 XP table, and gem tier/socket progression).",
         "search_crafting": "Search PoE2 Crafting currencies, Omens, and Desecration bones by keywords or category.",
         "search_keywords": "Look up official PoE2 game mechanic keyword definitions (e.g., Withered, Exposure, Presence, Surrounded, Blind, Energy Shield).",
+        "inspect_timeless_seed": "Inspect exact passive transformations of a PoE2 Timeless Jewel seed (Undying Hate 79-30977 / Heroic Tragedy 100-8000) at a specific passive tree jewel socket using the bit-exact TinyMT32 engine, including conquered keystone, notable replacements, max tribute, equivalent seeds, and official Trade 2 URL.",
+        "search_timeless_jewel": "Search optimal PoE2 Timeless Jewel seeds (Undying Hate / Heroic Tragedy) across a specific socket or all 60 tree jewel sockets by desired conquered notable names or stat keywords, returning top seeds, equivalent seed groups, socket info, and official Trade 2 URLs.",
     }
     en_tools = []
     for item in TOOLS:
@@ -3345,7 +3400,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
             "Guidelines:\n"
             "1. **Stay strictly within user scope**: if the user asks only about skills, query and answer only skills/supports (`scope='skills'`); if only about gear, query and answer only gear/uniques (`scope='equipment'`).\n"
             "2. For stat stacking / conversion / gain-as-extra mechanic questions, prioritize `search_mechanism` first.\n"
-            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_monster_mods` for Monster Modifiers, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints`/`get_planner_tree`/`edit_planner_tree` for tree/ascendancies/anoints (you have direct permission to read via `get_planner_tree` and directly apply edits to the right-panel passive tree via `edit_planner_tree` whenever the user asks you to modify it).\n"
+            "3. Use `search_mods` for rare/magic modifiers, `calc_mod_probability` for roll odds, `search_uniques` for Uniques, `search_bases` for base types, `search_vaal_enchants` for Vaal Orb Corrupted Enchantments, `search_monster_mods` for Monster Modifiers, `search_skills`/`get_skill_detail`/`rank_skills_by_level` for gems, `search_keywords` for mechanic definitions, `inspect_timeless_seed`/`search_timeless_jewel` for Timeless Jewels (Undying Hate & Heroic Tragedy seed lookup and multi-socket search), and `search_passives`/`shortest_passive_path`/`get_ascendancy`/`search_anoints`/`get_planner_tree`/`edit_planner_tree` for tree/ascendancies/anoints (you have direct permission to read via `get_planner_tree` and directly apply edits to the right-panel passive tree via `edit_planner_tree` whenever the user asks you to modify it).\n"
             "4. **Never output Markdown image syntax (`![...](...)`)** — the right panel auto-links exact PoE2 item and skill names to interactive cards.\n"
             f"{style_rule}"
             f"{logic_block}\n"
@@ -3374,7 +3429,7 @@ def build_system_prompt(concise: bool = True, lang: str = "zh") -> str:
         "回答原则：\n"
         "1. **严格紧扣用户提问范围**：用户只问「技能」时，只查只答技能/精神增益/辅助宝石（调用 `search_mechanism` 时传 `scope='skills'`），不要主动列出装备和暗金；用户只问「装备」时，只查只答装备与暗金（传 `scope='equipment'`），不要主动扯无关技能。\n"
         "2. 当用户问「堆叠某属性换取输出/防御」「A 转化/缩放成 B」类机制问题时，必须优先调用 `search_mechanism` 一次性拿全确定性清单，不得遗漏重点命中项。\n"
-        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查怪物词缀（金怪/蓝怪/精华/迷雾/猎首偷词条）用 search_monster_mods，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints；若用户问到右侧天赋树，可用 `get_planner_tree` 读取；若用户明确让你**直接在右边修改/改线/退点/加点/放珠宝**，你有直接修改权限，务必调用 `edit_planner_tree` 直接改好（前端画布会自动实时同步并支持一键撤销）。\n"
+        "3. 查常规词缀用 search_mods，算概率用 calc_mod_probability，查特定暗金用 search_uniques，查装备底材/面板/基底词缀用 search_bases，查瓦尔宝珠腐化附魔（普通/魔法/稀有/暗金通用）用 search_vaal_enchants，查怪物词缀（金怪/蓝怪/精华/迷雾/猎首偷词条）用 search_monster_mods，查技能用 search_skills / get_skill_detail，全量等级排行用 rank_skills_by_level，查机制定义用 search_keywords，查永恒珠宝（不朽之恨 / 英雄的悲歌）种子改写与跨插槽搜种子用 inspect_timeless_seed / search_timeless_jewel，查天赋/升华/涂油用 search_passives / shortest_passive_path / get_ascendancy / search_anoints；若用户问到右侧天赋树，可用 `get_planner_tree` 读取；若用户明确让你**直接在右边修改/改线/退点/加点/放珠宝**，你有直接修改权限，务必调用 `edit_planner_tree` 直接改好（前端画布会自动实时同步并支持一键撤销）。\n"
         "4. **禁止在回复中输出任何 Markdown 图片语法（`![...](...)`）**——右侧图鉴面板会自动联动展示高清装备/技能卡片和图标，正文只需写准确的中文装备名/技能名即可（前端会自动把名称渲染成可点击跳转链接）。\n"
         f"{style_rule}"
         f"{format_slang_prompt_block(lg)}"
@@ -3597,6 +3652,12 @@ def dispatch_tool(db: ModDatabase, name: str, args: dict, *, planner_preview=Fal
         res = db.search_anoints(**args)
     elif name == "search_mechanism":
         res = db.search_mechanism(**args)
+    elif name == "inspect_timeless_seed":
+        from timeless_jewel import tool_inspect_timeless_seed
+        res = tool_inspect_timeless_seed(lang=getattr(db, "lang", "zh"), db=db, **args)
+    elif name == "search_timeless_jewel":
+        from timeless_jewel import tool_search_timeless_jewel
+        res = tool_search_timeless_jewel(lang=getattr(db, "lang", "zh"), db=db, **args)
     else:
         res = {"error": f"未知工具: {name}"}
     return json.dumps(res, ensure_ascii=False)

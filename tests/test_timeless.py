@@ -154,6 +154,44 @@ for (const c of checks) {{
         tr_tw = json.loads(self.decode(hdrs, body).decode("utf-8"))
         self.assertTrue(tr_tw["url"].startswith("https://pathofexile.tw/trade2/search/poe2/"))
 
+    def test_agent_and_mcp_timeless_tools_and_health(self):
+        import agent_demo
+        import data_health
+        import mcp_server
+
+        for lang in ("zh", "tw", "en"):
+            db = self.web_ui.get_db(lang)
+            self.assertEqual(data_health.check_timeless(db), [])
+            ins = json.loads(agent_demo.dispatch_tool(
+                db, "inspect_timeless_seed",
+                {"seed": 17814, "socket": "38615", "conqueror": "amanamu"},
+            ))
+            self.assertEqual(ins["seed"], 17814)
+            self.assertEqual(ins["socket"]["socketId"], 38615)
+            self.assertTrue(ins["keystones"])
+
+            sr = json.loads(agent_demo.dispatch_tool(
+                db, "search_timeless_jewel",
+                {"wanted": [{"query": "abyss_notable_23", "min_count": 5}], "socket": "38615", "limit": 3},
+            ))
+            self.assertGreater(sr["matchedSeedGroups"], 0)
+            self.assertEqual(sr["items"][0]["seed"], 28156)
+            self.assertEqual(sr["items"][0]["totalHits"], 6)
+
+        srv = mcp_server.P2FMcpServer(db=self.web_ui.get_db("zh"))
+        call_res = srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 99,
+            "method": "tools/call",
+            "params": {
+                "name": "search_timeless_jewel",
+                "arguments": {"wanted": [{"query": "abyss_notable_23", "min_count": 6}], "socket": "all", "limit": 3},
+            },
+        })
+        payload = json.loads(call_res["result"]["content"][0]["text"])
+        self.assertEqual(payload["scannedSockets"], 60)
+        self.assertGreater(payload["matchedSeedGroups"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

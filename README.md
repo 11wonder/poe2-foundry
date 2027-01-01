@@ -22,19 +22,19 @@
 
 ---
 
-## v0.4.0 · Timeless Jewel Engine, Full-Tree Socket Picker, Multi-Region Trade & UX Overhaul
+## v0.4.1 · Official CN/TW/EN Localization Parity, Timeless AI/MCP Tools & 40% Smaller Release ZIP
 
-[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.4.0/PoE2-Foundry-v0.4.0-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.4.0) · Game data 1.0.1
+[Download the all-in-one ZIP](https://github.com/11wonder/poe2-foundry/releases/download/v0.4.1/PoE2-Foundry-v0.4.1-all-in-one.zip) · [Release notes](https://github.com/11wonder/poe2-foundry/releases/tag/v0.4.1) · Game data 1.0.1
 
 Already installed? Open **Settings → Data & Updates → Check for Updates** and select **Update & Restart**. For a fresh install, extract the ZIP and run `start.bat` on Windows or `start.command` on macOS with Python 3.9+ installed.
 
-- **Real-Time Offline Timeless Jewel Workbench (`永恒` / `Timeless` 5th pinned tab)** Zero-dependency bit-exact TinyMT32 engine (`timeless_jewel.py` + `frontend/atlas/timeless.js`, compact 76 KB metadata with no 37 MB LUT) covering **Undying Hate (79–30,977)** and **Heroic Tragedy (100–8,000)** across all **60 jewel sockets**, 101 tri-lingual conquered passives, 35 quick presets, and dual Desecrated Override placement preview.
-- **Multi-Core Web Worker Search & Interactive Full-Tree Socket Picker** Off-thread parallel worker pool with per-socket RAM caching and live progress/cancel bar scans all 60 sockets × 30,899 seeds in ~1.7s on first run and **~60ms** on repeat queries with zero UI freeze. Click **Pick Socket on Tree** to inspect all 60 highlighted sockets over the faded full passive tree with orbital arcs, zoom/pan, and live `1200` Very Large radius preview.
-- **CN / International / TW Trade 2 Search** 1-click direct search for single seeds or 4-seed equivalent groups across **CN (`poe.game.qq.com/trade2`)**, **International (`pathofexile.com/trade2`)**, and **TW (`pathofexile.tw/trade2`)** with per-server league lists and saved preferences.
-- **BD Diagnosis, Chat & Reasoning Model Fixes** Automatically expands rolled **Pale Sovereign's Demand** affinity stages and matching item tags inside full BD LLM context; fixes chat auto-scroll snapping back down while reading earlier history (adds floating **↓ Jump to latest** button); fixes dark-mode native `<select>` popups (`color-scheme: dark`), responsive canvas aspect-ratio distortion, and narrow-screen atlas fullscreen conflict; adds automatic `/v1/responses` fallback and parameter retry (`temperature` / `max_completion_tokens`) for newer OpenAI reasoning models.
-- **License Update (GPL-3.0)** Starting from `v0.4.0`, P2F source code is licensed under **GNU GPL v3.0** (prior MIT contributions and GGG game-data attribution are preserved in [NOTICE](NOTICE)).
+- **Full Official CN / TW / EN Localization Parity (713+ mismatches resolved)** Switched the Simplified Chinese passive tree (5,459 nodes + 223 class starting overrides), all 27 Ascendancies & choice variants, 960 Anoints, 49 Timeless socket landmarks, and the last 5 legacy-named Uniques onto authentic PoE2DB 1.0 CN translations (0/913 mismatch between CN anoints and passives). Rebuilt `output/tw/` directly from authentic TW tree data, completed English `node_type` mappings, upgraded `aliases.json` across all 6 catalogs for seamless CN/TW/EN cross-search, and aligned tri-lingual Ascendancy & Squire detection in BD cards.
+- **Timeless Jewel AI & MCP Tools (30 deterministic tools total)** Added `inspect_timeless_seed` (single-seed breakdown, equivalent seeds, and Trade 2 URL) and `search_timeless_jewel` (single-socket or all-60-socket optimal seed search) across single-agent chat, multi-specialist routing, and the tri-lingual stdio MCP Server; added `check_timeless` integrity verification to `data_health.py`.
+- **Chat Entity Boundary Guard & ~40% Smaller Release Archive** Prevents quoted Chinese proper nouns from being partially hyperlinked on inner substrings; added `build_release.py` and compact `ninja_passive_ids.json` (decoupling runtime `.build` import from 5.3 MB raw tree dumps), trimming the all-in-one release ZIP from **53.0 MB down to ~32.3 MB** with full `updater._stage` preflight verification.
 
 ### Previously available
+
+- **Real-Time Timeless Jewel Workbench, Multi-Core Search & Multi-Region Trade (from v0.4.0)** Zero-dependency bit-exact TinyMT32 engine (`timeless_jewel.py` + `frontend/atlas/timeless.js`, 76 KB metadata) for **Undying Hate (79–30,977)** and **Heroic Tragedy (100–8,000)** across 60 sockets, interactive full-tree socket picker, Web Worker background search (~60ms cached), CN/Intl/TW Trade 2 links, Pale Sovereign's Demand affinity expansion, non-snapping chat history scroll, and OpenAI `/v1/responses` reasoning-model fallback; source code licensed under **GNU GPL v3.0** since `v0.4.0` (prior MIT contributions preserved in [NOTICE](NOTICE)).
 
 - **Full Traditional Chinese (`tw`) & Game-Authentic Unique Cards (from v0.3.4)** Instant `EN / 简 / 繁` global switching backed by `output/tw/`, tri-lingual structured unique cards with Fontin typography and classic art, MCP `--lang tw`, and deduplicated chat image paste.
 

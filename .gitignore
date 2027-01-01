@@ -43,5 +43,30 @@ output/custom_logic.en.latest.md
 /ui-studies/
 /video/
 /promo-video/
+/projects/
 .ruff_cache/
+
+# Local personal drafts, notes, and BD guide exports (never upload)
+/*.docx
+/P2F_*HANDOFF*.md
+/ritualist_*_context.md
+/assets/cover-*-v0.3.0.*
+/assets/screenshots/*副本*
+/output/*.html
+/output/assets/
+/output/favicon*
+/output/dio-*
+/output/poe2bd-*.md
+/output/uniques/images/Abyssus.png
+/output/uniques/images/Aerisvanes_Wings.webp
+/output/uniques/images/Agnar.png
+/output/uniques/images/Akos_Answer.png
+/output/uniques/images/Horns_of_Bynden.webp
+/output/uniques/images/Oros_Sacrifice.png
+/output/uniques/images/The_Dancing_Mirage.webp
+/output/uniques/images/The_Leviathan.png
+/output/uniques/images/The_Wanderer.png
+/output/uniques/images/Windripper.png
+
+
 

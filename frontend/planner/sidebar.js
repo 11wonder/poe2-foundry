@@ -29,7 +29,7 @@ const TREE_JEWEL_COLORS = ["#8ce06c", "#56CCF2", "#f472b6", "#a78bfa", "#f59e0b"
 function treeIsAttrNode(n) {
   if (!n || n.asc) return false;
   const blob = (n.n || "") + " " + (n.s || []).join(" ");
-  return /^Attribute\b|\(能力\)|任何能力值\+5|\+5 to any Attribute/i.test(blob);
+  return /^Attribute\b|\(能力\)|\(属性\)|任何能力值\+5|\+5\s*任意属性|\+5 to any Attribute/i.test(blob);
 }
 
 function setTreeAttrChoice(id, attrKey) {

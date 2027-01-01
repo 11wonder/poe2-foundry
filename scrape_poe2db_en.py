@@ -175,9 +175,13 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 # 1. Passive Tree & Ascendancies (offline from raw_tree_ggg.json)
 # ---------------------------------------------------------------------------
 NODE_TYPE_MAP = {
+    "基石天赋": "Keystone",
     "核心大点": "Keystone",
+    "核心天赋": "Notable",
     "大点": "Notable",
+    "小天赋": "Small",
     "小点": "Small",
+    "专精": "Mastery",
     "珠宝插槽": "Jewel Socket",
     "职业起点": "Class Start",
     "升华起点": "Ascendancy Start",
@@ -325,8 +329,14 @@ def build_tree_and_ascendancies() -> None:
             if not en_n["class_variants"]:
                 en_n.pop("class_variants", None)
 
+    en_meta = dict(zh_graph.get("meta", {}), lang="en", machine_translated=False, translation_notice="")
+    en_meta.pop("cn_source", None)
+    if isinstance(en_meta.get("counts_by_type"), dict):
+        en_meta["counts_by_type"] = {
+            NODE_TYPE_MAP.get(k, k): v for k, v in en_meta["counts_by_type"].items()
+        }
     en_graph = {
-        "meta": dict(zh_graph.get("meta", {}), lang="en"),
+        "meta": en_meta,
         "class_starts": en_class_starts,
         "class_groups": en_class_groups,
         "class_options": en_class_options,

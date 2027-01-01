@@ -10,6 +10,8 @@ import gzip
 import json
 import math
 import re
+import shutil
+import subprocess
 import urllib.parse
 from functools import lru_cache
 from pathlib import Path
@@ -531,10 +533,10 @@ def _clean_node_name(raw: str) -> str:
 
 def _is_attr_node(node: dict[str, Any]) -> bool:
     nm = (node.get("name") or "").lower()
-    if nm in ("attribute", "strength", "dexterity", "intelligence", "属性", "屬性", "力量", "敏捷", "智慧"):
+    if nm in ("attribute", "strength", "dexterity", "intelligence", "属性", "屬性", "能力", "力量", "敏捷", "智慧") or nm.startswith("attribute("):
         return True
     for s in node.get("stats") or []:
-        if any(k in s for k in ("Choose an Attribute", "选择一项属性", "選擇一項屬性", "+5 to Strength", "+5 to Dexterity", "+5 to Intelligence")):
+        if any(k in s for k in ("Choose an Attribute", "+5 to any Attribute", "+5 任意属性", "任何能力值+5", "选择一项属性", "選擇一項屬性", "+5 to Strength", "+5 to Dexterity", "+5 to Intelligence")):
             return True
     return False
 
@@ -712,4 +714,520 @@ def get_ui_payload(lang: str = "zh", db: Any = None) -> dict[str, Any]:
         "presets": presets,
         "sockets": sockets_out,
         "nodes": node_catalog,
+    }
+
+
+# ---------------------------------------------------------------------------
+# AI Agent & MCP deterministic tools
+# ---------------------------------------------------------------------------
+def _resolve_jewel_type(jewel: Any) -> int:
+    s = str(jewel or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if s in ("6", "heroic_tragedy", "heroic", "kalguur", "英雄的悲歌", "英雄悲剧", "英雄悲劇", "悲歌", "卡尔古尔"):
+        return 6
+    return 7
+
+
+def _resolve_conqueror(jtype: int, conqueror: str | None) -> str:
+    q = (conqueror or "").strip().lower()
+    if not q:
+        return ""
+    meta = load_meta()
+    passives = meta.get("passives") or {}
+    for c in (meta.get("conquerors") or {}).get(str(jtype)) or []:
+        names = [c["key"], *(c.get("name") or {}).values()]
+        ks = passives.get(c.get("keystoneId", "")) or {}
+        names.extend((ks.get("name") or {}).values())
+        if any(q == str(n).lower() or q in str(n).lower() for n in names if n):
+            return c["key"]
+    return ""
+
+
+def _resolve_overrides(jtype: int, ov_query: str | None) -> str:
+    if jtype != 7 or not ov_query:
+        return ""
+    q = ov_query.strip().lower()
+    meta = load_meta()
+    passives = meta.get("passives") or {}
+    for oid in meta.get("overrides") or []:
+        if q == oid.lower():
+            return oid
+        pdef = passives.get(oid) or {}
+        if any(q == str(n).lower() or q in str(n).lower() for n in (pdef.get("name") or {}).values() if n):
+            return oid
+    return ""
+
+
+def _resolve_sockets(query: Any, db: Any = None) -> list[dict[str, Any]]:
+    meta = load_meta()
+    sockets = list(meta.get("sockets") or [])
+    raw = str(query or "").strip()
+    if not raw or raw.lower() in ("all", "any", "*", "全部", "全树", "全樹"):
+        return sockets
+    if raw.isdigit():
+        num = int(raw)
+        by_id = [s for s in sockets if int(s["id"]) == num]
+        if by_id:
+            return by_id
+        by_slot = [s for s in sockets if int(s["slot"]) == num]
+        if by_slot:
+            return by_slot
+    m_slot = re.fullmatch(r"slot\s*[:#]?\s*(\d+)", raw, re.I)
+    if m_slot:
+        num = int(m_slot.group(1))
+        hits = [s for s in sockets if int(s["slot"]) == num]
+        if hits:
+            return hits
+    ql = raw.lower()
+    pnodes = getattr(db, "passive_nodes", None) or {}
+    exact, fuzzy = [], []
+    for s in sockets:
+        nearest_vals = [str(v) for v in (s.get("nearest") or {}).values() if v]
+        zone_vals = [str(v) for v in (s.get("zone") or {}).values() if v]
+        if any(ql == v.lower() for v in nearest_vals):
+            exact.append(s)
+            continue
+        blob_parts = [*nearest_vals, *zone_vals, f"{s.get('clock')}点", f"{s.get('clock')}h"]
+        for nid in [*(s.get("notables") or []), *(s.get("keystones") or [])]:
+            nd = pnodes.get(str(nid))
+            if nd and nd.get("name"):
+                blob_parts.append(str(nd["name"]))
+        if ql in " ".join(blob_parts).lower():
+            fuzzy.append(s)
+    return exact or fuzzy
+
+
+def _socket_brief(sock: dict[str, Any], lang_code: str) -> dict[str, Any]:
+    return {
+        "socketId": int(sock["id"]),
+        "slot": int(sock["slot"]),
+        "clock": int(sock["clock"]),
+        "zone": (sock.get("zone") or {}).get(lang_code) or sock["zone"]["en"],
+        "nearest": (sock.get("nearest") or {}).get(lang_code) or sock["nearest"]["en"],
+        "notableCount": len(sock.get("notables") or []),
+        "maxBaseTribute": int(sock["maxBaseTribute"]),
+    }
+
+
+def _search_via_node(
+    jtype: int,
+    sockets: list[dict[str, Any]],
+    clauses: list[tuple[str, set[str], int]],
+    all_wanted_ids: set[str],
+    req_total: int,
+    top_limit: int,
+) -> tuple[int, int, list[tuple[int, int, dict[str, Any], tuple[int, ...], dict[str, int]]]] | None:
+    """Optional zero-dependency V8 JIT accelerator using system Node if present (~100ms for all 60 sockets)."""
+    node_bin = shutil.which("node")
+    if not node_bin:
+        return None
+    meta = load_meta()
+    jinfo = next(j for j in meta["jewelTypes"] if int(j["id"]) == jtype)
+    pool_entries = (meta.get("pools") or {}).get(str(jtype)) or []
+    payload = {
+        "jtype": jtype,
+        "seedMin": int(jinfo["seedMin"]),
+        "seedMax": int(jinfo["seedMax"]),
+        "pool": pool_entries,
+        "sockets": [
+            {"idx": idx, "slot": int(s["slot"]), "tribute": int(s["maxBaseTribute"]), "notables": [int(n) for n in (s.get("notables") or [])]}
+            for idx, s in enumerate(sockets)
+            if len(s.get("notables") or []) >= req_total
+        ],
+        "wanted": sorted(all_wanted_ids),
+        "clauses": [{"ids": sorted(c[1]), "min": int(c[2])} for c in clauses],
+        "reqTotal": int(req_total),
+        "topLimit": int(top_limit),
+    }
+    js = r"""
+const fs = require("fs");
+const cfg = JSON.parse(fs.readFileSync(0, "utf8"));
+const TL_MAT1 = 0x8F7011EE >>> 0, TL_MAT2 = 0xFC78FF1F >>> 0, TL_TMAT = 0x3793FDFF >>> 0;
+const TL_U32 = 4294967296, TL_LIMIT_101 = TL_U32 - (TL_U32 % 101);
+const _tlSt = new Uint32Array(4), _tlKeys = new Uint32Array(5);
+function tlMix(x, mult) { return Math.imul((x ^ (x >>> 27)) >>> 0, mult) >>> 0; }
+function tlComputeBreakU16(seed, version, slot) {
+  _tlKeys[0] = seed >>> 0; _tlKeys[1] = version >>> 0; _tlKeys[2] = 1; _tlKeys[3] = slot >>> 0; _tlKeys[4] = 0;
+  _tlSt[0] = 0; _tlSt[1] = TL_MAT1; _tlSt[2] = TL_MAT2; _tlSt[3] = TL_TMAT;
+  let r = tlMix((_tlSt[0] ^ _tlSt[1] ^ _tlSt[3]) >>> 0, 1664525);
+  _tlSt[1] = (_tlSt[1] + r) >>> 0; r = (r + 5) >>> 0; _tlSt[2] = (_tlSt[2] + r) >>> 0; _tlSt[0] = r;
+  let i = 1;
+  for (let j = 0; j < 7; j++) {
+    const i1 = (i + 1) & 3, i2 = (i + 2) & 3, i3 = (i + 3) & 3;
+    r = tlMix((_tlSt[i] ^ _tlSt[i1] ^ _tlSt[i3]) >>> 0, 1664525);
+    _tlSt[i1] = (_tlSt[i1] + r) >>> 0;
+    const kv = j < 5 ? _tlKeys[j] : 0;
+    r = (r + kv + i) >>> 0; _tlSt[i2] = (_tlSt[i2] + r) >>> 0; _tlSt[i] = r; i = i1;
+  }
+  for (let j = 0; j < 4; j++) {
+    const i1 = (i + 1) & 3, i2 = (i + 2) & 3, i3 = (i + 3) & 3;
+    r = tlMix((_tlSt[i] + _tlSt[i1] + _tlSt[i3]) >>> 0, 1566083941);
+    _tlSt[i1] = (_tlSt[i1] ^ r) >>> 0; r = (r - i) >>> 0; _tlSt[i2] = (_tlSt[i2] ^ r) >>> 0; _tlSt[i] = r; i = i1;
+  }
+  let s0 = _tlSt[0], s1 = _tlSt[1], s2 = _tlSt[2], s3 = _tlSt[3];
+  for (let j = 0; j < 9; j++) {
+    const a = (s3 ^ ((s3 << 1) >>> 0)) >>> 0;
+    let b = ((s0 & 0x7FFFFFFF) ^ s1 ^ s2) >>> 0;
+    b = (b ^ (b >>> 1) ^ a) >>> 0;
+    const odd = (b & 1) ? 0xFFFFFFFF : 0;
+    s0 = s1; s1 = (s2 ^ (TL_MAT1 & odd)) >>> 0; s2 = (a ^ ((b << 10) >>> 0) ^ (TL_MAT2 & odd)) >>> 0; s3 = b;
+  }
+  const t = (s0 + (s2 >>> 8)) >>> 0;
+  const out = (s3 ^ t ^ ((t & 1) ? TL_TMAT : 0)) >>> 0;
+  return ((out & 0xFFFF) ^ 0x8000) >>> 0;
+}
+const pLen = cfg.pool.length, ids = [], wts = new Int32Array(pLen), tots = new Int32Array(pLen), lims = new Float64Array(pLen);
+const isWanted = new Uint8Array(pLen), idToIdx = new Map();
+let sum = 0;
+for (let i = 0; i < pLen; i++) {
+  const id = String(cfg.pool[i].id), w = cfg.pool[i].w | 0;
+  ids.push(id); idToIdx.set(id, i); wts[i] = w; sum += w; tots[i] = sum;
+  lims[i] = sum <= 1 ? TL_U32 : (TL_U32 - (TL_U32 % sum));
+}
+for (const wid of cfg.wanted) if (idToIdx.has(wid)) isWanted[idToIdx.get(wid)] = 1;
+const clauses = cfg.clauses.map(c => ({ idxs: c.ids.map(x => idToIdx.get(x)).filter(x => x !== undefined), min: c.min }));
+function rollIdx(nodeId, brkU16) {
+  let s0 = 0, s1 = TL_MAT1, s2 = TL_MAT2, s3 = TL_TMAT;
+  let r = tlMix((s0 ^ s1 ^ s3) >>> 0, 1664525);
+  s1 = (s1 + r) >>> 0; r = (r + 3) >>> 0; s2 = (s2 + r) >>> 0; s0 = r;
+  r = tlMix((s1 ^ s2 ^ s0) >>> 0, 1664525); s2 = (s2 + r) >>> 0; r = (r + (nodeId >>> 0) + 1) >>> 0; s3 = (s3 + r) >>> 0; s1 = r;
+  r = tlMix((s2 ^ s3 ^ s1) >>> 0, 1664525); s3 = (s3 + r) >>> 0; r = (r + (brkU16 >>> 0) + 2) >>> 0; s0 = (s0 + r) >>> 0; s2 = r;
+  r = tlMix((s3 ^ s0 ^ s2) >>> 0, 1664525); s0 = (s0 + r) >>> 0; r = (r + 12348) >>> 0; s1 = (s1 + r) >>> 0; s3 = r;
+  r = tlMix((s0 ^ s1 ^ s3) >>> 0, 1664525); s1 = (s1 + r) >>> 0; s2 = (s2 + r) >>> 0; s0 = r;
+  r = tlMix((s1 ^ s2 ^ s0) >>> 0, 1664525); s2 = (s2 + r) >>> 0; r = (r + 1) >>> 0; s3 = (s3 + r) >>> 0; s1 = r;
+  r = tlMix((s2 ^ s3 ^ s1) >>> 0, 1664525); s3 = (s3 + r) >>> 0; r = (r + 2) >>> 0; s0 = (s0 + r) >>> 0; s2 = r;
+  r = tlMix((s3 ^ s0 ^ s2) >>> 0, 1664525); s0 = (s0 + r) >>> 0; r = (r + 3) >>> 0; s1 = (s1 + r) >>> 0; s3 = r;
+  r = tlMix((s0 + s1 + s3) >>> 0, 1566083941); s1 = (s1 ^ r) >>> 0; s2 = (s2 ^ r) >>> 0; s0 = r;
+  r = tlMix((s1 + s2 + s0) >>> 0, 1566083941); s2 = (s2 ^ r) >>> 0; r = (r - 1) >>> 0; s3 = (s3 ^ r) >>> 0; s1 = r;
+  r = tlMix((s2 + s3 + s1) >>> 0, 1566083941); s3 = (s3 ^ r) >>> 0; r = (r - 2) >>> 0; s0 = (s0 ^ r) >>> 0; s2 = r;
+  r = tlMix((s3 + s0 + s2) >>> 0, 1566083941); s0 = (s0 ^ r) >>> 0; r = (r - 3) >>> 0; s1 = (s1 ^ r) >>> 0; s3 = r;
+  let a, b, odd, t, u;
+  for (let j = 0; j < 8; j++) {
+    a = (s3 ^ (s3 << 1)) >>> 0; b = ((s0 & 0x7FFFFFFF) ^ s1 ^ s2) >>> 0; b = (b ^ (b >>> 1) ^ a) >>> 0;
+    odd = -(b & 1); s0 = s1; s1 = (s2 ^ (TL_MAT1 & odd)) >>> 0; s2 = (a ^ (b << 10) ^ (TL_MAT2 & odd)) >>> 0; s3 = b;
+  }
+  do {
+    a = (s3 ^ (s3 << 1)) >>> 0; b = ((s0 & 0x7FFFFFFF) ^ s1 ^ s2) >>> 0; b = (b ^ (b >>> 1) ^ a) >>> 0;
+    odd = -(b & 1); s0 = s1; s1 = (s2 ^ (TL_MAT1 & odd)) >>> 0; s2 = (a ^ (b << 10) ^ (TL_MAT2 & odd)) >>> 0; s3 = b;
+    t = (s0 + (s2 >>> 8)) >>> 0; u = (s3 ^ t ^ (TL_TMAT & -(t & 1))) >>> 0;
+  } while (u >= TL_LIMIT_101);
+  let pick = 0;
+  for (let i = 0; i < pLen; i++) {
+    const tot = tots[i];
+    if (tot <= 1) { if (wts[i] > 0) pick = i; continue; }
+    const lim = lims[i];
+    do {
+      a = (s3 ^ (s3 << 1)) >>> 0; b = ((s0 & 0x7FFFFFFF) ^ s1 ^ s2) >>> 0; b = (b ^ (b >>> 1) ^ a) >>> 0;
+      odd = -(b & 1); s0 = s1; s1 = (s2 ^ (TL_MAT1 & odd)) >>> 0; s2 = (a ^ (b << 10) ^ (TL_MAT2 & odd)) >>> 0; s3 = b;
+      t = (s0 + (s2 >>> 8)) >>> 0; u = (s3 ^ t ^ (TL_TMAT & -(t & 1))) >>> 0;
+    } while (u >= lim);
+    if ((u % tot) < wts[i]) pick = i;
+  }
+  return pick;
+}
+let totalGroups = 0, totalSeeds = 0;
+const hits = [];
+const counts = new Int32Array(pLen);
+for (const sock of cfg.sockets) {
+  const groups = new Map();
+  for (let s = cfg.seedMin; s <= cfg.seedMax; s++) {
+    const brk = tlComputeBreakU16(s, cfg.jtype, sock.slot);
+    let arr = groups.get(brk);
+    if (!arr) { arr = []; groups.set(brk, arr); }
+    arr.push(s);
+  }
+  const nids = sock.notables, nLen = nids.length;
+  for (const [brk, seeds] of groups) {
+    counts.fill(0);
+    let hitTotal = 0;
+    for (let k = 0; k < nLen; k++) {
+      if (hitTotal + (nLen - k) < cfg.reqTotal) break;
+      const idx = rollIdx(nids[k], brk);
+      if (isWanted[idx]) { counts[idx]++; hitTotal++; }
+    }
+    if (hitTotal < cfg.reqTotal) continue;
+    let ok = true, cScore = 0;
+    for (const cl of clauses) {
+      let ch = 0;
+      for (const ix of cl.idxs) ch += counts[ix];
+      if (ch < cl.min) { ok = false; break; }
+      cScore += ch;
+    }
+    if (!ok) continue;
+    totalGroups++; totalSeeds += seeds.length;
+    const cmap = {};
+    for (let i = 0; i < pLen; i++) if (counts[i] > 0) cmap[ids[i]] = counts[i];
+    hits.push([hitTotal, cScore, sock.tribute, seeds[0], sock.idx, seeds, cmap]);
+  }
+}
+hits.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2]) || (a[3] - b[3]));
+process.stdout.write(JSON.stringify({ groups: totalGroups, seeds: totalSeeds, top: hits.slice(0, cfg.topLimit) }));
+"""
+    try:
+        proc = subprocess.run(
+            [node_bin, "-e", js],
+            input=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+            capture_output=True,
+            timeout=30,
+            check=True,
+        )
+        out = json.loads(proc.stdout.decode("utf-8"))
+        top_hits = [
+            (int(row[0]), int(row[1]), sockets[int(row[4])], tuple(int(x) for x in row[5]), {str(k): int(v) for k, v in row[6].items()})
+            for row in (out.get("top") or [])
+        ]
+        return int(out.get("groups") or 0), int(out.get("seeds") or 0), top_hits
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=128)
+def _slot_brk_groups(jtype: int, slot: int) -> tuple[tuple[int, tuple[int, ...]], ...]:
+    meta = load_meta()
+    jinfo = next(j for j in meta["jewelTypes"] if int(j["id"]) == jtype)
+    groups: dict[int, list[int]] = {}
+    for s in range(int(jinfo["seedMin"]), int(jinfo["seedMax"]) + 1):
+        brk = compute_break_u16(s, jtype, slot)
+        groups.setdefault(brk, []).append(s)
+    return tuple((brk, tuple(seeds)) for brk, seeds in groups.items())
+
+
+def tool_inspect_timeless_seed(
+    seed: int,
+    socket: Any = "",
+    jewel: Any = "undying_hate",
+    conqueror: str = "",
+    override1: str = "",
+    override2: str = "",
+    server: str = "",
+    lang: str = "zh",
+    db: Any = None,
+) -> dict[str, Any]:
+    """Inspect a specific Timeless Jewel seed at a given jewel socket."""
+    lang_code = _norm_lang(lang)
+    jtype = _resolve_jewel_type(jewel)
+    meta = load_meta()
+    jinfo = next(j for j in meta["jewelTypes"] if int(j["id"]) == jtype)
+    matched_sockets = _resolve_sockets(socket, db=db)
+    if not socket or not matched_sockets:
+        return {
+            "error": f"请指定有效的珠宝插槽（socketId 或附近核心大点名），未匹配到 '{socket}'。" if lang_code != "en"
+                     else f"Please specify a valid jewel socket (socketId or nearby notable name); '{socket}' did not match.",
+            "available_sockets": [_socket_brief(s, lang_code) for s in meta["sockets"]],
+        }
+    sock = matched_sockets[0]
+    conq_key = _resolve_conqueror(jtype, conqueror)
+    ov1 = _resolve_overrides(jtype, override1)
+    ov2 = _resolve_overrides(jtype, override2)
+    res = inspect_seed(
+        jewel_type=jtype,
+        seed=int(seed),
+        socket_id=int(sock["id"]),
+        conqueror=conq_key,
+        override1=ov1,
+        override2=ov2,
+        lang=lang_code,
+        db=db,
+    )
+    # Find equivalent seeds sharing the same breakU16 on this slot
+    eq_seeds = [int(seed)]
+    for brk, seeds in _slot_brk_groups(jtype, int(sock["slot"])):
+        if brk == res["breakU16"]:
+            eq_seeds = list(seeds)
+            break
+    srv_default = server or ("cn" if lang_code == "zh" else ("tw" if lang_code == "tw" else "intl"))
+    passives = meta["passives"]
+    summary_counts = [
+        {
+            "legionId": lid,
+            "name": (passives.get(lid, {}).get("name") or {}).get(lang_code) or lid,
+            "count": cnt,
+            "stats": list((passives.get(lid, {}).get("stats") or {}).get(lang_code) or []),
+        }
+        for lid, cnt in sorted(res["counts"].items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
+    return {
+        "jewel": jinfo["name"].get(lang_code) or jinfo["name"]["en"],
+        "jewelType": jtype,
+        "seed": int(seed),
+        "equivalentSeeds": eq_seeds,
+        "socket": _socket_brief(sock, lang_code),
+        "conqueror": conq_key,
+        "keystones": res["keystones"],
+        "summaryCounts": summary_counts,
+        "notables": res["notables"],
+        "tradeUrl": build_trade_url(jtype, eq_seeds[:4], conqueror=conq_key, server=srv_default),
+    }
+
+
+def tool_search_timeless_jewel(
+    wanted: list[Any],
+    jewel: Any = "undying_hate",
+    socket: Any = "",
+    conqueror: str = "",
+    min_total: int = 1,
+    server: str = "",
+    limit: int = 10,
+    lang: str = "zh",
+    db: Any = None,
+) -> dict[str, Any]:
+    """Search optimal Timeless Jewel seeds across one or all 60 sockets by desired conquered notables or stat keywords."""
+    lang_code = _norm_lang(lang)
+    jtype = _resolve_jewel_type(jewel)
+    meta = load_meta()
+    jinfo = next(j for j in meta["jewelTypes"] if int(j["id"]) == jtype)
+    passives = meta["passives"]
+    pool_ids = [str(e["id"]) for e in (meta.get("pools") or {}).get(str(jtype)) or [] if int(e.get("w", 0)) > 0]
+
+    if not wanted or not isinstance(wanted, list):
+        return {
+            "error": "wanted 必须是非空条件列表（征服大点名称或属性关键词）。" if lang_code != "en"
+                     else "wanted must be a non-empty list of conquered notable names or stat keywords.",
+            "available_pool": [
+                {
+                    "id": pid,
+                    "name": (passives[pid]["name"].get(lang_code) or passives[pid]["name"]["en"]),
+                    "stats": passives[pid]["stats"].get(lang_code) or passives[pid]["stats"]["en"],
+                }
+                for pid in pool_ids if pid in passives
+            ],
+        }
+
+    clauses: list[tuple[str, set[str], int]] = []
+    unmatched: list[str] = []
+    for raw_item in wanted[:6]:
+        if isinstance(raw_item, dict):
+            q = str(raw_item.get("query") or raw_item.get("name") or raw_item.get("keyword") or "").strip()
+            mc = max(1, int(raw_item.get("min_count") or 1))
+        else:
+            q = str(raw_item or "").strip()
+            mc = 1
+        if not q:
+            continue
+        ql = q.lower()
+        exact_ids = {
+            pid for pid in pool_ids
+            if ql == pid.lower()
+            or any(ql == str(v).lower() for v in (passives.get(pid, {}).get("name") or {}).values() if v)
+        }
+        if not exact_ids:
+            exact_ids = {
+                pid for pid in pool_ids
+                if any(ql in str(v).lower() for v in (passives.get(pid, {}).get("name") or {}).values() if v)
+                or any(
+                    ql in str(st).lower()
+                    for st_list in (passives.get(pid, {}).get("stats") or {}).values()
+                    for st in (st_list or [])
+                )
+            }
+        if not exact_ids:
+            unmatched.append(q)
+        else:
+            clauses.append((q, exact_ids, mc))
+
+    if unmatched or not clauses:
+        return {
+            "error": (f"以下词条/大点在 {jinfo['name'].get(lang_code)} 候选池中未找到：{unmatched}" if lang_code != "en"
+                      else f"Unmatched timeless notable queries in {jinfo['name']['en']} pool: {unmatched}"),
+            "available_pool": [
+                {
+                    "id": pid,
+                    "name": (passives[pid]["name"].get(lang_code) or passives[pid]["name"]["en"]),
+                    "stats": passives[pid]["stats"].get(lang_code) or passives[pid]["stats"]["en"],
+                }
+                for pid in pool_ids if pid in passives
+            ],
+        }
+
+    sockets = _resolve_sockets(socket, db=db)
+    if not sockets:
+        return {
+            "error": f"未找到匹配的珠宝插槽：'{socket}'" if lang_code != "en" else f"No matching jewel socket for '{socket}'",
+            "available_sockets": [_socket_brief(s, lang_code) for s in meta["sockets"]],
+        }
+
+    all_wanted_ids = set().union(*(c[1] for c in clauses))
+    req_total = max(int(min_total or 1), sum(c[2] for c in clauses) if all(len(c[1]) == 1 for c in clauses) else int(min_total or 1))
+    conq_key = _resolve_conqueror(jtype, conqueror)
+    srv_default = server or ("cn" if lang_code == "zh" else ("tw" if lang_code == "tw" else "intl"))
+    top_limit = max(1, min(30, int(limit or 10)))
+
+    hits: list[tuple[int, int, dict[str, Any], tuple[int, ...], dict[str, int]]] = []
+    total_matched_groups = 0
+    total_matched_seeds = 0
+    fast = _search_via_node(jtype, sockets, clauses, all_wanted_ids, req_total, top_limit)
+    if fast is not None:
+        total_matched_groups, total_matched_seeds, hits = fast
+    else:
+        for sock in sockets:
+            nids = sock.get("notables") or []
+            if len(nids) < req_total:
+                continue
+            slot = int(sock["slot"])
+            for brk, seeds in _slot_brk_groups(jtype, slot):
+                counts: dict[str, int] = {}
+                rem = len(nids)
+                hit_total = 0
+                for nid in nids:
+                    if hit_total + rem < req_total:
+                        break
+                    rem -= 1
+                    lid = roll_notable_id(int(nid), brk, jtype)
+                    if lid and lid in all_wanted_ids:
+                        counts[lid] = counts.get(lid, 0) + 1
+                        hit_total += 1
+                if hit_total < req_total:
+                    continue
+                ok = True
+                clause_score = 0
+                for _, cset, mc in clauses:
+                    c_hits = sum(counts.get(x, 0) for x in cset)
+                    if c_hits < mc:
+                        ok = False
+                        break
+                    clause_score += c_hits
+                if not ok:
+                    continue
+                total_matched_groups += 1
+                total_matched_seeds += len(seeds)
+                hits.append((hit_total, clause_score, sock, seeds, counts))
+        hits.sort(key=lambda r: (-r[0], -r[1], -int(r[2]["maxBaseTribute"]), r[3][0]))
+    results = []
+    for hit_total, _, sock, seeds, counts in hits[:top_limit]:
+        seed_list = list(seeds)
+        breakdown = [
+            {
+                "legionId": lid,
+                "name": (passives.get(lid, {}).get("name") or {}).get(lang_code) or lid,
+                "count": cnt,
+            }
+            for lid, cnt in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+        ]
+        results.append({
+            "seed": seed_list[0],
+            "equivalentSeeds": seed_list,
+            "totalHits": hit_total,
+            "breakdown": breakdown,
+            "socket": _socket_brief(sock, lang_code),
+            "tradeUrl": build_trade_url(jtype, seed_list[:4], conqueror=conq_key, server=srv_default),
+        })
+
+    return {
+        "jewel": jinfo["name"].get(lang_code) or jinfo["name"]["en"],
+        "jewelType": jtype,
+        "conqueror": conq_key,
+        "scannedSockets": len(sockets),
+        "matchedSeedGroups": total_matched_groups,
+        "matchedTotalSeeds": total_matched_seeds,
+        "resolvedClauses": [
+            {
+                "query": q,
+                "minCount": mc,
+                "matchedNotables": [
+                    (passives[pid]["name"].get(lang_code) or passives[pid]["name"]["en"])
+                    for pid in sorted(cset) if pid in passives
+                ],
+            }
+            for q, cset, mc in clauses
+        ],
+        "items": results,
     }
